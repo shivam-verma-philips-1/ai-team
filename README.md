@@ -1,6 +1,6 @@
-# AI Team v4.1 — Multi-Agent Orchestration System
+# AI Team v4.2 — Multi-Agent Orchestration System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.1
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.2
 
 ---
 
@@ -12,6 +12,7 @@ pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\pa
 ```
 
 This command copies ai-team into the target project, creates `.github/copilot-instructions.md`, prepares `artifacts/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team-bootstrap-next-steps.md` with context-prep chat commands.
+It also writes a project-local context README and manifest under `artifacts/context/` so the stored context architecture is visible inside the project folder.
 By default, it also scaffolds a scalable workspace architecture (`docs/architecture`, `docs/runbooks`, `.ai-team`, `artifacts/reports`, `artifacts/telemetry`, `scripts/automation`).
 
 ### Global Command (Run From Any Folder)
@@ -28,6 +29,8 @@ Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Fo
 # Optional: skip architecture scaffold
 Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
 ```
+
+Command reference: [docs/COMMANDS_README.md](docs/COMMANDS_README.md)
 
 ### Test It Now
 ```bash
@@ -55,6 +58,8 @@ test ai-team workflow
 # Expected: Full orchestration with PLAN GATE
 ```
 
+For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMANDS_README.md).
+
 ---
 
 ## 📚 Documentation
@@ -66,7 +71,7 @@ test ai-team workflow
 | **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** | Deploy to new projects | 20 min | 🔥 First time onboarding |
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
-| **[docs/VERIFICATION_REPORT_V4_1.md](docs/VERIFICATION_REPORT_V4_1.md)** | Current v4.1 verification | 15 min | Current release validation |
+| **[docs/VERIFICATION_REPORT_V4_2.md](docs/VERIFICATION_REPORT_V4_2.md)** | Current v4.2 verification | 15 min | Current release validation |
 | **[docs/RELEASE_READINESS_CHECKLIST.md](docs/RELEASE_READINESS_CHECKLIST.md)** | Go/No-Go checklist | 10 min | Final release decision |
 | **[docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md)** | Historical verification (v3.0) | 20 min | Legacy audit context |
 | **[docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md)** | What was fixed | 10 min | Understanding changes made |
@@ -270,7 +275,7 @@ test ai-team workflow
 
 ```
 ╔═════════════════════════════════════╗
-║   AI TEAM v4.1 — ACTIVE STANDARD   ║
+║   AI TEAM v4.2 — ACTIVE STANDARD   ║
 ╠═════════════════════════════════════╣
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |
@@ -282,6 +287,6 @@ test ai-team workflow
 
 ---
 
-**Version**: 4.1 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
+**Version**: 4.2 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
 
 **Get started**: `test ai-team workflow` → expect `[HEALTH: PASS]`

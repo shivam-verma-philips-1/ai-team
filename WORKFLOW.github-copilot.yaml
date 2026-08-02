@@ -1,6 +1,6 @@
 name: ai-team-multi-agent-workflow
 platform: github-copilot
-version: "4.1"
+version: "4.2"
 
 description: >
   Parallel multi-agent workflow for bug investigation, story implementation planning,

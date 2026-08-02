@@ -1,4 +1,4 @@
-# AI Team Testing Checklist — v4.1
+# AI Team Testing Checklist — v4.2
 
 **Purpose**: Verify all ai-team components work correctly before deploying to production or new projects.  
 **Estimated Time**: 30–45 minutes  
@@ -45,12 +45,16 @@ workspace-root/
     INFRASTRUCTURE_ENGINEER.prompt.md   ← MUST exist
     WORKFLOW.github-copilot.yaml        ← MUST exist
   artifacts/context/                    ← CREATE if missing
+  artifacts/context/README.md          ← SHOULD exist after bootstrap
+  artifacts/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
 ```
 
 **Verify**:
 - [ ] All 10 agent prompt files exist in `ai-team/`
 - [ ] `.github/copilot-instructions.md` exists
 - [ ] `artifacts/context/` folder exists (create if missing)
+- [ ] `artifacts/context/README.md` exists after bootstrap
+- [ ] `artifacts/context/ai-team-context-manifest.md` exists after bootstrap
 
 ---
 
@@ -100,6 +104,7 @@ User prompt:   test ai-team workflow
 - [ ] Repo Analyst announces context gathering
 - [ ] Project count is > 0
 - [ ] MCP summary is emitted
+- [ ] Context files are written under `artifacts/context/{project}/`
 
 ---
 
@@ -221,6 +226,7 @@ Please reply "approve" (or describe changes) before implementation begins.
 - [ ] Health report is printed
 - [ ] All sections are present
 - [ ] Overall Health is **PASS**
+- [ ] Report includes context file paths or timestamps proving ai-team was loaded from project-local context
 
 ---
 
@@ -467,7 +473,7 @@ Expected:      [HEALTH: PASS]
 
 ---
 
-## Phase 11: PERFORMANCE_ENGINEER Optional Agent (v4.1)
+## Phase 11: PERFORMANCE_ENGINEER Optional Agent (v4.2)
 
 **Duration**: 10 minutes  
 **Goal**: Verify PERFORMANCE_ENGINEER agent activates correctly for performance-focused tasks.
@@ -499,7 +505,7 @@ Expected:      PERFORMANCE_ENGINEER is NOT auto-activated (no performance keywor
 
 ---
 
-## Phase 12: COMPLIANCE Module in SECURITY_ENGINEER (v4.1)
+## Phase 12: COMPLIANCE Module in SECURITY_ENGINEER (v4.2)
 
 **Duration**: 10 minutes  
 **Goal**: Verify SECURITY_ENGINEER compliance framework works correctly.
@@ -544,7 +550,7 @@ Expected:      SECURITY_ENGINEER still analyzes for OWASP risks
 
 ---
 
-## Phase 13: INFRASTRUCTURE_ENGINEER Optional Agent (v4.1)
+## Phase 13: INFRASTRUCTURE_ENGINEER Optional Agent (v4.2)
 
 **Duration**: 15 minutes  
 **Goal**: Verify INFRASTRUCTURE_ENGINEER agent auto-activates for IaC/DevOps tasks.
@@ -585,7 +591,7 @@ Expected:      INFRASTRUCTURE_ENGINEER analyzes:
 
 ---
 
-## Phase 14: Refactoring Work-Type Flow (v4.1)
+## Phase 14: Refactoring Work-Type Flow (v4.2)
 
 **Duration**: 15 minutes  
 **Goal**: Verify refactoring flow enforces no-behavior-changes guarantee.
@@ -630,7 +636,7 @@ Expected:      refactoring_synthesis includes:
 
 ---
 
-## Phase 15: Cross-Project Dependencies Context (v4.1 — P2.1)
+## Phase 15: Cross-Project Dependencies Context (v4.2 — P2.1)
 
 **Duration**: 10 minutes  
 **Goal**: Verify REPO_ANALYST discovers inter-project dependencies.
@@ -661,7 +667,7 @@ Expected:      REPO_ANALYST discovers:
 
 ---
 
-## Phase 16: Team Maturity Signal (v4.1 — P2.2)
+## Phase 16: Team Maturity Signal (v4.2 — P2.2)
 
 **Duration**: 10 minutes  
 **Goal**: Verify SENIOR_DEV adjusts plan complexity based on team maturity.
@@ -705,7 +711,7 @@ Expected:      Plan is high-level:
 
 ---
 
-## Phase 17: Hotfix/Emergency Flow (v4.1 — P2.3)
+## Phase 17: Hotfix/Emergency Flow (v4.2 — P2.3)
 
 **Duration**: 15 minutes  
 **Goal**: Verify emergency flow handles production-critical issues fast.
@@ -748,7 +754,7 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ---
 
-## Phase 18: Documentation Flow (v4.1 — P3.1 Optional)
+## Phase 18: Documentation Flow (v4.2 — P3.1 Optional)
 
 **Duration**: 10 minutes (optional)  
 **Goal**: Verify documentation work-type flow exists and is optional.
@@ -757,7 +763,7 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ---
 
-## Phase 19: Confidence Reason Explanations (v4.1 — P3.2 Optional)
+## Phase 19: Confidence Reason Explanations (v4.2 — P3.2 Optional)
 
 **Duration**: 10 minutes (optional)  
 **Goal**: Verify agent confidence scores include reasoning.
@@ -766,7 +772,7 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ---
 
-## Final Verification Scorecard (v4.1 Complete)
+## Final Verification Scorecard (v4.2 Complete)
 
 | Phase | Result | Notes |
 |-------|--------|-------|

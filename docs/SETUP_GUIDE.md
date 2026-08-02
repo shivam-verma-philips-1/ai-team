@@ -1,6 +1,6 @@
 # AI Team Setup Guide — Existing + New Projects (Shared-Root Model)
 
-**Version**: 4.1  
+**Version**: 4.2  
 **Last Updated**: 2026-08-02  
 **Target Audience**: Engineering teams, DevOps teams, DevSecOps teams, any framework/language
 
@@ -29,6 +29,7 @@ What it does:
 - Copies ai-team files into `your-project/ai-team`
 - Creates/updates `.github/copilot-instructions.md`
 - Creates `artifacts/context/` and `.vscode/`
+- Writes a project-local `artifacts/context/README.md` and `artifacts/context/ai-team-context-manifest.md`
 - Optionally writes `.vscode/mcp.json` template
 - Creates `ai-team-bootstrap-next-steps.md` with context initialization commands
 - Scaffolds scalable workspace architecture folders by default:
@@ -43,6 +44,10 @@ To skip architecture scaffolding:
 ```powershell
 Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
 ```
+
+### Command Reference
+
+See [docs/COMMANDS_README.md](COMMANDS_README.md) for the full setup, refresh, and verification command set.
 
 If you just want to get started:
 
@@ -87,7 +92,7 @@ Use one shared `ai-team/` package at the workspace root when multiple repositori
 2. Run `test ai-team workflow`.
 3. Run one real task/bug/story to initialize context artifacts.
 4. Verify cross-project dependency artifacts are created for multi-project workspaces.
-5. Migrate any old local workflow docs to v4.1 naming (10 agents, 5 flows).
+5. Migrate any old local workflow docs to v4.2 naming (10 agents, 5 flows).
 
 ### Track B — New Project Bootstrap
 
@@ -194,6 +199,8 @@ artifacts/context/
   your-project-name-2/
     [same structure]
 ```
+
+The bootstrap now also leaves a durable project-local context README and manifest in `artifacts/context/` so operators can inspect the context architecture before the first workflow run.
 
 ### Step 4 — Configure MCP (GitHub + Sonarqube)
 
