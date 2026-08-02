@@ -1,0 +1,34 @@
+# AI Team .gitignore
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.iml
+.project
+.classpath
+
+# Build/Runtime
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+dist/
+build/
+.gradle/
+
+# Logs
+*.log
+
+# Temp files
+*.tmp
+.temp/
+
+# Context cache (project-specific, not shared)
+# Note: artifacts/context/ should be in each project's root, not in ai-team/

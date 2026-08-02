@@ -1,0 +1,547 @@
+name: ai-team-multi-agent-workflow
+platform: github-copilot
+version: "3.0"
+
+description: >
+  Parallel multi-agent workflow for bug investigation, story implementation planning,
+  and engineering task execution. Tech Lead orchestrates specialist agents with a mandatory
+  in-chat plan-gate before any code is generated or changed. Looped verification until
+  exit criteria are met.
+
+defaults:
+  max_loops: 3
+  min_confidence_to_finalize: 0.75
+  require_verification_evidence: true
+  uiux_participation_condition: "only_if_ui_impact"
+
+roles:
+  tech_lead:
+    prompt_file: ai-team/TECH_LEAD.prompt.md
+    responsibility: orchestration_synthesis_and_plan_gate
+  senior_architect:
+    prompt_file: ai-team/SENIOR_ARCHITECT.prompt.md
+    responsibility: architecture_impact_and_task_sequencing
+  principal_engineer:
+    prompt_file: ai-team/PRINCIPAL_ENGINEER.prompt.md
+    responsibility: deep_technical_analysis
+  senior_qa_architect:
+    prompt_file: ai-team/SENIOR_QA_ARCHITECT.prompt.md
+    responsibility: ac_validation_verification_and_regression_strategy
+  senior_dev:
+    prompt_file: ai-team/SENIOR_DEV.prompt.md
+    responsibility: planning_mode_then_implementation_mode
+  senior_uiux_engineer:
+    prompt_file: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md
+    responsibility: uiux_impact_analysis
+  repo_analyst:
+    prompt_file: ai-team/REPO_ANALYST.prompt.md
+    responsibility: base_context_gathering_git_history_and_pr_guardrails
+  security_engineer:
+    prompt_file: ai-team/SECURITY_ENGINEER.prompt.md
+    responsibility: security_analysis_sonar_codeql_owasp_medical_device
+
+# ─────────────────────────────────────────────────────────
+# PARALLEL AUDIT CONTRACT
+# Applied to every step with mode: parallel
+# ─────────────────────────────────────────────────────────
+parallel_audit_contract:
+  participation_header_format: "[AGENT: {role} | step: {step_id} | status: active]"
+  required_per_agent:
+    - participation_header
+    - relevant_code_areas
+    - confidence
+  # security_engineer is always required (medical device — never conditional)
+  always_required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+  conditional: [senior_uiux_engineer]
+  missing_agent_rule: >
+    If any required agent has not emitted a participation_header, Tech Lead must
+    explicitly note the missing agent, assign confidence_penalty: -0.15, and
+    re-dispatch only the missing agent before proceeding to synthesis.
+  conflict_resolution: tech_lead_breaks_tie_with_majority_evidence
+  audit_report_location: inline_in_synthesis_step
+
+# ─────────────────────────────────────────────────────────
+# CONTEXT INIT FLOW  (runs before every work-type flow)
+# ─────────────────────────────────────────────────────────
+context_init_flow:
+  - id: context_detect
+    depends_on: []
+    owner: tech_lead
+    action: check_meta_yaml_for_all_projects
+    output:
+      - projects_missing_context    # list of project slugs
+      - projects_with_context       # list of project slugs
+      - route: init | load
+
+  - id: mcp_probe
+    depends_on: [context_detect]
+    condition: "route == init OR trigger == refresh"
+    owner: repo_analyst
+    action: probe_all_mcp_servers
+    output:
+      - mcp_probe_result            # github=✅|❌ sonarqube=✅|❌ azure-devops=✅|❌
+      - fallback_mode               # full | git_only | unavailable
+
+  - id: base_context_gather
+    depends_on: [mcp_probe]
+    condition: "route == init OR trigger == refresh"
+    mode: parallel                  # one invocation per project
+    owner: repo_analyst
+    action: gather_per_project_base_context
+    output_per_project:
+      - base/repo-structure.md
+      - base/git-history-summary.md
+      - base/pr-guardrails.md       # GitHub MCP; empty placeholder if unavailable
+
+  - id: role_context_extension
+    depends_on: [base_context_gather]
+    condition: "route == init OR trigger == refresh"
+    mode: parallel
+    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    action: extend_base_context_for_role
+    output_per_role_per_project:
+      - senior_architect: architect/architecture-context.md
+      - principal_engineer: engineer/technical-context.md
+      - senior_qa_architect: qa/qa-context.md
+      - senior_dev: dev/dev-context.md
+      - security_engineer: security/security-context.md
+
+  - id: context_merge
+    depends_on: [role_context_extension]
+    owner: tech_lead
+    action: write_meta_yaml_and_announce_ready
+    output:
+      - meta.yaml per project
+      - announcement: "[CONTEXT: initialized for {N} projects — ready]"
+
+  - id: context_load
+    depends_on: [context_detect]
+    condition: "route == load"
+    owner: tech_lead
+    action: load_context_files_and_inject_into_agents
+    output:
+      - loaded_context_per_agent
+      - staleness_warning           # emitted if last_updated > 7 days
+      - announcement: "[CONTEXT: loaded from artifacts/context/{project}/ | last-updated: {date}]"
+
+# ─────────────────────────────────────────────────────────
+# BUG FLOW
+# ─────────────────────────────────────────────────────────
+bug_flow:
+  - id: bug_intake
+    depends_on: []
+    owner: tech_lead
+    action: refine_prompt_confirm_symptoms_and_classify_as_bug
+    output:
+      - refined_objective
+      - reproduction_steps
+      - affected_components
+
+  - id: bug_parallel_analysis
+    depends_on: [bug_intake]
+    mode: parallel
+    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    conditional_participants:
+      senior_uiux_engineer: only_if_ui_impact
+    parallel_audit: parallel_audit_contract
+    output_contract:
+      - participation_header
+      - relevant_code_areas
+      - root_cause_hypothesis
+      - risks
+      - confidence
+
+  - id: bug_root_cause_synthesis
+    depends_on: [bug_parallel_analysis]
+    owner: tech_lead
+    action: consolidate_root_cause_and_produce_fix_plan
+    pre_check: all_parallel_audit_headers_present
+    output:
+      - parallel_agent_audit_table
+      - root_cause
+      - file_level_change_map
+      - risks_and_mitigations
+      - security_sign_off             # from security_engineer
+      - verification_checklist
+      - confidence_score
+
+  - id: bug_followup
+    depends_on: [bug_root_cause_synthesis]
+    mode: conditional_parallel
+    condition: "confidence_score < min_confidence_to_finalize"
+    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev]
+    owner: tech_lead
+    action: ask_targeted_followup_questions
+
+  - id: bug_plan_approval_gate
+    depends_on: [bug_root_cause_synthesis, bug_followup]
+    owner: tech_lead
+    action: present_plan_in_chat_and_halt
+    required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
+    blocks_until: user_approval_received
+
+  - id: bug_implementation
+    depends_on: [bug_plan_approval_gate]
+    owner: senior_dev
+    mode: implementation_mode
+    action: execute_approved_fix_plan
+
+  - id: bug_verification
+    depends_on: [bug_implementation]
+    owner: senior_qa_architect
+    action: validate_fix_against_reproduction_steps
+    pass_condition: "verification_evidence_present == true"
+
+# ─────────────────────────────────────────────────────────
+# STORY FLOW
+# ─────────────────────────────────────────────────────────
+story_flow:
+  - id: story_ac_validation
+    depends_on: []
+    owner: senior_qa_architect
+    action: validate_acceptance_criteria_and_produce_ac_checklist
+    output:
+      - ac_checklist
+      - untestable_criteria_flags
+
+  - id: story_parallel_analysis
+    depends_on: [story_ac_validation]
+    mode: parallel
+    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    conditional_participants:
+      senior_uiux_engineer: only_if_ui_impact
+    parallel_audit: parallel_audit_contract
+    output_contract:
+      - participation_header
+      - relevant_code_areas
+      - findings
+      - task_sequencing_map        # required from senior_architect
+      - risks
+      - confidence
+
+  - id: story_decomposition
+    depends_on: [story_parallel_analysis]
+    owner: tech_lead
+    pre_check: all_parallel_audit_headers_present
+    action: decompose_story_into_ordered_tasks
+    inputs: [task_sequencing_map, ac_checklist]
+    output:
+      - parallel_agent_audit_table
+      - ordered_task_list
+      - per_task_file_level_change_map
+      - per_task_verification_hooks
+
+  - id: story_synthesis
+    depends_on: [story_decomposition]
+    owner: tech_lead
+    action: consolidate_full_story_plan
+    output:
+      - unified_story_plan
+      - risks_and_mitigations
+      - confidence_score
+
+  - id: story_plan_approval_gate
+    depends_on: [story_synthesis]
+    owner: tech_lead
+    action: present_full_story_plan_in_chat_and_halt
+    required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
+    blocks_until: user_approval_received
+
+  - id: story_implementation_loop
+    depends_on: [story_plan_approval_gate]
+    owner: senior_dev
+    mode: implementation_mode
+    action: implement_one_task_at_a_time
+    loop_until: all_tasks_verified
+
+  - id: story_integration_and_full_qa
+    depends_on: [story_implementation_loop]
+    owner: senior_qa_architect
+    action: run_regression_and_ac_validation_end_to_end
+    pass_condition: "all_ac_checklist_items_pass == true"
+
+# ─────────────────────────────────────────────────────────
+# TASK FLOW
+# ─────────────────────────────────────────────────────────
+task_flow:
+  - id: task_intake
+    depends_on: []
+    owner: tech_lead
+    action: clarify_scope_and_rewrite_as_engineering_objective
+    output:
+      - refined_objective
+      - constraints
+
+  - id: task_parallel_analysis
+    depends_on: [task_intake]
+    mode: parallel
+    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    conditional_participants:
+      senior_uiux_engineer: only_if_ui_impact
+    parallel_audit: parallel_audit_contract
+    output_contract:
+      - participation_header
+      - relevant_code_areas
+      - findings
+      - risks
+      - confidence
+
+  - id: task_synthesis
+    depends_on: [task_parallel_analysis]
+    owner: tech_lead
+    pre_check: all_parallel_audit_headers_present
+    action: produce_technical_plan
+    output:
+      - parallel_agent_audit_table
+      - file_level_change_map
+      - verification_checklist
+      - risks_and_mitigations
+      - confidence_score
+
+  - id: task_plan_approval_gate
+    depends_on: [task_synthesis]
+    owner: tech_lead
+    action: present_plan_in_chat_and_halt
+    required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
+    blocks_until: user_approval_received
+
+  - id: task_implementation
+    depends_on: [task_plan_approval_gate]
+    owner: senior_dev
+    mode: implementation_mode
+    action: execute_approved_task_plan
+
+  - id: task_verification
+    depends_on: [task_implementation]
+    owner: senior_qa_architect
+    action: validate_task_against_checklist
+    pass_condition: "verification_evidence_present == true"
+
+# ─────────────────────────────────────────────────────────
+# SHARED LOOP CONTROL
+# ─────────────────────────────────────────────────────────
+loop_control:
+  stop_when:
+    - confidence_score >= min_confidence_to_finalize
+    - verification_evidence_present == true
+  hard_stop_when:
+    - loop_count >= max_loops
+  on_hard_stop:
+    owner: tech_lead
+    action: escalate_with_blocker_summary
+
+deliverable_contract:
+  required_sections:
+    - refined_objective
+    - work_type
+    - context_status              # [CONTEXT: loaded | initialized | stale]
+    - parallel_agent_audit_table
+    - team_findings_summary
+    - plan
+    - file_level_change_map
+    - security_sign_off           # from security_engineer; BLOCKED state prevents plan gate
+    - risks_and_mitigations
+    - verification_checklist
+    - confidence_score
+    - plan_gate_message
+
+# ─────────────────────────────────────────────────────────
+# GRAPH SPEC  (DAG node + edge definitions for each flow)
+# Mermaid diagrams describe the directed acyclic graph of
+# steps; conditional edges are annotated with their guard.
+# ─────────────────────────────────────────────────────────
+graph_spec:
+
+  # Context init DAG
+  context_init_graph: |
+    graph TD
+      CD[context_detect<br/>TECH_LEAD: check meta.yaml]  -->|first run| MP[mcp_probe<br/>REPO_ANALYST]
+      CD                                                   -->|context exists| CL[context_load<br/>inject into agents]
+      CL                                                   -->|stale > 7d| SW[staleness_warning]
+      SW -->                                               READY((ready))
+      CL -->|fresh|                                        READY
+      MP -->                                               BCG[base_context_gather<br/>REPO_ANALYST parallel per project]
+      MP -->|git unavailable|                              FBW[user_notification: connect MCP]
+      BCG -->                                              RCE[role_context_extension<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      RCE -->                                              CM[context_merge<br/>write meta.yaml]
+      CM -->                                               READY
+
+  # Bug flow DAG
+  bug_flow_graph: |
+    graph TD
+      BI[bug_intake]                         --> BPA[bug_parallel_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      BPA -->|audit pass|                       BRC[bug_root_cause_synthesis]
+      BPA -->|missing agent|                    BPA_RETRY[re-dispatch missing agent]
+      BPA_RETRY -->                             BRC
+      BRC -->|confidence < 0.75|                BFU[bug_followup<br/>CONDITIONAL PARALLEL]
+      BFU -->                                   BRC
+      BRC -->|SEC: BLOCKED|                     BSF[security_mitigations_required]
+      BSF -->                                   BRC
+      BRC -->|confidence >= 0.75 · SEC: CLEAR|  BPG[⏸ bug_plan_approval_gate]
+      BPG -->|approved|                         BIMP[bug_implementation<br/>DEV: impl mode]
+      BIMP -->                                  BV[bug_verification<br/>QA + SEC gate]
+      BV -->|pass|                              DONE_BUG((DONE))
+      BV -->|fail · loops < 3|                  BRC
+      BV -->|loops >= 3|                        ESC_BUG((ESCALATE))
+
+  # Story flow DAG
+  story_flow_graph: |
+    graph TD
+      SAC[story_ac_validation<br/>QA: AC checklist] --> SPA[story_parallel_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      SPA -->|audit pass|                             SD[story_decomposition<br/>task sequencing map]
+      SPA -->|missing agent|                          SPA_RETRY[re-dispatch missing agent]
+      SPA_RETRY -->                                   SD
+      SD -->                                          SS[story_synthesis]
+      SS -->|confidence < 0.75|                       SFU[story_followup<br/>CONDITIONAL PARALLEL]
+      SFU -->                                         SS
+      SS -->|confidence >= 0.75|                      SPG[⏸ story_plan_approval_gate]
+      SPG -->|approved|                               SIL[story_implementation_loop<br/>DEV: one task at a time]
+      SIL -->|task done|                              STV[per-task verification<br/>QA + SEC gate]
+      STV -->|more tasks|                             SIL
+      STV -->|all tasks pass|                         SIQA[story_integration_and_full_qa]
+      SIQA -->|AC checklist pass|                     DONE_STORY((DONE))
+      SIQA -->|fail · loops < 3|                      SS
+      SIQA -->|loops >= 3|                            ESC_STORY((ESCALATE))
+
+  # Task flow DAG
+  task_flow_graph: |
+    graph TD
+      TI[task_intake]                          --> TPA[task_parallel_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      TPA -->|audit pass|                          TS[task_synthesis]
+      TPA -->|missing agent|                       TPA_RETRY[re-dispatch missing agent]
+      TPA_RETRY -->                                TS
+      TS -->|confidence < 0.75|                    TFU[task_followup<br/>CONDITIONAL PARALLEL]
+      TFU -->                                      TS
+      TS -->|SEC: BLOCKED|                         TSF[security_mitigations_required]
+      TSF -->                                      TS
+      TS -->|confidence >= 0.75 · SEC: CLEAR|      TPG[⏸ task_plan_approval_gate]
+      TPG -->|approved|                            TIMP[task_implementation<br/>DEV: impl mode]
+      TIMP -->                                     TV[task_verification<br/>QA + SEC gate]
+      TV -->|pass|                                 DONE_TASK((DONE))
+      TV -->|fail · loops < 3|                     TS
+      TV -->|loops >= 3|                           ESC_TASK((ESCALATE))
+
+# ─────────────────────────────────────────────────────────
+# WORKFLOW SELF-TEST
+# Trigger: user types "test ai-team workflow"
+# Runs a dry-run mock scenario through the full task flow.
+# No real code is generated; validates orchestration only.
+# ─────────────────────────────────────────────────────────
+workflow_self_test:
+  trigger_phrase: "test ai-team workflow"
+  description: >
+    Dry-run verification pass. Tech Lead runs a mock Task scenario end-to-end.
+    Includes context init probe and security engineer participation. No code written.
+  mock_scenario:
+    work_type: task
+    prompt: "[SELF-TEST] Simulate adding a validation check to a hypothetical method in a service."
+    note: All agents respond with mock findings; no actual workspace files are read or changed.
+
+  expected_step_trace:
+    - step: context_detect
+      expected: Tech Lead checks for meta.yaml (mock as missing → triggers init path)
+    - step: mcp_probe
+      expected: Repo Analyst emits mock MCP probe result
+    - step: base_context_gather
+      expected: Repo Analyst emits mock context for detected projects
+    - step: role_context_extension
+      expected: All 5 agents (SA, PE, QA, DEV, SEC) emit mock context files
+    - step: context_merge
+      expected: Tech Lead emits [CONTEXT: initialized for 1 project — ready]
+    - step: task_intake
+      expected: Tech Lead emits refined_objective for the mock prompt
+    - step: task_parallel_analysis
+      expected: All 5 agents emit participation_header and mock findings
+    - step: task_synthesis
+      expected: Tech Lead emits parallel_agent_audit_table (5 rows) + security_sign_off
+    - step: task_plan_approval_gate
+      expected: PLAN GATE message appears; no code generated
+    - step: self_test_stop
+      expected: Tech Lead halts; does not proceed to implementation
+
+  success_criteria:
+    all_5_agents_emitted_participation_header: true
+    security_engineer_in_audit_table: true
+    context_init_announced: true
+    parallel_audit_table_present: true
+    security_sign_off_present: true
+    plan_gate_message_present: true
+    no_code_generated: true
+    graph_dag_referenced: true
+
+  health_report_format:
+    sections:
+      - context_init_trace
+      - step_execution_trace
+      - parallel_agent_audit_table
+      - security_sign_off_status
+      - plan_gate_verification
+      - graph_branch_taken
+      - overall_health: "PASS | PARTIAL | FAIL"
+    overall_health_rules:
+      PASS: all success_criteria met
+      PARTIAL: plan_gate fired but ≥1 agent missing or confidence < 0.75 or security sign-off absent
+      FAIL: plan_gate did not fire OR code was generated before approval
+
+# ─────────────────────────────────────────────────────────
+# HOOKS
+# ─────────────────────────────────────────────────────────
+hooks:
+
+  # A. Copilot in-prompt lifecycle hooks
+  copilot_hooks:
+    - trigger: "refresh ai-team context"
+      action: full_context_rebuild_all_projects
+      owner: tech_lead
+    - trigger: "refresh security context"
+      action: security_engineer_context_rebuild_only
+      owner: security_engineer
+    - trigger: "show ai-team context"
+      action: print_all_context_file_paths_and_timestamps
+      owner: tech_lead
+    - trigger: "test ai-team workflow"
+      action: workflow_self_test_dry_run
+      owner: tech_lead
+
+  # B. Context lifecycle hooks (internal)
+  context_lifecycle_hooks:
+    - hook: context.missing
+      condition: meta_yaml_not_found
+      action: trigger_full_context_init
+    - hook: context.stale
+      condition: last_updated_older_than_7_days
+      action: emit_staleness_warning_at_session_start
+    - hook: context.mcp_unavailable
+      condition: mcp_tool_call_returns_error
+      action: two_stage_fallback_then_user_notification
+    - hook: post_implementation
+      condition: senior_dev_signals_implementation_complete
+      action: flag_context_delta_needed_refresh_on_next_session
+    - hook: pre_planning
+      condition: before_plan_gate_fires
+      action: check_meta_yaml_staleness_warn_if_gt_7d
+
+  # C. GitHub Actions hooks (existing CI — ai-team awareness)
+  github_actions_hooks:
+    - event: pull_request
+      types: [opened, synchronize, reopened]
+      ai_team_response: repo_analyst_refreshes_pr_context_and_security_engineer_checks_new_issues
+    - event: push
+      branches: [master]
+      ai_team_response: flag_git_history_summary_as_stale
+    - event: schedule
+      description: weekly_codeql
+      ai_team_response: flag_security_context_as_stale
+
+  # D. Git hooks (recommended — not installed by default; no hooks found in any repo)
+  git_hooks_recommended:
+    - hook: post-checkout
+      location: .git/hooks/post-checkout
+      purpose: notify_tech_lead_that_branch_changed_context_may_differ
+    - hook: post-commit
+      location: .git/hooks/post-commit
+      purpose: flag_git_history_summary_as_stale
+    - hook: pre-push
+      location: .git/hooks/pre-push
+      purpose: remind_dev_to_review_security_context_before_push
+
