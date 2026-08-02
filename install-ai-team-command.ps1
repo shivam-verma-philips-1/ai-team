@@ -62,6 +62,54 @@ function Setup-AITeam {
 
     & pwsh @args
 }
+
+function New-AITeamProject {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = `$true)]
+        [string]`$ParentPath,
+        [Parameter(Mandatory = `$true)]
+        [string]`$ProjectName,
+        [switch]`$CreateMcpTemplate,
+        [switch]`$Force,
+        [switch]`$SkipArchitectureScaffold,
+        [string]`$SourceAiTeamPath = ""
+    )
+
+    if ([string]::IsNullOrWhiteSpace(`$ProjectName)) {
+        throw "ProjectName cannot be empty."
+    }
+
+    if (-not (Test-Path -LiteralPath `$ParentPath)) {
+        New-Item -ItemType Directory -Path `$ParentPath -Force | Out-Null
+    }
+
+    `$targetProjectPath = Join-Path `$ParentPath `$ProjectName
+    if ((Test-Path -LiteralPath `$targetProjectPath) -and -not `$Force) {
+        `$existingItems = Get-ChildItem -LiteralPath `$targetProjectPath -Force -ErrorAction SilentlyContinue
+        if (`$existingItems -and `$existingItems.Count -gt 0) {
+            throw "Target project folder already exists and is not empty: `$targetProjectPath. Use -Force to continue."
+        }
+    }
+
+    if (-not (Test-Path -LiteralPath `$targetProjectPath)) {
+        New-Item -ItemType Directory -Path `$targetProjectPath | Out-Null
+    }
+
+    `$setupParams = @{
+        TargetProjectPath = `$targetProjectPath
+        CreateMcpTemplate = `$CreateMcpTemplate
+        Force = `$Force
+        SkipArchitectureScaffold = `$SkipArchitectureScaffold
+    }
+    if (`$SourceAiTeamPath -ne "") {
+        `$setupParams.SourceAiTeamPath = `$SourceAiTeamPath
+    }
+
+    Setup-AITeam @setupParams
+
+    Write-Host "Created ai-team-ready project folder: `$targetProjectPath"
+}
 $endMarker
 "@
 
@@ -80,3 +128,4 @@ Set-Content -LiteralPath $profilePath -Value $newContent -Encoding UTF8
 Write-Host "Installed Setup-AITeam command in profile: $profilePath"
 Write-Host "Reload your shell or run: . `$PROFILE.CurrentUserAllHosts"
 Write-Host "Then run from any folder: Setup-AITeam -TargetProjectPath C:\\path\\to\\project -CreateMcpTemplate -Force"
+Write-Host "Or create a new empty project folder: New-AITeamProject -ParentPath C:\\path\\to -ProjectName my-project -CreateMcpTemplate -Force"

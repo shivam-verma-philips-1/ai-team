@@ -28,6 +28,20 @@ This will:
 - create the scalable workspace scaffold by default
 - generate `ai-team-bootstrap-next-steps.md`
 
+## Create a New Empty Project Folder + Bootstrap
+
+Use this when the project folder does not exist yet and you want ai-team support in one command:
+
+```powershell
+New-AITeamProject -ParentPath "C:\path\to\workspace" -ProjectName "my-new-project" -CreateMcpTemplate -Force
+```
+
+This command:
+
+- creates the new folder if missing
+- validates non-empty folder safety (requires `-Force` to proceed)
+- runs `Setup-AITeam` against that new folder
+
 ## Refresh an Existing Project
 
 If the project is already set up, rerun the same command with `-Force` to refresh the bootstrap content after ai-team changes:
@@ -91,3 +105,18 @@ artifacts/context/
 ```
 
 This layout keeps generated context inside the project folder and makes refresh behavior auditable.
+
+## GitHub Online Copilot Agent Compatibility
+
+`ai-team` fully supports GitHub Copilot in VS Code through `.github/copilot-instructions.md` and workspace-local files.
+
+For GitHub's online Copilot coding agent (cloud/PR agent):
+
+- Supported: repository files, prompts, and instruction files committed to the repository.
+- Not supported: local VS Code chat triggers and local runtime tooling assumptions (for example local profile commands or local MCP state).
+
+Recommendation:
+
+- Keep ai-team orchestration files committed in the target repository.
+- Use CI checks and repository-level instructions for cloud agent workflows.
+- Treat `test ai-team workflow` and other chat triggers as VS Code-first validation paths.

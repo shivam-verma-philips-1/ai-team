@@ -299,16 +299,22 @@ if (Test-Path -LiteralPath $sourceDocsPath) {
 
 $copilotInstructionsPath = Join-Path $targetGithubPath "copilot-instructions.md"
 if ($Force -or -not (Test-Path -LiteralPath $copilotInstructionsPath)) {
-    $copilotTemplate = @"
+    $copilotTemplate = @'
 # GitHub Copilot Workspace Instructions
 
 ## Workspace
 [Describe your workspace: purpose, tech stack, and connected repos]
 
+## AI Team Activation
+For every engineering request in this workspace, use ai-team as the default orchestration contract.
+Use ai-team workflow from `ai-team/WORKFLOW.github-copilot.yaml` for bug/story/task/refactoring/hotfix requests.
+Always consult the project-local context under `artifacts/context/` before planning or implementation.
+When ai-team context is stale or missing, run the refresh flow before proceeding.
+
 ## Compliance Framework
 COMPLIANCE_FRAMEWORKS:
   GDPR: false
-  HIPAA: false
+    HIPAA: false
   PCI-DSS: false
   SOC2: false
 
@@ -316,10 +322,7 @@ COMPLIANCE_FRAMEWORKS:
 TEAM_MATURITY: Mid
 TEAM_STRENGTHS: []
 TEAM_WEAKNESSES: []
-
-## AI Team Activation
-Use ai-team workflow from `ai-team/WORKFLOW.github-copilot.yaml` for bug/story/task/refactoring/hotfix requests.
-"@
+'@
     Set-Content -Path $copilotInstructionsPath -Value $copilotTemplate -Encoding UTF8
 }
 
