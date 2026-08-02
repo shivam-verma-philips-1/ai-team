@@ -1,6 +1,6 @@
-# AI Team v3.0 — Multi-Agent Orchestration System
+# AI Team v4.1 — Multi-Agent Orchestration System
 
-**Status**: ✅ Production Ready | **Framework Support**: 95% | **Version**: 3.0
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.1
 
 ---
 
@@ -43,24 +43,26 @@ test ai-team workflow
 | **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** | Deploy to new projects | 20 min | 🔥 First time onboarding |
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
-| **[docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md)** | Production sign-off | 20 min | Understanding quality metrics |
+| **[docs/VERIFICATION_REPORT_V4_1.md](docs/VERIFICATION_REPORT_V4_1.md)** | Current v4.1 verification | 15 min | Current release validation |
+| **[docs/RELEASE_READINESS_CHECKLIST.md](docs/RELEASE_READINESS_CHECKLIST.md)** | Go/No-Go checklist | 10 min | Final release decision |
+| **[docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md)** | Historical verification (v3.0) | 20 min | Legacy audit context |
 | **[docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md)** | What was fixed | 10 min | Understanding changes made |
 
 ---
 
 ## 🎯 What Is AI Team?
 
-**AI Team** is an 8-agent orchestration system for engineering teams that:
+**AI Team** is a 10-agent orchestration system (8 core + 2 optional specialists) for engineering teams that:
 
 - ✅ **Automates planning** — Break down tasks into actionable steps
 - ✅ **Enforces security** — Mandatory sign-off before implementation
-- ✅ **Coordinates specialists** — 8 agents with clear roles (architecture, QA, security, development, etc.)
+- ✅ **Coordinates specialists** — Core and optional agents with explicit activation rules
 - ✅ **Works with any framework** — Python, JavaScript, Java, Android, Go, .NET, Rust, DevOps/IaC
 - ✅ **Has zero setup** — Auto-activates in any VS Code workspace
 
 ---
 
-## 🧠 The 8 Agents
+## 🧠 The 10 Agents
 
 | Agent | Role | Responsibility |
 |-------|------|---|
@@ -72,6 +74,8 @@ test ai-team workflow
 | **SENIOR_QA_ARCHITECT** | QA & AC validation | Acceptance criteria, test strategy |
 | **SENIOR_DEV** | Implementation | File-level change planning (no premature code) |
 | **SENIOR_UI_UX_ENGINEER** | UX (conditional) | UI coherence, accessibility, state management |
+| **PERFORMANCE_ENGINEER** | Performance (optional) | Complexity, latency, memory, throughput risks |
+| **INFRASTRUCTURE_ENGINEER** | Infrastructure (optional) | IaC, deployment, scalability, HA/DR, cost |
 
 ---
 
@@ -82,11 +86,13 @@ test ai-team workflow
 **Bug**: Reproduce → Analyze → Root-cause → Fix Plan → ⏸ PLAN GATE → Implement  
 **Story**: AC Validation → Analyze → Decompose → Plan → ⏸ PLAN GATE → Implement  
 **Task**: Scope Clarity → Analyze → Plan → ⏸ PLAN GATE → Implement  
+**Refactoring**: Scope Guardrails → Analyze → Refactor Plan → ⏸ REFACTORING PLAN GATE → Implement  
+**Hotfix/Emergency**: Critical Intake → Quick/Full Analysis → Hotfix Plan → ⏸ HOTFIX PLAN GATE (or expedited path) → Implement  
 
 ### The PLAN GATE
 
 No code is written until:
-1. ✅ All 8 agents have analyzed and responded
+1. ✅ All required agents have analyzed and responded
 2. ✅ A comprehensive plan is presented
 3. ✅ Security engineer signs off (can block if risky)
 4. ✅ User explicitly approves ("approve" in chat)
@@ -131,6 +137,8 @@ ai-team/
 ├── SENIOR_QA_ARCHITECT.prompt.md    (QA & AC validation)
 ├── SENIOR_DEV.prompt.md             (Implementation planning)
 ├── SENIOR_UI_UX_ENGINEER.prompt.md  (UX coherence)
+├── PERFORMANCE_ENGINEER.prompt.md    (Performance analysis)
+├── INFRASTRUCTURE_ENGINEER.prompt.md (Infrastructure analysis)
 ├── WORKFLOW.github-copilot.yaml     (Orchestration DAG)
 │
 ├── docs/                            ← Documentation subfolder
@@ -169,13 +177,13 @@ Works **with or without** GitHub/Sonarqube MCP:
 
 ## 📖 How to Get Started
 
-### For Your Current Project (AMD-C6 or Similar)
-1. Read [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) — customize `.github/copilot-instructions.md`
+### For Existing Projects in a Multi-Repo Folder
+1. Read [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) and choose the existing-project adoption track
 2. Run `test ai-team workflow` in Copilot chat
-3. Describe your first task; watch the full orchestration in action
+3. Run one real task to initialize context and cross-project dependency artifacts
 
 ### For a New Project (Any Framework)
-1. Copy `ai-team/` folder (9 core files only; docs/ is reference)
+1. Copy `ai-team/` folder (10 agent prompts + workflow; docs/ is reference)
 2. Follow Quick Start above (5 minutes)
 3. See [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for customization
 
@@ -195,7 +203,7 @@ test ai-team workflow
 # Expected output:
 [SELF-TEST MODE] Running dry-run workflow verification...
 [CONTEXT-INIT: MCP probe → github=✅ sonarqube=✅ ...]
-[All 9 steps fire...]
+[All 10 steps fire...]
 [HEALTH: PASS]
 
 # If you see [HEALTH: PASS], you're ready to go!
@@ -226,9 +234,9 @@ test ai-team workflow
 
 ## 📊 Quick Stats
 
-- **8 agents** with specialized roles
-- **3 work-type flows** (bug, story, task)
-- **9-step end-to-end** orchestration
+- **10 agents** (8 core + 2 optional specialists)
+- **5 work-type flows** (bug, story, task, refactoring, hotfix)
+- **Plan-gate-first** orchestration across all flows
 - **95% framework-agnostic** (language/framework independent)
 - **0 hardcoded workspace dependencies** (fully portable)
 - **5 comprehensive guides** (setup, testing, portability, audit, verification)
@@ -239,7 +247,7 @@ test ai-team workflow
 
 ```
 ╔═════════════════════════════════════╗
-║   AI TEAM v3.0 — PRODUCTION READY  ║
+║   AI TEAM v4.1 — ACTIVE STANDARD   ║
 ╠═════════════════════════════════════╣
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |
@@ -251,6 +259,6 @@ test ai-team workflow
 
 ---
 
-**Version**: 3.0 | **Last Updated**: 2026-08-02 | **Status**: Production Ready
+**Version**: 4.1 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
 
 **Get started**: `test ai-team workflow` → expect `[HEALTH: PASS]`

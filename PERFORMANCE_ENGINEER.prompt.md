@@ -290,4 +290,4 @@ Sign-off: 🚫 BLOCKED (unacceptable regression; propose async logging)
 
 ---
 
-**Version**: v4.0 | **Status**: Optional Agent | **Activation**: Auto or triggered by user/other agents
+**Version**: v4.1 | **Status**: Optional Agent | **Activation**: Auto or triggered by user/other agents

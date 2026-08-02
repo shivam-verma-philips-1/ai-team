@@ -1,6 +1,6 @@
-# AI Team Setup Guide — Onboarding to New Projects
+# AI Team Setup Guide — Existing + New Projects (Shared-Root Model)
 
-**Version**: 3.0  
+**Version**: 4.1  
 **Last Updated**: 2026-08-02  
 **Target Audience**: Engineering teams, DevOps teams, DevSecOps teams, any framework/language
 
@@ -12,10 +12,10 @@ If you just want to get started:
 
 ```bash
 # 1. Copy ai-team folder to your workspace
-cp -r amd-c6/ai-team your-project/ai-team
+cp -r source-workspace/ai-team your-project/ai-team
 
 # 2. Copy .github/copilot-instructions.md (customize it)
-cp amd-c6/.github/copilot-instructions.md your-project/.github/copilot-instructions.md
+cp source-workspace/.github/copilot-instructions.md your-project/.github/copilot-instructions.md
 # EDIT the Workspace section and General Coding Standards
 
 # 3. Create context folder
@@ -37,14 +37,39 @@ Done! ai-team is now active.
 
 ---
 
+## Recommended Deployment Model (Multi-Repo Folders)
+
+Use one shared `ai-team/` package at the workspace root when multiple repositories are interconnected.
+
+- Keep orchestration files centralized in one place.
+- Keep per-project context in `artifacts/context/{project}/`.
+- Use `base/cross-project-dependencies.md` to manage sequencing between repos.
+
+### Track A — Existing Project Adoption
+
+1. Keep the shared root `ai-team/` package in the workspace root.
+2. Run `test ai-team workflow`.
+3. Run one real task/bug/story to initialize context artifacts.
+4. Verify cross-project dependency artifacts are created for multi-project workspaces.
+5. Migrate any old local workflow docs to v4.1 naming (10 agents, 5 flows).
+
+### Track B — New Project Bootstrap
+
+1. Copy the shared `ai-team/` package to the new workspace root.
+2. Create and customize `.github/copilot-instructions.md`.
+3. Configure MCP servers (`github`, optional `sonarqube`, optional `azure-devops`).
+4. Run self-test and then first real request to generate context.
+
+---
+
 ## Step-by-Step Setup (20 minutes)
 
 ### Step 1 — Copy the AI Team Folder
 
-The `ai-team/` folder is self-contained and has no dependencies on AMD-C6.
+The `ai-team/` folder is self-contained and has no dependencies on any specific workspace.
 
 ```bash
-cp -r path/to/amd-c6/ai-team your-project/ai-team
+cp -r path/to/source-workspace/ai-team your-project/ai-team
 ```
 
 **Folder structure**:
@@ -71,7 +96,7 @@ This file auto-activates the ai-team for every Copilot prompt in your workspace.
 
 ```bash
 mkdir -p your-project/.github
-cp amd-c6/.github/copilot-instructions.md your-project/.github/copilot-instructions.md
+cp source-workspace/.github/copilot-instructions.md your-project/.github/copilot-instructions.md
 ```
 
 **Edit `your-project/.github/copilot-instructions.md`**:
@@ -196,7 +221,7 @@ curl -I https://your-sonarqube-url/api/system/status
 
 ### Step 5 — Delete Workspace-Specific Examples (Optional but Recommended)
 
-The ai-team includes two files with AMD-C6 examples. These are **not used** by the core logic, but for clarity, you can remove them:
+The ai-team includes project-specific examples in some docs. These are **not used** by the core logic, but for clarity, you can remove them:
 
 ```bash
 # These are safe to delete:
@@ -225,7 +250,7 @@ Step 1: context_detect
 Step 2: mcp_probe
   [MCP-PROBE: github=✅ sonarqube=✅ azure-devops=❌]
 ...
-[All 9 steps fire...]
+[All 10 steps fire...]
 
 ## Workflow Health Report
 ### Overall Health: PASS

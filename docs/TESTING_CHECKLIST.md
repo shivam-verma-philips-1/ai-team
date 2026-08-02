@@ -1,4 +1,4 @@
-# AI Team Testing Checklist — v3.0
+# AI Team Testing Checklist — v4.1
 
 **Purpose**: Verify all ai-team components work correctly before deploying to production or new projects.  
 **Estimated Time**: 30–45 minutes  
@@ -41,12 +41,14 @@ workspace-root/
     SENIOR_QA_ARCHITECT.prompt.md       ← MUST exist
     SENIOR_DEV.prompt.md                ← MUST exist
     SENIOR_UI_UX_ENGINEER.prompt.md     ← MUST exist
+    PERFORMANCE_ENGINEER.prompt.md      ← MUST exist
+    INFRASTRUCTURE_ENGINEER.prompt.md   ← MUST exist
     WORKFLOW.github-copilot.yaml        ← MUST exist
   artifacts/context/                    ← CREATE if missing
 ```
 
 **Verify**:
-- [ ] All 8 agent prompt files exist in `ai-team/`
+- [ ] All 10 agent prompt files exist in `ai-team/`
 - [ ] `.github/copilot-instructions.md` exists
 - [ ] `artifacts/context/` folder exists (create if missing)
 
@@ -65,7 +67,7 @@ $ git rev-parse --git-dir
 
 ---
 
-## Phase 1: Workflow Self-Test (9 Steps)
+## Phase 1: Workflow Self-Test (10 Steps)
 
 **Duration**: 10 minutes  
 **Action**: Type the self-test trigger phrase in Copilot chat.
@@ -200,7 +202,7 @@ Please reply "approve" (or describe changes) before implementation begins.
 ```
 ## Workflow Health Report
 ### Step Execution Trace
-[ordered list of all 9 steps]
+[ordered list of all 10 steps]
 
 ### Parallel Agent Audit Table
 [table with all agents]
@@ -347,7 +349,7 @@ Verify:        meta.yaml last_updated timestamp changes
 ```
 
 **Verify**:
-- [ ] All 8 files per project are regenerated
+- [ ] All required context files per project are regenerated
 - [ ] `meta.yaml` shows new `last_updated` date
 
 ### Test Security Context Refresh
@@ -369,7 +371,7 @@ Expected:      List of all context files with timestamps
 ```
 
 **Verify**:
-- [ ] All 8 files per project are listed
+- [ ] All required context files per project are listed
 - [ ] Last-updated timestamps are shown
 - [ ] Staleness status is noted (fresh / stale > 7d)
 
@@ -444,7 +446,7 @@ Expected:      [HEALTH: PASS]
 
 **Verify**:
 - [ ] Overall Health is **PASS** (not PARTIAL or FAIL)
-- [ ] All 9 steps fire in order
+- [ ] All 10 steps fire in order
 - [ ] All 5 agents participate in both parallel steps
 
 ---
@@ -465,7 +467,7 @@ Expected:      [HEALTH: PASS]
 
 ---
 
-## Phase 11: PERFORMANCE_ENGINEER Optional Agent (v4.0)
+## Phase 11: PERFORMANCE_ENGINEER Optional Agent (v4.1)
 
 **Duration**: 10 minutes  
 **Goal**: Verify PERFORMANCE_ENGINEER agent activates correctly for performance-focused tasks.
@@ -497,7 +499,7 @@ Expected:      PERFORMANCE_ENGINEER is NOT auto-activated (no performance keywor
 
 ---
 
-## Phase 12: COMPLIANCE Module in SECURITY_ENGINEER (v4.0)
+## Phase 12: COMPLIANCE Module in SECURITY_ENGINEER (v4.1)
 
 **Duration**: 10 minutes  
 **Goal**: Verify SECURITY_ENGINEER compliance framework works correctly.
@@ -542,7 +544,7 @@ Expected:      SECURITY_ENGINEER still analyzes for OWASP risks
 
 ---
 
-## Phase 13: INFRASTRUCTURE_ENGINEER Optional Agent (v4.0)
+## Phase 13: INFRASTRUCTURE_ENGINEER Optional Agent (v4.1)
 
 **Duration**: 15 minutes  
 **Goal**: Verify INFRASTRUCTURE_ENGINEER agent auto-activates for IaC/DevOps tasks.
@@ -583,7 +585,7 @@ Expected:      INFRASTRUCTURE_ENGINEER analyzes:
 
 ---
 
-## Phase 14: Refactoring Work-Type Flow (v4.0)
+## Phase 14: Refactoring Work-Type Flow (v4.1)
 
 **Duration**: 15 minutes  
 **Goal**: Verify refactoring flow enforces no-behavior-changes guarantee.
@@ -628,7 +630,7 @@ Expected:      refactoring_synthesis includes:
 
 ---
 
-## Phase 15: Cross-Project Dependencies Context (v4.0 — P2.1)
+## Phase 15: Cross-Project Dependencies Context (v4.1 — P2.1)
 
 **Duration**: 10 minutes  
 **Goal**: Verify REPO_ANALYST discovers inter-project dependencies.
@@ -659,7 +661,7 @@ Expected:      REPO_ANALYST discovers:
 
 ---
 
-## Phase 16: Team Maturity Signal (v4.0 — P2.2)
+## Phase 16: Team Maturity Signal (v4.1 — P2.2)
 
 **Duration**: 10 minutes  
 **Goal**: Verify SENIOR_DEV adjusts plan complexity based on team maturity.
@@ -703,7 +705,7 @@ Expected:      Plan is high-level:
 
 ---
 
-## Phase 17: Hotfix/Emergency Flow (v4.0 — P2.3)
+## Phase 17: Hotfix/Emergency Flow (v4.1 — P2.3)
 
 **Duration**: 15 minutes  
 **Goal**: Verify emergency flow handles production-critical issues fast.
@@ -746,7 +748,7 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ---
 
-## Phase 18: Documentation Flow (v4.0 — P3.1 Optional)
+## Phase 18: Documentation Flow (v4.1 — P3.1 Optional)
 
 **Duration**: 10 minutes (optional)  
 **Goal**: Verify documentation work-type flow exists and is optional.
@@ -755,7 +757,7 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ---
 
-## Phase 19: Confidence Reason Explanations (v4.0 — P3.2 Optional)
+## Phase 19: Confidence Reason Explanations (v4.1 — P3.2 Optional)
 
 **Duration**: 10 minutes (optional)  
 **Goal**: Verify agent confidence scores include reasoning.
@@ -764,7 +766,7 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ---
 
-## Final Verification Scorecard (v4.0 Complete)
+## Final Verification Scorecard (v4.1 Complete)
 
 | Phase | Result | Notes |
 |-------|--------|-------|

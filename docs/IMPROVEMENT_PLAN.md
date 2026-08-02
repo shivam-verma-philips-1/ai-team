@@ -1,5 +1,7 @@
 # AI Team v3.0 → v4.0 — Improvement Plan
 
+> Historical plan log: this file tracks an earlier implementation cycle. Current operational contract is defined by the workflow and prompt files in this repository.
+
 **Branch**: `improve/v3-universal-support`  
 **Date Started**: 2026-08-02  
 **Baseline Commit**: `de2ca6d` (v3.0 production-ready)  

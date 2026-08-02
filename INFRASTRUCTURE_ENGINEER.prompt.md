@@ -341,4 +341,4 @@ Cons: Can over-react to spikes, startup latency
 
 ---
 
-**Version**: v4.0 | **Status**: Optional Agent | **Activation**: Auto or triggered by user/other agents when IaC files detected
+**Version**: v4.1 | **Status**: Optional Agent | **Activation**: Auto or triggered by user/other agents when IaC files detected

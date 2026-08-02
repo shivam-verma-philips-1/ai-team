@@ -48,6 +48,10 @@ Scan the workspace root for sub-directories containing any of:
 - `package.json`
 - `build.gradle` / `build.gradle.kts`
 - `pom.xml`
+- `.sln` / `.csproj`
+- `go.mod`
+- `Cargo.toml`
+- `pyproject.toml` / `requirements.txt`
 
 Project discovery is performed dynamically by scanning the workspace root for the above patterns. Run one context-gathering invocation per discovered project **in parallel**.
 
@@ -56,11 +60,11 @@ Project discovery is performed dynamically by scanning the workspace root for th
 ## Context Gathering (per project)
 
 ### 1. `base/repo-structure.md`
-- Read `settings.gradle` → list all Gradle modules
+- Read primary project manifest(s) and list modules/packages/components based on project type
 - Read `catalog-info.yaml` → project name, description, tags, annotations
 - List `.github/workflows/*.yml` → enumerate CI workflow names and triggers
 - Read `CODEOWNERS` if present → note owners
-- Note build toolchain: Gradle version, Java version, compileSdk/targetSdk (from any module build.gradle)
+- Note build toolchain based on detected ecosystem (for example: Gradle/Maven, npm/pnpm/yarn, dotnet, go, cargo, python tooling)
 
 ### 2. `base/git-history-summary.md`
 Run in the project directory:
@@ -156,4 +160,4 @@ Provide TECH_LEAD with the file paths written for each project so they can be in
 - Never read or write code files — only configuration, build files, git history, and PR data.
 - Run per-project gathering in parallel.
 - Do not proceed to context write if a project has no git history (mark as `[NO GIT HISTORY]`).
-- Always write `meta.yaml` last, only after all three base files are successfully written.
+- Always write `meta.yaml` last, only after all required base files for that project are successfully written.

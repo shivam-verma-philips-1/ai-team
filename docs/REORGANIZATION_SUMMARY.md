@@ -1,5 +1,7 @@
 # ✅ AI Team Reorganization Complete
 
+> Historical report: this document describes an earlier packaging state. Use current root files and setup guide for active deployment instructions.
+
 **Date**: 2026-08-02  
 **Status**: ✅ DONE
 

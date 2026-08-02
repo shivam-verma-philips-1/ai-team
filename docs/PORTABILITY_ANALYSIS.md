@@ -1,5 +1,7 @@
 # AI Team Portability Analysis — v3.0
 
+> Historical report: this analysis reflects a prior baseline. Current discovery patterns and roles are defined in `REPO_ANALYST.prompt.md` and `WORKFLOW.github-copilot.yaml`.
+
 **Status**: READY FOR REUSE (with noted hardcoded dependencies)  
 **Last Updated**: 2026-08-02  
 **Tested On**: AMD-C6 (Android/Kotlin/Gradle, medical device, multi-repo)

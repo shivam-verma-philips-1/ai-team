@@ -1,12 +1,12 @@
 name: ai-team-multi-agent-workflow
 platform: github-copilot
-version: "3.0"
+version: "4.1"
 
 description: >
   Parallel multi-agent workflow for bug investigation, story implementation planning,
-  and engineering task execution. Tech Lead orchestrates specialist agents with a mandatory
-  in-chat plan-gate before any code is generated or changed. Looped verification until
-  exit criteria are met.
+  engineering task execution, refactoring, and hotfix response. Tech Lead orchestrates
+  specialist agents with a mandatory in-chat plan-gate before any code is generated or
+  changed. Looped verification runs until exit criteria are met.
 
 defaults:
   max_loops: 3
@@ -38,7 +38,13 @@ roles:
     responsibility: base_context_gathering_git_history_and_pr_guardrails
   security_engineer:
     prompt_file: ai-team/SECURITY_ENGINEER.prompt.md
-    responsibility: security_analysis_sonar_codeql_owasp_medical_device
+    responsibility: security_analysis_owasp_codeql_sonar_and_compliance
+  performance_engineer:
+    prompt_file: ai-team/PERFORMANCE_ENGINEER.prompt.md
+    responsibility: performance_analysis_complexity_memory_io_and_scaling
+  infrastructure_engineer:
+    prompt_file: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md
+    responsibility: infrastructure_analysis_iac_deployment_ha_dr_and_cost
 
 # ─────────────────────────────────────────────────────────
 # PARALLEL AUDIT CONTRACT
@@ -50,9 +56,9 @@ parallel_audit_contract:
     - participation_header
     - relevant_code_areas
     - confidence
-  # security_engineer is always required (medical device — never conditional)
+  # security_engineer is always required across all domains
   always_required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
-  conditional: [senior_uiux_engineer]
+  conditional: [senior_uiux_engineer, performance_engineer, infrastructure_engineer]
   missing_agent_rule: >
     If any required agent has not emitted a participation_header, Tech Lead must
     explicitly note the missing agent, assign confidence_penalty: -0.15, and
@@ -97,7 +103,7 @@ context_init_flow:
     depends_on: [base_context_gather]
     condition: "route == init OR trigger == refresh"
     mode: parallel
-    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer, performance_engineer, infrastructure_engineer]
     action: extend_base_context_for_role
     output_per_role_per_project:
       - senior_architect: architect/architecture-context.md
@@ -105,6 +111,8 @@ context_init_flow:
       - senior_qa_architect: qa/qa-context.md
       - senior_dev: dev/dev-context.md
       - security_engineer: security/security-context.md
+      - performance_engineer: performance/performance-context.md
+      - infrastructure_engineer: infrastructure/infrastructure-context.md
 
   - id: context_merge
     depends_on: [role_context_extension]
@@ -582,14 +590,14 @@ graph_spec:
       CL -->|fresh|                                        READY
       MP -->                                               BCG[base_context_gather<br/>REPO_ANALYST parallel per project]
       MP -->|git unavailable|                              FBW[user_notification: connect MCP]
-      BCG -->                                              RCE[role_context_extension<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      BCG -->                                              RCE[role_context_extension<br/>PARALLEL: SA·PRIN·QA·DEV·SEC·PERF·INFRA]
       RCE -->                                              CM[context_merge<br/>write meta.yaml]
       CM -->                                               READY
 
   # Bug flow DAG
   bug_flow_graph: |
     graph TD
-      BI[bug_intake]                         --> BPA[bug_parallel_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      BI[bug_intake]                         --> BPA[bug_parallel_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC]
       BPA -->|audit pass|                       BRC[bug_root_cause_synthesis]
       BPA -->|missing agent|                    BPA_RETRY[re-dispatch missing agent]
       BPA_RETRY -->                             BRC
@@ -607,7 +615,7 @@ graph_spec:
   # Story flow DAG
   story_flow_graph: |
     graph TD
-      SAC[story_ac_validation<br/>QA: AC checklist] --> SPA[story_parallel_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      SAC[story_ac_validation<br/>QA: AC checklist] --> SPA[story_parallel_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC]
       SPA -->|audit pass|                             SD[story_decomposition<br/>task sequencing map]
       SPA -->|missing agent|                          SPA_RETRY[re-dispatch missing agent]
       SPA_RETRY -->                                   SD
@@ -626,7 +634,7 @@ graph_spec:
   # Task flow DAG
   task_flow_graph: |
     graph TD
-      TI[task_intake]                          --> TPA[task_parallel_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      TI[task_intake]                          --> TPA[task_parallel_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC]
       TPA -->|audit pass|                          TS[task_synthesis]
       TPA -->|missing agent|                       TPA_RETRY[re-dispatch missing agent]
       TPA_RETRY -->                                TS
@@ -644,8 +652,8 @@ graph_spec:
   # Refactoring flow DAG (NEW)
   refactoring_flow_graph: |
     graph TD
-      RI[refactoring_intake<br/>TECH_LEAD: verify no new features]  --> RSC[refactoring_scope_check<br/>SA·PE: confirm pure refactor]
-      RSC -->|scope confirmed|                                        RPA[refactoring_parallel_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC·(PERF)]
+      RI[refactoring_intake<br/>TECH_LEAD: verify no new features]  --> RSC[refactoring_scope_check<br/>SA·PRIN: confirm pure refactor]
+      RSC -->|scope confirmed|                                        RPA[refactoring_parallel_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC·(PERF)]
       RSC -->|not refactoring|                                        ERROR_SCOPE((NOT VALID REFACTORING))
       RPA -->|audit pass|                                             RS[refactoring_synthesis]
       RPA -->|missing agent|                                          RPA_RETRY[re-dispatch missing agent]
@@ -667,7 +675,7 @@ graph_spec:
     graph TD
       HI[hotfix_intake<br/>TECH_LEAD: collect impact + SLA]         --> HC{user choice?}
       HC -->|expedited path|                                         HQA[hotfix_quick_analysis<br/>SEC: 5 min max]
-      HC -->|full analysis|                                          HFA[hotfix_full_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      HC -->|full analysis|                                          HFA[hotfix_full_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC]
       HC -->|cancel|                                                 CANCEL_HOTFIX((ROUTE TO TASK FLOW))
       HQA -->|SEC: CLEAR|                                            HP[hotfix_plan<br/>min fix + rollback]
       HQA -->|SEC: BLOCKED|                                          HSF[security_mitigations_required]
@@ -706,7 +714,7 @@ workflow_self_test:
     - step: base_context_gather
       expected: Repo Analyst emits mock context for detected projects
     - step: role_context_extension
-      expected: All 5 agents (SA, PE, QA, DEV, SEC) emit mock context files
+      expected: All 7 context agents (SA, PE, QA, DEV, SEC, PERF, INFRA) emit mock context files
     - step: context_merge
       expected: Tech Lead emits [CONTEXT: initialized for 1 project — ready]
     - step: task_intake
@@ -714,7 +722,7 @@ workflow_self_test:
     - step: task_parallel_analysis
       expected: All 5 agents emit participation_header and mock findings
     - step: task_synthesis
-      expected: Tech Lead emits parallel_agent_audit_table (5 rows) + security_sign_off
+      expected: Tech Lead emits parallel_agent_audit_table (required + conditional rows) + security_sign_off
     - step: task_plan_approval_gate
       expected: PLAN GATE message appears; no code generated
     - step: self_test_stop
