@@ -288,16 +288,17 @@ ai-team/
 ├── README.md                        ← You are here
 │
 ├── [Core Files — Deploy These]
-├── TECH_LEAD.prompt.md              (Orchestration engine)
-├── REPO_ANALYST.prompt.md           (Context gathering)
-├── SECURITY_ENGINEER.prompt.md      (Security analysis)
-├── SENIOR_ARCHITECT.prompt.md       (Architecture decisions)
-├── PRINCIPAL_ENGINEER.prompt.md     (Deep technical)
-├── SENIOR_QA_ARCHITECT.prompt.md    (QA & AC validation)
-├── SENIOR_DEV.prompt.md             (Implementation planning)
-├── SENIOR_UI_UX_ENGINEER.prompt.md  (UX coherence)
-├── PERFORMANCE_ENGINEER.prompt.md    (Performance analysis)
-├── INFRASTRUCTURE_ENGINEER.prompt.md (Infrastructure analysis)
+├── prompts/
+│   ├── TECH_LEAD.prompt.md              (Orchestration engine)
+│   ├── REPO_ANALYST.prompt.md           (Context gathering)
+│   ├── SECURITY_ENGINEER.prompt.md      (Security analysis)
+│   ├── SENIOR_ARCHITECT.prompt.md       (Architecture decisions)
+│   ├── PRINCIPAL_ENGINEER.prompt.md     (Deep technical)
+│   ├── SENIOR_QA_ARCHITECT.prompt.md    (QA & AC validation)
+│   ├── SENIOR_DEV.prompt.md             (Implementation planning)
+│   ├── SENIOR_UI_UX_ENGINEER.prompt.md  (UX coherence)
+│   ├── PERFORMANCE_ENGINEER.prompt.md   (Performance analysis)
+│   └── INFRASTRUCTURE_ENGINEER.prompt.md (Infrastructure analysis)
 ├── WORKFLOW.github-copilot.yaml     (Orchestration DAG)
 │
 ├── docs/                            ← Documentation subfolder

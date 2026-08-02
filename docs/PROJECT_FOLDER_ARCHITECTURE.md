@@ -18,6 +18,7 @@ This document defines the recommended project folder architecture after ai-team 
     ONLINE_BRANCH_PROTECTION.md
     ISSUE_TEMPLATE/
       ai-team-online-quickstart.yml
+      ai-team-parallel-parent.yml
       ai-team-bug.yml
       ai-team-task.yml
       ai-team-story.yml
@@ -26,10 +27,12 @@ This document defines the recommended project folder architecture after ai-team 
       ai-team-pr-governance.yml
       ai-team-ci-gates.yml
       ai-team-security-scan.yml
+      ai-team-parallel-fanout.yml
   .vscode/
     mcp.json
   ai-team/
-    *.prompt.md
+    prompts/
+      *.prompt.md
     WORKFLOW.github-copilot.yaml
     README.md
     docs/

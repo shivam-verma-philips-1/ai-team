@@ -158,7 +158,7 @@ if (-not (Test-Path -LiteralPath $SourceAiTeamPath)) {
     throw "SourceAiTeamPath not found: $SourceAiTeamPath"
 }
 
-$requiredSourceFiles = @(
+$promptFileNames = @(
     "TECH_LEAD.prompt.md",
     "REPO_ANALYST.prompt.md",
     "SECURITY_ENGINEER.prompt.md",
@@ -168,9 +168,28 @@ $requiredSourceFiles = @(
     "SENIOR_DEV.prompt.md",
     "SENIOR_UI_UX_ENGINEER.prompt.md",
     "PERFORMANCE_ENGINEER.prompt.md",
-    "INFRASTRUCTURE_ENGINEER.prompt.md",
+    "INFRASTRUCTURE_ENGINEER.prompt.md"
+)
+
+$requiredSourceFiles = @(
     "WORKFLOW.github-copilot.yaml"
 )
+
+$sourcePromptsCanonicalPath = Join-Path $SourceAiTeamPath "prompts"
+$useCanonicalPromptFolder = Test-Path -LiteralPath $sourcePromptsCanonicalPath
+
+foreach ($promptFile in $promptFileNames) {
+    $promptPath = if ($useCanonicalPromptFolder) {
+        Join-Path $sourcePromptsCanonicalPath $promptFile
+    }
+    else {
+        Join-Path $SourceAiTeamPath $promptFile
+    }
+
+    if (-not (Test-Path -LiteralPath $promptPath)) {
+        throw "Required ai-team prompt missing in source: $promptFile"
+    }
+}
 
 foreach ($file in $requiredSourceFiles) {
     $fullPath = Join-Path $SourceAiTeamPath $file
@@ -181,6 +200,7 @@ foreach ($file in $requiredSourceFiles) {
 
 $targetProjectFull = [System.IO.Path]::GetFullPath($TargetProjectPath)
 $targetAiTeamPath = Join-Path $targetProjectFull "ai-team"
+$targetPromptsPath = Join-Path $targetAiTeamPath "prompts"
 $targetDocsPath = Join-Path $targetAiTeamPath "docs"
 $targetGithubPath = Join-Path $targetProjectFull ".github"
 $targetArtifactsPath = if ($SingleFolderMode) { Join-Path $targetAiTeamPath "artifacts\context" } else { Join-Path $targetProjectFull "artifacts\context" }
@@ -201,6 +221,7 @@ $targetScriptsAutomationPath = if ($SingleFolderMode) { Join-Path $targetAiTeamP
 
 Ensure-Directory -Path $targetProjectFull
 Ensure-Directory -Path $targetAiTeamPath
+Ensure-Directory -Path $targetPromptsPath
 Ensure-Directory -Path $targetDocsPath
 Ensure-Directory -Path $targetGithubPath
 Ensure-Directory -Path $targetArtifactsPath
@@ -284,7 +305,8 @@ if (-not $SkipArchitectureScaffold) {
 ```text
 <workspace-root>/
     ai-team/
-        *.prompt.md
+        prompts/
+            *.prompt.md
         WORKFLOW.github-copilot.yaml
         docs/
         .ai-team/
@@ -392,7 +414,6 @@ Place repeatable operational scripts here (context refresh helpers, report aggre
 }
 
 $filesToCopy = @(
-    "*.prompt.md",
     "WORKFLOW.github-copilot.yaml",
     "README.md"
 )
@@ -408,6 +429,31 @@ foreach ($pattern in $filesToCopy) {
             if (-not (Test-Path -LiteralPath $destinationPath)) {
                 Copy-Item -Path $_.FullName -Destination $destinationPath
             }
+        }
+    }
+}
+
+$promptSourceRoot = if ($useCanonicalPromptFolder) { $sourcePromptsCanonicalPath } else { $SourceAiTeamPath }
+if ($Force) {
+    foreach ($promptFile in $promptFileNames) {
+        $sourcePromptPath = Join-Path $promptSourceRoot $promptFile
+        Copy-Item -Path $sourcePromptPath -Destination (Join-Path $targetPromptsPath $promptFile) -Force
+    }
+
+    # Clean up legacy root-level prompt files in target ai-team folder.
+    foreach ($promptFile in $promptFileNames) {
+        $legacyPromptPath = Join-Path $targetAiTeamPath $promptFile
+        if (Test-Path -LiteralPath $legacyPromptPath) {
+            Remove-Item -LiteralPath $legacyPromptPath -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+else {
+    foreach ($promptFile in $promptFileNames) {
+        $sourcePromptPath = Join-Path $promptSourceRoot $promptFile
+        $destinationPromptPath = Join-Path $targetPromptsPath $promptFile
+        if (-not (Test-Path -LiteralPath $destinationPromptPath)) {
+            Copy-Item -Path $sourcePromptPath -Destination $destinationPromptPath
         }
     }
 }

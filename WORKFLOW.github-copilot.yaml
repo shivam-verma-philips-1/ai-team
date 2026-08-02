@@ -160,34 +160,34 @@ skill_activation_routing:
 
 roles:
   tech_lead:
-    prompt_file: ai-team/TECH_LEAD.prompt.md
+    prompt_file: ai-team/prompts/TECH_LEAD.prompt.md
     responsibility: orchestration_synthesis_and_plan_gate
   senior_architect:
-    prompt_file: ai-team/SENIOR_ARCHITECT.prompt.md
+    prompt_file: ai-team/prompts/SENIOR_ARCHITECT.prompt.md
     responsibility: architecture_impact_and_task_sequencing
   principal_engineer:
-    prompt_file: ai-team/PRINCIPAL_ENGINEER.prompt.md
+    prompt_file: ai-team/prompts/PRINCIPAL_ENGINEER.prompt.md
     responsibility: deep_technical_analysis
   senior_qa_architect:
-    prompt_file: ai-team/SENIOR_QA_ARCHITECT.prompt.md
+    prompt_file: ai-team/prompts/SENIOR_QA_ARCHITECT.prompt.md
     responsibility: ac_validation_verification_and_regression_strategy
   senior_dev:
-    prompt_file: ai-team/SENIOR_DEV.prompt.md
+    prompt_file: ai-team/prompts/SENIOR_DEV.prompt.md
     responsibility: planning_mode_then_implementation_mode
   senior_uiux_engineer:
-    prompt_file: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md
+    prompt_file: ai-team/prompts/SENIOR_UI_UX_ENGINEER.prompt.md
     responsibility: uiux_impact_analysis
   repo_analyst:
-    prompt_file: ai-team/REPO_ANALYST.prompt.md
+    prompt_file: ai-team/prompts/REPO_ANALYST.prompt.md
     responsibility: base_context_gathering_git_history_and_pr_guardrails
   security_engineer:
-    prompt_file: ai-team/SECURITY_ENGINEER.prompt.md
+    prompt_file: ai-team/prompts/SECURITY_ENGINEER.prompt.md
     responsibility: security_analysis_owasp_codeql_sonar_and_compliance
   performance_engineer:
-    prompt_file: ai-team/PERFORMANCE_ENGINEER.prompt.md
+    prompt_file: ai-team/prompts/PERFORMANCE_ENGINEER.prompt.md
     responsibility: performance_analysis_complexity_memory_io_and_scaling
   infrastructure_engineer:
-    prompt_file: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md
+    prompt_file: ai-team/prompts/INFRASTRUCTURE_ENGINEER.prompt.md
     responsibility: infrastructure_analysis_iac_deployment_ha_dr_and_cost
 
 # ─────────────────────────────────────────────────────────
