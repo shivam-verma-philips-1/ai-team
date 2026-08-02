@@ -47,6 +47,9 @@ skill_activation_routing:
     - mcp-builder
     - skill-creator
     - claude-api
+    - ui-ux-pro-max
+    - stop-slop
+    - context-engineering
   triggers:
     frontend-design:
       when: "ui redesign, visual refresh, ux quality concerns, or user-facing flow change"
@@ -78,6 +81,24 @@ skill_activation_routing:
       required_signals:
         - provider_marker_check
         - migration_drift_guardrails
+    ui-ux-pro-max:
+      when: "high-fidelity UI redesign, design system generation, or industry-specific UX reasoning"
+      dispatch: [senior_uiux_engineer, senior_qa_architect]
+      required_signals:
+        - design_system_generation
+        - industry_specific_ux_rules
+    stop-slop:
+      when: "user-facing copy must remove AI-writing artifacts, clichés, or passive/sloppy tone"
+      dispatch: [senior_uiux_engineer, senior_qa_architect]
+      required_signals:
+        - slop_pattern_detection
+        - copy_quality_score
+    context-engineering:
+      when: "agent context-window strategy, memory architecture, tool design, or evaluation harness decisions"
+      dispatch: [tech_lead, senior_architect, principal_engineer]
+      required_signals:
+        - context_budget_strategy
+        - evaluation_harness_checks
   deferred:
     - docx
     - pdf
@@ -890,4 +911,3 @@ hooks:
     - hook: pre-push
       location: .git/hooks/pre-push
       purpose: remind_dev_to_review_security_context_before_push
-

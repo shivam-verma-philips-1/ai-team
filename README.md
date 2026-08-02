@@ -120,6 +120,9 @@ Current Must-have integrations:
 - mcp-builder
 - skill-creator
 - claude-api (Anthropic-first API branch)
+- ui-ux-pro-max (advanced design-system and industry-aware UX reasoning)
+- stop-slop (AI-writing artifact and cliché removal for user-facing copy)
+- context-engineering (context-window, memory, tool-design, and evaluation patterns)
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
 

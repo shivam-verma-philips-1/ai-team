@@ -5,7 +5,7 @@ Date: 2026-08-02
 
 ## Purpose
 
-This document defines which skills from anthropics/skills are integrated into ai-team now, which are deferred, who owns each integration, and what evidence is required before promoting deferred skills.
+This document defines which Anthropic and external skill repositories are integrated into ai-team now, which are deferred, who owns each integration, and what evidence is required before promoting deferred skills.
 
 ## Scope Decisions
 
@@ -42,6 +42,21 @@ This document defines which skills from anthropics/skills are integrated into ai
   - Owners: PRINCIPAL_ENGINEER, SENIOR_DEV.
   - Triggers: Claude/Anthropic API integration or migration.
   - Required evidence: Provider-marker checks and model/version guardrails.
+- ui-ux-pro-max
+  - Why now: Adds stronger design-system generation and domain-aware UX reasoning for polished UI delivery.
+  - Owners: SENIOR_UI_UX_ENGINEER, SENIOR_QA_ARCHITECT.
+  - Triggers: High-fidelity UI redesign or industry-specific UX direction.
+  - Required evidence: Design system rationale and industry-specific interaction rule checks.
+- stop-slop
+  - Why now: Improves user-facing copy by removing repetitive AI-writing artifacts and structural clichés.
+  - Owners: SENIOR_UI_UX_ENGINEER, SENIOR_QA_ARCHITECT.
+  - Triggers: Content quality hardening for user-visible text, docs, or microcopy.
+  - Required evidence: Slop-pattern audit and readability scorecard evidence.
+- context-engineering
+  - Why now: Provides production-grade context-window, memory, tooling, and evaluation patterns for agent systems.
+  - Owners: TECH_LEAD, SENIOR_ARCHITECT, PRINCIPAL_ENGINEER.
+  - Triggers: Agent orchestration/context-window strategy, memory architecture, tool surface design, or evaluation harness decisions.
+  - Required evidence: Context budget strategy and evaluation harness checks.
 
 ### Should-have (next phase candidate)
 
@@ -92,6 +107,9 @@ This document defines which skills from anthropics/skills are integrated into ai
 - INFRASTRUCTURE_ENGINEER.prompt.md: mcp-builder delivery and operational gates
 - PRINCIPAL_ENGINEER.prompt.md: claude-api analysis and drift guards
 - SENIOR_DEV.prompt.md: claude-api implementation guardrails
+- TECH_LEAD.prompt.md: context-engineering orchestration triggers and verification hooks
+- SENIOR_UI_UX_ENGINEER.prompt.md: ui-ux-pro-max and stop-slop design/copy quality guidance
+- SENIOR_QA_ARCHITECT.prompt.md: ui/copy quality verification evidence for ui-ux-pro-max and stop-slop
 - WORKFLOW.github-copilot.yaml: centralized skill routing metadata
 
 ## Validation Checklist

@@ -161,6 +161,9 @@ Use this routing table to activate specialized guidance without changing flow or
 | Browser behavior bug, dynamic UI regressions, flaky interaction steps | QA must emit reconnaissance-then-action test strategy | senior_qa_architect |
 | Build a new MCP server or extend MCP tools | Architect/Infra must emit MCP tool contract + evaluation checklist | senior_architect + infrastructure_engineer |
 | Claude/Anthropic API integration or migration | Principal/Dev must emit Anthropic-first safety checks and migration guardrails | principal_engineer + senior_dev |
+| High-fidelity UI system generation or industry-specific UX direction | UI/UX must emit design-system rationale and domain-specific interaction rules | senior_uiux_engineer + senior_qa_architect |
+| User-facing copy quality hardening (remove AI-writing artifacts/slop) | UI/UX + QA must emit slop-pattern audit and readability scorecard | senior_uiux_engineer + senior_qa_architect |
+| Context-window, memory, tool-design, or agent evaluation architecture decisions | Tech Lead/Architect/Principal must emit context-budget strategy and evaluation-harness checks | tech_lead + senior_architect + principal_engineer |
 
 For requests that create or improve team skills, run a lightweight skill-creator cycle:
 1. Capture intent and trigger conditions.
@@ -243,4 +246,3 @@ When this trigger is received:
 - Do not approve merge-ready state without test/verification evidence.
 - Cap loop attempts to 3, then escalate with blocker summary containing unresolved blockers.
 - In every parallel step, validate all participation headers before synthesis (see Parallel Participation Verification above).
-
