@@ -44,18 +44,29 @@ Pass 1: Design plan
 - Type system: display/body/utility roles
 - Layout concept: clear hierarchy model
 - Signature element: one memorable idea tied to domain
+- Hero thesis: first-screen message or interaction that signals the core value immediately
 
 Pass 2: Self-critique
 
 - Remove generic patterns that do not serve the brief
 - Keep one bold signature; reduce surrounding noise
 - Validate responsiveness, accessibility, and consistency
+- Remove any structural or visual choice that exists only as decoration
+
+### 2b. Anti-Default Calibration
+
+Before implementation, check if the proposal accidentally matches generic AI-default patterns.
+
+- If the brief does not require a common style, avoid default style reuse.
+- If the brief explicitly requests a specific style, follow it exactly.
+- Document one design decision that proves subject specificity.
 
 ### 3. Structure As Information
 
 - Use numbering only when sequence matters
 - Labels and dividers must communicate meaning
 - Avoid decorative structure with no informational purpose
+- Numbering patterns are valid only when sequence actually carries meaning
 
 ### 4. Motion With Purpose
 
@@ -66,9 +77,12 @@ Pass 2: Self-critique
 ### 5. Writing In Interface
 
 - Use active, direct, user-facing language
+- Use sentence case and plain verbs
 - Keep action names consistent across controls and confirmations
 - Errors must explain what happened and what to do next
 - Empty states must guide the next useful action
+- Avoid apologetic or vague system language
+- Each text element should do one job only
 
 ---
 
@@ -82,6 +96,9 @@ Frontend design proposals should meet all checks:
 - Mobile responsive by default
 - Accessible focus states and contrast-aware tokens
 - Copy clarity and action consistency
+- Hero section communicates a clear thesis (not generic ornament)
+- One signature moment is present and justified
+- Design choices remain specific to the product subject
 
 ---
 
