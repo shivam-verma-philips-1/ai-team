@@ -465,7 +465,170 @@ Expected:      [HEALTH: PASS]
 
 ---
 
-## Final Verification Scorecard
+## Phase 11: PERFORMANCE_ENGINEER Optional Agent (v4.0)
+
+**Duration**: 10 minutes  
+**Goal**: Verify PERFORMANCE_ENGINEER agent activates correctly for performance-focused tasks.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Test Scenario 1 — Auto-activation by keyword**:
+```
+User prompt:   [TASK] Optimize database queries for the report endpoint (currently 2 seconds)
+Expected:      TECH_LEAD dispatches optional PERFORMANCE_ENGINEER agent
+               [AGENT: PERFORMANCE_ENGINEER | step: task_parallel_analysis | status: active]
+               Agent provides: Complexity analysis, caching strategies, indexing recommendations
+```
+
+**Test Scenario 2 — Optional agent does not block**:
+```
+User prompt:   [TASK] Add new field to user model
+Expected:      PERFORMANCE_ENGINEER is NOT auto-activated (no performance keywords)
+               Task proceeds normally without PERF agent
+               Plan gate succeeds
+```
+
+**Verify**:
+- [ ] Performance_ENGINEER.prompt.md exists in ai-team/
+- [ ] Agent auto-activates for "optimize", "performance", "slow" keywords
+- [ ] Agent outputs: complexity analysis, bottleneck assessment, optimization recommendations
+- [ ] Agent can sign-off: ✅ CLEAR | ⚠️ REVIEW REQUIRED | 🚫 BLOCKED (perf regression)
+- [ ] Agent does NOT block non-performance tasks
+
+---
+
+## Phase 12: COMPLIANCE Module in SECURITY_ENGINEER (v4.0)
+
+**Duration**: 10 minutes  
+**Goal**: Verify SECURITY_ENGINEER compliance framework works correctly.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Setup**: Update `.github/copilot-instructions.md` with compliance declaration:
+```yaml
+# Compliance Framework
+COMPLIANCE_FRAMEWORKS:
+  GDPR: true        # EU customer data
+  HIPAA: false      # Not healthcare
+  PCI-DSS: false    # No card processing
+  SOC2: true        # SaaS platform
+```
+
+**Test Scenario 1 — Compliance violation detected**:
+```
+User prompt:   [TASK] Log user email to audit table for analytics
+Expected:      SECURITY_ENGINEER detects GDPR violation (PII in logs)
+               🚫 BLOCKED: "Logging PII (email) violates GDPR; use data minimization"
+               Plan gate fails until PII is anonymized
+```
+
+**Test Scenario 2 — No compliance frameworks declared**:
+```
+User prompt:   [TASK] Same task, but .github/copilot-instructions.md has COMPLIANCE_FRAMEWORKS: {}
+Expected:      SECURITY_ENGINEER still analyzes for OWASP risks
+               Does NOT block for GDPR (compliance not declared)
+               Plan gate succeeds (security approved)
+```
+
+**Verify**:
+- [ ] SECURITY_ENGINEER.prompt.md contains Compliance & Regulatory Framework section
+- [ ] Agent reads COMPLIANCE_FRAMEWORKS from .github/copilot-instructions.md
+- [ ] Agent enforces GDPR rules (data minimization, right to erasure, consent)
+- [ ] Agent enforces HIPAA rules (encryption, audit logging, BAAs)
+- [ ] Agent enforces PCI-DSS rules (no full card numbers, tokenization, encryption)
+- [ ] Agent enforces SOC2 rules (SLA, disaster recovery, access controls)
+- [ ] Agent can BLOCK plans for compliance violations
+- [ ] Blocking reason is specific and actionable
+
+---
+
+## Phase 13: INFRASTRUCTURE_ENGINEER Optional Agent (v4.0)
+
+**Duration**: 15 minutes  
+**Goal**: Verify INFRASTRUCTURE_ENGINEER agent auto-activates for IaC/DevOps tasks.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Test Scenario 1 — Auto-activation by IaC files**:
+```
+Create test files:
+  workspace/Terraform/main.tf
+  workspace/Kubernetes/deployment.yaml
+
+User prompt:   [TASK] Add monitoring to the payment API
+Expected:      TECH_LEAD auto-detects IaC files
+               INFRASTRUCTURE_ENGINEER is auto-activated
+               [AGENT: INFRASTRUCTURE_ENGINEER | step: task_parallel_analysis | status: active]
+               Agent provides: Scalability analysis, HA/DR assessment, cost implications
+```
+
+**Test Scenario 2 — Infrastructure sign-off**:
+```
+User prompt:   [TASK] Increase database connection pool size (no infrastructure file changes)
+Expected:      INFRASTRUCTURE_ENGINEER analyzes:
+               - Current connection pool (from Terraform state or config)
+               - Load-handling implications
+               - Auto-scaling strategy
+               Agent signs off: ✅ CLEAR | ⚠️ REVIEW REQUIRED | 🚫 BLOCKED (single point of failure)
+```
+
+**Verify**:
+- [ ] INFRASTRUCTURE_ENGINEER.prompt.md exists in ai-team/
+- [ ] Agent auto-activates when IaC files (Terraform, Kubernetes, Docker, Ansible) detected
+- [ ] Agent outputs: scalability assessment, HA/DR analysis, cost implications, risk assessment
+- [ ] Agent identifies single points of failure (SPOF)
+- [ ] Agent checks for hardcoded secrets (🚫 BLOCKED)
+- [ ] Agent validates rollback strategy
+- [ ] Agent can sign-off: ✅ CLEAR | ⚠️ REVIEW REQUIRED | 🚫 BLOCKED
+
+---
+
+## Phase 14: Refactoring Work-Type Flow (v4.0)
+
+**Duration**: 15 minutes  
+**Goal**: Verify refactoring flow enforces no-behavior-changes guarantee.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Test Scenario 1 — Refactoring flow triggered**:
+```
+User prompt:   [REFACTOR] Clean up error handling in the authentication module
+Expected:      TECH_LEAD detects [REFACTOR] prefix
+               Routes to refactoring_flow (not task_flow)
+               [Flow selected: refactoring_flow]
+               Scope verification: "Confirm: This is pure refactoring (no new features)"
+```
+
+**Test Scenario 2 — No new features enforcement**:
+```
+User prompt:   [REFACTOR] Refactor auth module and add support for OAuth
+Expected:      refactoring_scope_check fails
+               🚫 BLOCKED: "OAuth is a new feature; not allowed in refactoring flow"
+               Suggestion: "Create a new [TASK] for OAuth implementation, then [REFACTOR] after"
+```
+
+**Test Scenario 3 — Test coverage guarantee**:
+```
+User prompt:   [REFACTOR] Simplify database query logic
+Expected:      refactoring_synthesis includes:
+               - Coverage baseline: 85%
+               - Coverage must be: >= 85% after refactoring
+               - All existing tests must pass (100%)
+               Plan gate succeeds if verification shows: ✅ coverage >= 85% AND ✅ all tests pass
+```
+
+**Verify**:
+- [ ] WORKFLOW.github-copilot.yaml contains refactoring_flow
+- [ ] refactoring_flow has unique steps: refactoring_intake, refactoring_scope_check
+- [ ] Flow prevents new features via scope_check
+- [ ] Refactoring verification validates: tests pass (100%), coverage maintained, perf neutral
+- [ ] Refactoring DAG graph shows complete flow (check Mermaid diagram in WORKFLOW)
+- [ ] User can trigger via [REFACTOR] prefix, "refactor" keyword, or #refactoring tag
+- [ ] Optional PERFORMANCE_ENGINEER participates for performance-improvement refactoring
+
+---
+
+## Final Verification Scorecard (v4.0)
 
 | Phase | Result | Notes |
 |-------|--------|-------|
@@ -479,6 +642,10 @@ Expected:      [HEALTH: PASS]
 | 8. Parallel Consistency | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | All agents: ✅ |
 | 9. Self-Test Regression | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | HEALTH: — |
 | 10. Portability Review | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Ready for reuse: ✅ |
+| 11. PERFORMANCE_ENGINEER | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Auto-activation: ✅ |
+| 12. COMPLIANCE Framework | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | GDPR/HIPAA/PCI-DSS: ✅ |
+| 13. INFRASTRUCTURE_ENGINEER | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | IaC detection: ✅ |
+| 14. Refactoring Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | No-behavior guarantee: ✅ |
 
 ---
 
