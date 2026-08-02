@@ -628,7 +628,143 @@ Expected:      refactoring_synthesis includes:
 
 ---
 
-## Final Verification Scorecard (v4.0)
+## Phase 15: Cross-Project Dependencies Context (v4.0 — P2.1)
+
+**Duration**: 10 minutes  
+**Goal**: Verify REPO_ANALYST discovers inter-project dependencies.
+
+**Prerequisites**: Multi-project workspace (2+ projects)
+
+**Test Scenario 1 — Dependency discovery**:
+```
+Workspace structure:
+  project-a/
+    requirements.txt → includes "project-b"
+  project-b/
+    setup.py → defines as importable package
+
+User prompt:   [TASK] Update API in project-b
+Expected:      REPO_ANALYST discovers:
+               - project-a depends on project-b
+               - Reverse dependencies detected
+               - Impact: "project-a needs refactor if API changes"
+```
+
+**Verify**:
+- [ ] Cross-project dependencies are detected (imports, Gradle deps, package.json)
+- [ ] Reverse dependencies are identified (who depends on this project)
+- [ ] Impact assessment includes: "breaking changes will affect X projects"
+- [ ] Implementation order suggested (sequential if dependencies exist, parallel if safe)
+- [ ] SENIOR_ARCHITECT uses dependency info to sequence tasks
+
+---
+
+## Phase 16: Team Maturity Signal (v4.0 — P2.2)
+
+**Duration**: 10 minutes  
+**Goal**: Verify SENIOR_DEV adjusts plan complexity based on team maturity.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Setup**: Update `.github/copilot-instructions.md` with:
+```yaml
+# Team Profile
+TEAM_MATURITY: Junior  # or Mid or Senior
+TEAM_STRENGTHS: [Python, Backend, Docker]
+TEAM_WEAKNESSES: [Mobile, React, Kubernetes]
+```
+
+**Test Scenario 1 — Junior team plan**:
+```
+User prompt:   [TASK] Implement authentication handler
+Expected:      SENIOR_DEV detects TEAM_MATURITY: Junior
+               Plan includes:
+               - "Suggest pairing with [experienced member]"
+               - Smaller steps (5-10 instead of 2-3)
+               - Extra verification checkpoints
+               - Template-based test structure
+```
+
+**Test Scenario 2 — Senior team plan**:
+```
+Same task, but TEAM_MATURITY: Senior
+Expected:      Plan is high-level:
+               - "Implement auth-handler module with tests"
+               - "Self-review and deploy when ready"
+               - Minimal verification overhead
+```
+
+**Verify**:
+- [ ] SENIOR_DEV reads TEAM_MATURITY from .github/copilot-instructions.md
+- [ ] Junior team → smaller steps + guidance + extra checkpoints
+- [ ] Mid team → standard complexity
+- [ ] Senior team → high-level steps, assume competence
+- [ ] Plan adjusts complexity, not rigor (all include security + QA)
+
+---
+
+## Phase 17: Hotfix/Emergency Flow (v4.0 — P2.3)
+
+**Duration**: 15 minutes  
+**Goal**: Verify emergency flow handles production-critical issues fast.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Test Scenario 1 — Expedited hotfix**:
+```
+User prompt:   [HOTFIX] Database down, customers can't login. Revenue impact: $10K/min.
+               Quick fix: Increase connection pool size from 50 → 200
+
+Expected:      TECH_LEAD routes to hotfix_flow
+               [IMPACT: Production-critical]
+               SECURITY_ENGINEER does 5-min quick review
+               User sees: "Deploy now (expedited) or full analysis?"
+               User chooses: "expedited"
+               → Skip full PLAN GATE
+               → SECURITY_ENGINEER must approve (still mandatory)
+               → Deploy immediately
+```
+
+**Test Scenario 2 — Hotfix with security block**:
+```
+User prompt:   [HOTFIX] API endpoint is slow, add database index
+               Proposed fix: Index user_email (requires new code)
+
+Expected:      Quick analysis detects new code (scope expansion)
+               🚫 BLOCKED: "This is a new feature (database migration); use hotfix for emergency fixes only"
+               Suggestion: "Emergency: increase pool size. Permanent: add index via [TASK]"
+```
+
+**Verify**:
+- [ ] WORKFLOW.yaml contains hotfix_flow
+- [ ] Trigger: [HOTFIX], [EMERGENCY], [CRITICAL] prefix or "urgent" keywords
+- [ ] Flow allows two paths: expedited (fast) or full (standard)
+- [ ] SECURITY_ENGINEER is mandatory even in expedited path
+- [ ] Hotfix prevents scope expansion (new features blocked)
+- [ ] Includes rollback strategy and post-incident follow-up
+- [ ] Hotfix DAG graph shows complete routing
+
+---
+
+## Phase 18: Documentation Flow (v4.0 — P3.1 Optional)
+
+**Duration**: 10 minutes (optional)  
+**Goal**: Verify documentation work-type flow exists and is optional.
+
+**Status**: Optional enhancement; can be skipped if lower priority
+
+---
+
+## Phase 19: Confidence Reason Explanations (v4.0 — P3.2 Optional)
+
+**Duration**: 10 minutes (optional)  
+**Goal**: Verify agent confidence scores include reasoning.
+
+**Status**: Optional enhancement; can be skipped if lower priority
+
+---
+
+## Final Verification Scorecard (v4.0 Complete)
 
 | Phase | Result | Notes |
 |-------|--------|-------|
@@ -646,6 +782,11 @@ Expected:      refactoring_synthesis includes:
 | 12. COMPLIANCE Framework | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | GDPR/HIPAA/PCI-DSS: ✅ |
 | 13. INFRASTRUCTURE_ENGINEER | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | IaC detection: ✅ |
 | 14. Refactoring Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | No-behavior guarantee: ✅ |
+| 15. Cross-Project Deps | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Dependency detection: ✅ |
+| 16. Team Maturity Signal | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Plan complexity adjust: ✅ |
+| 17. Hotfix/Emergency Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Expedited routing: ✅ |
+| 18. Documentation Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Optional; — |
+| 19. Confidence Reasons | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Optional; — |
 
 ---
 
