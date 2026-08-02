@@ -16,6 +16,14 @@ From the ai-team repository root, run:
 pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
 ```
 
+Optional: install a global command so you can run setup from any folder:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
+. $PROFILE.CurrentUserAllHosts
+Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+```
+
 What it does:
 
 - Copies ai-team files into `your-project/ai-team`

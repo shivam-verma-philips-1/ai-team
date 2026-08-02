@@ -13,6 +13,18 @@ pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\pa
 
 This command copies ai-team into the target project, creates `.github/copilot-instructions.md`, prepares `artifacts/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team-bootstrap-next-steps.md` with context-prep chat commands.
 
+### Global Command (Run From Any Folder)
+```powershell
+# one-time install
+pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
+
+# reload profile in current shell
+. $PROFILE.CurrentUserAllHosts
+
+# use from anywhere
+Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+```
+
 ### Test It Now
 ```bash
 # In VS Code Copilot chat:
