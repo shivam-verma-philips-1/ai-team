@@ -32,6 +32,7 @@ function Setup-AITeam {
         [string]`$TargetProjectPath,
         [switch]`$CreateMcpTemplate,
         [switch]`$Force,
+        [switch]`$SkipArchitectureScaffold,
         [string]`$SourceAiTeamPath = ""
     )
 
@@ -54,6 +55,9 @@ function Setup-AITeam {
     }
     if (`$Force) {
         `$args += "-Force"
+    }
+    if (`$SkipArchitectureScaffold) {
+        `$args += "-SkipArchitectureScaffold"
     }
 
     & pwsh @args

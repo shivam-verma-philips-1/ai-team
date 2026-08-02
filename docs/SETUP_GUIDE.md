@@ -31,6 +31,18 @@ What it does:
 - Creates `artifacts/context/` and `.vscode/`
 - Optionally writes `.vscode/mcp.json` template
 - Creates `ai-team-bootstrap-next-steps.md` with context initialization commands
+- Scaffolds scalable workspace architecture folders by default:
+  - `docs/architecture/adr`
+  - `docs/runbooks`
+  - `.ai-team/policies`, `.ai-team/overrides`, `.ai-team/templates`
+  - `artifacts/reports`, `artifacts/telemetry`
+  - `scripts/automation`
+
+To skip architecture scaffolding:
+
+```powershell
+Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
+```
 
 If you just want to get started:
 
