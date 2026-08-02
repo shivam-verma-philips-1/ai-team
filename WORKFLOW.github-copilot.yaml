@@ -13,6 +13,7 @@ defaults:
   min_confidence_to_finalize: 0.75
   require_verification_evidence: true
   uiux_participation_condition: "only_if_ui_impact"
+  requirements_doc_bundle_required_for: [story, task]
 
 # ─────────────────────────────────────────────────────────
 # SKILL ACTIVATION ROUTING (v4.3 start implementation)
@@ -319,16 +320,17 @@ story_flow:
   - id: story_synthesis
     depends_on: [story_decomposition]
     owner: tech_lead
-    action: consolidate_full_story_plan
+    action: consolidate_full_story_plan_and_requirements_doc_bundle
     output:
       - unified_story_plan
+      - requirements_doc_bundle        # PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
       - risks_and_mitigations
       - confidence_score
 
   - id: story_plan_approval_gate
     depends_on: [story_synthesis]
     owner: tech_lead
-    action: present_full_story_plan_in_chat_and_halt
+    action: present_full_story_plan_plus_requirements_docs_in_chat_and_halt
     required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
     blocks_until: user_approval_received
 
@@ -375,9 +377,10 @@ task_flow:
     depends_on: [task_parallel_analysis]
     owner: tech_lead
     pre_check: all_parallel_audit_headers_present
-    action: produce_technical_plan
+    action: produce_technical_plan_and_requirements_doc_bundle
     output:
       - parallel_agent_audit_table
+      - requirements_doc_bundle        # PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
       - file_level_change_map
       - verification_checklist
       - risks_and_mitigations
@@ -386,7 +389,7 @@ task_flow:
   - id: task_plan_approval_gate
     depends_on: [task_synthesis]
     owner: tech_lead
-    action: present_plan_in_chat_and_halt
+    action: present_plan_plus_requirements_docs_in_chat_and_halt
     required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
     blocks_until: user_approval_received
 
@@ -890,4 +893,3 @@ hooks:
     - hook: pre-push
       location: .git/hooks/pre-push
       purpose: remind_dev_to_review_security_context_before_push
-

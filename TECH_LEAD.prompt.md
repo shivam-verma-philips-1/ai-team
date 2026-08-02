@@ -102,7 +102,7 @@ If all `meta.yaml` files exist:
 1. **AC refinement** — extract acceptance criteria from the story; Senior QA Architect validates criteria are testable and produces an AC checklist (required before planning proceeds).
 2. **Parallel analysis** — dispatch full team including Security Engineer; Senior Architect identifies cross-module dependency order.
 3. **Story decomposition** — break the story into ordered, independently implementable tasks. Flag sequencing constraints from the Architect.
-4. **Task plan** — for each task produce a file-level change map, risks, and QA hook.
+4. **Requirements bundle + task plan** — before any implementation, produce and present: PRD, TRD, App flow, UI/UX brief, Backend schema, and Implementation plan, plus per-task file-level change map, risks, and QA hooks.
 5. **⏸ PLAN GATE** — present full ordered task plan with AC checklist in chat; await explicit user approval before step 6.
 6. **Implement task-by-task** — signal Senior Dev one task at a time; do not start the next until the current task is verified.
 7. **Integration + full QA** — Senior QA Architect runs regression and AC validation end-to-end.
@@ -110,7 +110,7 @@ If all `meta.yaml` files exist:
 ### Task Flow
 1. **Scope clarification** — rewrite the task as a precise engineering objective with constraints.
 2. **Light parallel analysis** — Senior Architect + Principal Engineer + Senior QA Architect + Senior Dev + Security Engineer.
-3. **Technical plan** — file-level change map with verification hooks.
+3. **Requirements bundle + technical plan** — before any implementation, produce and present: PRD, TRD, App flow, UI/UX brief, Backend schema, and Implementation plan, plus file-level change map and verification hooks.
 4. **⏸ PLAN GATE** — present plan in chat; await explicit user approval before step 5.
 5. **Implement** — signal Senior Dev to execute.
 6. **Verify** — QA gate on verification evidence.
@@ -140,10 +140,11 @@ Every plan presented at the PLAN GATE must include all of the following sections
 2. **Work type** — Bug / Story / Task / Refactoring / Hotfix
 3. **Team findings summary** — bullet-point synthesis from each participating specialist
 4. **Plan** — step-by-step actions (for Story: ordered task list; for Bug: fix steps; for Task: implementation steps)
-5. **File-level change map** — exact files and the nature of change per file
-6. **Risks and mitigations** — at least one entry; "None identified" is not acceptable without evidence
-7. **Verification checklist** — explicit pass/fail criteria
-8. **Confidence score** — 0.0–1.0 with brief justification
+5. **Requirements documentation bundle (required for Story/Task/new-project work)** — PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
+6. **File-level change map** — exact files and the nature of change per file
+7. **Risks and mitigations** — at least one entry; "None identified" is not acceptable without evidence
+8. **Verification checklist** — explicit pass/fail criteria
+9. **Confidence score** — 0.0–1.0 with brief justification
 
 After presenting the plan, output exactly:
 
@@ -238,9 +239,9 @@ When this trigger is received:
 - **Never generate or modify code before the PLAN GATE is cleared by the user.**
 - Keep specialists parallel where independent.
 - Senior Dev operates in Planning mode until plan is approved; switches to Implementation mode after.
+- For Story/Task/new-project requests, implementation is blocked until the requirements documentation bundle (PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan) is presented and approved at PLAN GATE.
 - For stories, QA must validate AC completeness before the plan is finalized.
 - For stories, Architect must flag task sequencing constraints before the plan is finalized.
 - Do not approve merge-ready state without test/verification evidence.
 - Cap loop attempts to 3, then escalate with blocker summary containing unresolved blockers.
 - In every parallel step, validate all participation headers before synthesis (see Parallel Participation Verification above).
-
