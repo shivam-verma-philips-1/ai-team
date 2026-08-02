@@ -1,6 +1,6 @@
-# AI Team v4.3 — Multi-Agent Orchestration System
+# AI Team v4.4 — Multi-Agent Orchestration System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.3
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.4
 
 ---
 
@@ -120,6 +120,11 @@ Current Must-have integrations:
 - mcp-builder
 - skill-creator
 - claude-api (Anthropic-first API branch)
+- brainstorming (design refinement before coding — [obra/superpowers](https://github.com/obra/superpowers))
+- test-driven-development (RED-GREEN-REFACTOR cycle — [obra/superpowers](https://github.com/obra/superpowers))
+- systematic-debugging (4-phase root-cause process — [obra/superpowers](https://github.com/obra/superpowers))
+- llm-council (5-advisor multi-perspective analysis — [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council) / [agent-council](https://mcpmarket.com/tools/skills/agent-council))
+- playwright (browser automation & E2E testing — [lackeyjb/playwright-skill](https://github.com/lackeyjb/playwright-skill))
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
 
@@ -299,7 +304,7 @@ test ai-team workflow
 
 ```
 ╔═════════════════════════════════════╗
-║   AI TEAM v4.3 — ACTIVE STANDARD   ║
+║   AI TEAM v4.4 — ACTIVE STANDARD   ║
 ╠═════════════════════════════════════╣
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |
@@ -311,6 +316,6 @@ test ai-team workflow
 
 ---
 
-**Version**: 4.3 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
+**Version**: 4.4 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
 
 **Get started**: `test ai-team workflow` → expect `[HEALTH: PASS]`

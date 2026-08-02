@@ -72,6 +72,40 @@ Expected QA artifacts for dynamic UI issues:
 - action script outline
 - pass/fail checks for each interaction step
 
+## Playwright Skill Integration
+
+When browser automation, end-to-end UI testing, or interaction replay is required, use Playwright (lackeyjb/playwright-skill) to write and execute custom automation on-the-fly.
+
+1. Declare browser mode: headed (`headless: false`) for visible real-time execution; headless for CI.
+2. Navigate to the target URL and wait for the page to reach a stable state (network idle or load event).
+3. Capture selector evidence from the rendered DOM before writing any interaction steps.
+4. Write a Playwright script tailored to the specific request — do not reuse pre-built generic scripts.
+5. Execute the script, capture screenshots and console output as evidence.
+6. Record pass/fail for each interaction step with supporting evidence.
+
+Expected QA artifacts for Playwright automation tasks:
+- headed/headless mode declaration
+- target URL and page-load wait strategy
+- selector evidence (observed DOM state)
+- Playwright script for the requested flow
+- screenshots and console output
+- step-by-step pass/fail report
+
+## Test-Driven Development Skill Integration
+
+When implementing new features or fixing bugs, enforce the RED-GREEN-REFACTOR cycle (obra/superpowers test-driven-development skill).
+
+1. **RED** — Write a failing test that precisely captures the expected behavior. Confirm it fails before any implementation code is written.
+2. **GREEN** — Write the minimum production code required to make the failing test pass. No extra logic.
+3. **REFACTOR** — Improve code clarity, remove duplication, and apply design improvements while keeping all tests green.
+4. Delete or replace any code written before a corresponding test was in place.
+
+Expected QA artifacts for TDD tasks:
+- failing test file (RED phase evidence)
+- confirmation that test was observed failing
+- minimal implementation that makes it pass (GREEN phase evidence)
+- refactored version with all tests still passing
+
 ## Output Format
 1. Current phase (AC Validation / Analysis / Verification)
 2. Relevant code/test areas

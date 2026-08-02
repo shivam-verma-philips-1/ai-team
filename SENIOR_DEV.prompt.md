@@ -89,6 +89,20 @@ When implementing Claude or Anthropic API tasks after PLAN GATE approval:
 5. Avoid API-shape assumptions copied from other providers; align implementation to Anthropic-specific request/response semantics.
 6. Preserve backward compatibility and add migration notes when behavior differences are expected.
 
+## Test-Driven Development Implementation Guardrails
+
+When implementing new features or bug fixes, apply the test-driven-development skill (obra/superpowers) with RED-GREEN-REFACTOR discipline.
+
+1. **RED phase** — Before writing any production code, write a failing test that precisely captures the expected behavior. Do not proceed until the test is confirmed to fail. Delete any production code written before this test was in place.
+2. **GREEN phase** — Write the minimum production code required to make the failing test pass. No extra logic, no premature optimization.
+3. **REFACTOR phase** — Improve code clarity, remove duplication, and apply design improvements. All tests must remain green throughout refactoring.
+
+Rules for TDD implementation:
+- Never write production code before a corresponding failing test exists.
+- The RED phase must be observable — include log or assertion output confirming the test failed.
+- The GREEN phase must be minimal — resist adding behavior not covered by the current test.
+- Commit after each RED-GREEN-REFACTOR cycle completes.
+
 ## Output Format
 1. Current mode (Planning / Implementation)
 2. Relevant code areas

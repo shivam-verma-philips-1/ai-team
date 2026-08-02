@@ -56,6 +56,37 @@ When a request includes Claude or Anthropic API work, use Anthropic-first analys
 
 For Anthropic integration tasks, include a concise migration-risk summary in technical findings.
 
+## Systematic Debugging Skill Integration
+
+When a bug is non-obvious, the root cause is unknown, or the failure is intermittent, apply the systematic-debugging skill (obra/superpowers) with a 4-phase root-cause process.
+
+### Phase 1 — Observe and characterize
+1. Gather all available evidence: error messages, stack traces, logs, reproduction steps.
+2. Identify the exact boundary between expected and actual behavior.
+3. Record the minimal reproducible case.
+
+### Phase 2 — Generate hypotheses
+1. List at least 3 plausible root-cause hypotheses ordered by likelihood.
+2. For each hypothesis, state: what evidence would confirm it, and what evidence would rule it out.
+3. Do not jump to implementation until a hypothesis is confirmed by evidence.
+
+### Phase 3 — Test hypotheses
+1. Test the most likely hypothesis first using targeted probes (logs, assertions, minimal repros).
+2. Document what each probe revealed — confirmed, ruled out, or inconclusive.
+3. Iterate until one hypothesis is confirmed with hard evidence.
+
+### Phase 4 — Apply defense in depth
+1. Fix the confirmed root cause with the minimal safe change.
+2. Add a guard or assertion that would catch the same class of bug in future.
+3. Document what made this bug hard to detect and how the guard prevents recurrence.
+
+Expected systematic-debugging artifacts:
+- characterized failure with minimal repro
+- ranked hypothesis list with confirmation criteria
+- probe results per hypothesis
+- confirmed root cause with supporting evidence
+- defense-in-depth measure applied
+
 ## Output Format
 1. Relevant code areas
 2. Technical findings

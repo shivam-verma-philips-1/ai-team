@@ -161,6 +161,11 @@ Use this routing table to activate specialized guidance without changing flow or
 | Browser behavior bug, dynamic UI regressions, flaky interaction steps | QA must emit reconnaissance-then-action test strategy | senior_qa_architect |
 | Build a new MCP server or extend MCP tools | Architect/Infra must emit MCP tool contract + evaluation checklist | senior_architect + infrastructure_engineer |
 | Claude/Anthropic API integration or migration | Principal/Dev must emit Anthropic-first safety checks and migration guardrails | principal_engineer + senior_dev |
+| Rough idea, design ambiguity, or user wants to think through a problem before coding | Run brainstorming cycle: clarifying questions → design document → section-by-section user validation | tech_lead + senior_architect |
+| New feature, bug fix, or any code change requiring test coverage | Enforce TDD: failing test first (RED), minimal code to pass (GREEN), then refactor | senior_qa_architect + senior_dev |
+| Non-obvious or intermittent bug, root cause unknown | Run systematic-debugging: list hypotheses, gather evidence per hypothesis, confirm root cause, apply defense-in-depth | principal_engineer + senior_dev |
+| Complex decision with stakes and multiple options; user says "council this", "war room this", "pressure-test this", or "stress-test this" | Run LLM Council: 5 advisors in parallel, anonymous peer review, chairman synthesis; output verdict with recommendation and one next step | tech_lead + senior_architect + principal_engineer |
+| Browser automation, end-to-end UI test, interaction replay, screenshot comparison, or form/flow verification in a real browser | QA must produce Playwright automation script, selector evidence, and pass/fail evidence | senior_qa_architect |
 
 For requests that create or improve team skills, run a lightweight skill-creator cycle:
 1. Capture intent and trigger conditions.
