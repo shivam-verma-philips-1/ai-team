@@ -6,6 +6,13 @@
 
 ## 🚀 Quick Start (5 minutes)
 
+### One Command Setup (PowerShell)
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+```
+
+This command copies ai-team into the target project, creates `.github/copilot-instructions.md`, prepares `artifacts/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team-bootstrap-next-steps.md` with context-prep chat commands.
+
 ### Test It Now
 ```bash
 # In VS Code Copilot chat:

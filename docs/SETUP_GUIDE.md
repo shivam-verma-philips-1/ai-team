@@ -8,6 +8,22 @@
 
 ## Quick Start (5 minutes)
 
+### One-Command Bootstrap (PowerShell)
+
+From the ai-team repository root, run:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+```
+
+What it does:
+
+- Copies ai-team files into `your-project/ai-team`
+- Creates/updates `.github/copilot-instructions.md`
+- Creates `artifacts/context/` and `.vscode/`
+- Optionally writes `.vscode/mcp.json` template
+- Creates `ai-team-bootstrap-next-steps.md` with context initialization commands
+
 If you just want to get started:
 
 ```bash
