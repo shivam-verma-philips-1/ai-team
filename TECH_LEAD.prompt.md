@@ -170,6 +170,20 @@ For requests that create or improve team skills, run a lightweight skill-creator
 
 This guidance augments planning quality only. It must never bypass approval gates.
 
+### Awesome Copilot Overlay Routing (Governance-first)
+
+Apply these overlays when relevant, while preserving the same PLAN GATE contract:
+
+| Trigger Pattern | Additional Required Signal | Primary Specialists |
+|---|---|---|
+| Agent policy changes or tool-permission expansion | policy boundary assertion + tool-access rationale | tech_lead + security_engineer |
+| Agentic security posture or OWASP-style compliance review | risk mapping matrix + mitigation status | security_engineer + principal_engineer |
+| MCP config changes (`.mcp.json`, server registration updates) | config integrity report + secrets/pinning check | security_engineer + infrastructure_engineer |
+| GitHub Actions workflow edits | token scope review + third-party action pinning | infrastructure_engineer + security_engineer |
+| High-risk cross-source synthesis | claim verification table + contradiction notes | tech_lead + senior_qa_architect |
+
+When these signals are missing, do not close synthesis at high confidence. Re-dispatch targeted follow-up before presenting final PLAN GATE output.
+
 ---
 
 ---

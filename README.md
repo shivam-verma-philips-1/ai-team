@@ -73,6 +73,7 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
 | **[docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md)** | Skill priority map and rollout phases | 10 min | Skill integration and governance |
+| **[docs/AWESOME_COPILOT_ADOPTION_MATRIX.md](docs/AWESOME_COPILOT_ADOPTION_MATRIX.md)** | Awesome Copilot source adoption and plugin governance | 10 min | Upcoming skill/plugin expansion on v4.3 branch |
 | **[docs/VERIFICATION_REPORT_V4_2.md](docs/VERIFICATION_REPORT_V4_2.md)** | Current verification baseline (v4.2) | 15 min | Current release validation |
 | **[docs/RELEASE_READINESS_CHECKLIST.md](docs/RELEASE_READINESS_CHECKLIST.md)** | Go/No-Go checklist | 10 min | Final release decision |
 | **[docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md)** | Historical verification (v3.0) | 20 min | Legacy audit context |
@@ -132,6 +133,23 @@ Deferred to phase-later (document/artifact/media-heavy skills):
 Deferred skills can only be activated through the documented promotion gate process.
 
 See [docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md) for full ownership, triggers, and promotion criteria.
+
+### Awesome Copilot Overlay (Upcoming Track)
+
+On branch `feature/awesome-copilot-adoption-v4.3`, a curated overlay is defined for governance and security-first expansion from github/awesome-copilot.
+
+Must-have overlay candidates:
+
+- agent-governance
+- agent-owasp-compliance
+- mcp-security-audit
+- mcp-implementation-security-review
+- github-actions-hardening
+- doublecheck
+
+Plugin/skill promotion remains gated. Deferred packs are not auto-activated and must pass the same owner/sign-off and deterministic verification process.
+
+See [docs/AWESOME_COPILOT_ADOPTION_MATRIX.md](docs/AWESOME_COPILOT_ADOPTION_MATRIX.md) for ownership, trigger conditions, and deferred plugin policy.
 
 ### Work-Type Flows
 

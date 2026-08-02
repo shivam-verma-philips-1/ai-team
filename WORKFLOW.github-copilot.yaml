@@ -22,8 +22,17 @@ defaults:
 skill_activation_routing:
   strategy:
     provider_default: anthropic_first
+    source_registry: [anthropics-skills, awesome-copilot]
     artifact_skills_phase: deferred
     preserve_plan_gate_contract: true
+    plugin_adoption_mode: curated_and_gated
+  source_registries:
+    anthropics-skills:
+      role: baseline_integrated
+      notes: "primary source for currently integrated must-have behavior"
+    awesome-copilot:
+      role: upcoming_overlay
+      notes: "curated skills/plugins adopted via promotion gate and owner sign-off"
   deferred_promotion_gate:
     purpose: "Control when deferred skills can move to active routing"
     required_criteria:
@@ -41,6 +50,58 @@ skill_activation_routing:
       - update_docs_adoption_matrix
       - run_workflow_self_test
       - capture_promotion_evidence
+  awesome_copilot_overlay:
+    must_have:
+      - agent-governance
+      - agent-owasp-compliance
+      - mcp-security-audit
+      - mcp-implementation-security-review
+      - github-actions-hardening
+      - doublecheck
+    triggers:
+      agent-governance:
+        when: "agent policy changes, tool permission expansion, or orchestration boundary updates"
+        dispatch: [tech_lead, security_engineer]
+        required_signals:
+          - policy_boundary_assertion
+          - tool_access_rationale
+      agent-owasp-compliance:
+        when: "agentic security posture review or pre-release compliance check"
+        dispatch: [security_engineer, principal_engineer]
+        required_signals:
+          - risk_mapping_matrix
+          - mitigation_status
+      mcp-security-audit:
+        when: "MCP server registration or mcp configuration update"
+        dispatch: [security_engineer, infrastructure_engineer]
+        required_signals:
+          - mcp_config_integrity_report
+          - secrets_and_pinning_check
+      mcp-implementation-security-review:
+        when: "MCP server/client implementation changes affecting handlers or auth"
+        dispatch: [security_engineer, senior_architect]
+        required_signals:
+          - control_validation_evidence
+          - rce_surface_assessment
+      github-actions-hardening:
+        when: "CI workflow create/update under .github/workflows"
+        dispatch: [infrastructure_engineer, security_engineer]
+        required_signals:
+          - token_scope_review
+          - third_party_action_pinning
+      doublecheck:
+        when: "high-risk synthesis, release readiness summary, or multi-source recommendation"
+        dispatch: [tech_lead, senior_qa_architect]
+        required_signals:
+          - claim_verification_table
+          - contradiction_notes
+    deferred_plugins:
+      - azure-cloud-development
+      - aws-cloud-development
+      - project-documenter
+      - react18-upgrade
+      - react19-upgrade
+      - visual-pr
   must_have:
     - frontend-design
     - webapp-testing

@@ -125,6 +125,19 @@ Output:
 ### Security verification: ✅ PASS | 🚫 FAIL
 ```
 
+### Awesome Copilot Overlay Security Hooks
+
+Use these checks when awesome-copilot overlay triggers are in scope:
+
+- `agent-governance`: verify policy boundaries are explicit for tool usage and unsafe prompt handling.
+- `agent-owasp-compliance`: map controls to applicable OWASP/ASI categories and report uncovered areas.
+- `mcp-security-audit`: review MCP configuration for version pinning, secret hygiene, and command injection risk.
+- `mcp-implementation-security-review`: review MCP handler code for authentication, input validation, authorization, and RCE vectors.
+- `github-actions-hardening`: check workflow triggers, permissions, third-party action pinning, and interpolation injection surfaces.
+- `doublecheck`: require claim-level evidence notes for high-risk security recommendations.
+
+When any of these checks fail, set sign-off to `⚠️ REVIEW REQUIRED` or `🚫 BLOCKED` with precise remediation steps.
+
 ---
 
 ---
