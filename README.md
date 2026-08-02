@@ -45,6 +45,7 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-global.ps1
 ai-team my-new-app
 ai-team existing C:\path\to\existing-app
 ai-team existing C:\path\to\existing-app --single-folder
+ai-team existing C:\path\to\existing-app --single-folder --skip-online
 ai-team refresh
 ai-team refresh v3
 ai-team self-update
@@ -88,11 +89,14 @@ Refresh behavior for already-bootstrapped projects:
 - `ai-team refresh <git-ref>` downloads from that branch or tag-like ref first (for example `v3`) and then reapplies setup.
 - `ai-team refresh --project C:\path\to\project` refreshes a different project path.
 - add `--single-folder` if you want all generated ai-team assets kept under `ai-team/`.
+- add `--skip-online` if you do not want `.github` issue templates, PR template, and governance workflow scaffolding.
 
 Self-update behavior:
 
 - `ai-team self-update` updates the global launcher to latest ai-team source and reapplies setup to the current project.
 - `ai-team self-update <git-ref>` updates from a specific branch/tag-like ref first (for example `v3`), then reapplies setup.
+
+GitHub web/mobile operations guide: [docs/ONLINE_GITHUB_COPILOT_MODE.md](docs/ONLINE_GITHUB_COPILOT_MODE.md)
 
 Command reference: [docs/COMMANDS_README.md](docs/COMMANDS_README.md)
 

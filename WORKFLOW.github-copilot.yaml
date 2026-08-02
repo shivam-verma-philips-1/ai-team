@@ -13,6 +13,9 @@ defaults:
   min_confidence_to_finalize: 0.75
   require_verification_evidence: true
   uiux_participation_condition: "only_if_ui_impact"
+  online_mode_primary_trigger: "github_issue_assignment"
+  online_mode_delivery_contract: "branch_and_pr_only"
+  online_mode_human_review_required: true
 
 # ─────────────────────────────────────────────────────────
 # SKILL ACTIVATION ROUTING (v4.3 start implementation)

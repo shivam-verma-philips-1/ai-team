@@ -2,8 +2,8 @@
 setlocal
 
 if "%~1"=="" (
-  echo Usage: setup.cmd ^<TargetProjectPath^> [--single-folder]
-  echo Example: setup.cmd C:\Projects\my-new-app --single-folder
+  echo Usage: setup.cmd ^<TargetProjectPath^> [--single-folder] [--skip-online]
+  echo Example: setup.cmd C:\Projects\my-new-app --single-folder --skip-online
   exit /b 1
 )
 
@@ -11,8 +11,9 @@ set "SCRIPT_DIR=%~dp0"
 set "TARGET=%~1"
 set "EXTRA="
 
-if /I "%~2"=="--single-folder" (
-  set "EXTRA=-SingleFolderMode"
+for %%A in (%*) do (
+  if /I "%%~A"=="--single-folder" set "EXTRA=%EXTRA% -SingleFolderMode"
+  if /I "%%~A"=="--skip-online" set "EXTRA=%EXTRA% -SkipOnlineGithubTemplates"
 )
 
 pwsh -ExecutionPolicy Bypass -File "%SCRIPT_DIR%setup-ai-team.ps1" -TargetProjectPath "%TARGET%" -CreateMcpTemplate -Force %EXTRA%

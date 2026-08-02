@@ -10,7 +10,9 @@ param(
 
     [switch]$SkipArchitectureScaffold,
 
-    [switch]$SingleFolderMode
+    [switch]$SingleFolderMode,
+
+    [switch]$SkipOnlineGithubTemplates
 )
 
 $ErrorActionPreference = "Stop"
@@ -159,6 +161,8 @@ $targetDocsPath = Join-Path $targetAiTeamPath "docs"
 $targetGithubPath = Join-Path $targetProjectFull ".github"
 $targetArtifactsPath = if ($SingleFolderMode) { Join-Path $targetAiTeamPath "artifacts\context" } else { Join-Path $targetProjectFull "artifacts\context" }
 $targetVsCodePath = Join-Path $targetProjectFull ".vscode"
+$targetGithubIssueTemplatePath = Join-Path $targetGithubPath "ISSUE_TEMPLATE"
+$targetGithubWorkflowsPath = Join-Path $targetGithubPath "workflows"
 
 $targetArchitectureRoot = if ($SingleFolderMode) { Join-Path $targetAiTeamPath "docs\architecture" } else { Join-Path $targetProjectFull "docs\architecture" }
 $targetArchitectureAdrPath = Join-Path $targetArchitectureRoot "adr"
@@ -177,6 +181,8 @@ Ensure-Directory -Path $targetDocsPath
 Ensure-Directory -Path $targetGithubPath
 Ensure-Directory -Path $targetArtifactsPath
 Ensure-Directory -Path $targetVsCodePath
+Ensure-Directory -Path $targetGithubIssueTemplatePath
+Ensure-Directory -Path $targetGithubWorkflowsPath
 
 $targetContextReadmePath = Join-Path $targetArtifactsPath "README.md"
 $targetContextManifestPath = Join-Path $targetArtifactsPath "ai-team-context-manifest.md"
@@ -401,6 +407,18 @@ Use ai-team workflow from `<WORKFLOW_PATH>` for bug/story/task/refactoring/hotfi
 Always consult the project-local context under `<CONTEXT_PATH>` before planning or implementation.
 When ai-team context is stale or missing, run the refresh flow before proceeding.
 
+## GitHub Online Mode
+When work starts from GitHub issues/PRs (web or mobile), enforce this contract:
+- always implement via a new branch and pull request
+- never push directly to protected branches
+- include test, lint, and security evidence in the PR body
+- require at least one human reviewer approval before merge
+- keep implementation scoped to the issue objective and acceptance criteria
+
+Online trigger preference:
+- assign the issue to GitHub Copilot coding agent
+- keep follow-up clarifications in issue/PR comments
+
 ## Compliance Framework
 COMPLIANCE_FRAMEWORKS:
   GDPR: false
@@ -415,6 +433,249 @@ TEAM_WEAKNESSES: []
 '@
     $copilotTemplate = $copilotTemplate.Replace("<WORKFLOW_PATH>", $workflowPath).Replace("<CONTEXT_PATH>", $contextPath)
     Set-Content -Path $copilotInstructionsPath -Value $copilotTemplate -Encoding UTF8
+}
+
+if (-not $SkipOnlineGithubTemplates) {
+        $issueConfigPath = Join-Path $targetGithubIssueTemplatePath "config.yml"
+        $bugTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-bug.yml"
+        $taskTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-task.yml"
+        $storyTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-story.yml"
+        $pullRequestTemplatePath = Join-Path $targetGithubPath "pull_request_template.md"
+        $prGovernanceWorkflowPath = Join-Path $targetGithubWorkflowsPath "ai-team-pr-governance.yml"
+
+        $issueConfig = @"
+blank_issues_enabled: false
+contact_links:
+    - name: AI Team Usage Guide
+        url: https://github.com/shivam-verma-philips-1/ai-team
+        about: Read setup and workflow guidance before creating uncategorized issues.
+"@
+
+        $bugTemplate = @"
+name: "[BUG] AI Team Online Task"
+description: Report a defect for Copilot coding-agent implementation through branch + PR flow.
+title: "[BUG] "
+labels: ["bug", "ai-team"]
+body:
+    - type: textarea
+        id: objective
+        attributes:
+            label: Objective
+            description: One-sentence bug objective.
+            placeholder: Fix the null reference crash when saving route assignments.
+        validations:
+            required: true
+    - type: textarea
+        id: reproduce
+        attributes:
+            label: Reproduction Steps
+            description: List exact steps and observed behavior.
+        validations:
+            required: true
+    - type: textarea
+        id: expected
+        attributes:
+            label: Expected Behavior
+            description: Describe expected result.
+        validations:
+            required: true
+    - type: textarea
+        id: acceptance
+        attributes:
+            label: Acceptance Criteria
+            description: Add measurable pass/fail criteria.
+        validations:
+            required: true
+    - type: checkboxes
+        id: online-contract
+        attributes:
+            label: Online Contract
+            options:
+                - label: Branch + PR is required (no direct push)
+                    required: true
+                - label: Human reviewer approval is required before merge
+                    required: true
+"@
+
+        $taskTemplate = @"
+name: "[TASK] AI Team Online Task"
+description: Request a scoped engineering task for Copilot coding-agent execution.
+title: "[TASK] "
+labels: ["task", "ai-team"]
+body:
+    - type: textarea
+        id: objective
+        attributes:
+            label: Objective
+            description: One-sentence engineering objective.
+        validations:
+            required: true
+    - type: textarea
+        id: scope
+        attributes:
+            label: Scope
+            description: Include in-scope and out-of-scope boundaries.
+        validations:
+            required: true
+    - type: textarea
+        id: acceptance
+        attributes:
+            label: Acceptance Criteria
+            description: Include testable completion criteria.
+        validations:
+            required: true
+    - type: textarea
+        id: constraints
+        attributes:
+            label: Constraints
+            description: Performance, security, compatibility, or rollout constraints.
+        validations:
+            required: false
+    - type: checkboxes
+        id: online-contract
+        attributes:
+            label: Online Contract
+            options:
+                - label: Branch + PR is required (no direct push)
+                    required: true
+                - label: Human reviewer approval is required before merge
+                    required: true
+"@
+
+        $storyTemplate = @"
+name: "[STORY] AI Team Online Task"
+description: Request a feature story for Copilot coding-agent implementation with PR delivery.
+title: "[STORY] "
+labels: ["enhancement", "ai-team"]
+body:
+    - type: textarea
+        id: objective
+        attributes:
+            label: Story Objective
+            description: One-sentence user value objective.
+        validations:
+            required: true
+    - type: textarea
+        id: user-story
+        attributes:
+            label: User Story
+            description: As a..., I want..., so that...
+        validations:
+            required: true
+    - type: textarea
+        id: acceptance
+        attributes:
+            label: Acceptance Criteria
+            description: List testable criteria.
+        validations:
+            required: true
+    - type: textarea
+        id: risks
+        attributes:
+            label: Risks
+            description: Mention data, security, rollout, or compatibility risks.
+        validations:
+            required: false
+    - type: checkboxes
+        id: online-contract
+        attributes:
+            label: Online Contract
+            options:
+                - label: Branch + PR is required (no direct push)
+                    required: true
+                - label: Human reviewer approval is required before merge
+                    required: true
+"@
+
+        $pullRequestTemplate = @"
+## AI Team PR Summary
+
+### Objective
+<!-- One sentence objective linked to issue -->
+
+### Work Type
+<!-- BUG | STORY | TASK | REFACTOR | HOTFIX -->
+
+### Plan Summary
+<!-- 3-8 bullet steps of implemented plan -->
+
+### File-Level Change Map
+<!-- Key files changed and why -->
+
+### Risks and Mitigations
+<!-- At least one risk and mitigation -->
+
+### Verification Evidence
+- [ ] Tests executed
+- [ ] Lint/format checks executed
+- [ ] Security checks executed
+
+### Acceptance Criteria Status
+- [ ] All acceptance criteria are met
+
+### Merge Contract
+- [ ] Branch + PR flow used (no direct push)
+- [ ] Human reviewer approval required before merge
+"@
+
+        $prGovernanceWorkflow = @"
+name: ai-team-pr-governance
+
+on:
+    pull_request:
+        types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+    contents: read
+    pull-requests: read
+
+jobs:
+    enforce-template:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Validate PR body sections and checklist
+                uses: actions/github-script@v7
+                with:
+                    script: |
+                        const body = context.payload.pull_request.body || "";
+                        const requiredHeaders = [
+                            "### Objective",
+                            "### Work Type",
+                            "### Plan Summary",
+                            "### File-Level Change Map",
+                            "### Risks and Mitigations",
+                            "### Verification Evidence",
+                            "### Acceptance Criteria Status",
+                            "### Merge Contract"
+                        ];
+
+                        const requiredChecks = [
+                            "- [x] Tests executed",
+                            "- [x] Lint/format checks executed",
+                            "- [x] Security checks executed",
+                            "- [x] All acceptance criteria are met",
+                            "- [x] Branch + PR flow used (no direct push)",
+                            "- [x] Human reviewer approval required before merge"
+                        ];
+
+                        const missingHeaders = requiredHeaders.filter(h => !body.includes(h));
+                        const missingChecks = requiredChecks.filter(c => !body.includes(c));
+
+                        if (missingHeaders.length || missingChecks.length) {
+                            core.setFailed([
+                                "ai-team PR governance check failed.",
+                                missingHeaders.length ? `Missing sections: ${missingHeaders.join(", ")}` : "",
+                                missingChecks.length ? `Unchecked required boxes: ${missingChecks.join(" | ")}` : ""
+                            ].filter(Boolean).join("\\n"));
+                        }
+"@
+
+        Write-TemplateFile -Path $issueConfigPath -Content $issueConfig -Overwrite:$Force
+        Write-TemplateFile -Path $bugTemplatePath -Content $bugTemplate -Overwrite:$Force
+        Write-TemplateFile -Path $taskTemplatePath -Content $taskTemplate -Overwrite:$Force
+        Write-TemplateFile -Path $storyTemplatePath -Content $storyTemplate -Overwrite:$Force
+        Write-TemplateFile -Path $pullRequestTemplatePath -Content $pullRequestTemplate -Overwrite:$Force
+        Write-TemplateFile -Path $prGovernanceWorkflowPath -Content $prGovernanceWorkflow -Overwrite:$Force
 }
 
 $mcpPath = Join-Path $targetVsCodePath "mcp.json"
@@ -480,6 +741,12 @@ Write-Info "Copilot instructions: $copilotInstructionsPath"
 Write-Info "Context folder: $targetArtifactsPath"
 if ($CreateMcpTemplate) {
     Write-Info "MCP template: $mcpPath"
+}
+if ($SkipOnlineGithubTemplates) {
+    Write-Info "GitHub online templates: skipped"
+}
+else {
+    Write-Info "GitHub online templates: enabled (.github/ISSUE_TEMPLATE, pull_request_template.md, workflows/ai-team-pr-governance.yml)"
 }
 if (-not $SkipArchitectureScaffold) {
     if ($SingleFolderMode) {

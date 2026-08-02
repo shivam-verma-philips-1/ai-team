@@ -36,6 +36,7 @@ After installation, use:
 ai-team my-new-project
 ai-team existing /path/to/existing-project
 ai-team existing /path/to/existing-project --single-folder
+ai-team existing /path/to/existing-project --single-folder --skip-online
 ai-team refresh
 ai-team refresh v3
 ai-team self-update
@@ -97,6 +98,7 @@ This will:
 - create `artifacts/context/ai-team-context-manifest.md`
 - create the scalable workspace scaffold by default
 - generate `ai-team-bootstrap-next-steps.md`
+- create online GitHub scaffolding by default (`.github/ISSUE_TEMPLATE`, `.github/pull_request_template.md`, `.github/workflows/ai-team-pr-governance.yml`)
 
 ## Create a New Empty Project Folder + Bootstrap
 
@@ -141,6 +143,7 @@ Notes:
 - It tries GitHub archive sources in this order: explicit `--repo-archive-url`, `AI_TEAM_REPO_ARCHIVE_URL`, requested ref, then `main`.
 - Use `--no-force` if you need non-destructive refresh semantics.
 - Add `--single-folder` to keep generated assets contained under `ai-team/`.
+- Add `--skip-online` to skip creating online GitHub issue/PR/governance scaffold files.
 
 Global CLI self-update (updates launcher + refreshes project):
 
@@ -155,6 +158,7 @@ Notes:
 - `ai-team self-update` updates the global launchers in the user bin folder and then reapplies setup.
 - If archive download fails but the current source is a git clone, it falls back to `git pull --ff-only`.
 - Add `--single-folder` to keep generated assets contained under `ai-team/`.
+- Add `--skip-online` to skip creating online GitHub issue/PR/governance scaffold files.
 
 ## Verify Copilot Is Using ai-team
 
@@ -220,3 +224,5 @@ Recommendation:
 - Keep ai-team orchestration files committed in the target repository.
 - Use CI checks and repository-level instructions for cloud agent workflows.
 - Treat `test ai-team workflow` and other chat triggers as VS Code-first validation paths.
+
+Online operations detail: [docs/ONLINE_GITHUB_COPILOT_MODE.md](docs/ONLINE_GITHUB_COPILOT_MODE.md)
