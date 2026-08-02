@@ -1,7 +1,7 @@
 class AiTeam < Formula
   desc "Cross-platform ai-team project bootstrap CLI"
   homepage "https://github.com/shivam-verma-philips-1/ai-team"
-  url "https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/feature/awesome-copilot-adoption-v4.3.tar.gz"
+  url "https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/main.tar.gz"
   version "4.3"
   sha256 "<fill-checksum>"
 

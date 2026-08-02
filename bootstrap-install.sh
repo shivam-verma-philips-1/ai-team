@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_ARCHIVE_URL="${1:-https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/feature/awesome-copilot-adoption-v4.3.tar.gz}"
+REPO_ARCHIVE_URL="${1:-https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/main.tar.gz}"
 INSTALL_ROOT="${AI_TEAM_INSTALL_ROOT:-$HOME/.ai-team-src}"
 
 if ! command -v pwsh >/dev/null 2>&1; then

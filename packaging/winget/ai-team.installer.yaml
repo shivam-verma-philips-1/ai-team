@@ -3,7 +3,7 @@ PackageVersion: 4.3.0
 InstallerType: zip
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/feature/awesome-copilot-adoption-v4.3.zip
+    InstallerUrl: https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/main.zip
     InstallerSha256: <fill-checksum>
 ManifestType: installer
 ManifestVersion: 1.9.0

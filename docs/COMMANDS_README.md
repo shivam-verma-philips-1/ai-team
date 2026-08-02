@@ -35,6 +35,18 @@ After installation, use:
 ```text
 ai-team my-new-project
 ai-team existing /path/to/existing-project
+ai-team existing /path/to/existing-project --single-folder
+ai-team refresh
+ai-team refresh v3
+ai-team self-update
+ai-team self-update v3
+```
+
+From Windows CMD in the repository root (without global install), use:
+
+```cmd
+ai-team.cmd refresh
+ai-team.cmd self-update
 ```
 
 Command behavior:
@@ -48,13 +60,13 @@ Command behavior:
 Windows:
 
 ```powershell
-irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.ps1 | iex
+irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/main/bootstrap-install.ps1 | iex
 ```
 
 macOS / Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/main/bootstrap-install.sh | bash
 ```
 
 ## Uninstall the Global CLI
@@ -113,6 +125,36 @@ If you want to keep the project lighter, skip the architecture scaffold:
 ```powershell
 Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
 ```
+
+Global CLI refresh (recommended for auto-download from GitHub):
+
+```text
+ai-team refresh
+ai-team refresh v3
+ai-team refresh --project C:\path\to\your-project
+ai-team refresh --project C:\path\to\your-project --ref main
+```
+
+Notes:
+
+- `ai-team refresh` defaults to the current folder as target project.
+- It tries GitHub archive sources in this order: explicit `--repo-archive-url`, `AI_TEAM_REPO_ARCHIVE_URL`, requested ref, then `main`.
+- Use `--no-force` if you need non-destructive refresh semantics.
+- Add `--single-folder` to keep generated assets contained under `ai-team/`.
+
+Global CLI self-update (updates launcher + refreshes project):
+
+```text
+ai-team self-update
+ai-team self-update v3
+ai-team self-update --project C:\path\to\your-project
+```
+
+Notes:
+
+- `ai-team self-update` updates the global launchers in the user bin folder and then reapplies setup.
+- If archive download fails but the current source is a git clone, it falls back to `git pull --ff-only`.
+- Add `--single-folder` to keep generated assets contained under `ai-team/`.
 
 ## Verify Copilot Is Using ai-team
 

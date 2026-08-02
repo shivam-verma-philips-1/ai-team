@@ -2,13 +2,18 @@
 setlocal
 
 if "%~1"=="" (
-  echo Usage: setup.cmd ^<TargetProjectPath^>
-  echo Example: setup.cmd C:\Projects\my-new-app
+  echo Usage: setup.cmd ^<TargetProjectPath^> [--single-folder]
+  echo Example: setup.cmd C:\Projects\my-new-app --single-folder
   exit /b 1
 )
 
 set "SCRIPT_DIR=%~dp0"
 set "TARGET=%~1"
+set "EXTRA="
 
-pwsh -ExecutionPolicy Bypass -File "%SCRIPT_DIR%setup-ai-team.ps1" -TargetProjectPath "%TARGET%" -CreateMcpTemplate -Force
+if /I "%~2"=="--single-folder" (
+  set "EXTRA=-SingleFolderMode"
+)
+
+pwsh -ExecutionPolicy Bypass -File "%SCRIPT_DIR%setup-ai-team.ps1" -TargetProjectPath "%TARGET%" -CreateMcpTemplate -Force %EXTRA%
 exit /b %ERRORLEVEL%

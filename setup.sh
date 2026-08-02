@@ -2,19 +2,22 @@
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
-  echo "Usage: ./setup.sh <target-project-path> [--skip-arch]"
+  echo "Usage: ./setup.sh <target-project-path> [--skip-arch] [--single-folder]"
   echo "Example: ./setup.sh /c/Projects/my-new-app"
   exit 1
 fi
 
 TARGET_PATH="$1"
-SKIP_ARCH="${2:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 ARGS=( -ExecutionPolicy Bypass -File "$SCRIPT_DIR/setup-ai-team.ps1" -TargetProjectPath "$TARGET_PATH" -CreateMcpTemplate -Force )
 
-if [ "$SKIP_ARCH" = "--skip-arch" ]; then
-  ARGS+=( -SkipArchitectureScaffold )
-fi
+for arg in "${@:2}"; do
+  if [ "$arg" = "--skip-arch" ]; then
+    ARGS+=( -SkipArchitectureScaffold )
+  elif [ "$arg" = "--single-folder" ]; then
+    ARGS+=( -SingleFolderMode )
+  fi
+done
 
 pwsh "${ARGS[@]}"

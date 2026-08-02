@@ -48,11 +48,11 @@ ai-team existing /path/to/existing-app
 Or install directly from GitHub in one line:
 
 ```powershell
-irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.ps1 | iex
+irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/main/bootstrap-install.ps1 | iex
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/main/bootstrap-install.sh | bash
 ```
 
 What it does:

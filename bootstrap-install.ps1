@@ -1,5 +1,5 @@
 param(
-    [string]$RepoArchiveUrl = "https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/feature/awesome-copilot-adoption-v4.3.zip",
+    [string]$RepoArchiveUrl = "https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/main.zip",
     [string]$InstallRoot = (Join-Path $HOME ".ai-team-src")
 )
 

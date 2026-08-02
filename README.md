@@ -15,6 +15,12 @@ This command copies ai-team into the target project, creates `.github/copilot-in
 It also writes a project-local context README and manifest under `artifacts/context/` so the stored context architecture is visible inside the project folder.
 By default, it also scaffolds a scalable workspace architecture (`docs/architecture`, `docs/runbooks`, `.ai-team`, `artifacts/reports`, `artifacts/telemetry`, `scripts/automation`).
 
+For a cleaner project root, keep generated assets inside `ai-team/`:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SingleFolderMode
+```
+
 ### Global Command (Run From Any Folder)
 ```powershell
 # one-time install
@@ -38,6 +44,17 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-global.ps1
 # then from any folder
 ai-team my-new-app
 ai-team existing C:\path\to\existing-app
+ai-team existing C:\path\to\existing-app --single-folder
+ai-team refresh
+ai-team refresh v3
+ai-team self-update
+ai-team self-update v3
+```
+
+```cmd
+REM Windows CMD from repo root (no global install required)
+ai-team.cmd refresh
+ai-team.cmd self-update
 ```
 
 ```bash
@@ -55,15 +72,27 @@ This installs a real `ai-team` command into a user-local bin folder and updates 
 ### One-Line Install From GitHub
 ```powershell
 # Windows PowerShell / pwsh
-irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.ps1 | iex
+irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/main/bootstrap-install.ps1 | iex
 ```
 
 ```bash
 # macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/main/bootstrap-install.sh | bash
 ```
 
 These bootstrap scripts download the repository archive, run the global installer, and leave `ai-team` available from any folder.
+
+Refresh behavior for already-bootstrapped projects:
+
+- `ai-team refresh` downloads the latest ai-team from GitHub `main` and reapplies setup to the current folder.
+- `ai-team refresh <git-ref>` downloads from that branch or tag-like ref first (for example `v3`) and then reapplies setup.
+- `ai-team refresh --project C:\path\to\project` refreshes a different project path.
+- add `--single-folder` if you want all generated ai-team assets kept under `ai-team/`.
+
+Self-update behavior:
+
+- `ai-team self-update` updates the global launcher to latest ai-team source and reapplies setup to the current project.
+- `ai-team self-update <git-ref>` updates from a specific branch/tag-like ref first (for example `v3`), then reapplies setup.
 
 Command reference: [docs/COMMANDS_README.md](docs/COMMANDS_README.md)
 
