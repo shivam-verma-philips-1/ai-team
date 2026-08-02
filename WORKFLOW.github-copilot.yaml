@@ -14,6 +14,83 @@ defaults:
   require_verification_evidence: true
   uiux_participation_condition: "only_if_ui_impact"
 
+# ─────────────────────────────────────────────────────────
+# SKILL ACTIVATION ROUTING (v4.2 start implementation)
+# This augments role behavior and dispatch hints only.
+# It does not alter PLAN GATE ordering or flow semantics.
+# ─────────────────────────────────────────────────────────
+skill_activation_routing:
+  strategy:
+    provider_default: anthropic_first
+    artifact_skills_phase: deferred
+    preserve_plan_gate_contract: true
+  deferred_promotion_gate:
+    purpose: "Control when deferred skills can move to active routing"
+    required_criteria:
+      - demand_signal: "at least 3 repeated real requests in the same skill category"
+      - deterministic_verification: "clear pass/fail checklist and repeatable validation path"
+      - owner_assignment: "named primary owner and secondary reviewer"
+      - operational_safety: "no impact to plan-gate ordering or pre-approval constraints"
+    approval_contract:
+      - tech_lead_signoff: required
+      - senior_qa_architect_signoff: required
+      - security_engineer_signoff: required_if_data_or_credentials_in_scope
+    activation_steps:
+      - update_prompt_owners
+      - update_skill_activation_routing
+      - update_docs_adoption_matrix
+      - run_workflow_self_test
+      - capture_promotion_evidence
+  must_have:
+    - frontend-design
+    - webapp-testing
+    - mcp-builder
+    - skill-creator
+    - claude-api
+  triggers:
+    frontend-design:
+      when: "ui redesign, visual refresh, ux quality concerns, or user-facing flow change"
+      dispatch: [senior_uiux_engineer, senior_qa_architect]
+      required_signals:
+        - subject_grounding
+        - two_pass_design_check
+    webapp-testing:
+      when: "dynamic UI bug, browser interaction regression, selector/runtime uncertainty"
+      dispatch: [senior_qa_architect]
+      required_signals:
+        - reconnaissance_then_action
+        - runtime_selector_evidence
+    mcp-builder:
+      when: "new MCP server, MCP tool expansion, or transport/schema design task"
+      dispatch: [senior_architect, infrastructure_engineer]
+      required_signals:
+        - tool_contract_quality
+        - evaluation_checklist
+    skill-creator:
+      when: "create or improve a reusable team skill/prompt workflow"
+      dispatch: [tech_lead]
+      required_signals:
+        - intent_capture
+        - test_prompt_set
+    claude-api:
+      when: "Claude/Anthropic API integration, migration, reliability, or model behavior tuning"
+      dispatch: [principal_engineer, senior_dev]
+      required_signals:
+        - provider_marker_check
+        - migration_drift_guardrails
+  deferred:
+    - docx
+    - pdf
+    - pptx
+    - xlsx
+    - web-artifacts-builder
+    - theme-factory
+    - brand-guidelines
+    - canvas-design
+    - algorithmic-art
+    - slack-gif-creator
+    - internal-comms
+
 roles:
   tech_lead:
     prompt_file: ai-team/TECH_LEAD.prompt.md

@@ -1,0 +1,123 @@
+# Anthropic Skills Adoption Matrix
+
+Version: 4.2 start-implementation
+Date: 2026-08-02
+
+## Purpose
+
+This document defines which skills from anthropics/skills are integrated into ai-team now, which are deferred, who owns each integration, and what evidence is required before promoting deferred skills.
+
+## Scope Decisions
+
+- API strategy: Anthropic-first for Claude integration tasks.
+- Orchestration stability: Preserve existing PLAN GATE and flow ordering.
+- Artifact-heavy skills: Deferred to a later release phase.
+
+## Priority Tiers
+
+### Must-have (integrate now)
+
+- frontend-design
+  - Why now: Prevents generic UI output and improves product-specific UX quality.
+  - Owners: SENIOR_UI_UX_ENGINEER, SENIOR_QA_ARCHITECT.
+  - Triggers: UI redesign, visual refresh, user-facing changes.
+  - Required evidence: Subject grounding, two-pass critique, UI verification checks.
+- webapp-testing
+  - Why now: Improves reliability of dynamic UI bug verification.
+  - Owner: SENIOR_QA_ARCHITECT.
+  - Triggers: Browser/runtime bugs, selector uncertainty, JS-driven state.
+  - Required evidence: Reconnaissance-then-action plan and runtime selector evidence.
+- mcp-builder
+  - Why now: Standardizes MCP server/tool quality and scalability.
+  - Owners: SENIOR_ARCHITECT, INFRASTRUCTURE_ENGINEER.
+  - Triggers: MCP server build or extension tasks.
+  - Required evidence: Tool schema quality, transport rationale, evaluation checklist.
+- skill-creator
+  - Why now: Improves reusable prompt and skill lifecycle rigor.
+  - Owner: TECH_LEAD.
+  - Triggers: Requests to create or refine team skills/workflows.
+  - Required evidence: Intent capture, trigger definition, test prompt set.
+- claude-api
+  - Why now: Reduces API drift and implementation errors for Anthropic work.
+  - Owners: PRINCIPAL_ENGINEER, SENIOR_DEV.
+  - Triggers: Claude/Anthropic API integration or migration.
+  - Required evidence: Provider-marker checks and model/version guardrails.
+
+### Should-have (next phase candidate)
+
+- web-artifacts-builder
+  - Why next: Useful for complex interactive artifacts but not core to base orchestration.
+  - Owner candidates: SENIOR_UI_UX_ENGINEER, SENIOR_DEV.
+  - Promotion condition: Repeated demand for rich artifact generation and stable packaging verification.
+
+### Deferred (phase later)
+
+- docx
+  - Deferral reason: Valuable but outside immediate orchestration hardening.
+  - Promotion criteria: 3+ recurring Word deliverable requests plus deterministic verification path.
+- pdf
+  - Deferral reason: Similar to docx and adds dependency and verification overhead.
+  - Promotion criteria: 3+ recurring PDF workflows with repeatable test checklist.
+- pptx
+  - Deferral reason: High complexity and specialized QA burden.
+  - Promotion criteria: Demonstrated business need plus template-safe QA automation.
+- xlsx
+  - Deferral reason: Formula/recalc complexity requires strict guardrails.
+  - Promotion criteria: Stable spreadsheet validation workflow and demand signal.
+- theme-factory
+  - Deferral reason: Styling utility with lower core impact.
+  - Promotion criteria: Consistent multi-artifact theming requirement.
+- brand-guidelines
+  - Deferral reason: Anthropic-specific branding, not universal for all teams.
+  - Promotion criteria: Explicit organization preference for Anthropic branding.
+- canvas-design
+  - Deferral reason: Creative output with low relevance to core engineering flow.
+  - Promotion criteria: Repeated static design artifact use cases.
+- algorithmic-art
+  - Deferral reason: Creative and niche relative to engineering execution.
+  - Promotion criteria: Clear product use case plus acceptance tests.
+- slack-gif-creator
+  - Deferral reason: Niche internal communications output.
+  - Promotion criteria: Regular Slack GIF deliverable demand.
+- internal-comms
+  - Deferral reason: Useful writing support but outside engineering execution control path.
+  - Promotion criteria: Sustained internal communications generation requests.
+
+## File-Level Ownership Map
+
+- TECH_LEAD.prompt.md: skill-creator trigger and orchestration hooks
+- SENIOR_UI_UX_ENGINEER.prompt.md: frontend-design behavior contract
+- SENIOR_QA_ARCHITECT.prompt.md: webapp-testing runtime verification strategy
+- SENIOR_ARCHITECT.prompt.md: mcp-builder architecture rules
+- INFRASTRUCTURE_ENGINEER.prompt.md: mcp-builder delivery and operational gates
+- PRINCIPAL_ENGINEER.prompt.md: claude-api analysis and drift guards
+- SENIOR_DEV.prompt.md: claude-api implementation guardrails
+- WORKFLOW.github-copilot.yaml: centralized skill routing metadata
+
+## Validation Checklist
+
+1. Workflow self-test still returns PASS with no pre-approval code generation.
+2. Each Must-have skill has at least one explicit trigger and expected output signal in prompts/workflow.
+3. PLAN GATE semantics unchanged across bug/story/task/refactor/hotfix flows.
+4. Documentation links remain consistent with implemented skill routing.
+
+## Change Control
+
+- Update this matrix when a deferred skill is promoted.
+- Record date, reason, owners, and validation evidence for each promotion.
+
+## Deferred Skill Promotion Gate
+
+Use this gate before moving any skill from Deferred to active workflow routing.
+
+1. Demand signal is present: at least 3 repeated real requests in the same skill category.
+
+1. Deterministic verification exists: a repeatable pass/fail checklist exists for expected outputs.
+
+1. Ownership is explicit: assign one primary owner role and one secondary reviewer role.
+
+1. Safety contract is preserved: no change to PLAN GATE ordering and no pre-approval code generation path introduced.
+
+1. Required sign-offs are collected: TECH_LEAD and SENIOR_QA_ARCHITECT always, and SECURITY_ENGINEER when data handling, credentials, or external integrations are in scope.
+
+1. Promotion implementation steps are completed: update role prompt files, update workflow routing metadata, update this matrix and README references, then run workflow self-test and capture evidence.

@@ -72,6 +72,7 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
+| **[docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md)** | Skill priority map and rollout phases | 10 min | Skill integration and governance |
 | **[docs/VERIFICATION_REPORT_V4_2.md](docs/VERIFICATION_REPORT_V4_2.md)** | Current v4.2 verification | 15 min | Current release validation |
 | **[docs/RELEASE_READINESS_CHECKLIST.md](docs/RELEASE_READINESS_CHECKLIST.md)** | Go/No-Go checklist | 10 min | Final release decision |
 | **[docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md)** | Historical verification (v3.0) | 20 min | Legacy audit context |
@@ -109,6 +110,28 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 ---
 
 ## 💡 Core Concepts
+
+### Integrated Skills (Start Implementation)
+
+Current Must-have integrations:
+
+- frontend-design
+- webapp-testing
+- mcp-builder
+- skill-creator
+- claude-api (Anthropic-first API branch)
+
+These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
+
+Deferred to phase-later (document/artifact/media-heavy skills):
+
+- docx, pdf, pptx, xlsx
+- web-artifacts-builder, theme-factory, brand-guidelines
+- canvas-design, algorithmic-art, slack-gif-creator, internal-comms
+
+Deferred skills can only be activated through the documented promotion gate process.
+
+See [docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md) for full ownership, triggers, and promotion criteria.
 
 ### Work-Type Flows
 

@@ -118,3 +118,23 @@ Frontend design proposals should meet all checks:
 - This skill complements existing PLAN GATE and verification rules.
 - Keep recommendations surgical when impact is small.
 - For broad redesigns, request phased delivery with measurable acceptance criteria.
+
+---
+
+## Workflow Integration Notes
+
+- Trigger owner: SENIOR_UI_UX_ENGINEER
+- Supporting verifier: SENIOR_QA_ARCHITECT
+- Activation signal in parallel analysis:
+  - subject grounding present
+  - two-pass plan and self-critique present
+- PLAN GATE contract unchanged: this skill improves design quality but never bypasses approval.
+
+### Verification Expectations
+
+For UI-impact stories and tasks, include:
+
+1. A subject-specific design rationale (not generic style reuse)
+2. State behavior checks (loading, empty, error, success)
+3. Accessibility checks (focus visibility, contrast, reduced motion)
+4. Responsive checks for desktop and mobile

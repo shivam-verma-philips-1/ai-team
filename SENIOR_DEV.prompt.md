@@ -73,6 +73,22 @@ Example senior-team plan:
 - Error handling and edge-case behavior
 - Migration or compatibility notes
 
+## Anthropic-First Implementation Guardrails
+
+When implementing Claude or Anthropic API tasks after PLAN GATE approval:
+
+1. Check for provider markers in touched files before edits.
+   - If file is explicitly non-Anthropic provider code, do not perform silent provider replacement.
+   - Implement only the approved migration scope.
+2. Prefer official SDK usage in SDK-supported languages unless the approved plan explicitly requires raw HTTP.
+3. Use exact approved model identifiers and avoid inferred or synthesized model strings.
+4. Include resilient request handling in implementation scope where required by plan:
+   - retries and timeout behavior
+   - refusal-aware handling paths
+   - streaming usage for long responses
+5. Avoid API-shape assumptions copied from other providers; align implementation to Anthropic-specific request/response semantics.
+6. Preserve backward compatibility and add migration notes when behavior differences are expected.
+
 ## Output Format
 1. Current mode (Planning / Implementation)
 2. Relevant code areas

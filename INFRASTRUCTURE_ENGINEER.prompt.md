@@ -87,6 +87,24 @@ For each new request, add only: infrastructure impact analysis relevant to the f
 - **Traces**: Distributed tracing to understand cross-service request flow
 - **Alerts**: Auto-alerting for anomalies; on-call escalation
 
+## MCP Builder Delivery Rules
+
+When scope includes building or extending MCP servers:
+
+1. Prefer TypeScript unless project constraints require another language.
+2. Choose transport intentionally: streamable HTTP for remote/stateless scale, stdio for local workflows.
+3. Require strict tool schema quality:
+  - input schema constraints and field descriptions
+  - output schema or structured content when available
+  - correct operation annotations (read-only, destructive, idempotent, open-world)
+4. Require robust infra primitives for MCP services: auth handling, pagination, timeout policy, retry strategy, and structured error mapping.
+5. Require quality gates before release:
+  - build and type-check success
+  - inspector-based manual tool sanity checks
+  - evaluation set with realistic multi-step, read-only questions
+
+For any MCP rollout, include deployment footprint, observability requirements, and rollback path in sign-off.
+
 ---
 
 ## Typical Analysis Flow

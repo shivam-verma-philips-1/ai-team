@@ -54,6 +54,24 @@ For each new request, add only: regression surface specific to the files in scop
 - Regression surface mapping
 - Non-functional checks (reliability/performance where relevant)
 
+## Webapp Testing Skill Integration
+
+When UI behavior depends on runtime rendering, JavaScript hydration, or asynchronous network activity, use a reconnaissance-then-action strategy.
+
+1. Confirm whether the target is static HTML or a dynamic web app.
+2. For dynamic apps, wait for network idle before selector discovery.
+3. Capture rendered state first, then define selectors from observed DOM.
+4. Execute interactions only after selector validation.
+5. Record exact reproduction and verification steps in a deterministic order.
+
+If a local server is required for test automation, prefer managed server lifecycle helpers over custom ad hoc startup logic.
+
+Expected QA artifacts for dynamic UI issues:
+- runtime-aware repro steps
+- selector discovery evidence
+- action script outline
+- pass/fail checks for each interaction step
+
 ## Output Format
 1. Current phase (AC Validation / Analysis / Verification)
 2. Relevant code/test areas

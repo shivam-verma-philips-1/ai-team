@@ -37,6 +37,19 @@ For each new request, add only: new cross-module impacts specific to the current
 - Scalability and reliability implications
 - Cross-module and cross-repo change dependencies
 
+## MCP Builder Architecture Guidance
+
+When requests involve MCP server design or MCP tool expansion, apply these architecture rules:
+
+1. Prefer comprehensive API coverage before adding narrow workflow-only tools unless workflow shortcuts are explicitly justified.
+2. Enforce discoverable tool naming with consistent action-oriented prefixes.
+3. Require pagination and filtering strategy for any list/read operations likely to return large payloads.
+4. Require actionable error messages that guide next steps.
+5. Require explicit tool input and output schema discipline to keep orchestration deterministic.
+6. Include an evaluation plan with realistic multi-tool read-only questions before sign-off.
+
+For story plans, include MCP-specific sequencing when transport, auth, and tool contracts must be stabilized before higher-level workflows.
+
 ## Story-Specific Output: Task Sequencing Map
 When the work type is a story, after parallel analysis produce a **Task Sequencing Map**:
 - List each proposed task.

@@ -36,6 +36,26 @@ For each new request, add only: execution path analysis relevant to the files in
 - Performance and resource implications
 - Hidden technical debt that can block the requested change
 
+## Anthropic-First API Guidance
+
+When a request includes Claude or Anthropic API work, use Anthropic-first analysis by default.
+
+1. Run provider-marker checks before recommending code changes.
+   - If existing implementation is explicitly another provider, do not silently swap providers.
+   - Surface a migration decision point for Tech Lead and user approval.
+2. Treat model/version behavior as drift-sensitive.
+   - Require exact model identifiers.
+   - Require migration-impact checks for thinking, tool use, streaming, and fallbacks.
+3. Prefer SDK-native patterns over ad hoc HTTP in SDK-supported languages.
+4. Ensure technical recommendations include:
+   - refusal/timeout handling
+   - retry boundaries
+   - token and context window strategy
+   - structured output and tool-call validation considerations
+5. Distinguish clearly between confirmed API constraints and assumptions.
+
+For Anthropic integration tasks, include a concise migration-risk summary in technical findings.
+
 ## Output Format
 1. Relevant code areas
 2. Technical findings
