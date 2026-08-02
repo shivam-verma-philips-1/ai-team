@@ -275,6 +275,17 @@ if (-not $SkipArchitectureScaffold) {
             automation/
     .github/
         copilot-instructions.md
+        pull_request_template.md
+        ONLINE_BRANCH_PROTECTION.md
+        ISSUE_TEMPLATE/
+            ai-team-bug.yml
+            ai-team-task.yml
+            ai-team-story.yml
+            config.yml
+        workflows/
+            ai-team-pr-governance.yml
+            ai-team-ci-gates.yml
+            ai-team-security-scan.yml
     .vscode/
         mcp.json
 ```
@@ -286,6 +297,7 @@ if (-not $SkipArchitectureScaffold) {
 - `ai-team/artifacts/`: generated context, evidence, and operational telemetry
 - `ai-team/docs/architecture/`: architecture references and ADR records
 - `ai-team/scripts/automation/`: reproducible automation entry points
+- `.github/`: online issue/PR intake contracts and CI/security governance checks
 "@
 
         $adrTemplatePath = Join-Path $targetArchitectureAdrPath "0001-ai-team-workspace-architecture.md"
@@ -442,16 +454,19 @@ if (-not $SkipOnlineGithubTemplates) {
         $storyTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-story.yml"
         $pullRequestTemplatePath = Join-Path $targetGithubPath "pull_request_template.md"
         $prGovernanceWorkflowPath = Join-Path $targetGithubWorkflowsPath "ai-team-pr-governance.yml"
+        $ciGatesWorkflowPath = Join-Path $targetGithubWorkflowsPath "ai-team-ci-gates.yml"
+        $securityWorkflowPath = Join-Path $targetGithubWorkflowsPath "ai-team-security-scan.yml"
+        $branchProtectionGuidePath = Join-Path $targetGithubPath "ONLINE_BRANCH_PROTECTION.md"
 
-        $issueConfig = @"
+        $issueConfig = @'
 blank_issues_enabled: false
 contact_links:
     - name: AI Team Usage Guide
         url: https://github.com/shivam-verma-philips-1/ai-team
         about: Read setup and workflow guidance before creating uncategorized issues.
-"@
+'@
 
-        $bugTemplate = @"
+        $bugTemplate = @'
 name: "[BUG] AI Team Online Task"
 description: Report a defect for Copilot coding-agent implementation through branch + PR flow.
 title: "[BUG] "
@@ -495,9 +510,9 @@ body:
                     required: true
                 - label: Human reviewer approval is required before merge
                     required: true
-"@
+'@
 
-        $taskTemplate = @"
+        $taskTemplate = @'
 name: "[TASK] AI Team Online Task"
 description: Request a scoped engineering task for Copilot coding-agent execution.
 title: "[TASK] "
@@ -529,8 +544,6 @@ body:
         attributes:
             label: Constraints
             description: Performance, security, compatibility, or rollout constraints.
-        validations:
-            required: false
     - type: checkboxes
         id: online-contract
         attributes:
@@ -540,9 +553,9 @@ body:
                     required: true
                 - label: Human reviewer approval is required before merge
                     required: true
-"@
+'@
 
-        $storyTemplate = @"
+        $storyTemplate = @'
 name: "[STORY] AI Team Online Task"
 description: Request a feature story for Copilot coding-agent implementation with PR delivery.
 title: "[STORY] "
@@ -574,8 +587,6 @@ body:
         attributes:
             label: Risks
             description: Mention data, security, rollout, or compatibility risks.
-        validations:
-            required: false
     - type: checkboxes
         id: online-contract
         attributes:
@@ -585,9 +596,9 @@ body:
                     required: true
                 - label: Human reviewer approval is required before merge
                     required: true
-"@
+'@
 
-        $pullRequestTemplate = @"
+        $pullRequestTemplate = @'
 ## AI Team PR Summary
 
 ### Objective
@@ -616,14 +627,16 @@ body:
 ### Merge Contract
 - [ ] Branch + PR flow used (no direct push)
 - [ ] Human reviewer approval required before merge
-"@
+'@
 
-        $prGovernanceWorkflow = @"
+        $prGovernanceWorkflow = @'
 name: ai-team-pr-governance
 
 on:
     pull_request:
         types: [opened, edited, synchronize, reopened, ready_for_review]
+    pull_request_review:
+        types: [submitted, dismissed]
 
 permissions:
     contents: read
@@ -666,9 +679,182 @@ jobs:
                                 "ai-team PR governance check failed.",
                                 missingHeaders.length ? `Missing sections: ${missingHeaders.join(", ")}` : "",
                                 missingChecks.length ? `Unchecked required boxes: ${missingChecks.join(" | ")}` : ""
-                            ].filter(Boolean).join("\\n"));
+                            ].filter(Boolean).join("\n"));
                         }
-"@
+
+    human-approval:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Require at least one human approval review
+                uses: actions/github-script@v7
+                with:
+                    script: |
+                        const pr = context.payload.pull_request;
+                        if (!pr) {
+                            core.setFailed("No pull request payload found.");
+                            return;
+                        }
+
+                        const { data: reviews } = await github.rest.pulls.listReviews({
+                            owner: context.repo.owner,
+                            repo: context.repo.repo,
+                            pull_number: pr.number,
+                            per_page: 100
+                        });
+
+                        const approvedHumans = reviews.filter(r => r.state === "APPROVED" && !r.user?.login?.includes("[bot]"));
+
+                        if (approvedHumans.length < 1) {
+                            core.setFailed("At least one human review approval is required before merge.");
+                        }
+'@
+
+        $ciGatesWorkflow = @'
+name: ai-team-ci-gates
+
+on:
+    pull_request:
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+    contents: read
+
+jobs:
+    quality-gates:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+                uses: actions/checkout@v4
+
+            - name: Setup Node
+                uses: actions/setup-node@v4
+                with:
+                    node-version: "20"
+
+            - name: Setup Python
+                uses: actions/setup-python@v5
+                with:
+                    python-version: "3.11"
+
+            - name: Setup .NET
+                uses: actions/setup-dotnet@v4
+                with:
+                    dotnet-version: "8.0.x"
+
+            - name: Setup Go
+                uses: actions/setup-go@v5
+                with:
+                    go-version: "1.22"
+
+            - name: Run tests and lint gates
+                shell: bash
+                run: |
+                    set -euo pipefail
+                    ran_tests=0
+                    ran_lint=0
+
+                    if [ -f package.json ]; then
+                        if [ -f package-lock.json ]; then npm ci; else npm install; fi
+                        if npm run | grep -Eq "\\blint\\b"; then npm run lint; ran_lint=1; fi
+                        if npm run | grep -Eq "\\btest\\b"; then npm test -- --ci || npm test; ran_tests=1; fi
+                    fi
+
+                    if [ -f pyproject.toml ] || [ -f requirements.txt ]; then
+                        python -m pip install --upgrade pip
+                        if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+                        if [ -f pyproject.toml ]; then python -m pip install . || true; fi
+                        if python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('ruff') else 1)"; then
+                            python -m ruff check .
+                            ran_lint=1
+                        fi
+                        if [ -d tests ] || [ -f pytest.ini ] || [ -f pyproject.toml ]; then
+                            if python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('pytest') else 1)"; then
+                                python -m pytest
+                                ran_tests=1
+                            fi
+                        fi
+                    fi
+
+                    if [ -f mvnw ]; then chmod +x mvnw; ./mvnw -B test; ran_tests=1; fi
+                    if [ -f gradlew ]; then chmod +x gradlew; ./gradlew test; ran_tests=1; fi
+
+                    if ls *.sln *.csproj 1> /dev/null 2>&1; then
+                        dotnet test
+                        ran_tests=1
+                        dotnet format --verify-no-changes || true
+                    fi
+
+                    if [ -f go.mod ]; then
+                        go test ./...
+                        ran_tests=1
+                    fi
+
+                    if [ "$ran_tests" -eq 0 ]; then
+                        echo "::error::No test command was executed. Configure ai-team-ci-gates.yml for your repository stack."
+                        exit 1
+                    fi
+
+                    if [ "$ran_lint" -eq 0 ]; then
+                        echo "::warning::No lint command was executed. Configure lint steps for your stack."
+                    fi
+'@
+
+        $securityWorkflow = @'
+name: ai-team-security-scan
+
+on:
+    pull_request:
+        branches: ["**"]
+    push:
+        branches: [main, master]
+    schedule:
+        - cron: "30 3 * * 1"
+
+permissions:
+    actions: read
+    contents: read
+    security-events: write
+
+jobs:
+    codeql:
+        name: CodeQL
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+                uses: actions/checkout@v4
+
+            - name: Initialize CodeQL
+                uses: github/codeql-action/init@v3
+                with:
+                    languages: javascript-typescript, python, java, csharp, go, rust
+
+            - name: Autobuild
+                uses: github/codeql-action/autobuild@v3
+
+            - name: Analyze
+                uses: github/codeql-action/analyze@v3
+'@
+
+        $branchProtectionGuide = @'
+# Online Branch Protection Contract
+
+Configure branch protection for your default branch with these required checks:
+
+- ai-team-pr-governance / enforce-template
+- ai-team-pr-governance / human-approval
+- ai-team-ci-gates / quality-gates
+- ai-team-security-scan / CodeQL
+
+Required protection settings:
+
+1. Require a pull request before merging.
+2. Require at least one approval.
+3. Dismiss stale approvals when new commits are pushed.
+4. Require status checks to pass before merging.
+5. Restrict direct pushes to protected branches.
+
+This repository uses branch + PR as the only online implementation path.
+'@
 
         Write-TemplateFile -Path $issueConfigPath -Content $issueConfig -Overwrite:$Force
         Write-TemplateFile -Path $bugTemplatePath -Content $bugTemplate -Overwrite:$Force
@@ -676,6 +862,9 @@ jobs:
         Write-TemplateFile -Path $storyTemplatePath -Content $storyTemplate -Overwrite:$Force
         Write-TemplateFile -Path $pullRequestTemplatePath -Content $pullRequestTemplate -Overwrite:$Force
         Write-TemplateFile -Path $prGovernanceWorkflowPath -Content $prGovernanceWorkflow -Overwrite:$Force
+        Write-TemplateFile -Path $ciGatesWorkflowPath -Content $ciGatesWorkflow -Overwrite:$Force
+        Write-TemplateFile -Path $securityWorkflowPath -Content $securityWorkflow -Overwrite:$Force
+        Write-TemplateFile -Path $branchProtectionGuidePath -Content $branchProtectionGuide -Overwrite:$Force
 }
 
 $mcpPath = Join-Path $targetVsCodePath "mcp.json"
@@ -720,6 +909,13 @@ Then describe your first real task:
 - [REFACTOR] <your refactor task>
 - [HOTFIX] <your emergency fix>
 
+For GitHub online mode validation:
+
+1. Create a new issue from `.github/ISSUE_TEMPLATE/`
+2. Assign issue to GitHub Copilot coding agent
+3. Verify branch + PR are created
+4. Verify `ai-team-pr-governance`, `ai-team-ci-gates`, and `ai-team-security-scan` checks run
+
 Expected preparation outcome:
 
 - workflow health PASS
@@ -727,6 +923,7 @@ Expected preparation outcome:
 - role-specific context files created
 - project-local context README created
 - scalable project architecture scaffold created (unless skipped)
+- online governance scaffolding created under `.github/`
 "@
 Set-Content -Path $prepPath -Value $prepContent -Encoding UTF8
 
@@ -746,7 +943,7 @@ if ($SkipOnlineGithubTemplates) {
     Write-Info "GitHub online templates: skipped"
 }
 else {
-    Write-Info "GitHub online templates: enabled (.github/ISSUE_TEMPLATE, pull_request_template.md, workflows/ai-team-pr-governance.yml)"
+    Write-Info "GitHub online templates: enabled (.github/ISSUE_TEMPLATE, pull_request_template.md, workflows/ai-team-pr-governance.yml, workflows/ai-team-ci-gates.yml, workflows/ai-team-security-scan.yml, .github/ONLINE_BRANCH_PROTECTION.md)"
 }
 if (-not $SkipArchitectureScaffold) {
     if ($SingleFolderMode) {

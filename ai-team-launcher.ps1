@@ -10,11 +10,11 @@ function Show-Usage {
     Write-Host ""
     Write-Host "Usage:"
     Write-Host "  ai-team <project-name>"
-    Write-Host "  ai-team new <project-name> [--parent <path>] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
-    Write-Host "  ai-team existing <project-path> [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
-    Write-Host "  ai-team setup <project-path> [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
-    Write-Host "  ai-team refresh [<git-ref>] [--project <path>] [--repo-archive-url <url>] [--install-root <path>] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
-    Write-Host "  ai-team self-update [<git-ref>] [--project <path>] [--repo-archive-url <url>] [--install-root <path>] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team new <project-name> [--parent <path>] [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team existing <project-path> [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team setup <project-path> [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team refresh [<git-ref>] [--project <path>] [--repo-archive-url <url>] [--install-root <path>] [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team self-update [<git-ref>] [--project <path>] [--repo-archive-url <url>] [--install-root <path>] [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
     Write-Host "  ai-team help"
     Write-Host ""
     Write-Host "Examples:"
@@ -25,6 +25,7 @@ function Show-Usage {
     Write-Host "  ai-team refresh v3"
     Write-Host "  ai-team refresh --project C:\Projects\existing-app"
     Write-Host "  ai-team refresh --single-folder"
+    Write-Host "  ai-team existing C:\Projects\existing-app --online-first"
     Write-Host "  ai-team self-update"
     Write-Host "  ai-team self-update v3"
     Write-Host "  ai-team self-update --single-folder"
@@ -310,6 +311,7 @@ $force = $true
 $skipArchitectureScaffold = $false
 $singleFolderMode = $false
 $skipOnlineGithubTemplates = $false
+$onlineFirstMode = $false
 $parentPath = (Get-Location).Path
 $repoArchiveUrl = ""
 $refreshRef = ""
@@ -364,6 +366,9 @@ for ($index = 0; $index -lt $CliArgs.Count; $index++) {
         "--skip-online" {
             $skipOnlineGithubTemplates = $true
         }
+        "--online-first" {
+            $onlineFirstMode = $true
+        }
         "--no-mcp" {
             $createMcpTemplate = $false
         }
@@ -374,6 +379,12 @@ for ($index = 0; $index -lt $CliArgs.Count; $index++) {
             $tokens.Add($token)
         }
     }
+}
+
+if ($onlineFirstMode) {
+    $singleFolderMode = $true
+    $skipArchitectureScaffold = $true
+    $createMcpTemplate = $false
 }
 
 if ($tokens.Count -eq 0) {

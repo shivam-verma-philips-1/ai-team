@@ -37,6 +37,13 @@ Online mode is for issue/PR-driven implementation where GitHub Copilot coding ag
 - Security checks
 - PR template compliance checks
 
+Recommended required status checks:
+
+- `ai-team-pr-governance / enforce-template`
+- `ai-team-pr-governance / human-approval`
+- `ai-team-ci-gates / quality-gates`
+- `ai-team-security-scan / CodeQL`
+
 ## Mobile App Usage
 
 GitHub mobile app is supported for:
@@ -62,3 +69,14 @@ Use VS Code mode when you need:
 Use online mode when you need:
 - issue-assignment-driven branch + PR implementation
 - lightweight mobile/web collaboration
+
+## Bootstrap Recommendation
+
+For repositories that primarily operate from GitHub web/mobile, bootstrap using:
+
+`ai-team existing <project-path> --online-first`
+
+This profile enables:
+- single-folder ai-team layout
+- online GitHub scaffolding
+- reduced local-only scaffolding for cleaner online-first operation
