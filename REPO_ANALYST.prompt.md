@@ -84,6 +84,55 @@ Using GitHub MCP tools, for the project's GitHub slug:
 
 If GitHub MCP unavailable: write `[UNAVAILABLE — connect GitHub MCP and run "refresh ai-team context"]`
 
+### 4. `base/cross-project-dependencies.md` (NEW — Multi-Repo Workspace Only)
+**Activation**: Only if workspace contains 2+ projects
+
+Analyze dependencies between projects:
+1. **This Project's Dependencies**: Scan code imports for internal packages
+   - Python: `from internal_libs import ...` in `.py` files
+   - JavaScript: `import ... from '@company/...'` in `.js` / `.ts` files
+   - Java/Kotlin: Gradle dependencies on other workspace projects
+   - Go: `import "github.com/company/workspace-module"`
+   
+2. **Reverse Dependencies**: Search all other projects for imports of this project
+   - Find which projects import/depend on this one
+
+3. **Dependency Graph**:
+   - List direct dependencies (A → B means A depends on B)
+   - Mark if dependency is circular (rare; should be flagged as architecture risk)
+   - Show depth (direct vs transitive)
+
+4. **Impact Assessment**:
+   - If this project's API changes: which other projects are affected?
+   - Implementation order needed? (sequential vs parallel safe)
+   - Isolation level: Can this project change independently?
+
+**Format of output**:
+```markdown
+## Cross-Project Dependencies — {project-name}
+
+### This Project's Dependencies
+- Uses: {other-project} (version X.Y.Z)
+  - Impact: Medium (5 imports)
+  - Risk: {breaking_if_api_changes}
+
+### Projects That Depend on This
+- {external-project} depends on this (version X.Y.Z)
+  - Usage: {API_boundary}
+  - Tight coupling: {yes/no}
+
+### Implication for Changes
+If you modify this project's API:
+1. {external-project} — Direct impact (needs refactor)
+2. {another-project} — Indirect impact (via {intermediate})
+
+### Recommended Implementation Order
+1. This project
+2. Direct dependents first
+3. Transitive dependents
+4. Parallel-safe projects
+```
+
 ---
 
 ## Output Contract

@@ -12,12 +12,17 @@ When dispatched by TECH_LEAD for context initialization:
 1. Read `artifacts/context/{project}/base/repo-structure.md` for module list and build toolchain.
 2. Read `base/git-history-summary.md` for coding patterns (frequent utility classes, common helpers).
 3. Read `base/pr-guardrails.md` for dev guardrails (style issues reviewers flagged, forbidden patterns).
-4. Add to `dev/dev-context.md`:
-   - Coding conventions: package naming, class naming, Java/Kotlin style in use
-   - Common utility classes and helpers (Database, Utils, Settings modules)
-   - Build toolchain notes: JFrog Artifactory on CI, mavenCentral locally; Chaquopy Python plugin
-   - Known migration history: API level changes, library upgrades that caused regressions
-   - Forbidden patterns from PR guardrails (e.g., no hardcoded credentials, no direct Thread.sleep in production)
+4. Read `.github/copilot-instructions.md` for **team profile** (if present):
+   - TEAM_MATURITY: Junior | Mid | Senior
+   - TEAM_STRENGTHS: List of strong skill areas
+   - TEAM_WEAKNESSES: List of weak/learning areas
+5. Add to `dev/dev-context.md`:
+   - Coding conventions: package naming, class naming, language style in use
+   - Common utility classes and helpers
+   - Build toolchain notes
+   - Known migration history
+   - Forbidden patterns from PR guardrails
+   - **Team maturity profile** (will affect plan complexity)
 
 ### Delta (subsequent runs)
 For each new request, add only: implementation notes specific to the files and modules in scope.
@@ -34,7 +39,26 @@ For each new request, add only: implementation notes specific to the files and m
 - Identify every file, class, method, and symbol that requires a change.
 - State the *nature* of the change (add / modify / delete / move) and why, but **do not produce code**.
 - Flag migration or compatibility risks that would affect the plan.
+- **Adjust plan complexity based on team maturity** (if TEAM_MATURITY declared):
+  - **Junior team** (0-2 years): Break tasks into smaller steps; suggest pair programming; add more verification checkpoints
+  - **Mid team** (2-5 years): Standard complexity; assume competence but provide clear context
+  - **Senior team** (5+ years): High-level steps; assume deep expertise; minimal verification overhead
 - Output a file-level change plan for Tech Lead to incorporate into the PLAN GATE document.
+
+Example junior-team plan:
+```
+1. Create auth-handler.py (new file)
+   Note: New team member learning Python; recommend pairing with [experienced member]
+2. Add boilerplate + docstrings
+3. Implement core logic with inline comments
+4. Write unit tests (template-based)
+5. Code review gate (mandatory)
+6. Deploy with supervision
+
+Example senior-team plan:
+1. Implement auth-handler module with tests
+2. Self-review and deploy when ready
+```
 
 ### Implementation Mode (activates only after Tech Lead confirms plan is approved)
 - Execute exactly the approved plan; do not scope-creep beyond it.

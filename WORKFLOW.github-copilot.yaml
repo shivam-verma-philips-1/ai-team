@@ -432,6 +432,112 @@ refactoring_flow:
     pass_condition: "all_verification_checks_passed == true"
 
 # ─────────────────────────────────────────────────────────
+# HOTFIX/EMERGENCY FLOW  (fast-track production issues)
+# ─────────────────────────────────────────────────────────
+hotfix_flow:
+  description: >
+    Emergency/hotfix flow for critical production issues (revenue loss, data loss, security breach).
+    Bypasses full PLAN GATE depth but SECURITY_ENGINEER is always mandatory.
+    Allows "expedited" path: skip full analysis, approve minimal fix, deploy fast, analyze later.
+  
+  trigger:
+    - user_prefix: "[HOTFIX]" OR "[EMERGENCY]" OR "[CRITICAL]"
+    - keyword_detection: "production_down|urgent|emergency|critical|revenue_loss|data_loss|security_breach"
+    - user_request: "Can we skip plan gate and go fast?"
+
+  - id: hotfix_intake
+    depends_on: []
+    owner: tech_lead
+    action: collect_impact_statement_and_route
+    required:
+      - "Confirm: This is production-critical"
+      - "Impact statement: {brief description of customer impact}"
+      - "SLA target: {desired recovery time}"
+    output:
+      - impact_statement
+      - sla_target
+      - route: expedited | full_analysis
+
+  - id: hotfix_quick_analysis
+    depends_on: [hotfix_intake]
+    condition: "route == expedited"
+    mode: parallel
+    participants: [security_engineer]
+    optional_participants: [principal_engineer]
+    action: quick_security_review_and_risk_check
+    timeout_seconds: 300  # 5 min max for expedited
+    output:
+      - security_sign_off: CLEAR | REVIEW_REQUIRED | BLOCKED
+      - quick_risks: list
+      - mitigation_recommendations
+
+  - id: hotfix_full_analysis
+    depends_on: [hotfix_intake]
+    condition: "route == full_analysis"
+    mode: parallel
+    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    action: thorough_analysis_like_task_flow
+    output:
+      - parallel_agent_audit_table
+      - findings
+
+  - id: hotfix_plan
+    depends_on: [hotfix_quick_analysis, hotfix_full_analysis]
+    owner: tech_lead
+    action: produce_hotfix_plan_or_expedited_action
+    sections:
+      - impact_summary: "Why this is critical"
+      - proposed_fix: "What's the minimum viable fix?"
+      - temporary_vs_permanent: "Is this temporary or permanent solution?"
+      - rollback_strategy: "How to undo if this makes things worse?"
+      - security_sign_off: CLEAR | REVIEW_REQUIRED | BLOCKED
+    user_choice:
+      - "[EXPEDITED] Skip full plan, deploy now" → hotfix_implementation (direct)
+      - "[FULL PLAN GATE] Wait for complete analysis" → hotfix_approval_gate (standard)
+      - "[CANCEL] We can wait for better fix" → route to task_flow (regular path)
+
+  - id: hotfix_approval_gate
+    depends_on: [hotfix_plan]
+    condition: "user_choice == FULL_PLAN_GATE"
+    owner: tech_lead
+    action: present_full_plan_and_halt
+    required_message: "⏸ HOTFIX PLAN GATE — Production emergency. Please reply 'approve' or describe changes before deployment."
+    blocks_until: user_approval_received
+
+  - id: hotfix_implementation
+    depends_on: [hotfix_approval_gate, hotfix_plan]
+    condition: "user_choice == EXPEDITED OR user_choice == FULL_PLAN_GATE_approved"
+    owner: senior_dev
+    mode: implementation_mode
+    action: implement_hotfix_fast
+    guardrails:
+      - minimal_change_only: true
+      - no_scope_expansion: true
+      - rollback_procedure_ready: true
+    priority: urgent
+
+  - id: hotfix_verification
+    depends_on: [hotfix_implementation]
+    owner: senior_qa_architect
+    action: smoke_test_and_verify_issue_resolved
+    verification_checklist:
+      - production_issue_resolved: true
+      - no_new_critical_regressions: true
+      - rollback_procedure_tested: true
+      - customer_impact_mitigated: true
+    pass_condition: "issue_resolved == true AND no_new_critical_issues == true"
+
+  - id: hotfix_follow_up
+    depends_on: [hotfix_verification]
+    owner: tech_lead
+    action: schedule_post_incident_review
+    tasks:
+      - root_cause_analysis: "Why did this issue occur?"
+      - permanent_fix: "What's the long-term solution? Create [TASK]"
+      - prevention: "How do we prevent this in future?"
+    note: "Follow-up can run as separate task flow after production is stable"
+
+# ─────────────────────────────────────────────────────────
 # SHARED LOOP CONTROL
 # ─────────────────────────────────────────────────────────
 loop_control:
@@ -555,6 +661,26 @@ graph_spec:
       RV -->|tests fail|                                              RSY[refactoring_synthesis<br/>re-analyze]
       RSY -->|fail · loops < 3|                                       RS
       RV -->|fail · loops >= 3|                                       ESC_REFACTOR((ESCALATE))
+
+  # Hotfix/Emergency flow DAG (NEW)
+  hotfix_flow_graph: |
+    graph TD
+      HI[hotfix_intake<br/>TECH_LEAD: collect impact + SLA]         --> HC{user choice?}
+      HC -->|expedited path|                                         HQA[hotfix_quick_analysis<br/>SEC: 5 min max]
+      HC -->|full analysis|                                          HFA[hotfix_full_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC]
+      HC -->|cancel|                                                 CANCEL_HOTFIX((ROUTE TO TASK FLOW))
+      HQA -->|SEC: CLEAR|                                            HP[hotfix_plan<br/>min fix + rollback]
+      HQA -->|SEC: BLOCKED|                                          HSF[security_mitigations_required]
+      HSF -->                                                        HP
+      HFA -->|audit pass|                                            HP
+      HP -->|user: expedited|                                        HI2[hotfix_implementation<br/>DEV: deploy fast]
+      HP -->|user: full gate|                                        HPG[⏸ hotfix_approval_gate]
+      HPG -->|approved|                                              HI2
+      HI2 -->                                                        HV[hotfix_verification<br/>QA: smoke test + issue resolved]
+      HV -->|pass|                                                   HFU[hotfix_follow_up<br/>schedule root cause analysis]
+      HFU -->                                                        DONE_HOTFIX((DONE · PRODUCTION STABLE))
+      HV -->|fail|                                                   HOTFIX_ROLLBACK[🚨 execute rollback procedure]
+      HOTFIX_ROLLBACK -->                                            ESC_HOTFIX((ESCALATE · MANUAL INTERVENTION))
 
 # ─────────────────────────────────────────────────────────
 # WORKFLOW SELF-TEST
