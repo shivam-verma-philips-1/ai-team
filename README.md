@@ -30,6 +30,41 @@ Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Fo
 Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
 ```
 
+### Real Global CLI (Windows, macOS, Linux)
+```powershell
+# Windows
+pwsh -ExecutionPolicy Bypass -File .\install-ai-team-global.ps1
+
+# then from any folder
+ai-team my-new-app
+ai-team existing C:\path\to\existing-app
+```
+
+```bash
+# macOS / Linux
+chmod +x ./install-ai-team-global.sh
+./install-ai-team-global.sh
+
+# then from any folder
+ai-team my-new-app
+ai-team existing /path/to/existing-app
+```
+
+This installs a real `ai-team` command into a user-local bin folder and updates shell PATH so the command works outside the cloned repository.
+
+### One-Line Install From GitHub
+```powershell
+# Windows PowerShell / pwsh
+irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.ps1 | iex
+```
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.sh | bash
+```
+
+These bootstrap scripts download the repository archive, run the global installer, and leave `ai-team` available from any folder.
+
 Command reference: [docs/COMMANDS_README.md](docs/COMMANDS_README.md)
 
 ### Test It Now

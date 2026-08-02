@@ -22,6 +22,11 @@ $endMarker = "# <<< AI_TEAM_SETUP_COMMAND <<<"
 
 $profileContent = Get-Content -LiteralPath $profilePath -Raw
 $escapedSetupPath = $SetupScriptPath.Replace("'", "''")
+$launcherPath = Join-Path $PSScriptRoot "ai-team-launcher.ps1"
+if (-not (Test-Path -LiteralPath $launcherPath)) {
+    throw "ai-team-launcher.ps1 not found at: $launcherPath"
+}
+$escapedLauncherPath = $launcherPath.Replace("'", "''")
 
 $block = @"
 $beginMarker
@@ -110,17 +115,38 @@ function New-AITeamProject {
 
     Write-Host "Created ai-team-ready project folder: `$targetProjectPath"
 }
+
+function ai-team {
+    [CmdletBinding()]
+    param(
+        [Parameter(ValueFromRemainingArguments = `$true)]
+        [string[]]`$CliArgs
+    )
+
+    & pwsh -ExecutionPolicy Bypass -File '$escapedLauncherPath' @CliArgs
+}
+
+function ai-new {
+    [CmdletBinding()]
+    param(
+        [Parameter(ValueFromRemainingArguments = `$true)]
+        [string[]]`$CliArgs
+    )
+
+    & pwsh -ExecutionPolicy Bypass -File '$escapedLauncherPath' @CliArgs
+}
 $endMarker
 "@
 
-$pattern = [regex]::Escape($beginMarker) + ".*?" + [regex]::Escape($endMarker)
-if ($profileContent -match $pattern) {
-    $newContent = [regex]::Replace($profileContent, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $block }, [System.Text.RegularExpressions.RegexOptions]::Singleline)
-} else {
-    if ($profileContent.Length -gt 0 -and -not $profileContent.EndsWith("`n")) {
-        $profileContent += "`n"
-    }
-    $newContent = $profileContent + "`n" + $block + "`n"
+$pattern = [regex]::Escape($beginMarker) + ".*?" + [regex]::Escape($endMarker) + "\r?\n*"
+$cleanContent = [regex]::Replace($profileContent, $pattern, "", [System.Text.RegularExpressions.RegexOptions]::Singleline)
+
+if ($cleanContent.Length -gt 0) {
+    $cleanContent = $cleanContent.TrimEnd()
+    $newContent = $cleanContent + "`n`n" + $block + "`n"
+}
+else {
+    $newContent = $block + "`n"
 }
 
 Set-Content -LiteralPath $profilePath -Value $newContent -Encoding UTF8
@@ -129,3 +155,4 @@ Write-Host "Installed Setup-AITeam command in profile: $profilePath"
 Write-Host "Reload your shell or run: . `$PROFILE.CurrentUserAllHosts"
 Write-Host "Then run from any folder: Setup-AITeam -TargetProjectPath C:\\path\\to\\project -CreateMcpTemplate -Force"
 Write-Host "Or create a new empty project folder: New-AITeamProject -ParentPath C:\\path\\to -ProjectName my-project -CreateMcpTemplate -Force"
+Write-Host "Shortcuts: ai-team my-project  (alias: ai-new my-project)"

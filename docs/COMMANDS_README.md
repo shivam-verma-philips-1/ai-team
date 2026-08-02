@@ -13,6 +13,64 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
 
 After that, `Setup-AITeam` is available in any PowerShell session that loads your profile.
 
+## Install the Real Global CLI
+
+Use this when you want `ai-team` available like a normal system command from any directory.
+
+### Windows
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\install-ai-team-global.ps1
+```
+
+### macOS / Linux
+
+```bash
+chmod +x ./install-ai-team-global.sh
+./install-ai-team-global.sh
+```
+
+After installation, use:
+
+```text
+ai-team my-new-project
+ai-team existing /path/to/existing-project
+```
+
+Command behavior:
+
+- `ai-team my-new-project` creates a new folder in the current directory and bootstraps it.
+- `ai-team new my-new-project --parent /path/to/workspace` creates a new project folder in a specific parent path.
+- `ai-team existing /path/to/existing-project` bootstraps an already existing project folder.
+
+### One-Line Install From GitHub
+
+Windows:
+
+```powershell
+irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.ps1 | iex
+```
+
+macOS / Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.sh | bash
+```
+
+## Uninstall the Global CLI
+
+Windows:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\uninstall-ai-team-global.ps1
+```
+
+macOS / Linux:
+
+```bash
+./uninstall-ai-team-global.sh
+```
+
 ## Bootstrap a Project
 
 ```powershell

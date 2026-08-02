@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package>
+  <metadata>
+    <id>ai-team</id>
+    <version>4.3.0</version>
+    <title>ai-team</title>
+    <authors>ai-team</authors>
+    <owners>ai-team</owners>
+    <projectUrl>https://github.com/shivam-verma-philips-1/ai-team</projectUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>Cross-platform ai-team project bootstrap CLI.</description>
+  </metadata>
+</package>

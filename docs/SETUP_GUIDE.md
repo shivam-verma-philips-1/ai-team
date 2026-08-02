@@ -24,6 +24,37 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
 Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
 ```
 
+Optional: install the real cross-platform CLI so the system has a global `ai-team` command:
+
+```powershell
+# Windows
+pwsh -ExecutionPolicy Bypass -File .\install-ai-team-global.ps1
+
+# use from anywhere
+ai-team my-new-app
+ai-team existing C:\path\to\existing-app
+```
+
+```bash
+# macOS / Linux
+chmod +x ./install-ai-team-global.sh
+./install-ai-team-global.sh
+
+# use from anywhere
+ai-team my-new-app
+ai-team existing /path/to/existing-app
+```
+
+Or install directly from GitHub in one line:
+
+```powershell
+irm https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.ps1 | iex
+```
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/shivam-verma-philips-1/ai-team/feature/awesome-copilot-adoption-v4.3/bootstrap-install.sh | bash
+```
+
 What it does:
 
 - Copies ai-team files into `your-project/ai-team`
@@ -38,6 +69,14 @@ What it does:
   - `.ai-team/policies`, `.ai-team/overrides`, `.ai-team/templates`
   - `artifacts/reports`, `artifacts/telemetry`
   - `scripts/automation`
+
+What the global CLI installer does:
+
+- creates a user-level `ai-team` launcher
+- creates a user-level `ai-new` alias launcher
+- updates user PATH/profile so the command works outside the cloned repo
+- routes all CLI calls through `ai-team-launcher.ps1`
+- supports uninstall through `uninstall-ai-team-global.ps1` or `uninstall-ai-team-global.sh`
 
 To skip architecture scaffolding:
 

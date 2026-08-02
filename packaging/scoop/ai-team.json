@@ -1,0 +1,19 @@
+{
+  "version": "4.3",
+  "description": "Cross-platform ai-team project bootstrap CLI",
+  "homepage": "https://github.com/shivam-verma-philips-1/ai-team",
+  "license": "Proprietary",
+  "url": "https://github.com/shivam-verma-philips-1/ai-team/archive/refs/heads/feature/awesome-copilot-adoption-v4.3.zip",
+  "hash": "<fill-checksum>",
+  "extract_dir": "ai-team-feature-awesome-copilot-adoption-v4.3",
+  "bin": [
+    "setup.cmd",
+    [
+      "setup.cmd",
+      "ai-new"
+    ]
+  ],
+  "notes": [
+    "For full global CLI behavior, run: pwsh -ExecutionPolicy Bypass -File ./install-ai-team-global.ps1"
+  ]
+}
