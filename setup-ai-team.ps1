@@ -39,6 +39,95 @@ function Write-TemplateFile {
     }
 }
 
+function Merge-DirectoryContents {
+    param(
+        [string]$SourcePath,
+        [string]$DestinationPath
+    )
+
+    if (-not (Test-Path -LiteralPath $SourcePath)) {
+        return
+    }
+
+    Ensure-Directory -Path $DestinationPath
+    Get-ChildItem -LiteralPath $SourcePath -Force | ForEach-Object {
+        $target = Join-Path $DestinationPath $_.Name
+        if ($_.PSIsContainer) {
+            Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force
+        }
+        else {
+            Copy-Item -LiteralPath $_.FullName -Destination $target -Force
+        }
+    }
+}
+
+function Remove-IfEmpty {
+    param([string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path)) {
+        return
+    }
+
+    $entries = Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if (-not $entries -or $entries.Count -eq 0) {
+        Remove-Item -LiteralPath $Path -Force
+    }
+}
+
+function Migrate-LegacyRootLayoutToSingleFolder {
+    param(
+        [string]$TargetProjectRoot,
+        [string]$TargetAiTeamRoot
+    )
+
+    $legacyArtifacts = Join-Path $TargetProjectRoot "artifacts"
+    $legacyDocs = Join-Path $TargetProjectRoot "docs"
+    $legacyScripts = Join-Path $TargetProjectRoot "scripts"
+    $legacyControl = Join-Path $TargetProjectRoot ".ai-team"
+
+    $newArtifacts = Join-Path $TargetAiTeamRoot "artifacts"
+    $newDocs = Join-Path $TargetAiTeamRoot "docs"
+    $newScripts = Join-Path $TargetAiTeamRoot "scripts"
+    $newControl = Join-Path $TargetAiTeamRoot ".ai-team"
+
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyArtifacts "context") -DestinationPath (Join-Path $newArtifacts "context")
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyArtifacts "reports") -DestinationPath (Join-Path $newArtifacts "reports")
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyArtifacts "telemetry") -DestinationPath (Join-Path $newArtifacts "telemetry")
+
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyDocs "architecture") -DestinationPath (Join-Path $newDocs "architecture")
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyDocs "runbooks") -DestinationPath (Join-Path $newDocs "runbooks")
+
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyScripts "automation") -DestinationPath (Join-Path $newScripts "automation")
+
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyControl "policies") -DestinationPath (Join-Path $newControl "policies")
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyControl "overrides") -DestinationPath (Join-Path $newControl "overrides")
+    Merge-DirectoryContents -SourcePath (Join-Path $legacyControl "templates") -DestinationPath (Join-Path $newControl "templates")
+
+    $legacyPrepFile = Join-Path $TargetProjectRoot "ai-team-bootstrap-next-steps.md"
+    $newPrepFile = Join-Path $TargetAiTeamRoot "ai-team-bootstrap-next-steps.md"
+    if (Test-Path -LiteralPath $legacyPrepFile) {
+        if (-not (Test-Path -LiteralPath $newPrepFile)) {
+            Copy-Item -LiteralPath $legacyPrepFile -Destination $newPrepFile -Force
+        }
+        Remove-Item -LiteralPath $legacyPrepFile -Force
+    }
+
+    Remove-Item -LiteralPath (Join-Path $legacyArtifacts "context") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $legacyArtifacts "reports") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $legacyArtifacts "telemetry") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $legacyDocs "architecture") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $legacyDocs "runbooks") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $legacyScripts "automation") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $legacyControl "policies") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $legacyControl "overrides") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $legacyControl "templates") -Recurse -Force -ErrorAction SilentlyContinue
+
+    Remove-IfEmpty -Path $legacyArtifacts
+    Remove-IfEmpty -Path $legacyDocs
+    Remove-IfEmpty -Path $legacyScripts
+    Remove-IfEmpty -Path $legacyControl
+}
+
 if (-not (Test-Path -LiteralPath $SourceAiTeamPath)) {
     throw "SourceAiTeamPath not found: $SourceAiTeamPath"
 }
@@ -351,7 +440,7 @@ if ($CreateMcpTemplate -and ($Force -or -not (Test-Path -LiteralPath $mcpPath)))
     Set-Content -Path $mcpPath -Value $mcpTemplate -Encoding UTF8
 }
 
-$prepPath = Join-Path $targetProjectFull "ai-team-bootstrap-next-steps.md"
+$prepPath = if ($SingleFolderMode) { Join-Path $targetAiTeamPath "ai-team-bootstrap-next-steps.md" } else { Join-Path $targetProjectFull "ai-team-bootstrap-next-steps.md" }
 $prepContent = @"
 # AI Team Bootstrap Next Steps
 
@@ -379,6 +468,10 @@ Expected preparation outcome:
 - scalable project architecture scaffold created (unless skipped)
 "@
 Set-Content -Path $prepPath -Value $prepContent -Encoding UTF8
+
+if ($SingleFolderMode) {
+    Migrate-LegacyRootLayoutToSingleFolder -TargetProjectRoot $targetProjectFull -TargetAiTeamRoot $targetAiTeamPath
+}
 
 Write-Info "Setup completed."
 Write-Info "Target project: $targetProjectFull"
