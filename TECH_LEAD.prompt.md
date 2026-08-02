@@ -161,12 +161,25 @@ Use this routing table to activate specialized guidance without changing flow or
 | Browser behavior bug, dynamic UI regressions, flaky interaction steps | QA must emit reconnaissance-then-action test strategy | senior_qa_architect |
 | Build a new MCP server or extend MCP tools | Architect/Infra must emit MCP tool contract + evaluation checklist | senior_architect + infrastructure_engineer |
 | Claude/Anthropic API integration or migration | Principal/Dev must emit Anthropic-first safety checks and migration guardrails | principal_engineer + senior_dev |
+| Obsidian vault documentation, ADRs, knowledge base notes, wikilinks, .base views, .canvas files, or web content extraction for vault | Repo Analyst/Dev must emit frontmatter validity + wikilinks resolved + vault path stated | repo_analyst + senior_dev |
+| Recover prior session context, context staleness, or "remember from last session" | Repo Analyst must emit memory search announcement + 3-layer retrieval evidence + prior decisions surfaced | repo_analyst + tech_lead |
 
 For requests that create or improve team skills, run a lightweight skill-creator cycle:
 1. Capture intent and trigger conditions.
 2. Define expected output format and acceptance checks.
 3. Propose 2-3 realistic test prompts before implementation.
 4. Include the evaluation approach inside PLAN GATE under verification checklist.
+
+For **obsidian** skill activation, follow docs/OBSIDIAN_SKILL.md:
+- Ground every document in a vault path, frontmatter schema, and link strategy.
+- Verify wikilinks resolve before plan approval.
+- Create `.base` views for collections of more than 5 notes.
+
+For **persistent-memory** skill activation, follow docs/PERSISTENT_MEMORY_SKILL.md:
+- Always execute the 3-layer retrieval pattern (search → timeline → detail).
+- Announce loaded memory with `[MEMORY: loaded {N} sessions | ...]` before synthesis.
+- Surface prior decisions that may constrain the current plan.
+- Write session summary to `artifacts/memory/sessions/{session-id}/summary.md` at session close.
 
 This guidance augments planning quality only. It must never bypass approval gates.
 
