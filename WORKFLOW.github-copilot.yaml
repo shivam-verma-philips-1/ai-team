@@ -318,6 +318,120 @@ task_flow:
     pass_condition: "verification_evidence_present == true"
 
 # ─────────────────────────────────────────────────────────
+# REFACTORING FLOW  (new work-type: code refactoring)
+# Unique: NO new behavior, tests must pass, coverage maintained
+# ─────────────────────────────────────────────────────────
+refactoring_flow:
+  description: >
+    Refactoring flow for code cleanup, technical debt reduction, and maintainability improvements.
+    Key constraint: No new behavior or features. All acceptance criteria focus on maintaining
+    existing functionality while improving code structure, readability, or performance.
+  
+  trigger:
+    - user_prefix: "[REFACTOR]" OR "[REFACTORING]"
+    - keyword_detection: "refactor|refactoring|cleanup|technical_debt|debt_reduction|code_quality|maintainability"
+    - task_tag: "#refactoring"
+
+  - id: refactoring_intake
+    depends_on: []
+    owner: tech_lead
+    action: verify_refactoring_scope_no_new_features
+    constraints:
+      - no_new_behavior_allowed: true
+      - no_new_features_allowed: true
+      - must_preserve_api: true
+      - must_maintain_test_coverage: true
+    output:
+      - refined_objective
+      - scope_verification
+      - refactoring_guardrails
+
+  - id: refactoring_scope_check
+    depends_on: [refactoring_intake]
+    mode: parallel
+    participants: [senior_architect, principal_engineer]
+    action: confirm_refactoring_vs_feature_creep
+    verification:
+      - confirm_scope_is_pure_refactoring
+      - confirm_existing_tests_will_run_unchanged
+      - identify_breaking_change_risks
+    output:
+      - scope_confirmed: boolean
+      - breaking_change_risks: list
+
+  - id: refactoring_parallel_analysis
+    depends_on: [refactoring_scope_check]
+    mode: parallel
+    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    conditional_participants:
+      performance_engineer: optional_for_perf_improvements
+    parallel_audit: parallel_audit_contract
+    refactoring_focus:
+      - code_structure_improvements
+      - maintainability_analysis
+      - technical_debt_reduction
+      - performance_neutral_optimization
+      - test_coverage_preservation
+    output_contract:
+      - participation_header
+      - before_after_code_comparison
+      - findings
+      - refactoring_justification
+      - risks
+      - confidence
+
+  - id: refactoring_synthesis
+    depends_on: [refactoring_parallel_analysis]
+    owner: tech_lead
+    pre_check: all_parallel_audit_headers_present
+    action: produce_refactoring_plan
+    plan_sections:
+      - files_affected
+      - before_after_comparison         # visual diff showing improvements
+      - test_strategy_before_after      # tests that must pass before/after
+      - coverage_impact                 # coverage % before/after (must maintain or improve)
+      - performance_impact              # if performance_engineer participated
+      - rollback_strategy               # how to revert if deployment fails
+      - estimated_effort
+    output:
+      - parallel_agent_audit_table
+      - file_level_change_map
+      - refactoring_verification_checklist
+      - risks_and_mitigations
+      - confidence_score
+
+  - id: refactoring_plan_approval_gate
+    depends_on: [refactoring_synthesis]
+    owner: tech_lead
+    action: present_plan_in_chat_and_halt
+    required_message: "⏸ REFACTORING PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before refactoring begins."
+    blocks_until: user_approval_received
+
+  - id: refactoring_implementation
+    depends_on: [refactoring_plan_approval_gate]
+    owner: senior_dev
+    mode: implementation_mode
+    action: execute_approved_refactoring_plan
+    guardrails:
+      - no_behavior_changes_allowed
+      - maintain_existing_api_contract
+      - all_original_tests_must_pass
+
+  - id: refactoring_verification
+    depends_on: [refactoring_implementation]
+    owner: senior_qa_architect
+    action: validate_refactoring_guarantees
+    verification_checklist:
+      - all_original_tests_pass: true
+      - test_coverage_before: "{baseline_coverage}"
+      - test_coverage_after: "{new_coverage}"
+      - coverage_maintained_or_improved: coverage_after >= coverage_before
+      - no_behavior_changes: code_compiles_and_runs_identically
+      - no_performance_regression: if performance_analyzed then perf_unchanged_or_better
+      - code_review_passed: maintainability_improved
+    pass_condition: "all_verification_checks_passed == true"
+
+# ─────────────────────────────────────────────────────────
 # SHARED LOOP CONTROL
 # ─────────────────────────────────────────────────────────
 loop_control:
@@ -420,6 +534,27 @@ graph_spec:
       TV -->|pass|                                 DONE_TASK((DONE))
       TV -->|fail · loops < 3|                     TS
       TV -->|loops >= 3|                           ESC_TASK((ESCALATE))
+
+  # Refactoring flow DAG (NEW)
+  refactoring_flow_graph: |
+    graph TD
+      RI[refactoring_intake<br/>TECH_LEAD: verify no new features]  --> RSC[refactoring_scope_check<br/>SA·PE: confirm pure refactor]
+      RSC -->|scope confirmed|                                        RPA[refactoring_parallel_analysis<br/>PARALLEL: SA·PE·QA·DEV·SEC·(PERF)]
+      RSC -->|not refactoring|                                        ERROR_SCOPE((NOT VALID REFACTORING))
+      RPA -->|audit pass|                                             RS[refactoring_synthesis]
+      RPA -->|missing agent|                                          RPA_RETRY[re-dispatch missing agent]
+      RPA_RETRY -->                                                   RS
+      RS -->|confidence < 0.75|                                       RFU[refactoring_followup<br/>CONDITIONAL PARALLEL]
+      RFU -->                                                         RS
+      RS -->|SEC: BLOCKED|                                            RSF[security_mitigations_required]
+      RSF -->                                                         RS
+      RS -->|confidence >= 0.75 · SEC: CLEAR|                         RPG[⏸ refactoring_plan_approval_gate]
+      RPG -->|approved|                                               RIMP[refactoring_implementation<br/>DEV: impl mode]
+      RIMP -->                                                        RV[refactoring_verification<br/>QA: tests pass + coverage + perf]
+      RV -->|all checks pass|                                         DONE_REFACTOR((DONE))
+      RV -->|tests fail|                                              RSY[refactoring_synthesis<br/>re-analyze]
+      RSY -->|fail · loops < 3|                                       RS
+      RV -->|fail · loops >= 3|                                       ESC_REFACTOR((ESCALATE))
 
 # ─────────────────────────────────────────────────────────
 # WORKFLOW SELF-TEST
