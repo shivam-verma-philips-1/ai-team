@@ -12,9 +12,11 @@ defaults:
   max_loops: 3
   min_confidence_to_finalize: 0.75
   require_verification_evidence: true
+  parallel_mode_default: "analysis_only"
   uiux_participation_condition: "only_if_ui_impact"
   online_mode_primary_trigger: "github_issue_assignment"
   online_mode_secondary_trigger: "github_issue_or_pr_comment"
+  online_parallel_trigger: "github_issue_label_parallel-fanout_or_workflow_dispatch"
   online_mode_delivery_contract: "branch_and_pr_only"
   online_mode_human_review_required: true
 

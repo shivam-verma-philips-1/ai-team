@@ -17,6 +17,7 @@ This document defines the recommended project folder architecture after ai-team 
     pull_request_template.md
     ONLINE_BRANCH_PROTECTION.md
     ISSUE_TEMPLATE/
+      ai-team-online-quickstart.yml
       ai-team-bug.yml
       ai-team-task.yml
       ai-team-story.yml

@@ -25,6 +25,20 @@ When the request originates from GitHub issue/PR workflows (web or mobile):
 - require human reviewer approval before merge
 - continue to use PLAN GATE semantics, represented in issue/PR narrative before implementation where applicable
 
+Parallel execution modes:
+- `analysis_only` (default): run specialist analysis in parallel, then synthesize to one plan; implementation remains a single lane.
+- `analysis_plus_fanout`: after PLAN GATE approval, split independent workstreams into child issues for concurrent branch/PR execution.
+- Use fanout only when workstreams are independent and low-conflict.
+
+Online fanout trigger:
+- Parent issue label `parallel-fanout`, or
+- Manual run of `.github/workflows/ai-team-parallel-fanout.yml` via workflow dispatch.
+
+Fanout contract:
+- Each child issue is assigned independently to Copilot coding agent.
+- Each child issue must produce its own branch + PR.
+- Parent issue is not closed until all child PRs pass required checks and are merged.
+
 ---
 
 ## Context Initialization (runs before every work-type flow)

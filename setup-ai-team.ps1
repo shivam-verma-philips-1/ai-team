@@ -12,7 +12,9 @@ param(
 
     [switch]$SingleFolderMode,
 
-    [switch]$SkipOnlineGithubTemplates
+    [switch]$SkipOnlineGithubTemplates,
+
+    [switch]$EnableParallelFanout
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,6 +41,28 @@ function Write-TemplateFile {
     if ($Overwrite -or -not (Test-Path -LiteralPath $Path)) {
         Set-Content -Path $Path -Value $Content -Encoding UTF8
     }
+}
+
+function Normalize-YamlIndent {
+    param([string]$Content)
+
+    $lines = $Content -split "`r?`n"
+    $normalizedLines = foreach ($line in $lines) {
+        if ($line -match '^( +)') {
+            $indentLength = $matches[1].Length
+            if ($indentLength -ge 4 -and $indentLength % 2 -eq 0) {
+                (" " * [int]($indentLength / 2)) + $line.Substring($indentLength)
+            }
+            else {
+                $line
+            }
+        }
+        else {
+            $line
+        }
+    }
+
+    $normalizedLines -join "`n"
 }
 
 function Merge-DirectoryContents {
@@ -431,6 +455,11 @@ Online trigger preference:
 - assign the issue to GitHub Copilot coding agent
 - keep follow-up clarifications in issue/PR comments
 
+Parallel mode:
+- `analysis_only` keeps planning/synthesis parallel in chat and executes implementation as a single lane.
+- `analysis_plus_fanout` splits independently implementable workstreams into child issues/PR lanes.
+- use `analysis_plus_fanout` only when tasks are independent and conflict risk is low.
+
 ## Compliance Framework
 COMPLIANCE_FRAMEWORKS:
   GDPR: false
@@ -449,6 +478,8 @@ TEAM_WEAKNESSES: []
 
 if (-not $SkipOnlineGithubTemplates) {
         $issueConfigPath = Join-Path $targetGithubIssueTemplatePath "config.yml"
+    $quickstartTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-online-quickstart.yml"
+    $parallelParentTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-parallel-parent.yml"
         $bugTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-bug.yml"
         $taskTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-task.yml"
         $storyTemplatePath = Join-Path $targetGithubIssueTemplatePath "ai-team-story.yml"
@@ -456,9 +487,10 @@ if (-not $SkipOnlineGithubTemplates) {
         $prGovernanceWorkflowPath = Join-Path $targetGithubWorkflowsPath "ai-team-pr-governance.yml"
         $ciGatesWorkflowPath = Join-Path $targetGithubWorkflowsPath "ai-team-ci-gates.yml"
         $securityWorkflowPath = Join-Path $targetGithubWorkflowsPath "ai-team-security-scan.yml"
+    $parallelFanoutWorkflowPath = Join-Path $targetGithubWorkflowsPath "ai-team-parallel-fanout.yml"
         $branchProtectionGuidePath = Join-Path $targetGithubPath "ONLINE_BRANCH_PROTECTION.md"
 
-        $issueConfig = @'
+                $issueConfig = @'
 blank_issues_enabled: false
 contact_links:
     - name: AI Team Usage Guide
@@ -466,7 +498,46 @@ contact_links:
         about: Read setup and workflow guidance before creating uncategorized issues.
 '@
 
-        $bugTemplate = @'
+                $quickstartTemplate = @'
+name: "[START] AI Team Online Quickstart"
+description: Start a task quickly and route it to Copilot coding agent with branch + PR delivery.
+title: "[TASK] "
+labels: ["ai-team", "task"]
+body:
+    - type: markdown
+        attributes:
+            value: |
+                Use this template for the fastest online flow:
+                1. Fill objective and acceptance criteria.
+                2. Create issue.
+                3. Assign issue to Copilot coding agent.
+                4. Review resulting branch and PR.
+    - type: textarea
+        id: objective
+        attributes:
+            label: Objective
+            description: One-sentence implementation objective.
+        validations:
+            required: true
+    - type: textarea
+        id: acceptance
+        attributes:
+            label: Acceptance Criteria
+            description: List concrete pass/fail criteria.
+        validations:
+            required: true
+    - type: checkboxes
+        id: contract
+        attributes:
+            label: Branch and PR Contract
+            options:
+                - label: Implement via branch + PR (no direct push)
+                    required: true
+                - label: Human reviewer approval required before merge
+                    required: true
+'@
+
+                $bugTemplate = @'
 name: "[BUG] AI Team Online Task"
 description: Report a defect for Copilot coding-agent implementation through branch + PR flow.
 title: "[BUG] "
@@ -512,7 +583,55 @@ body:
                     required: true
 '@
 
-        $taskTemplate = @'
+        $parallelParentTemplate = @'
+name: "[PARALLEL] AI Team Parent Task"
+description: Create a parent task that can fan out into child issues for concurrent branch/PR execution.
+title: "[PARALLEL] "
+labels: ["ai-team", "task", "parallel-parent"]
+body:
+    - type: textarea
+        id: objective
+        attributes:
+            label: Parent Objective
+            description: One sentence describing the overall objective.
+        validations:
+            required: true
+    - type: textarea
+        id: workstreams
+        attributes:
+            label: Independent Workstreams
+            description: One workstream per line in the format `Title | Description`.
+            placeholder: |
+                Auth hardening | Add token expiry and refresh handling
+                UI cleanup | Improve dashboard loading and empty states
+                Test coverage | Add integration tests for auth and dashboard
+        validations:
+            required: true
+    - type: input
+        id: max-lanes
+        attributes:
+            label: Max Parallel Lanes
+            description: Number of child issues to create concurrently.
+            value: "3"
+        validations:
+            required: true
+    - type: textarea
+        id: dependencies
+        attributes:
+            label: Dependency Constraints
+            description: Note any lane dependencies or overlap risks.
+    - type: checkboxes
+        id: contract
+        attributes:
+            label: Parallel Contract
+            options:
+                - label: Each child issue must use branch + PR (no direct push)
+                    required: true
+                - label: Parent closes only after all child PRs are merged
+                    required: true
+'@
+
+                $taskTemplate = @'
 name: "[TASK] AI Team Online Task"
 description: Request a scoped engineering task for Copilot coding-agent execution.
 title: "[TASK] "
@@ -555,7 +674,7 @@ body:
                     required: true
 '@
 
-        $storyTemplate = @'
+                $storyTemplate = @'
 name: "[STORY] AI Team Online Task"
 description: Request a feature story for Copilot coding-agent implementation with PR delivery.
 title: "[STORY] "
@@ -629,7 +748,7 @@ body:
 - [ ] Human reviewer approval required before merge
 '@
 
-        $prGovernanceWorkflow = @'
+                $prGovernanceWorkflow = @'
 name: ai-team-pr-governance
 
 on:
@@ -709,7 +828,7 @@ jobs:
                         }
 '@
 
-        $ciGatesWorkflow = @'
+                $ciGatesWorkflow = @'
 name: ai-team-ci-gates
 
 on:
@@ -799,7 +918,7 @@ jobs:
                     fi
 '@
 
-        $securityWorkflow = @'
+                $securityWorkflow = @'
 name: ai-team-security-scan
 
 on:
@@ -835,6 +954,122 @@ jobs:
                 uses: github/codeql-action/analyze@v3
 '@
 
+                $parallelFanoutWorkflow = @'
+name: ai-team-parallel-fanout
+
+on:
+    workflow_dispatch:
+        inputs:
+            parent_issue_number:
+                description: "Parent issue number"
+                required: true
+            max_parallel_lanes:
+                description: "Maximum child issues to create"
+                required: false
+                default: "3"
+    issues:
+        types: [labeled]
+
+permissions:
+    contents: read
+    issues: write
+
+jobs:
+    fanout:
+        if: >-
+            github.event_name == 'workflow_dispatch' ||
+            (github.event_name == 'issues' && github.event.label.name == 'parallel-fanout')
+        runs-on: ubuntu-latest
+        steps:
+            - name: Create child issues from parent
+                uses: actions/github-script@v7
+                with:
+                    script: |
+                        const eventName = context.eventName;
+                        const parentIssueNumber = eventName === "workflow_dispatch"
+                            ? Number(core.getInput("parent_issue_number"))
+                            : context.payload.issue.number;
+
+                        const maxLanesRaw = eventName === "workflow_dispatch"
+                            ? core.getInput("max_parallel_lanes")
+                            : "3";
+
+                        const maxLanes = Math.max(1, Math.min(6, Number(maxLanesRaw || "3") || 3));
+
+                        const { data: parentIssue } = await github.rest.issues.get({
+                            owner: context.repo.owner,
+                            repo: context.repo.repo,
+                            issue_number: parentIssueNumber
+                        });
+
+                        const body = parentIssue.body || "";
+                        const marker = "### Independent Workstreams";
+                        const markerIndex = body.indexOf(marker);
+
+                        if (markerIndex < 0) {
+                            core.setFailed("Parent issue does not include 'Independent Workstreams' section.");
+                            return;
+                        }
+
+                        const tail = body.slice(markerIndex + marker.length);
+                        const lines = tail.split("\n")
+                            .map(l => l.trim())
+                            .filter(l => l.length > 0 && !l.startsWith("###") && !l.startsWith("- ["));
+
+                        const workstreams = lines
+                            .map(line => {
+                                const parts = line.split("|");
+                                if (parts.length >= 2) {
+                                    return { title: parts[0].trim(), description: parts.slice(1).join("|").trim() };
+                                }
+                                return { title: line, description: line };
+                            })
+                            .slice(0, maxLanes);
+
+                        if (workstreams.length === 0) {
+                            core.setFailed("No parseable workstreams found under Independent Workstreams.");
+                            return;
+                        }
+
+                        const created = [];
+                        for (const [index, ws] of workstreams.entries()) {
+                            const childTitle = `[PARALLEL-CHILD ${index + 1}] ${ws.title}`;
+                            const childBody = [
+                                `Parent issue: #${parentIssueNumber}`,
+                                "",
+                                "### Objective",
+                                ws.description,
+                                "",
+                                "### Contract",
+                                "- Branch + PR only (no direct push)",
+                                "- Include verification evidence in PR",
+                                "- Require human approval before merge"
+                            ].join("\n");
+
+                            const { data: child } = await github.rest.issues.create({
+                                owner: context.repo.owner,
+                                repo: context.repo.repo,
+                                title: childTitle,
+                                body: childBody,
+                                labels: ["ai-team", "parallel-child"]
+                            });
+
+                            created.push(`#${child.number}`);
+                        }
+
+                        await github.rest.issues.createComment({
+                            owner: context.repo.owner,
+                            repo: context.repo.repo,
+                            issue_number: parentIssueNumber,
+                            body: [
+                                "Parallel fanout completed.",
+                                "",
+                                `Created ${created.length} child issues: ${created.join(", ")}`,
+                                "Assign these child issues to Copilot coding agent for concurrent branch/PR execution."
+                            ].join("\n")
+                        });
+'@
+
         $branchProtectionGuide = @'
 # Online Branch Protection Contract
 
@@ -856,14 +1091,19 @@ Required protection settings:
 This repository uses branch + PR as the only online implementation path.
 '@
 
-        Write-TemplateFile -Path $issueConfigPath -Content $issueConfig -Overwrite:$Force
-        Write-TemplateFile -Path $bugTemplatePath -Content $bugTemplate -Overwrite:$Force
-        Write-TemplateFile -Path $taskTemplatePath -Content $taskTemplate -Overwrite:$Force
-        Write-TemplateFile -Path $storyTemplatePath -Content $storyTemplate -Overwrite:$Force
+        Write-TemplateFile -Path $quickstartTemplatePath -Content (Normalize-YamlIndent -Content $quickstartTemplate) -Overwrite:$Force
+        Write-TemplateFile -Path $issueConfigPath -Content (Normalize-YamlIndent -Content $issueConfig) -Overwrite:$Force
+        Write-TemplateFile -Path $bugTemplatePath -Content (Normalize-YamlIndent -Content $bugTemplate) -Overwrite:$Force
+        Write-TemplateFile -Path $taskTemplatePath -Content (Normalize-YamlIndent -Content $taskTemplate) -Overwrite:$Force
+        Write-TemplateFile -Path $storyTemplatePath -Content (Normalize-YamlIndent -Content $storyTemplate) -Overwrite:$Force
+        if ($EnableParallelFanout) {
+            Write-TemplateFile -Path $parallelParentTemplatePath -Content (Normalize-YamlIndent -Content $parallelParentTemplate) -Overwrite:$Force
+            Write-TemplateFile -Path $parallelFanoutWorkflowPath -Content (Normalize-YamlIndent -Content $parallelFanoutWorkflow) -Overwrite:$Force
+        }
         Write-TemplateFile -Path $pullRequestTemplatePath -Content $pullRequestTemplate -Overwrite:$Force
-        Write-TemplateFile -Path $prGovernanceWorkflowPath -Content $prGovernanceWorkflow -Overwrite:$Force
-        Write-TemplateFile -Path $ciGatesWorkflowPath -Content $ciGatesWorkflow -Overwrite:$Force
-        Write-TemplateFile -Path $securityWorkflowPath -Content $securityWorkflow -Overwrite:$Force
+        Write-TemplateFile -Path $prGovernanceWorkflowPath -Content (Normalize-YamlIndent -Content $prGovernanceWorkflow) -Overwrite:$Force
+        Write-TemplateFile -Path $ciGatesWorkflowPath -Content (Normalize-YamlIndent -Content $ciGatesWorkflow) -Overwrite:$Force
+        Write-TemplateFile -Path $securityWorkflowPath -Content (Normalize-YamlIndent -Content $securityWorkflow) -Overwrite:$Force
         Write-TemplateFile -Path $branchProtectionGuidePath -Content $branchProtectionGuide -Overwrite:$Force
 }
 
@@ -943,7 +1183,12 @@ if ($SkipOnlineGithubTemplates) {
     Write-Info "GitHub online templates: skipped"
 }
 else {
-    Write-Info "GitHub online templates: enabled (.github/ISSUE_TEMPLATE, pull_request_template.md, workflows/ai-team-pr-governance.yml, workflows/ai-team-ci-gates.yml, workflows/ai-team-security-scan.yml, .github/ONLINE_BRANCH_PROTECTION.md)"
+    if ($EnableParallelFanout) {
+        Write-Info "GitHub online templates: enabled with parallel fanout (.github/ISSUE_TEMPLATE, ai-team-parallel-parent.yml, pull_request_template.md, workflows/ai-team-pr-governance.yml, workflows/ai-team-ci-gates.yml, workflows/ai-team-security-scan.yml, workflows/ai-team-parallel-fanout.yml, .github/ONLINE_BRANCH_PROTECTION.md)"
+    }
+    else {
+        Write-Info "GitHub online templates: enabled (.github/ISSUE_TEMPLATE, pull_request_template.md, workflows/ai-team-pr-governance.yml, workflows/ai-team-ci-gates.yml, workflows/ai-team-security-scan.yml, .github/ONLINE_BRANCH_PROTECTION.md)"
+    }
 }
 if (-not $SkipArchitectureScaffold) {
     if ($SingleFolderMode) {

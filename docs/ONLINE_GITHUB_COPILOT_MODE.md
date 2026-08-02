@@ -9,6 +9,7 @@ Online mode is for issue/PR-driven implementation where GitHub Copilot coding ag
 ## Entry Flow
 
 1. Create an issue using one of the ai-team templates:
+  - `[START] AI Team Online Quickstart`
    - `[BUG] AI Team Online Task`
    - `[TASK] AI Team Online Task`
    - `[STORY] AI Team Online Task`

@@ -10,11 +10,11 @@ function Show-Usage {
     Write-Host ""
     Write-Host "Usage:"
     Write-Host "  ai-team <project-name>"
-    Write-Host "  ai-team new <project-name> [--parent <path>] [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
-    Write-Host "  ai-team existing <project-path> [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
-    Write-Host "  ai-team setup <project-path> [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
-    Write-Host "  ai-team refresh [<git-ref>] [--project <path>] [--repo-archive-url <url>] [--install-root <path>] [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
-    Write-Host "  ai-team self-update [<git-ref>] [--project <path>] [--repo-archive-url <url>] [--install-root <path>] [--online-first] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team new <project-name> [--parent <path>] [--online-first] [--parallel-ready] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team existing <project-path> [--online-first] [--parallel-ready] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team setup <project-path> [--online-first] [--parallel-ready] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team refresh [<git-ref>] [--project <path>] [--repo-archive-url <url>] [--install-root <path>] [--online-first] [--parallel-ready] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
+    Write-Host "  ai-team self-update [<git-ref>] [--project <path>] [--repo-archive-url <url>] [--install-root <path>] [--online-first] [--parallel-ready] [--single-folder] [--skip-arch] [--skip-online] [--no-mcp] [--no-force]"
     Write-Host "  ai-team help"
     Write-Host ""
     Write-Host "Examples:"
@@ -26,6 +26,7 @@ function Show-Usage {
     Write-Host "  ai-team refresh --project C:\Projects\existing-app"
     Write-Host "  ai-team refresh --single-folder"
     Write-Host "  ai-team existing C:\Projects\existing-app --online-first"
+    Write-Host "  ai-team existing C:\Projects\existing-app --parallel-ready"
     Write-Host "  ai-team self-update"
     Write-Host "  ai-team self-update v3"
     Write-Host "  ai-team self-update --single-folder"
@@ -41,7 +42,8 @@ function Invoke-Setup {
         [bool]$Force,
         [bool]$SkipArchitectureScaffold,
         [bool]$SingleFolderMode,
-        [bool]$SkipOnlineGithubTemplates
+        [bool]$SkipOnlineGithubTemplates,
+        [bool]$EnableParallelFanout
     )
 
     $setupScriptPath = Join-Path $SetupScriptRoot "setup-ai-team.ps1"
@@ -69,6 +71,9 @@ function Invoke-Setup {
     }
     if ($SkipOnlineGithubTemplates) {
         $args += "-SkipOnlineGithubTemplates"
+    }
+    if ($EnableParallelFanout) {
+        $args += "-EnableParallelFanout"
     }
     if (-not [string]::IsNullOrWhiteSpace($SourceAiTeamPath)) {
         $args += @("-SourceAiTeamPath", $SourceAiTeamPath)
@@ -214,7 +219,8 @@ function Invoke-Refresh {
         [bool]$Force,
         [bool]$SkipArchitectureScaffold,
         [bool]$SingleFolderMode,
-        [bool]$SkipOnlineGithubTemplates
+        [bool]$SkipOnlineGithubTemplates,
+        [bool]$EnableParallelFanout
     )
 
     if ([string]::IsNullOrWhiteSpace($InstallRoot)) {
@@ -226,7 +232,7 @@ function Invoke-Refresh {
         $downloadResult = Get-DownloadedAiTeamSource -ArchiveCandidates $archiveCandidates -InstallRoot $InstallRoot
 
         Write-Host "[ai-team] Downloaded latest source from: $($downloadResult.SourceUrl)"
-        Invoke-Setup -TargetProjectPath $TargetProjectPath -SourceAiTeamPath $downloadResult.RepoPath -SetupScriptRoot $downloadResult.RepoPath -CreateMcpTemplate $CreateMcpTemplate -Force $Force -SkipArchitectureScaffold $SkipArchitectureScaffold -SingleFolderMode $SingleFolderMode -SkipOnlineGithubTemplates $SkipOnlineGithubTemplates
+        Invoke-Setup -TargetProjectPath $TargetProjectPath -SourceAiTeamPath $downloadResult.RepoPath -SetupScriptRoot $downloadResult.RepoPath -CreateMcpTemplate $CreateMcpTemplate -Force $Force -SkipArchitectureScaffold $SkipArchitectureScaffold -SingleFolderMode $SingleFolderMode -SkipOnlineGithubTemplates $SkipOnlineGithubTemplates -EnableParallelFanout $EnableParallelFanout
         Write-Host "[ai-team] Refresh complete for project: $TargetProjectPath"
         return
     }
@@ -236,7 +242,7 @@ function Invoke-Refresh {
             Write-Warning "GitHub archive download failed. Trying local git update at: $PSScriptRoot"
             & git -C $PSScriptRoot pull --ff-only
             if ($LASTEXITCODE -eq 0) {
-                Invoke-Setup -TargetProjectPath $TargetProjectPath -SourceAiTeamPath $PSScriptRoot -SetupScriptRoot $PSScriptRoot -CreateMcpTemplate $CreateMcpTemplate -Force $Force -SkipArchitectureScaffold $SkipArchitectureScaffold -SingleFolderMode $SingleFolderMode -SkipOnlineGithubTemplates $SkipOnlineGithubTemplates
+                Invoke-Setup -TargetProjectPath $TargetProjectPath -SourceAiTeamPath $PSScriptRoot -SetupScriptRoot $PSScriptRoot -CreateMcpTemplate $CreateMcpTemplate -Force $Force -SkipArchitectureScaffold $SkipArchitectureScaffold -SingleFolderMode $SingleFolderMode -SkipOnlineGithubTemplates $SkipOnlineGithubTemplates -EnableParallelFanout $EnableParallelFanout
                 Write-Host "[ai-team] Refresh complete from local git clone for project: $TargetProjectPath"
                 return
             }
@@ -257,7 +263,8 @@ function Invoke-SelfUpdate {
         [bool]$Force,
         [bool]$SkipArchitectureScaffold,
         [bool]$SingleFolderMode,
-        [bool]$SkipOnlineGithubTemplates
+        [bool]$SkipOnlineGithubTemplates,
+        [bool]$EnableParallelFanout
     )
 
     if ([string]::IsNullOrWhiteSpace($InstallRoot)) {
@@ -280,7 +287,7 @@ function Invoke-SelfUpdate {
         Write-Host "[ai-team] Self-update downloaded from: $($downloadResult.SourceUrl)"
         Install-GlobalLaunchersFromSource -SourceRepoPath $stableRoot
 
-        Invoke-Setup -TargetProjectPath $TargetProjectPath -SourceAiTeamPath $stableRoot -SetupScriptRoot $stableRoot -CreateMcpTemplate $CreateMcpTemplate -Force $Force -SkipArchitectureScaffold $SkipArchitectureScaffold -SingleFolderMode $SingleFolderMode -SkipOnlineGithubTemplates $SkipOnlineGithubTemplates
+        Invoke-Setup -TargetProjectPath $TargetProjectPath -SourceAiTeamPath $stableRoot -SetupScriptRoot $stableRoot -CreateMcpTemplate $CreateMcpTemplate -Force $Force -SkipArchitectureScaffold $SkipArchitectureScaffold -SingleFolderMode $SingleFolderMode -SkipOnlineGithubTemplates $SkipOnlineGithubTemplates -EnableParallelFanout $EnableParallelFanout
         Write-Host "[ai-team] Self-update complete. Project refreshed: $TargetProjectPath"
         return
     }
@@ -291,7 +298,7 @@ function Invoke-SelfUpdate {
             & git -C $PSScriptRoot pull --ff-only
             if ($LASTEXITCODE -eq 0) {
                 Install-GlobalLaunchersFromSource -SourceRepoPath $PSScriptRoot
-                Invoke-Setup -TargetProjectPath $TargetProjectPath -SourceAiTeamPath $PSScriptRoot -SetupScriptRoot $PSScriptRoot -CreateMcpTemplate $CreateMcpTemplate -Force $Force -SkipArchitectureScaffold $SkipArchitectureScaffold -SingleFolderMode $SingleFolderMode -SkipOnlineGithubTemplates $SkipOnlineGithubTemplates
+                Invoke-Setup -TargetProjectPath $TargetProjectPath -SourceAiTeamPath $PSScriptRoot -SetupScriptRoot $PSScriptRoot -CreateMcpTemplate $CreateMcpTemplate -Force $Force -SkipArchitectureScaffold $SkipArchitectureScaffold -SingleFolderMode $SingleFolderMode -SkipOnlineGithubTemplates $SkipOnlineGithubTemplates -EnableParallelFanout $EnableParallelFanout
                 Write-Host "[ai-team] Self-update complete from local git clone. Project refreshed: $TargetProjectPath"
                 return
             }
@@ -312,6 +319,8 @@ $skipArchitectureScaffold = $false
 $singleFolderMode = $false
 $skipOnlineGithubTemplates = $false
 $onlineFirstMode = $false
+$parallelReadyMode = $false
+$enableParallelFanout = $false
 $parentPath = (Get-Location).Path
 $repoArchiveUrl = ""
 $refreshRef = ""
@@ -369,6 +378,9 @@ for ($index = 0; $index -lt $CliArgs.Count; $index++) {
         "--online-first" {
             $onlineFirstMode = $true
         }
+        "--parallel-ready" {
+            $parallelReadyMode = $true
+        }
         "--no-mcp" {
             $createMcpTemplate = $false
         }
@@ -379,6 +391,11 @@ for ($index = 0; $index -lt $CliArgs.Count; $index++) {
             $tokens.Add($token)
         }
     }
+}
+
+if ($parallelReadyMode) {
+    $onlineFirstMode = $true
+    $enableParallelFanout = $true
 }
 
 if ($onlineFirstMode) {
@@ -403,7 +420,7 @@ switch -Regex ($command) {
         if ($tokens.Count -lt 2) {
             throw "ai-team $command requires <project-path>"
         }
-        Invoke-Setup -TargetProjectPath $tokens[1] -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates
+        Invoke-Setup -TargetProjectPath $tokens[1] -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates -EnableParallelFanout $enableParallelFanout
         exit $LASTEXITCODE
     }
     "^refresh$" {
@@ -417,7 +434,7 @@ switch -Regex ($command) {
         }
 
         $targetProjectPath = if ([string]::IsNullOrWhiteSpace($refreshProjectPath)) { (Get-Location).Path } else { $refreshProjectPath }
-        Invoke-Refresh -TargetProjectPath $targetProjectPath -RepoArchiveUrl $repoArchiveUrl -Ref $refreshRef -InstallRoot $installRoot -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates
+        Invoke-Refresh -TargetProjectPath $targetProjectPath -RepoArchiveUrl $repoArchiveUrl -Ref $refreshRef -InstallRoot $installRoot -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates -EnableParallelFanout $enableParallelFanout
         exit $LASTEXITCODE
     }
     "^self-update$" {
@@ -431,7 +448,7 @@ switch -Regex ($command) {
         }
 
         $targetProjectPath = if ([string]::IsNullOrWhiteSpace($refreshProjectPath)) { (Get-Location).Path } else { $refreshProjectPath }
-        Invoke-SelfUpdate -TargetProjectPath $targetProjectPath -RepoArchiveUrl $repoArchiveUrl -Ref $refreshRef -InstallRoot $installRoot -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates
+        Invoke-SelfUpdate -TargetProjectPath $targetProjectPath -RepoArchiveUrl $repoArchiveUrl -Ref $refreshRef -InstallRoot $installRoot -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates -EnableParallelFanout $enableParallelFanout
         exit $LASTEXITCODE
     }
     "^new$" {
@@ -439,12 +456,12 @@ switch -Regex ($command) {
             throw "ai-team new requires <project-name>"
         }
         $targetProjectPath = Join-Path $parentPath $tokens[1]
-        Invoke-Setup -TargetProjectPath $targetProjectPath -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates
+        Invoke-Setup -TargetProjectPath $targetProjectPath -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates -EnableParallelFanout $enableParallelFanout
         exit $LASTEXITCODE
     }
     default {
         $targetProjectPath = Join-Path $parentPath $command
-        Invoke-Setup -TargetProjectPath $targetProjectPath -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates
+        Invoke-Setup -TargetProjectPath $targetProjectPath -CreateMcpTemplate $createMcpTemplate -Force $force -SkipArchitectureScaffold $skipArchitectureScaffold -SingleFolderMode $singleFolderMode -SkipOnlineGithubTemplates $skipOnlineGithubTemplates -EnableParallelFanout $enableParallelFanout
         exit $LASTEXITCODE
     }
 }

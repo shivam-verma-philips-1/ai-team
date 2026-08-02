@@ -38,6 +38,7 @@ ai-team existing /path/to/existing-project
 ai-team existing /path/to/existing-project --single-folder
 ai-team existing /path/to/existing-project --single-folder --skip-online
 ai-team existing /path/to/existing-project --online-first
+ai-team existing /path/to/existing-project --parallel-ready
 ai-team refresh
 ai-team refresh v3
 ai-team self-update
@@ -146,6 +147,7 @@ Notes:
 - Add `--single-folder` to keep generated assets contained under `ai-team/`.
 - Add `--skip-online` to skip creating online GitHub issue/PR/governance scaffold files.
 - Add `--online-first` for web/mobile-first repositories (single-folder + skip-arch + no-mcp profile).
+- Add `--parallel-ready` for web/mobile-first repositories that need parallel fanout scaffolding (online-first + parent template + fanout workflow).
 
 Global CLI self-update (updates launcher + refreshes project):
 
@@ -162,6 +164,22 @@ Notes:
 - Add `--single-folder` to keep generated assets contained under `ai-team/`.
 - Add `--skip-online` to skip creating online GitHub issue/PR/governance scaffold files.
 - Add `--online-first` for web/mobile-first repositories (single-folder + skip-arch + no-mcp profile).
+- Add `--parallel-ready` to retain and refresh parallel fanout scaffolding during self-update.
+
+## Parallel Fanout (Online)
+
+When bootstrapped with `--parallel-ready`, ai-team adds:
+
+- `.github/ISSUE_TEMPLATE/ai-team-parallel-parent.yml`
+- `.github/workflows/ai-team-parallel-fanout.yml`
+
+Execution flow:
+
+1. Create a parent issue with the parallel parent template.
+2. Add independent workstreams (`Title | Description`, one per line).
+3. Trigger fanout by adding label `parallel-fanout` to the parent issue, or run workflow dispatch manually.
+4. Assign generated child issues to Copilot coding agent for concurrent branch/PR work.
+5. Merge child PRs after required checks and human approvals.
 
 ## Verify Copilot Is Using ai-team
 
