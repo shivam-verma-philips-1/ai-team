@@ -1,6 +1,6 @@
 # Anthropic Skills Adoption Matrix
 
-Version: 4.2 start-implementation
+Version: 4.3 start-implementation
 Date: 2026-08-02
 
 ## Purpose

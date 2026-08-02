@@ -1,6 +1,6 @@
 # AI Team Frontend Design Skill
 
-**Version**: 4.2  
+**Version**: 4.3  
 **Purpose**: Give the UI/UX specialist a deep, repeatable method for distinctive, high-quality frontend design decisions that are grounded in product context.
 
 ---

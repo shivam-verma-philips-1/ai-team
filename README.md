@@ -1,6 +1,6 @@
-# AI Team v4.2 — Multi-Agent Orchestration System
+# AI Team v4.3 — Multi-Agent Orchestration System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.2
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.3
 
 ---
 
@@ -73,7 +73,7 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
 | **[docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md)** | Skill priority map and rollout phases | 10 min | Skill integration and governance |
-| **[docs/VERIFICATION_REPORT_V4_2.md](docs/VERIFICATION_REPORT_V4_2.md)** | Current v4.2 verification | 15 min | Current release validation |
+| **[docs/VERIFICATION_REPORT_V4_2.md](docs/VERIFICATION_REPORT_V4_2.md)** | Current verification baseline (v4.2) | 15 min | Current release validation |
 | **[docs/RELEASE_READINESS_CHECKLIST.md](docs/RELEASE_READINESS_CHECKLIST.md)** | Go/No-Go checklist | 10 min | Final release decision |
 | **[docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md)** | Historical verification (v3.0) | 20 min | Legacy audit context |
 | **[docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md)** | What was fixed | 10 min | Understanding changes made |
@@ -299,7 +299,7 @@ test ai-team workflow
 
 ```
 ╔═════════════════════════════════════╗
-║   AI TEAM v4.2 — ACTIVE STANDARD   ║
+║   AI TEAM v4.3 — ACTIVE STANDARD   ║
 ╠═════════════════════════════════════╣
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |
@@ -311,6 +311,6 @@ test ai-team workflow
 
 ---
 
-**Version**: 4.2 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
+**Version**: 4.3 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
 
 **Get started**: `test ai-team workflow` → expect `[HEALTH: PASS]`

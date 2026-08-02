@@ -1,6 +1,6 @@
 name: ai-team-multi-agent-workflow
 platform: github-copilot
-version: "4.2"
+version: "4.3"
 
 description: >
   Parallel multi-agent workflow for bug investigation, story implementation planning,
@@ -15,7 +15,7 @@ defaults:
   uiux_participation_condition: "only_if_ui_impact"
 
 # ─────────────────────────────────────────────────────────
-# SKILL ACTIVATION ROUTING (v4.2 start implementation)
+# SKILL ACTIVATION ROUTING (v4.3 start implementation)
 # This augments role behavior and dispatch hints only.
 # It does not alter PLAN GATE ordering or flow semantics.
 # ─────────────────────────────────────────────────────────
