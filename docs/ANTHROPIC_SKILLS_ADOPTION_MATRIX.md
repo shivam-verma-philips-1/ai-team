@@ -17,6 +17,11 @@ This document defines which skills from anthropics/skills are integrated into ai
 
 ### Must-have (integrate now)
 
+- feature-dev
+  - Why now: Strong fit for ai-team because it reinforces planning-first behavior for new feature work without changing approval gates.
+  - Owners: TECH_LEAD, SENIOR_ARCHITECT, SENIOR_QA_ARCHITECT.
+  - Triggers: New feature/story requests, explicit `feature-dev:` requests, architecture-heavy tasks with unclear scope.
+  - Required evidence: Codebase exploration summary, clarifying-question checkpoint, architecture option comparison, approval-before-implementation reminder.
 - frontend-design
   - Why now: Prevents generic UI output and improves product-specific UX quality.
   - Owners: SENIOR_UI_UX_ENGINEER, SENIOR_QA_ARCHITECT.
@@ -85,7 +90,7 @@ This document defines which skills from anthropics/skills are integrated into ai
 
 ## File-Level Ownership Map
 
-- TECH_LEAD.prompt.md: skill-creator trigger and orchestration hooks
+- TECH_LEAD.prompt.md: feature-dev and skill-creator orchestration hooks
 - SENIOR_UI_UX_ENGINEER.prompt.md: frontend-design behavior contract
 - SENIOR_QA_ARCHITECT.prompt.md: webapp-testing runtime verification strategy
 - SENIOR_ARCHITECT.prompt.md: mcp-builder architecture rules
@@ -99,7 +104,8 @@ This document defines which skills from anthropics/skills are integrated into ai
 1. Workflow self-test still returns PASS with no pre-approval code generation.
 2. Each Must-have skill has at least one explicit trigger and expected output signal in prompts/workflow.
 3. PLAN GATE semantics unchanged across bug/story/task/refactor/hotfix flows.
-4. Documentation links remain consistent with implemented skill routing.
+4. Feature-dev requests force discovery, clarifying questions, and architecture comparison before implementation starts.
+5. Documentation links remain consistent with implemented skill routing.
 
 ## Change Control
 

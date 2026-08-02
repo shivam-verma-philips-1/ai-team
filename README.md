@@ -71,6 +71,7 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 | **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** | Deploy to new projects | 20 min | 🔥 First time onboarding |
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
+| **[docs/FEATURE_DEV_SKILL.md](docs/FEATURE_DEV_SKILL.md)** | Structured feature planning workflow adapted from Claude's feature-dev plugin | 12 min | New features, unclear stories, architecture-heavy tasks |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
 | **[docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md)** | Skill priority map and rollout phases | 10 min | Skill integration and governance |
 | **[docs/VERIFICATION_REPORT_V4_2.md](docs/VERIFICATION_REPORT_V4_2.md)** | Current verification baseline (v4.2) | 15 min | Current release validation |
@@ -115,6 +116,7 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 
 Current Must-have integrations:
 
+- feature-dev
 - frontend-design
 - webapp-testing
 - mcp-builder
@@ -122,6 +124,7 @@ Current Must-have integrations:
 - claude-api (Anthropic-first API branch)
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
+In GitHub Copilot, trigger feature-dev by starting the prompt with `feature-dev:` or by asking ai-team to run the feature-dev planning cycle for a new feature before implementation.
 
 Deferred to phase-later (document/artifact/media-heavy skills):
 

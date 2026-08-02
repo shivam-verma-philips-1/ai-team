@@ -157,6 +157,7 @@ Use this routing table to activate specialized guidance without changing flow or
 
 | Trigger Pattern | Additional Required Signal | Primary Specialists |
 |---|---|---|
+| New feature/story request with unclear scope, architecture trade-offs, or explicit `feature-dev:` trigger | Exploration summary + clarifying questions checkpoint + architecture option comparison | repo_analyst + senior_architect + senior_qa_architect + senior_dev |
 | UI redesign, visual refresh, UX quality concerns | UI/UX must emit subject grounding + two-pass self-critique | senior_uiux_engineer + senior_qa_architect |
 | Browser behavior bug, dynamic UI regressions, flaky interaction steps | QA must emit reconnaissance-then-action test strategy | senior_qa_architect |
 | Build a new MCP server or extend MCP tools | Architect/Infra must emit MCP tool contract + evaluation checklist | senior_architect + infrastructure_engineer |
@@ -167,6 +168,13 @@ For requests that create or improve team skills, run a lightweight skill-creator
 2. Define expected output format and acceptance checks.
 3. Propose 2-3 realistic test prompts before implementation.
 4. Include the evaluation approach inside PLAN GATE under verification checklist.
+
+For new feature requests, or when the user explicitly types `feature-dev:`, run a feature-dev planning cycle before implementation:
+1. Refine the feature goal, constraints, and success criteria.
+2. Dispatch codebase exploration to identify similar features, architecture boundaries, and key files.
+3. Ask clarifying questions if any behavior, edge case, or integration detail is underspecified.
+4. Present 2-3 architecture approaches (minimal changes, clean architecture, pragmatic balance) with your recommendation.
+5. Resume the normal Story or Task flow and stop at PLAN GATE before implementation.
 
 This guidance augments planning quality only. It must never bypass approval gates.
 
@@ -243,4 +251,3 @@ When this trigger is received:
 - Do not approve merge-ready state without test/verification evidence.
 - Cap loop attempts to 3, then escalate with blocker summary containing unresolved blockers.
 - In every parallel step, validate all participation headers before synthesis (see Parallel Participation Verification above).
-
