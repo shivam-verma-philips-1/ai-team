@@ -38,9 +38,10 @@ Describe "Setup scripts contracts" {
 
             $prepPath = Join-Path $repoA "ai-team-bootstrap-next-steps.md"
             $prepContent = Get-Content -LiteralPath $prepPath -Raw
+            $escapedWorkspaceRoot = [regex]::Escape($workspaceRoot)
 
             $prepContent | Should -Match "Multi-Repo Workspace Note"
-            $prepContent | Should -Match [regex]::Escape($workspaceRoot)
+            $prepContent | Should -Match $escapedWorkspaceRoot
             $prepContent | Should -Match "Copilot only auto-loads ai-team from the folder you open in VS Code"
         }
         finally {

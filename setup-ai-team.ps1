@@ -385,18 +385,18 @@ $prepPath = Join-Path $targetProjectFull "ai-team-bootstrap-next-steps.md"
 $multiRepoNote = ""
 if ($multiRepoParentPath) {
     $siblingReposList = $nestedRepoSiblingNames -join ", "
-    $multiRepoNote = @"
+    $multiRepoNote = @'
 
 ## Multi-Repo Workspace Note
 
-Detected sibling repositories next to this target folder: $siblingReposList
+Detected sibling repositories next to this target folder: {0}
 
-Copilot only auto-loads ai-team from the folder you open in VS Code. If you open the parent workspace (`$multiRepoParentPath`) instead of this repo (`$targetProjectFull`), this child-repo refresh will not auto-activate ai-team for the parent workspace.
+Copilot only auto-loads ai-team from the folder you open in VS Code. If you open the parent workspace ({1}) instead of this repo ({2}), this child-repo refresh will not auto-activate ai-team for the parent workspace.
 
 For a shared-root multi-repo setup, rerun:
 
-`Setup-AITeam -TargetProjectPath "$multiRepoParentPath" -CreateMcpTemplate -Force`
-"@
+Setup-AITeam -TargetProjectPath "{1}" -CreateMcpTemplate -Force
+'@ -f $siblingReposList, $multiRepoParentPath, $targetProjectFull
 }
 $prepContent = @"
 # AI Team Bootstrap Next Steps
