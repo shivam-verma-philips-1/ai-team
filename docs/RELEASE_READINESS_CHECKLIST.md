@@ -1,4 +1,4 @@
-# AI Team v4.2 Release Readiness Checklist
+# AI Team v4.4 Release Readiness Checklist
 
 **Purpose**: Final go/no-go checklist for releasing ai-team as a shared-root orchestration package for multi-repo workspaces.
 
@@ -12,7 +12,7 @@
 
 ## Contract Completeness
 
-- [ ] `WORKFLOW.github-copilot.yaml` version is `4.2`
+- [ ] `WORKFLOW.github-copilot.yaml` version is `4.4`
 - [ ] Workflow contains all 5 flows: bug, story, task, refactoring, hotfix
 - [ ] Workflow roles include optional specialists: performance + infrastructure
 - [ ] `TECH_LEAD.prompt.md` supports all 5 work types
@@ -35,7 +35,7 @@
 
 ## Documentation Quality
 
-- [ ] Current-state docs reflect v4.2 terminology
+- [ ] Current-state docs reflect v4.4 terminology
 - [ ] Historical docs are clearly marked as historical where retained
 - [ ] README links point to active setup/testing/verification assets
 - [ ] Testing checklist reflects current agent and flow counts
