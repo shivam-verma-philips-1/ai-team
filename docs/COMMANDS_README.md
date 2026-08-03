@@ -86,6 +86,28 @@ Use these chat triggers after setup when the project or ai-team changes:
 - `refresh security context` — rebuild security context only
 - `show ai-team context` — list current context files and timestamps
 
+## Run the Feature-Dev Planning Cycle
+
+Claude's plugin uses `/feature-dev`, but in GitHub Copilot chat you should trigger the same behavior with natural language:
+
+```text
+feature-dev: Add role-based access control to the admin portal
+```
+
+or
+
+```text
+Run the feature-dev planning cycle for checkout retry handling
+```
+
+Expected behavior:
+
+- Tech Lead refines the feature request
+- the team explores similar code paths first
+- clarifying questions are asked before architecture design
+- architecture options are compared before implementation
+- ai-team still stops at `⏸ PLAN GATE` until you approve
+
 ## Recommended Project Context Layout
 
 The project-local context lives under:

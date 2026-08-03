@@ -71,6 +71,7 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 | **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** | Deploy to new projects | 20 min | 🔥 First time onboarding |
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
+| **[docs/FEATURE_DEV_SKILL.md](docs/FEATURE_DEV_SKILL.md)** | Structured feature planning workflow adapted from Claude's feature-dev plugin | 12 min | New features, unclear stories, architecture-heavy tasks |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
 | **[docs/OBSIDIAN_SKILL.md](docs/OBSIDIAN_SKILL.md)** | Obsidian knowledge management skill | 10 min | Vault docs, ADRs, knowledge base work |
 | **[docs/PERSISTENT_MEMORY_SKILL.md](docs/PERSISTENT_MEMORY_SKILL.md)** | Persistent memory across sessions | 10 min | Context recovery, session continuity |
@@ -117,6 +118,7 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 
 Current Must-have integrations:
 
+- feature-dev
 - frontend-design
 - webapp-testing
 - mcp-builder
@@ -129,6 +131,7 @@ Current Must-have integrations:
 - persistent-memory (Session context persistence — from [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem))
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
+In GitHub Copilot, trigger feature-dev by starting the prompt with `feature-dev:` or by asking ai-team to run the feature-dev planning cycle for a new feature before implementation.
 
 Deferred to phase-later (document/artifact/media-heavy skills):
 

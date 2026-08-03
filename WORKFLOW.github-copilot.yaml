@@ -43,6 +43,7 @@ skill_activation_routing:
       - run_workflow_self_test
       - capture_promotion_evidence
   must_have:
+    - feature-dev
     - frontend-design
     - webapp-testing
     - mcp-builder
@@ -54,6 +55,14 @@ skill_activation_routing:
     - obsidian
     - persistent-memory
   triggers:
+    feature-dev:
+      when: "new feature/story request with unclear scope, architecture trade-offs, or explicit feature-dev trigger"
+      dispatch: [repo_analyst, senior_architect, senior_qa_architect, senior_dev]
+      required_signals:
+        - codebase_exploration_summary
+        - clarifying_questions_checkpoint
+        - architecture_option_comparison
+        - approval_before_implementation
     frontend-design:
       when: "ui redesign, visual refresh, ux quality concerns, or user-facing flow change"
       dispatch: [senior_uiux_engineer, senior_qa_architect]
