@@ -11,6 +11,7 @@ $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 & (Join-Path $scriptRoot "Assert-MockedTranscripts.ps1") -RepoRoot $RepoRoot
 & (Join-Path $scriptRoot "Assert-PolicySecurity.ps1") -RepoRoot $RepoRoot
 & (Join-Path $scriptRoot "Assert-HallucinationAndCost.ps1") -RepoRoot $RepoRoot
+& (Join-Path $scriptRoot "Assert-RepositoryStructure.ps1") -RepoRoot $RepoRoot
 & (Join-Path $scriptRoot "Merge-CiReports.ps1") -RepoRoot $RepoRoot
 
 Write-Host "All CI verification suites passed."

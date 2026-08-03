@@ -92,6 +92,7 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoR
 | Document | Purpose | Time | When to Read |
 |----------|---------|------|--------------|
 | **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** | Deploy to new projects | 20 min | 🔥 First time onboarding |
+| **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)** | Repository layout and scalability conventions | 8 min | Extending structure/CI safely |
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
 | **[docs/FEATURE_DEV_SKILL.md](docs/FEATURE_DEV_SKILL.md)** | Structured feature planning workflow adapted from Claude's feature-dev plugin | 12 min | New features, unclear stories, architecture-heavy tasks |

@@ -10,6 +10,7 @@ Describe "CI verification harness" {
             "Assert-MockedTranscripts.ps1",
             "Assert-PolicySecurity.ps1",
             "Assert-HallucinationAndCost.ps1",
+            "Assert-RepositoryStructure.ps1",
             "Merge-CiReports.ps1",
             "Invoke-CiVerification.ps1",
             "Invoke-OptionalModelReview.ps1"
