@@ -29,9 +29,9 @@ $findings = New-Object 'System.Collections.Generic.List[object]'
 
 $targets = @(
     "README.md",
-    "WORKFLOW.github-copilot.yaml",
-    "TECH_LEAD.prompt.md",
-    "SECURITY_ENGINEER.prompt.md",
+    "ai-team/WORKFLOW.github-copilot.yaml",
+    "ai-team/TECH_LEAD.prompt.md",
+    "ai-team/SECURITY_ENGINEER.prompt.md",
     "docs/TESTING_CHECKLIST.md",
     "docs/RELEASE_READINESS_CHECKLIST.md"
 )
@@ -49,7 +49,7 @@ foreach ($rel in $targets) {
         Add-Finding -List $findings -Severity "medium" -Category "docs-drift" -File $rel -Message "README is missing self-test command guidance." -Recommendation "Add explicit self-test command and expected health indicators."
     }
 
-    if ($rel -eq "WORKFLOW.github-copilot.yaml") {
+    if ($rel -eq "ai-team/WORKFLOW.github-copilot.yaml") {
         if (-not [regex]::IsMatch($text, 'workflow_self_test', 'IgnoreCase')) {
             Add-Finding -List $findings -Severity "high" -Category "workflow-contract" -File $rel -Message "workflow_self_test section missing." -Recommendation "Reinstate workflow self-test section and hook wiring."
         }
@@ -58,7 +58,7 @@ foreach ($rel in $targets) {
         }
     }
 
-    if ($rel -eq "SECURITY_ENGINEER.prompt.md") {
+    if ($rel -eq "ai-team/SECURITY_ENGINEER.prompt.md") {
         if (-not [regex]::IsMatch($text, 'OWASP', 'IgnoreCase')) {
             Add-Finding -List $findings -Severity "high" -Category "security-guidance" -File $rel -Message "OWASP risk guidance missing." -Recommendation "Restore OWASP Top 10 review guidance."
         }

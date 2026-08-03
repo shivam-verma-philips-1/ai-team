@@ -64,6 +64,9 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 
 This repository now includes required GitHub Actions workflows:
 
+Canonical contract location for workflow + prompts is `ai-team/`.
+Root-level workflow/prompt files are retained as compatibility mirrors during migration.
+
 - `.github/workflows/ai-team-ci-verification.yml`
 	- Runs on pull request events (`opened`, `synchronize`, `reopened`) and pushes to `master`
 	- Enforces:

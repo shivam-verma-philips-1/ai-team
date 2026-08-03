@@ -12,8 +12,26 @@ function New-Check {
 }
 
 $requiredRootFiles = @(
+    "README.md"
+)
+
+$requiredPackageFiles = @(
+    "ai-team/WORKFLOW.github-copilot.yaml",
+    "ai-team/README.md",
+    "ai-team/TECH_LEAD.prompt.md",
+    "ai-team/REPO_ANALYST.prompt.md",
+    "ai-team/SECURITY_ENGINEER.prompt.md",
+    "ai-team/SENIOR_ARCHITECT.prompt.md",
+    "ai-team/PRINCIPAL_ENGINEER.prompt.md",
+    "ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+    "ai-team/SENIOR_DEV.prompt.md",
+    "ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+    "ai-team/PERFORMANCE_ENGINEER.prompt.md",
+    "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
+)
+
+$legacyCompatFiles = @(
     "WORKFLOW.github-copilot.yaml",
-    "README.md",
     "TECH_LEAD.prompt.md",
     "REPO_ANALYST.prompt.md",
     "SECURITY_ENGINEER.prompt.md",
@@ -57,6 +75,27 @@ foreach ($path in $requiredRootFiles) {
     $results += New-Check -Id "RSF-$path" -Description "Required root file exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
 }
 
+foreach ($path in $requiredPackageFiles) {
+    $full = Join-Path $RepoRoot $path
+    $results += New-Check -Id "RSPKG-$path" -Description "Required package file exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
+}
+
+foreach ($path in $legacyCompatFiles) {
+    $full = Join-Path $RepoRoot $path
+    $results += New-Check -Id "RSCOMPAT-$path" -Description "Legacy compatibility file exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
+}
+
+foreach ($path in $legacyCompatFiles) {
+    $legacyFull = Join-Path $RepoRoot $path
+    $packageFull = Join-Path $RepoRoot (Join-Path "ai-team" $path)
+
+    if ((Test-Path -LiteralPath $legacyFull) -and (Test-Path -LiteralPath $packageFull)) {
+        $legacyHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $legacyFull).Hash
+        $packageHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $packageFull).Hash
+        $results += New-Check -Id "RSMIRROR-$path" -Description "Legacy mirror is synchronized with canonical package: $path" -Passed ($legacyHash -eq $packageHash) -Evidence "legacy=$legacyHash package=$packageHash"
+    }
+}
+
 foreach ($path in $requiredDirs) {
     $full = Join-Path $RepoRoot $path
     $results += New-Check -Id "RSD-$path" -Description "Required directory exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
@@ -72,8 +111,8 @@ foreach ($path in $requiredCiScripts) {
     $results += New-Check -Id "RSC-$path" -Description "Required CI script exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
 }
 
-# Ensure workflow references all 10 agent prompt files using ai-team package paths.
-$workflowPath = Join-Path $RepoRoot "WORKFLOW.github-copilot.yaml"
+# Ensure canonical package workflow references all 10 agent prompt files using ai-team package paths.
+$workflowPath = Join-Path $RepoRoot "ai-team/WORKFLOW.github-copilot.yaml"
 $workflowText = if (Test-Path -LiteralPath $workflowPath) { Get-Content -LiteralPath $workflowPath -Raw } else { "" }
 $promptPathCount = ([regex]::Matches($workflowText, 'prompt_file:\s*ai-team\/[^\s]+\.prompt\.md', 'IgnoreCase')).Count
 $results += New-Check -Id "RSP-001" -Description "Workflow references all 10 agent prompt paths" -Passed ($promptPathCount -eq 10) -Evidence "prompt_file count = $promptPathCount"

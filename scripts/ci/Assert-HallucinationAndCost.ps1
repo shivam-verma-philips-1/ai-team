@@ -6,6 +6,21 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+function Resolve-AITeamFile {
+    param(
+        [string]$RepoRoot,
+        [string]$Name
+    )
+
+    $primary = Join-Path $RepoRoot (Join-Path "ai-team" $Name)
+    if (Test-Path -LiteralPath $primary) { return $primary }
+
+    $legacy = Join-Path $RepoRoot $Name
+    if (Test-Path -LiteralPath $legacy) { return $legacy }
+
+    return $primary
+}
+
 function New-Check {
     param([string]$Id, [string]$Description, [bool]$Passed, [string]$Evidence = "")
     [PSCustomObject]@{ id = $Id; description = $Description; passed = $Passed; evidence = $Evidence }
@@ -17,9 +32,9 @@ function Read-Text {
     Get-Content -LiteralPath $Path -Raw
 }
 
-$workflow = Read-Text (Join-Path $RepoRoot "WORKFLOW.github-copilot.yaml")
-$techLead = Read-Text (Join-Path $RepoRoot "TECH_LEAD.prompt.md")
-$uiux = Read-Text (Join-Path $RepoRoot "SENIOR_UI_UX_ENGINEER.prompt.md")
+$workflow = Read-Text (Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.github-copilot.yaml")
+$techLead = Read-Text (Resolve-AITeamFile -RepoRoot $RepoRoot -Name "TECH_LEAD.prompt.md")
+$uiux = Read-Text (Resolve-AITeamFile -RepoRoot $RepoRoot -Name "SENIOR_UI_UX_ENGINEER.prompt.md")
 $obsi = Read-Text (Join-Path $RepoRoot "docs/OBSIDIAN_SKILL.md")
 
 $results = @()

@@ -6,6 +6,21 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+function Resolve-AITeamFile {
+    param(
+        [string]$RepoRoot,
+        [string]$Name
+    )
+
+    $primary = Join-Path $RepoRoot (Join-Path "ai-team" $Name)
+    if (Test-Path -LiteralPath $primary) { return $primary }
+
+    $legacy = Join-Path $RepoRoot $Name
+    if (Test-Path -LiteralPath $legacy) { return $legacy }
+
+    return $primary
+}
+
 function New-Result {
     param(
         [string]$Id,
@@ -35,9 +50,9 @@ function Assert-Contains {
     New-Result -Id $Id -Description $Description -Passed $ok -Evidence $evidence
 }
 
-$workflowPath = Join-Path $RepoRoot "WORKFLOW.github-copilot.yaml"
-$techLeadPath = Join-Path $RepoRoot "TECH_LEAD.prompt.md"
-$securityPath = Join-Path $RepoRoot "SECURITY_ENGINEER.prompt.md"
+$workflowPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.github-copilot.yaml"
+$techLeadPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "TECH_LEAD.prompt.md"
+$securityPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "SECURITY_ENGINEER.prompt.md"
 
 if (-not (Test-Path -LiteralPath $workflowPath)) { throw "Missing workflow file: $workflowPath" }
 if (-not (Test-Path -LiteralPath $techLeadPath)) { throw "Missing tech lead prompt: $techLeadPath" }

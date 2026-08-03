@@ -6,6 +6,21 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+function Resolve-AITeamFile {
+    param(
+        [string]$RepoRoot,
+        [string]$Name
+    )
+
+    $primary = Join-Path $RepoRoot (Join-Path "ai-team" $Name)
+    if (Test-Path -LiteralPath $primary) { return $primary }
+
+    $legacy = Join-Path $RepoRoot $Name
+    if (Test-Path -LiteralPath $legacy) { return $legacy }
+
+    return $primary
+}
+
 function New-Check {
     param([string]$Id, [string]$Description, [bool]$Passed, [string]$Evidence = "")
     [PSCustomObject]@{ id = $Id; description = $Description; passed = $Passed; evidence = $Evidence }
@@ -18,9 +33,9 @@ function Test-PatternInFile {
     return [regex]::IsMatch($text, $Pattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
 }
 
-$workflow = Join-Path $RepoRoot "WORKFLOW.github-copilot.yaml"
-$security = Join-Path $RepoRoot "SECURITY_ENGINEER.prompt.md"
-$principal = Join-Path $RepoRoot "PRINCIPAL_ENGINEER.prompt.md"
+$workflow = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.github-copilot.yaml"
+$security = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "SECURITY_ENGINEER.prompt.md"
+$principal = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "PRINCIPAL_ENGINEER.prompt.md"
 $readme = Join-Path $RepoRoot "README.md"
 
 $results = @()

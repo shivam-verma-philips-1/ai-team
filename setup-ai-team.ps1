@@ -41,6 +41,11 @@ if (-not (Test-Path -LiteralPath $SourceAiTeamPath)) {
     throw "SourceAiTeamPath not found: $SourceAiTeamPath"
 }
 
+$sourceCorePath = Join-Path $SourceAiTeamPath "ai-team"
+if (-not (Test-Path -LiteralPath $sourceCorePath)) {
+    $sourceCorePath = $SourceAiTeamPath
+}
+
 $requiredSourceFiles = @(
     "TECH_LEAD.prompt.md",
     "REPO_ANALYST.prompt.md",
@@ -56,7 +61,7 @@ $requiredSourceFiles = @(
 )
 
 foreach ($file in $requiredSourceFiles) {
-    $fullPath = Join-Path $SourceAiTeamPath $file
+    $fullPath = Join-Path $sourceCorePath $file
     if (-not (Test-Path -LiteralPath $fullPath)) {
         throw "Required ai-team file missing in source: $file"
     }
@@ -268,7 +273,7 @@ $filesToCopy = @(
 )
 
 foreach ($pattern in $filesToCopy) {
-    $sourcePatternPath = Join-Path $SourceAiTeamPath $pattern
+    $sourcePatternPath = Join-Path $sourceCorePath $pattern
     if ($Force) {
         Copy-Item -Path $sourcePatternPath -Destination $targetAiTeamPath -Force
     }
