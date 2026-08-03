@@ -150,8 +150,9 @@ See [docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MA
 No code is written until:
 1. ✅ All required agents have analyzed and responded
 2. ✅ A comprehensive plan is presented
-3. ✅ Security engineer signs off (can block if risky)
-4. ✅ User explicitly approves ("approve" in chat)
+3. ✅ For Story/Task/new-project work, the requirements doc bundle is presented (PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan)
+4. ✅ Security engineer signs off (can block if risky)
+5. ✅ User explicitly approves ("approve" in chat)
 
 ### Context System
 
