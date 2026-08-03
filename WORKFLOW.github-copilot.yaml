@@ -330,6 +330,7 @@ story_flow:
   - id: story_plan_approval_gate
     depends_on: [story_synthesis]
     owner: tech_lead
+    pre_check: requirements_doc_bundle_present  # enforces defaults.requirements_doc_bundle_required_for: [story, task]
     action: present_full_story_plan_plus_requirements_docs_in_chat_and_halt
     required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
     blocks_until: user_approval_received
@@ -389,6 +390,7 @@ task_flow:
   - id: task_plan_approval_gate
     depends_on: [task_synthesis]
     owner: tech_lead
+    pre_check: requirements_doc_bundle_present  # enforces defaults.requirements_doc_bundle_required_for: [story, task]
     action: present_plan_plus_requirements_docs_in_chat_and_halt
     required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
     blocks_until: user_approval_received
@@ -652,6 +654,11 @@ deliverable_contract:
     - verification_checklist
     - confidence_score
     - plan_gate_message
+  conditional_required_sections:
+    - section: requirements_doc_bundle   # PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
+      condition: work_type in defaults.requirements_doc_bundle_required_for  # [story, task]
+      guard: requirements_doc_bundle_present
+      absent_value: "N/A"               # must appear as N/A for Bug/Refactoring/Hotfix
 
 # ─────────────────────────────────────────────────────────
 # GRAPH SPEC  (DAG node + edge definitions for each flow)
@@ -802,7 +809,7 @@ workflow_self_test:
     - step: task_parallel_analysis
       expected: All 5 agents emit participation_header and mock findings
     - step: task_synthesis
-      expected: Tech Lead emits parallel_agent_audit_table (required + conditional rows) + security_sign_off
+      expected: Tech Lead emits parallel_agent_audit_table (required + conditional rows) + requirements_doc_bundle + security_sign_off
     - step: task_plan_approval_gate
       expected: PLAN GATE message appears; no code generated
     - step: self_test_stop
@@ -813,6 +820,7 @@ workflow_self_test:
     security_engineer_in_audit_table: true
     context_init_announced: true
     parallel_audit_table_present: true
+    requirements_doc_bundle_present: true
     security_sign_off_present: true
     plan_gate_message_present: true
     no_code_generated: true
@@ -823,13 +831,14 @@ workflow_self_test:
       - context_init_trace
       - step_execution_trace
       - parallel_agent_audit_table
+      - requirements_doc_bundle_status
       - security_sign_off_status
       - plan_gate_verification
       - graph_branch_taken
       - overall_health: "PASS | PARTIAL | FAIL"
     overall_health_rules:
       PASS: all success_criteria met
-      PARTIAL: plan_gate fired but ≥1 agent missing or confidence < 0.75 or security sign-off absent
+      PARTIAL: plan_gate fired but ≥1 agent missing or confidence < 0.75 or security sign-off absent or requirements_doc_bundle absent
       FAIL: plan_gate did not fire OR code was generated before approval
 
 # ─────────────────────────────────────────────────────────

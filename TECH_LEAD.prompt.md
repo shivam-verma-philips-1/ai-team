@@ -140,7 +140,9 @@ Every plan presented at the PLAN GATE must include all of the following sections
 2. **Work type** — Bug / Story / Task / Refactoring / Hotfix
 3. **Team findings summary** — bullet-point synthesis from each participating specialist
 4. **Plan** — step-by-step actions (for Story: ordered task list; for Bug: fix steps; for Task: implementation steps)
-5. **Requirements documentation bundle (required for Story/Task/new-project work)** — PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
+5. **Requirements documentation bundle** — PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
+   - Required for Story/Task/new-project work; must be fully populated.
+   - For Bug/Refactoring/Hotfix work: this section must still appear in the output, but its value must be set to **N/A**.
 6. **File-level change map** — exact files and the nature of change per file
 7. **Risks and mitigations** — at least one entry; "None identified" is not acceptable without evidence
 8. **Verification checklist** — explicit pass/fail criteria
