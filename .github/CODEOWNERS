@@ -1,0 +1,17 @@
+# Core orchestration and prompts
+/ai-team/ @shivam-verma-philips-1
+/WORKFLOW.github-copilot.yaml @shivam-verma-philips-1
+/*.prompt.md @shivam-verma-philips-1
+
+# CI workflows and policy gates
+/.github/workflows/ @shivam-verma-philips-1
+/.github/policies/ @shivam-verma-philips-1
+
+# CI scripts and tests
+/scripts/ci/ @shivam-verma-philips-1
+/tests/ci/ @shivam-verma-philips-1
+/tests/fixtures/transcripts/ @shivam-verma-philips-1
+
+# Documentation
+/README.md @shivam-verma-philips-1
+/docs/ @shivam-verma-philips-1

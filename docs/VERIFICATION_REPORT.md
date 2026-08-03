@@ -1,5 +1,7 @@
 # AI Team v3.0 — Complete Verification Report
 
+> Historical report: this document records v3.0 verification context. For current behavior, treat `WORKFLOW.github-copilot.yaml` and role prompt files as the source of truth.
+
 **Date**: 2026-08-02  
 **Status**: ✅ PRODUCTION READY  
 **Tested On**: AMD-C6 (Android/Kotlin/Gradle, medical device, multi-repo)  

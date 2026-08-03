@@ -1,0 +1,36 @@
+Describe "CI verification harness" {
+    BeforeAll {
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." ".." )).Path
+        $scriptsDir = Join-Path $repoRoot "scripts" "ci"
+    }
+
+    It "has all required CI scripts" {
+        $required = @(
+            "Assert-WorkflowContracts.ps1",
+            "Assert-MockedTranscripts.ps1",
+            "Assert-PolicySecurity.ps1",
+            "Assert-HallucinationAndCost.ps1",
+            "Assert-RepositoryStructure.ps1",
+            "Merge-CiReports.ps1",
+            "Invoke-CiVerification.ps1",
+            "Invoke-OptionalModelReview.ps1"
+        )
+
+        foreach ($file in $required) {
+            $p = Join-Path $scriptsDir $file
+            Test-Path -LiteralPath $p | Should -BeTrue -Because "$file must exist"
+        }
+    }
+
+    It "runs all verification suites successfully" {
+        $script = Join-Path $scriptsDir "Invoke-CiVerification.ps1"
+        & $script -RepoRoot $repoRoot
+
+        $summary = Join-Path $repoRoot "artifacts" "reports" "ci" "summary.json"
+        Test-Path -LiteralPath $summary | Should -BeTrue
+
+        $parsed = Get-Content -LiteralPath $summary -Raw | ConvertFrom-Json
+        $parsed.aggregate_rule_coverage_passed | Should -BeTrue
+        [double]$parsed.aggregate_rule_coverage_percent | Should -BeGreaterOrEqual 90
+    }
+}

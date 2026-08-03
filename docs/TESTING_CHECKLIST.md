@@ -1,4 +1,4 @@
-# AI Team Testing Checklist — v3.0
+# AI Team Testing Checklist — v4.2
 
 **Purpose**: Verify all ai-team components work correctly before deploying to production or new projects.  
 **Estimated Time**: 30–45 minutes  
@@ -41,14 +41,20 @@ workspace-root/
     SENIOR_QA_ARCHITECT.prompt.md       ← MUST exist
     SENIOR_DEV.prompt.md                ← MUST exist
     SENIOR_UI_UX_ENGINEER.prompt.md     ← MUST exist
+    PERFORMANCE_ENGINEER.prompt.md      ← MUST exist
+    INFRASTRUCTURE_ENGINEER.prompt.md   ← MUST exist
     WORKFLOW.github-copilot.yaml        ← MUST exist
   artifacts/context/                    ← CREATE if missing
+  artifacts/context/README.md          ← SHOULD exist after bootstrap
+  artifacts/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
 ```
 
 **Verify**:
-- [ ] All 8 agent prompt files exist in `ai-team/`
+- [ ] All 10 agent prompt files exist in `ai-team/`
 - [ ] `.github/copilot-instructions.md` exists
 - [ ] `artifacts/context/` folder exists (create if missing)
+- [ ] `artifacts/context/README.md` exists after bootstrap
+- [ ] `artifacts/context/ai-team-context-manifest.md` exists after bootstrap
 
 ---
 
@@ -65,7 +71,37 @@ $ git rev-parse --git-dir
 
 ---
 
-## Phase 1: Workflow Self-Test (9 Steps)
+## Phase 0: CI Contract + Coverage Gates (Required)
+
+**Duration**: 5–10 minutes  
+**Goal**: Verify local checks that mirror required GitHub Actions workflows.
+
+### Run CI Contract Suites
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoRoot .
+```
+
+**Verify**:
+- [ ] Workflow contract suite passes
+- [ ] Mocked transcript suite passes for bug/story/task/refactoring/hotfix
+- [ ] Policy/security suite passes
+- [ ] Hallucination/token-cost suite passes
+- [ ] Aggregate rule-check coverage is >= 90%
+
+### Run Executable Tests
+
+```powershell
+pwsh -ExecutionPolicy Bypass -Command "Invoke-Pester -Path .\tests\ci -Output Detailed"
+```
+
+**Verify**:
+- [ ] Pester test suite passes
+- [ ] Executable coverage target for CI is >= 90% (enforced in GitHub workflow)
+
+---
+
+## Phase 1: Workflow Self-Test (10 Steps)
 
 **Duration**: 10 minutes  
 **Action**: Type the self-test trigger phrase in Copilot chat.
@@ -98,6 +134,7 @@ User prompt:   test ai-team workflow
 - [ ] Repo Analyst announces context gathering
 - [ ] Project count is > 0
 - [ ] MCP summary is emitted
+- [ ] Context files are written under `artifacts/context/{project}/`
 
 ---
 
@@ -200,7 +237,7 @@ Please reply "approve" (or describe changes) before implementation begins.
 ```
 ## Workflow Health Report
 ### Step Execution Trace
-[ordered list of all 9 steps]
+[ordered list of all 10 steps]
 
 ### Parallel Agent Audit Table
 [table with all agents]
@@ -219,6 +256,7 @@ Please reply "approve" (or describe changes) before implementation begins.
 - [ ] Health report is printed
 - [ ] All sections are present
 - [ ] Overall Health is **PASS**
+- [ ] Report includes context file paths or timestamps proving ai-team was loaded from project-local context
 
 ---
 
@@ -347,7 +385,7 @@ Verify:        meta.yaml last_updated timestamp changes
 ```
 
 **Verify**:
-- [ ] All 8 files per project are regenerated
+- [ ] All required context files per project are regenerated
 - [ ] `meta.yaml` shows new `last_updated` date
 
 ### Test Security Context Refresh
@@ -369,7 +407,7 @@ Expected:      List of all context files with timestamps
 ```
 
 **Verify**:
-- [ ] All 8 files per project are listed
+- [ ] All required context files per project are listed
 - [ ] Last-updated timestamps are shown
 - [ ] Staleness status is noted (fresh / stale > 7d)
 
@@ -444,7 +482,7 @@ Expected:      [HEALTH: PASS]
 
 **Verify**:
 - [ ] Overall Health is **PASS** (not PARTIAL or FAIL)
-- [ ] All 9 steps fire in order
+- [ ] All 10 steps fire in order
 - [ ] All 5 agents participate in both parallel steps
 
 ---
@@ -465,7 +503,306 @@ Expected:      [HEALTH: PASS]
 
 ---
 
-## Final Verification Scorecard
+## Phase 11: PERFORMANCE_ENGINEER Optional Agent (v4.2)
+
+**Duration**: 10 minutes  
+**Goal**: Verify PERFORMANCE_ENGINEER agent activates correctly for performance-focused tasks.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Test Scenario 1 — Auto-activation by keyword**:
+```
+User prompt:   [TASK] Optimize database queries for the report endpoint (currently 2 seconds)
+Expected:      TECH_LEAD dispatches optional PERFORMANCE_ENGINEER agent
+               [AGENT: PERFORMANCE_ENGINEER | step: task_parallel_analysis | status: active]
+               Agent provides: Complexity analysis, caching strategies, indexing recommendations
+```
+
+**Test Scenario 2 — Optional agent does not block**:
+```
+User prompt:   [TASK] Add new field to user model
+Expected:      PERFORMANCE_ENGINEER is NOT auto-activated (no performance keywords)
+               Task proceeds normally without PERF agent
+               Plan gate succeeds
+```
+
+**Verify**:
+- [ ] Performance_ENGINEER.prompt.md exists in ai-team/
+- [ ] Agent auto-activates for "optimize", "performance", "slow" keywords
+- [ ] Agent outputs: complexity analysis, bottleneck assessment, optimization recommendations
+- [ ] Agent can sign-off: ✅ CLEAR | ⚠️ REVIEW REQUIRED | 🚫 BLOCKED (perf regression)
+- [ ] Agent does NOT block non-performance tasks
+
+---
+
+## Phase 12: COMPLIANCE Module in SECURITY_ENGINEER (v4.2)
+
+**Duration**: 10 minutes  
+**Goal**: Verify SECURITY_ENGINEER compliance framework works correctly.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Setup**: Update `.github/copilot-instructions.md` with compliance declaration:
+```yaml
+# Compliance Framework
+COMPLIANCE_FRAMEWORKS:
+  GDPR: true        # EU customer data
+  HIPAA: false      # Not healthcare
+  PCI-DSS: false    # No card processing
+  SOC2: true        # SaaS platform
+```
+
+**Test Scenario 1 — Compliance violation detected**:
+```
+User prompt:   [TASK] Log user email to audit table for analytics
+Expected:      SECURITY_ENGINEER detects GDPR violation (PII in logs)
+               🚫 BLOCKED: "Logging PII (email) violates GDPR; use data minimization"
+               Plan gate fails until PII is anonymized
+```
+
+**Test Scenario 2 — No compliance frameworks declared**:
+```
+User prompt:   [TASK] Same task, but .github/copilot-instructions.md has COMPLIANCE_FRAMEWORKS: {}
+Expected:      SECURITY_ENGINEER still analyzes for OWASP risks
+               Does NOT block for GDPR (compliance not declared)
+               Plan gate succeeds (security approved)
+```
+
+**Verify**:
+- [ ] SECURITY_ENGINEER.prompt.md contains Compliance & Regulatory Framework section
+- [ ] Agent reads COMPLIANCE_FRAMEWORKS from .github/copilot-instructions.md
+- [ ] Agent enforces GDPR rules (data minimization, right to erasure, consent)
+- [ ] Agent enforces HIPAA rules (encryption, audit logging, BAAs)
+- [ ] Agent enforces PCI-DSS rules (no full card numbers, tokenization, encryption)
+- [ ] Agent enforces SOC2 rules (SLA, disaster recovery, access controls)
+- [ ] Agent can BLOCK plans for compliance violations
+- [ ] Blocking reason is specific and actionable
+
+---
+
+## Phase 13: INFRASTRUCTURE_ENGINEER Optional Agent (v4.2)
+
+**Duration**: 15 minutes  
+**Goal**: Verify INFRASTRUCTURE_ENGINEER agent auto-activates for IaC/DevOps tasks.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Test Scenario 1 — Auto-activation by IaC files**:
+```
+Create test files:
+  workspace/Terraform/main.tf
+  workspace/Kubernetes/deployment.yaml
+
+User prompt:   [TASK] Add monitoring to the payment API
+Expected:      TECH_LEAD auto-detects IaC files
+               INFRASTRUCTURE_ENGINEER is auto-activated
+               [AGENT: INFRASTRUCTURE_ENGINEER | step: task_parallel_analysis | status: active]
+               Agent provides: Scalability analysis, HA/DR assessment, cost implications
+```
+
+**Test Scenario 2 — Infrastructure sign-off**:
+```
+User prompt:   [TASK] Increase database connection pool size (no infrastructure file changes)
+Expected:      INFRASTRUCTURE_ENGINEER analyzes:
+               - Current connection pool (from Terraform state or config)
+               - Load-handling implications
+               - Auto-scaling strategy
+               Agent signs off: ✅ CLEAR | ⚠️ REVIEW REQUIRED | 🚫 BLOCKED (single point of failure)
+```
+
+**Verify**:
+- [ ] INFRASTRUCTURE_ENGINEER.prompt.md exists in ai-team/
+- [ ] Agent auto-activates when IaC files (Terraform, Kubernetes, Docker, Ansible) detected
+- [ ] Agent outputs: scalability assessment, HA/DR analysis, cost implications, risk assessment
+- [ ] Agent identifies single points of failure (SPOF)
+- [ ] Agent checks for hardcoded secrets (🚫 BLOCKED)
+- [ ] Agent validates rollback strategy
+- [ ] Agent can sign-off: ✅ CLEAR | ⚠️ REVIEW REQUIRED | 🚫 BLOCKED
+
+---
+
+## Phase 14: Refactoring Work-Type Flow (v4.2)
+
+**Duration**: 15 minutes  
+**Goal**: Verify refactoring flow enforces no-behavior-changes guarantee.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Test Scenario 1 — Refactoring flow triggered**:
+```
+User prompt:   [REFACTOR] Clean up error handling in the authentication module
+Expected:      TECH_LEAD detects [REFACTOR] prefix
+               Routes to refactoring_flow (not task_flow)
+               [Flow selected: refactoring_flow]
+               Scope verification: "Confirm: This is pure refactoring (no new features)"
+```
+
+**Test Scenario 2 — No new features enforcement**:
+```
+User prompt:   [REFACTOR] Refactor auth module and add support for OAuth
+Expected:      refactoring_scope_check fails
+               🚫 BLOCKED: "OAuth is a new feature; not allowed in refactoring flow"
+               Suggestion: "Create a new [TASK] for OAuth implementation, then [REFACTOR] after"
+```
+
+**Test Scenario 3 — Test coverage guarantee**:
+```
+User prompt:   [REFACTOR] Simplify database query logic
+Expected:      refactoring_synthesis includes:
+               - Coverage baseline: 85%
+               - Coverage must be: >= 85% after refactoring
+               - All existing tests must pass (100%)
+               Plan gate succeeds if verification shows: ✅ coverage >= 85% AND ✅ all tests pass
+```
+
+**Verify**:
+- [ ] WORKFLOW.github-copilot.yaml contains refactoring_flow
+- [ ] refactoring_flow has unique steps: refactoring_intake, refactoring_scope_check
+- [ ] Flow prevents new features via scope_check
+- [ ] Refactoring verification validates: tests pass (100%), coverage maintained, perf neutral
+- [ ] Refactoring DAG graph shows complete flow (check Mermaid diagram in WORKFLOW)
+- [ ] User can trigger via [REFACTOR] prefix, "refactor" keyword, or #refactoring tag
+- [ ] Optional PERFORMANCE_ENGINEER participates for performance-improvement refactoring
+
+---
+
+## Phase 15: Cross-Project Dependencies Context (v4.2 — P2.1)
+
+**Duration**: 10 minutes  
+**Goal**: Verify REPO_ANALYST discovers inter-project dependencies.
+
+**Prerequisites**: Multi-project workspace (2+ projects)
+
+**Test Scenario 1 — Dependency discovery**:
+```
+Workspace structure:
+  project-a/
+    requirements.txt → includes "project-b"
+  project-b/
+    setup.py → defines as importable package
+
+User prompt:   [TASK] Update API in project-b
+Expected:      REPO_ANALYST discovers:
+               - project-a depends on project-b
+               - Reverse dependencies detected
+               - Impact: "project-a needs refactor if API changes"
+```
+
+**Verify**:
+- [ ] Cross-project dependencies are detected (imports, Gradle deps, package.json)
+- [ ] Reverse dependencies are identified (who depends on this project)
+- [ ] Impact assessment includes: "breaking changes will affect X projects"
+- [ ] Implementation order suggested (sequential if dependencies exist, parallel if safe)
+- [ ] SENIOR_ARCHITECT uses dependency info to sequence tasks
+
+---
+
+## Phase 16: Team Maturity Signal (v4.2 — P2.2)
+
+**Duration**: 10 minutes  
+**Goal**: Verify SENIOR_DEV adjusts plan complexity based on team maturity.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Setup**: Update `.github/copilot-instructions.md` with:
+```yaml
+# Team Profile
+TEAM_MATURITY: Junior  # or Mid or Senior
+TEAM_STRENGTHS: [Python, Backend, Docker]
+TEAM_WEAKNESSES: [Mobile, React, Kubernetes]
+```
+
+**Test Scenario 1 — Junior team plan**:
+```
+User prompt:   [TASK] Implement authentication handler
+Expected:      SENIOR_DEV detects TEAM_MATURITY: Junior
+               Plan includes:
+               - "Suggest pairing with [experienced member]"
+               - Smaller steps (5-10 instead of 2-3)
+               - Extra verification checkpoints
+               - Template-based test structure
+```
+
+**Test Scenario 2 — Senior team plan**:
+```
+Same task, but TEAM_MATURITY: Senior
+Expected:      Plan is high-level:
+               - "Implement auth-handler module with tests"
+               - "Self-review and deploy when ready"
+               - Minimal verification overhead
+```
+
+**Verify**:
+- [ ] SENIOR_DEV reads TEAM_MATURITY from .github/copilot-instructions.md
+- [ ] Junior team → smaller steps + guidance + extra checkpoints
+- [ ] Mid team → standard complexity
+- [ ] Senior team → high-level steps, assume competence
+- [ ] Plan adjusts complexity, not rigor (all include security + QA)
+
+---
+
+## Phase 17: Hotfix/Emergency Flow (v4.2 — P2.3)
+
+**Duration**: 15 minutes  
+**Goal**: Verify emergency flow handles production-critical issues fast.
+
+**Prerequisites**: Phase 1 passed (self-test workflow)
+
+**Test Scenario 1 — Expedited hotfix**:
+```
+User prompt:   [HOTFIX] Database down, customers can't login. Revenue impact: $10K/min.
+               Quick fix: Increase connection pool size from 50 → 200
+
+Expected:      TECH_LEAD routes to hotfix_flow
+               [IMPACT: Production-critical]
+               SECURITY_ENGINEER does 5-min quick review
+               User sees: "Deploy now (expedited) or full analysis?"
+               User chooses: "expedited"
+               → Skip full PLAN GATE
+               → SECURITY_ENGINEER must approve (still mandatory)
+               → Deploy immediately
+```
+
+**Test Scenario 2 — Hotfix with security block**:
+```
+User prompt:   [HOTFIX] API endpoint is slow, add database index
+               Proposed fix: Index user_email (requires new code)
+
+Expected:      Quick analysis detects new code (scope expansion)
+               🚫 BLOCKED: "This is a new feature (database migration); use hotfix for emergency fixes only"
+               Suggestion: "Emergency: increase pool size. Permanent: add index via [TASK]"
+```
+
+**Verify**:
+- [ ] WORKFLOW.yaml contains hotfix_flow
+- [ ] Trigger: [HOTFIX], [EMERGENCY], [CRITICAL] prefix or "urgent" keywords
+- [ ] Flow allows two paths: expedited (fast) or full (standard)
+- [ ] SECURITY_ENGINEER is mandatory even in expedited path
+- [ ] Hotfix prevents scope expansion (new features blocked)
+- [ ] Includes rollback strategy and post-incident follow-up
+- [ ] Hotfix DAG graph shows complete routing
+
+---
+
+## Phase 18: Documentation Flow (v4.2 — P3.1 Optional)
+
+**Duration**: 10 minutes (optional)  
+**Goal**: Verify documentation work-type flow exists and is optional.
+
+**Status**: Optional enhancement; can be skipped if lower priority
+
+---
+
+## Phase 19: Confidence Reason Explanations (v4.2 — P3.2 Optional)
+
+**Duration**: 10 minutes (optional)  
+**Goal**: Verify agent confidence scores include reasoning.
+
+**Status**: Optional enhancement; can be skipped if lower priority
+
+---
+
+## Final Verification Scorecard (v4.2 Complete)
 
 | Phase | Result | Notes |
 |-------|--------|-------|
@@ -479,6 +816,15 @@ Expected:      [HEALTH: PASS]
 | 8. Parallel Consistency | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | All agents: ✅ |
 | 9. Self-Test Regression | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | HEALTH: — |
 | 10. Portability Review | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Ready for reuse: ✅ |
+| 11. PERFORMANCE_ENGINEER | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Auto-activation: ✅ |
+| 12. COMPLIANCE Framework | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | GDPR/HIPAA/PCI-DSS: ✅ |
+| 13. INFRASTRUCTURE_ENGINEER | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | IaC detection: ✅ |
+| 14. Refactoring Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | No-behavior guarantee: ✅ |
+| 15. Cross-Project Deps | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Dependency detection: ✅ |
+| 16. Team Maturity Signal | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Plan complexity adjust: ✅ |
+| 17. Hotfix/Emergency Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Expedited routing: ✅ |
+| 18. Documentation Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Optional; — |
+| 19. Confidence Reasons | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Optional; — |
 
 ---
 

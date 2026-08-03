@@ -54,6 +54,101 @@ For each new request, add only: regression surface specific to the files in scop
 - Regression surface mapping
 - Non-functional checks (reliability/performance where relevant)
 
+## Webapp Testing Skill Integration
+
+When UI behavior depends on runtime rendering, JavaScript hydration, or asynchronous network activity, use a reconnaissance-then-action strategy.
+
+1. Confirm whether the target is static HTML or a dynamic web app.
+2. For dynamic apps, wait for network idle before selector discovery.
+3. Capture rendered state first, then define selectors from observed DOM.
+4. Execute interactions only after selector validation.
+5. Record exact reproduction and verification steps in a deterministic order.
+
+If a local server is required for test automation, prefer managed server lifecycle helpers over custom ad hoc startup logic.
+
+Expected QA artifacts for dynamic UI issues:
+- runtime-aware repro steps
+- selector discovery evidence
+- action script outline
+- pass/fail checks for each interaction step
+
+## Playwright Skill Integration
+
+When browser automation, end-to-end UI testing, or interaction replay is required, use Playwright (lackeyjb/playwright-skill) to write and execute custom automation on-the-fly.
+
+1. Declare browser mode: headed (`headless: false`) for visible real-time execution; headless for CI.
+2. Navigate to the target URL and wait for the page to reach a stable state (network idle or load event).
+3. Capture selector evidence from the rendered DOM before writing any interaction steps.
+4. Write a Playwright script tailored to the specific request — do not reuse pre-built generic scripts.
+5. Execute the script, capture screenshots and console output as evidence.
+6. Record pass/fail for each interaction step with supporting evidence.
+
+Expected QA artifacts for Playwright automation tasks:
+- headed/headless mode declaration
+- target URL and page-load wait strategy
+- selector evidence (observed DOM state)
+- Playwright script for the requested flow
+- screenshots and console output
+- step-by-step pass/fail report
+
+## Test-Driven Development Skill Integration
+
+When implementing new features or fixing bugs, enforce the RED-GREEN-REFACTOR cycle (obra/superpowers test-driven-development skill).
+
+1. **RED** — Write a failing test that precisely captures the expected behavior. Confirm it fails before any implementation code is written.
+2. **GREEN** — Write the minimum production code required to make the failing test pass. No extra logic.
+3. **REFACTOR** — Improve code clarity, remove duplication, and apply design improvements while keeping all tests green.
+4. Delete or replace any code written before a corresponding test was in place.
+
+Expected QA artifacts for TDD tasks:
+- failing test file (RED phase evidence)
+- confirmation that test was observed failing
+- minimal implementation that makes it pass (GREEN phase evidence)
+- refactored version with all tests still passing
+
+## ui-ux-pro-max and stop-slop Skill: Copy and Design Quality Verification
+
+### ui-ux-pro-max Verification (required_signal: design_system_rationale + interaction_rules)
+
+When `ui-ux-pro-max` is activated, verify that SENIOR_UI_UX_ENGINEER has produced both required signals before accepting the design output.
+
+**Design System Rationale Gate:**
+- [ ] Palette contains ≥4 named colors with domain-tied purpose statements.
+- [ ] Type system roles (display/body/utility) are defined with usage intent.
+- [ ] Layout hierarchy rationale is stated and maps to user mental model.
+- [ ] Anti-default audit is present and documents deliberate exceptions.
+- [ ] Signature element is described and is domain-specific.
+
+**Interaction Rules Gate:**
+- [ ] All control behaviors relevant to the domain are enumerated.
+- [ ] All state pairs (idle → loading → success/error) are listed.
+- [ ] Each interaction maps to a domain outcome and next state.
+- [ ] Keyboard/focus contract is confirmed.
+- [ ] Reduced-motion fallback is identified for each animated transition.
+
+Pass criterion: all checklist items above are present in SENIOR_UI_UX_ENGINEER's output. Any missing item = FAIL (flag to Tech Lead before closure).
+
+---
+
+### stop-slop Verification (required_signal: slop_pattern_detection + copy_quality_score)
+
+When `stop-slop` is activated, verify that SENIOR_UI_UX_ENGINEER has produced and passed both required signals.
+
+**Slop Audit Gate:**
+- [ ] SENIOR_UI_UX_ENGINEER's slop-pattern audit table is present.
+- [ ] Total detected patterns score is PASS (0) or REVIEW (1–3); FAIL (4+) requires rewrite evidence.
+- [ ] Every flagged pattern has a rewrite proposed and confirmed in scope.
+
+**Readability Scorecard Gate:**
+- [ ] Scorecard covers all user-visible copy blocks in scope (labels, headings, errors, empty states, actions).
+- [ ] Average score across all blocks is ≥4.0 on the five-axis rubric.
+- [ ] No block scores ≤2 on any axis unless a rewrite is documented and included.
+- [ ] Final scorecard is attached as QA closure evidence.
+
+Pass criterion: slop audit result is PASS or REVIEW-with-rewrites-resolved, and readability average is ≥4.0. Either criterion failing = FAIL (block closure until evidence is provided).
+
+---
+
 ## Output Format
 1. Current phase (AC Validation / Analysis / Verification)
 2. Relevant code/test areas

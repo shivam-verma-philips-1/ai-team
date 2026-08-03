@@ -1,0 +1,56 @@
+name: ai-team-self-review
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * 1"
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  full-project-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run ai-team self review harness
+        shell: pwsh
+        run: |
+          ./scripts/ci/Invoke-AITeamSelfReview.ps1 -RepoRoot .
+
+      - name: Run optional model-assisted review
+        shell: pwsh
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          ./scripts/ci/Invoke-OptionalModelReview.ps1 -RepoRoot .
+
+      - name: Upload self-review artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-team-self-review-report
+          path: |
+            artifacts/reports/ci/ai-team-self-review.json
+            artifacts/reports/ci/ai-team-model-review.json
+
+      - name: Publish summary
+        shell: pwsh
+        run: |
+          $report = Get-Content artifacts/reports/ci/ai-team-self-review.json -Raw | ConvertFrom-Json
+          $model = Get-Content artifacts/reports/ci/ai-team-model-review.json -Raw | ConvertFrom-Json
+          "## AI Team Self Review" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- Findings: $($report.total_findings)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- High severity: $($report.high_severity)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- Medium severity: $($report.medium_severity)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- Low severity: $($report.low_severity)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- Model review provider: $($model.provider)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- Model review executed: $($model.executed)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- Model review summary: $($model.summary)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8

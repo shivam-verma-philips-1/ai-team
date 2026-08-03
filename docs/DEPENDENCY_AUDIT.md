@@ -1,5 +1,7 @@
 # AI Team Dependency Audit & Remediation
 
+> Historical report: this document captures a point-in-time audit. If any statement conflicts with current files, use `WORKFLOW.github-copilot.yaml` and prompt files as source of truth.
+
 **Date**: 2026-08-02  
 **Purpose**: Track hardcoded AMD-C6 dependencies and remediation status
 

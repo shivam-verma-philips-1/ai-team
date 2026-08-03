@@ -1,0 +1,702 @@
+{
+  "generated_at_utc": "2026-08-03T09:58:14.5638877Z",
+  "suites": [
+    {
+      "suite": "hallucination-cost",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "coverage_percent": 100.0,
+      "threshold_percent": 90,
+      "threshold_passed": true,
+      "results": [
+        {
+          "id": "HC001",
+          "description": "Workflow includes confidence score and loop controls",
+          "passed": true,
+          "evidence": "WORKFLOW.github-copilot.yaml"
+        },
+        {
+          "id": "HC002",
+          "description": "Tech lead requires verification evidence before merge-ready",
+          "passed": true,
+          "evidence": "TECH_LEAD.prompt.md"
+        },
+        {
+          "id": "HC003",
+          "description": "UI/UX prompt includes anti-slop guidance",
+          "passed": true,
+          "evidence": "SENIOR_UI_UX_ENGINEER.prompt.md"
+        },
+        {
+          "id": "HC004",
+          "description": "Obsidian skill mentions token efficiency guidance",
+          "passed": true,
+          "evidence": "docs/OBSIDIAN_SKILL.md"
+        },
+        {
+          "id": "HC005",
+          "description": "No forbidden claim: guaranteed vulnerability-free",
+          "passed": true,
+          "evidence": "Negative claim check"
+        },
+        {
+          "id": "HC006",
+          "description": "Plan gate approval required language exists",
+          "passed": true,
+          "evidence": "TECH_LEAD.prompt.md"
+        }
+      ]
+    },
+    {
+      "suite": "mocked-transcripts",
+      "total": 25,
+      "passed": 25,
+      "failed": 0,
+      "coverage_percent": 100.0,
+      "threshold_percent": 90,
+      "threshold_passed": true,
+      "results": [
+        {
+          "id": "bug-000",
+          "description": "Fixture exists for bug",
+          "passed": true,
+          "evidence": "bug.md"
+        },
+        {
+          "id": "bug-001",
+          "description": "bug transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "bug-002",
+          "description": "bug transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "bug-003",
+          "description": "bug transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "bug-004",
+          "description": "bug transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "story-000",
+          "description": "Fixture exists for story",
+          "passed": true,
+          "evidence": "story.md"
+        },
+        {
+          "id": "story-001",
+          "description": "story transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "story-002",
+          "description": "story transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "story-003",
+          "description": "story transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "story-004",
+          "description": "story transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "task-000",
+          "description": "Fixture exists for task",
+          "passed": true,
+          "evidence": "task.md"
+        },
+        {
+          "id": "task-001",
+          "description": "task transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "task-002",
+          "description": "task transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "task-003",
+          "description": "task transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "task-004",
+          "description": "task transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "refactoring-000",
+          "description": "Fixture exists for refactoring",
+          "passed": true,
+          "evidence": "refactoring.md"
+        },
+        {
+          "id": "refactoring-001",
+          "description": "refactoring transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "refactoring-002",
+          "description": "refactoring transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "refactoring-003",
+          "description": "refactoring transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "refactoring-004",
+          "description": "refactoring transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "hotfix-000",
+          "description": "Fixture exists for hotfix",
+          "passed": true,
+          "evidence": "hotfix.md"
+        },
+        {
+          "id": "hotfix-001",
+          "description": "hotfix transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "hotfix-002",
+          "description": "hotfix transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "hotfix-003",
+          "description": "hotfix transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "hotfix-004",
+          "description": "hotfix transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        }
+      ]
+    },
+    {
+      "suite": "policy-security",
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "coverage_percent": 100.0,
+      "threshold_percent": 90,
+      "threshold_passed": true,
+      "results": [
+        {
+          "id": "PS001",
+          "description": "OWASP references present in security prompt",
+          "passed": true,
+          "evidence": "SECURITY_ENGINEER.prompt.md"
+        },
+        {
+          "id": "PS002",
+          "description": "Authentication/authorization risks addressed",
+          "passed": true,
+          "evidence": "SECURITY_ENGINEER.prompt.md"
+        },
+        {
+          "id": "PS003",
+          "description": "Security sign-off can block plan gate",
+          "passed": true,
+          "evidence": "SECURITY_ENGINEER.prompt.md"
+        },
+        {
+          "id": "PS004",
+          "description": "Workflow requires security_sign_off in deliverables",
+          "passed": true,
+          "evidence": "WORKFLOW.github-copilot.yaml"
+        },
+        {
+          "id": "PS005",
+          "description": "Token strategy guidance present",
+          "passed": true,
+          "evidence": "PRINCIPAL_ENGINEER.prompt.md"
+        },
+        {
+          "id": "PS006",
+          "description": "Plan gate policy documented in README",
+          "passed": true,
+          "evidence": "README.md"
+        },
+        {
+          "id": "PS007",
+          "description": "Hotfix expedited path still includes security",
+          "passed": true,
+          "evidence": "WORKFLOW.github-copilot.yaml"
+        },
+        {
+          "id": "PS008",
+          "description": "Unauthorized sensitive action phrasing detected",
+          "passed": true,
+          "evidence": "Negative pattern check"
+        }
+      ]
+    },
+    {
+      "suite": "repository-structure",
+      "total": 51,
+      "passed": 51,
+      "failed": 0,
+      "coverage_percent": 100.0,
+      "threshold_percent": 95,
+      "threshold_passed": true,
+      "results": [
+        {
+          "id": "RSF-README.md",
+          "description": "Required root file exists: README.md",
+          "passed": true,
+          "evidence": "README.md"
+        },
+        {
+          "id": "RSPKG-ai-team/WORKFLOW.github-copilot.yaml",
+          "description": "Required package file exists: ai-team/WORKFLOW.github-copilot.yaml",
+          "passed": true,
+          "evidence": "ai-team/WORKFLOW.github-copilot.yaml"
+        },
+        {
+          "id": "RSPKG-ai-team/README.md",
+          "description": "Required package file exists: ai-team/README.md",
+          "passed": true,
+          "evidence": "ai-team/README.md"
+        },
+        {
+          "id": "RSPKG-ai-team/TECH_LEAD.prompt.md",
+          "description": "Required package file exists: ai-team/TECH_LEAD.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/TECH_LEAD.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/REPO_ANALYST.prompt.md",
+          "description": "Required package file exists: ai-team/REPO_ANALYST.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/REPO_ANALYST.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/SECURITY_ENGINEER.prompt.md",
+          "description": "Required package file exists: ai-team/SECURITY_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/SECURITY_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/SENIOR_ARCHITECT.prompt.md",
+          "description": "Required package file exists: ai-team/SENIOR_ARCHITECT.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/SENIOR_ARCHITECT.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/PRINCIPAL_ENGINEER.prompt.md",
+          "description": "Required package file exists: ai-team/PRINCIPAL_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/PRINCIPAL_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+          "description": "Required package file exists: ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/SENIOR_QA_ARCHITECT.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/SENIOR_DEV.prompt.md",
+          "description": "Required package file exists: ai-team/SENIOR_DEV.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/SENIOR_DEV.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+          "description": "Required package file exists: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/SENIOR_UI_UX_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "description": "Required package file exists: ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/PERFORMANCE_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSPKG-ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "description": "Required package file exists: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-WORKFLOW.github-copilot.yaml",
+          "description": "Legacy compatibility file exists: WORKFLOW.github-copilot.yaml",
+          "passed": true,
+          "evidence": "WORKFLOW.github-copilot.yaml"
+        },
+        {
+          "id": "RSCOMPAT-TECH_LEAD.prompt.md",
+          "description": "Legacy compatibility file exists: TECH_LEAD.prompt.md",
+          "passed": true,
+          "evidence": "TECH_LEAD.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-REPO_ANALYST.prompt.md",
+          "description": "Legacy compatibility file exists: REPO_ANALYST.prompt.md",
+          "passed": true,
+          "evidence": "REPO_ANALYST.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-SECURITY_ENGINEER.prompt.md",
+          "description": "Legacy compatibility file exists: SECURITY_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "SECURITY_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-SENIOR_ARCHITECT.prompt.md",
+          "description": "Legacy compatibility file exists: SENIOR_ARCHITECT.prompt.md",
+          "passed": true,
+          "evidence": "SENIOR_ARCHITECT.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-PRINCIPAL_ENGINEER.prompt.md",
+          "description": "Legacy compatibility file exists: PRINCIPAL_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "PRINCIPAL_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-SENIOR_QA_ARCHITECT.prompt.md",
+          "description": "Legacy compatibility file exists: SENIOR_QA_ARCHITECT.prompt.md",
+          "passed": true,
+          "evidence": "SENIOR_QA_ARCHITECT.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-SENIOR_DEV.prompt.md",
+          "description": "Legacy compatibility file exists: SENIOR_DEV.prompt.md",
+          "passed": true,
+          "evidence": "SENIOR_DEV.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-SENIOR_UI_UX_ENGINEER.prompt.md",
+          "description": "Legacy compatibility file exists: SENIOR_UI_UX_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "SENIOR_UI_UX_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-PERFORMANCE_ENGINEER.prompt.md",
+          "description": "Legacy compatibility file exists: PERFORMANCE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "PERFORMANCE_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSCOMPAT-INFRASTRUCTURE_ENGINEER.prompt.md",
+          "description": "Legacy compatibility file exists: INFRASTRUCTURE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "INFRASTRUCTURE_ENGINEER.prompt.md"
+        },
+        {
+          "id": "RSMIRROR-WORKFLOW.github-copilot.yaml",
+          "description": "Legacy mirror is synchronized with canonical package: WORKFLOW.github-copilot.yaml",
+          "passed": true,
+          "evidence": "legacy=507EDFBF43B77EB601BFF109F2D2FD0CA9551C99CA9E546E2CC8DB15A45666AD package=507EDFBF43B77EB601BFF109F2D2FD0CA9551C99CA9E546E2CC8DB15A45666AD"
+        },
+        {
+          "id": "RSMIRROR-TECH_LEAD.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: TECH_LEAD.prompt.md",
+          "passed": true,
+          "evidence": "legacy=1ED6F0DAD0D810999A8B86E5EE747B9640DE9E0E851F924BF3CC6139C5932B06 package=1ED6F0DAD0D810999A8B86E5EE747B9640DE9E0E851F924BF3CC6139C5932B06"
+        },
+        {
+          "id": "RSMIRROR-REPO_ANALYST.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: REPO_ANALYST.prompt.md",
+          "passed": true,
+          "evidence": "legacy=24661E577C3B1550B478F9FBA401695C14CCA1B74886FB6F48DE82796C795629 package=24661E577C3B1550B478F9FBA401695C14CCA1B74886FB6F48DE82796C795629"
+        },
+        {
+          "id": "RSMIRROR-SECURITY_ENGINEER.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: SECURITY_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "legacy=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5 package=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5"
+        },
+        {
+          "id": "RSMIRROR-SENIOR_ARCHITECT.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: SENIOR_ARCHITECT.prompt.md",
+          "passed": true,
+          "evidence": "legacy=479B2C16A6B03A8FBA8D89C039F67940F13A226115DA879FB206542AAA6EF4D4 package=479B2C16A6B03A8FBA8D89C039F67940F13A226115DA879FB206542AAA6EF4D4"
+        },
+        {
+          "id": "RSMIRROR-PRINCIPAL_ENGINEER.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: PRINCIPAL_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "legacy=73C4CD1F36304554FB3DCA4373455B446F1B72E1E35C0EB9F55DCEAC13380159 package=73C4CD1F36304554FB3DCA4373455B446F1B72E1E35C0EB9F55DCEAC13380159"
+        },
+        {
+          "id": "RSMIRROR-SENIOR_QA_ARCHITECT.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: SENIOR_QA_ARCHITECT.prompt.md",
+          "passed": true,
+          "evidence": "legacy=5707FBECA8FB8C06D860FD9C774E3088C9BCEF8BC379D8D1D76E976517F42E2F package=5707FBECA8FB8C06D860FD9C774E3088C9BCEF8BC379D8D1D76E976517F42E2F"
+        },
+        {
+          "id": "RSMIRROR-SENIOR_DEV.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: SENIOR_DEV.prompt.md",
+          "passed": true,
+          "evidence": "legacy=A27CE2DC934F3D0FD121BC8F77929D8E802A3596E233D8C772CB781D44307D5F package=A27CE2DC934F3D0FD121BC8F77929D8E802A3596E233D8C772CB781D44307D5F"
+        },
+        {
+          "id": "RSMIRROR-SENIOR_UI_UX_ENGINEER.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: SENIOR_UI_UX_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "legacy=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA package=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA"
+        },
+        {
+          "id": "RSMIRROR-PERFORMANCE_ENGINEER.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: PERFORMANCE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "legacy=DBD3E0647A25DF4519EAFAC5704E33E509500A6177B4F70C4521C5E88903C183 package=DBD3E0647A25DF4519EAFAC5704E33E509500A6177B4F70C4521C5E88903C183"
+        },
+        {
+          "id": "RSMIRROR-INFRASTRUCTURE_ENGINEER.prompt.md",
+          "description": "Legacy mirror is synchronized with canonical package: INFRASTRUCTURE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "legacy=219DB2893B0DF3BB758C50A164270D80B9AFA187B44826203EF2333F6AF221A7 package=219DB2893B0DF3BB758C50A164270D80B9AFA187B44826203EF2333F6AF221A7"
+        },
+        {
+          "id": "RSD-.github/workflows",
+          "description": "Required directory exists: .github/workflows",
+          "passed": true,
+          "evidence": ".github/workflows"
+        },
+        {
+          "id": "RSD-.github/policies",
+          "description": "Required directory exists: .github/policies",
+          "passed": true,
+          "evidence": ".github/policies"
+        },
+        {
+          "id": "RSD-docs",
+          "description": "Required directory exists: docs",
+          "passed": true,
+          "evidence": "docs"
+        },
+        {
+          "id": "RSD-scripts/ci",
+          "description": "Required directory exists: scripts/ci",
+          "passed": true,
+          "evidence": "scripts/ci"
+        },
+        {
+          "id": "RSD-tests/ci",
+          "description": "Required directory exists: tests/ci",
+          "passed": true,
+          "evidence": "tests/ci"
+        },
+        {
+          "id": "RSD-tests/fixtures/transcripts",
+          "description": "Required directory exists: tests/fixtures/transcripts",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts"
+        },
+        {
+          "id": "RSW-.github/workflows/ai-team-ci-verification.yml",
+          "description": "Required workflow exists: .github/workflows/ai-team-ci-verification.yml",
+          "passed": true,
+          "evidence": ".github/workflows/ai-team-ci-verification.yml"
+        },
+        {
+          "id": "RSW-.github/workflows/ai-team-self-review.yml",
+          "description": "Required workflow exists: .github/workflows/ai-team-self-review.yml",
+          "passed": true,
+          "evidence": ".github/workflows/ai-team-self-review.yml"
+        },
+        {
+          "id": "RSC-scripts/ci/Invoke-CiVerification.ps1",
+          "description": "Required CI script exists: scripts/ci/Invoke-CiVerification.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Invoke-CiVerification.ps1"
+        },
+        {
+          "id": "RSC-scripts/ci/Assert-WorkflowContracts.ps1",
+          "description": "Required CI script exists: scripts/ci/Assert-WorkflowContracts.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Assert-WorkflowContracts.ps1"
+        },
+        {
+          "id": "RSC-scripts/ci/Assert-MockedTranscripts.ps1",
+          "description": "Required CI script exists: scripts/ci/Assert-MockedTranscripts.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Assert-MockedTranscripts.ps1"
+        },
+        {
+          "id": "RSC-scripts/ci/Assert-PolicySecurity.ps1",
+          "description": "Required CI script exists: scripts/ci/Assert-PolicySecurity.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Assert-PolicySecurity.ps1"
+        },
+        {
+          "id": "RSC-scripts/ci/Assert-HallucinationAndCost.ps1",
+          "description": "Required CI script exists: scripts/ci/Assert-HallucinationAndCost.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Assert-HallucinationAndCost.ps1"
+        },
+        {
+          "id": "RSC-scripts/ci/Assert-RepositoryStructure.ps1",
+          "description": "Required CI script exists: scripts/ci/Assert-RepositoryStructure.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Assert-RepositoryStructure.ps1"
+        },
+        {
+          "id": "RSC-scripts/ci/Merge-CiReports.ps1",
+          "description": "Required CI script exists: scripts/ci/Merge-CiReports.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Merge-CiReports.ps1"
+        },
+        {
+          "id": "RSP-001",
+          "description": "Workflow references all 10 agent prompt paths",
+          "passed": true,
+          "evidence": "prompt_file count = 10"
+        }
+      ]
+    },
+    {
+      "suite": "workflow-contracts",
+      "total": 16,
+      "passed": 16,
+      "failed": 0,
+      "coverage_percent": 100.0,
+      "threshold_percent": 90,
+      "threshold_passed": true,
+      "results": [
+        {
+          "id": "WF001",
+          "description": "Workflow version is 4.4",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^version:\\s*\"4\\.4\""
+        },
+        {
+          "id": "WF002",
+          "description": "Workflow self-test block exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^workflow_self_test:"
+        },
+        {
+          "id": "WF003",
+          "description": "Self-test trigger phrase exists",
+          "passed": true,
+          "evidence": "Pattern matched: trigger_phrase:\\s*\"test ai-team workflow\""
+        },
+        {
+          "id": "WF004",
+          "description": "Self-test hook action exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^\\s*action:\\s*workflow_self_test_dry_run\\s*$"
+        },
+        {
+          "id": "WF005",
+          "description": "Task/bug/story plan gate exists",
+          "passed": true,
+          "evidence": "Pattern matched: required_message:\\s*\"⏸ PLAN GATE"
+        },
+        {
+          "id": "WF006",
+          "description": "Refactoring plan gate exists",
+          "passed": true,
+          "evidence": "Pattern matched: required_message:\\s*\"⏸ REFACTORING PLAN GATE"
+        },
+        {
+          "id": "WF007",
+          "description": "Hotfix plan gate exists",
+          "passed": true,
+          "evidence": "Pattern matched: required_message:\\s*\"⏸ HOTFIX PLAN GATE"
+        },
+        {
+          "id": "WF008",
+          "description": "Security sign-off is required in deliverables",
+          "passed": true,
+          "evidence": "Pattern matched: security_sign_off"
+        },
+        {
+          "id": "WF009",
+          "description": "Bug flow exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^bug_flow:"
+        },
+        {
+          "id": "WF010",
+          "description": "Story flow exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^story_flow:"
+        },
+        {
+          "id": "WF011",
+          "description": "Task flow exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^task_flow:"
+        },
+        {
+          "id": "WF012",
+          "description": "Refactoring flow exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^refactoring_flow:"
+        },
+        {
+          "id": "WF013",
+          "description": "Hotfix flow exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^hotfix_flow:"
+        },
+        {
+          "id": "WF014",
+          "description": "Tech lead self-test mode documented",
+          "passed": true,
+          "evidence": "Pattern matched: Workflow Self-Test Mode"
+        },
+        {
+          "id": "WF015",
+          "description": "No implementation before approval rule documented",
+          "passed": true,
+          "evidence": "Pattern matched: Never generate or modify code before the PLAN GATE is cleared"
+        },
+        {
+          "id": "WF016",
+          "description": "Security decision states are explicit",
+          "passed": true,
+          "evidence": "Pattern matched: Security sign-off:\\s*✅ CLEAR \\| ⚠️ REVIEW REQUIRED \\| 🚫 BLOCKED"
+        }
+      ]
+    }
+  ],
+  "total_checks": 106,
+  "passed_checks": 106,
+  "failed_checks": 0,
+  "aggregate_rule_coverage_percent": 100.0,
+  "aggregate_rule_coverage_threshold_percent": 90,
+  "aggregate_rule_coverage_passed": true
+}

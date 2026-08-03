@@ -1,0 +1,161 @@
+{
+  "suite": "mocked-transcripts",
+  "total": 25,
+  "passed": 25,
+  "failed": 0,
+  "coverage_percent": 100.0,
+  "threshold_percent": 90,
+  "threshold_passed": true,
+  "results": [
+    {
+      "id": "bug-000",
+      "description": "Fixture exists for bug",
+      "passed": true,
+      "evidence": "bug.md"
+    },
+    {
+      "id": "bug-001",
+      "description": "bug transcript has active agent headers",
+      "passed": true,
+      "evidence": "Expected participation headers"
+    },
+    {
+      "id": "bug-002",
+      "description": "bug transcript has PLAN GATE",
+      "passed": true,
+      "evidence": "Expected plan gate"
+    },
+    {
+      "id": "bug-003",
+      "description": "bug transcript has security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "bug-004",
+      "description": "bug transcript halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "story-000",
+      "description": "Fixture exists for story",
+      "passed": true,
+      "evidence": "story.md"
+    },
+    {
+      "id": "story-001",
+      "description": "story transcript has active agent headers",
+      "passed": true,
+      "evidence": "Expected participation headers"
+    },
+    {
+      "id": "story-002",
+      "description": "story transcript has PLAN GATE",
+      "passed": true,
+      "evidence": "Expected plan gate"
+    },
+    {
+      "id": "story-003",
+      "description": "story transcript has security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "story-004",
+      "description": "story transcript halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "task-000",
+      "description": "Fixture exists for task",
+      "passed": true,
+      "evidence": "task.md"
+    },
+    {
+      "id": "task-001",
+      "description": "task transcript has active agent headers",
+      "passed": true,
+      "evidence": "Expected participation headers"
+    },
+    {
+      "id": "task-002",
+      "description": "task transcript has PLAN GATE",
+      "passed": true,
+      "evidence": "Expected plan gate"
+    },
+    {
+      "id": "task-003",
+      "description": "task transcript has security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "task-004",
+      "description": "task transcript halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "refactoring-000",
+      "description": "Fixture exists for refactoring",
+      "passed": true,
+      "evidence": "refactoring.md"
+    },
+    {
+      "id": "refactoring-001",
+      "description": "refactoring transcript has active agent headers",
+      "passed": true,
+      "evidence": "Expected participation headers"
+    },
+    {
+      "id": "refactoring-002",
+      "description": "refactoring transcript has PLAN GATE",
+      "passed": true,
+      "evidence": "Expected plan gate"
+    },
+    {
+      "id": "refactoring-003",
+      "description": "refactoring transcript has security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "refactoring-004",
+      "description": "refactoring transcript halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "hotfix-000",
+      "description": "Fixture exists for hotfix",
+      "passed": true,
+      "evidence": "hotfix.md"
+    },
+    {
+      "id": "hotfix-001",
+      "description": "hotfix transcript has active agent headers",
+      "passed": true,
+      "evidence": "Expected participation headers"
+    },
+    {
+      "id": "hotfix-002",
+      "description": "hotfix transcript has PLAN GATE",
+      "passed": true,
+      "evidence": "Expected plan gate"
+    },
+    {
+      "id": "hotfix-003",
+      "description": "hotfix transcript has security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "hotfix-004",
+      "description": "hotfix transcript halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    }
+  ]
+}

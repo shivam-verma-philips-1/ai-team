@@ -1,0 +1,107 @@
+{
+  "suite": "workflow-contracts",
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "coverage_percent": 100.0,
+  "threshold_percent": 90,
+  "threshold_passed": true,
+  "results": [
+    {
+      "id": "WF001",
+      "description": "Workflow version is 4.4",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^version:\\s*\"4\\.4\""
+    },
+    {
+      "id": "WF002",
+      "description": "Workflow self-test block exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^workflow_self_test:"
+    },
+    {
+      "id": "WF003",
+      "description": "Self-test trigger phrase exists",
+      "passed": true,
+      "evidence": "Pattern matched: trigger_phrase:\\s*\"test ai-team workflow\""
+    },
+    {
+      "id": "WF004",
+      "description": "Self-test hook action exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^\\s*action:\\s*workflow_self_test_dry_run\\s*$"
+    },
+    {
+      "id": "WF005",
+      "description": "Task/bug/story plan gate exists",
+      "passed": true,
+      "evidence": "Pattern matched: required_message:\\s*\"⏸ PLAN GATE"
+    },
+    {
+      "id": "WF006",
+      "description": "Refactoring plan gate exists",
+      "passed": true,
+      "evidence": "Pattern matched: required_message:\\s*\"⏸ REFACTORING PLAN GATE"
+    },
+    {
+      "id": "WF007",
+      "description": "Hotfix plan gate exists",
+      "passed": true,
+      "evidence": "Pattern matched: required_message:\\s*\"⏸ HOTFIX PLAN GATE"
+    },
+    {
+      "id": "WF008",
+      "description": "Security sign-off is required in deliverables",
+      "passed": true,
+      "evidence": "Pattern matched: security_sign_off"
+    },
+    {
+      "id": "WF009",
+      "description": "Bug flow exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^bug_flow:"
+    },
+    {
+      "id": "WF010",
+      "description": "Story flow exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^story_flow:"
+    },
+    {
+      "id": "WF011",
+      "description": "Task flow exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^task_flow:"
+    },
+    {
+      "id": "WF012",
+      "description": "Refactoring flow exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^refactoring_flow:"
+    },
+    {
+      "id": "WF013",
+      "description": "Hotfix flow exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^hotfix_flow:"
+    },
+    {
+      "id": "WF014",
+      "description": "Tech lead self-test mode documented",
+      "passed": true,
+      "evidence": "Pattern matched: Workflow Self-Test Mode"
+    },
+    {
+      "id": "WF015",
+      "description": "No implementation before approval rule documented",
+      "passed": true,
+      "evidence": "Pattern matched: Never generate or modify code before the PLAN GATE is cleared"
+    },
+    {
+      "id": "WF016",
+      "description": "Security decision states are explicit",
+      "passed": true,
+      "evidence": "Pattern matched: Security sign-off:\\s*✅ CLEAR \\| ⚠️ REVIEW REQUIRED \\| 🚫 BLOCKED"
+    }
+  ]
+}
