@@ -85,8 +85,8 @@ skill_activation_routing:
       when: "high-fidelity UI redesign, design system generation, or industry-specific UX reasoning"
       dispatch: [senior_uiux_engineer, senior_qa_architect]
       required_signals:
-        - design_system_generation
-        - industry_specific_ux_rules
+        - design_system_rationale
+        - interaction_rules
     stop-slop:
       when: "user-facing copy must remove AI-writing artifacts, clichés, or passive/sloppy tone"
       dispatch: [senior_uiux_engineer, senior_qa_architect]
