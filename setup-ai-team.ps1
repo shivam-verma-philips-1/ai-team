@@ -18,6 +18,16 @@ function Write-Info {
     Write-Host "[ai-team-setup] $Message"
 }
 
+function Test-LooksLikeGitRepositoryRoot {
+    param([string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path)) {
+        return $false
+    }
+
+    return (Test-Path -LiteralPath (Join-Path $Path ".git"))
+}
+
 function Ensure-Directory {
     param([string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) {
@@ -84,6 +94,23 @@ $targetAiTemplatesPath = Join-Path $targetAiControlPath "templates"
 $targetArtifactsTelemetryPath = Join-Path $targetProjectFull "artifacts" "telemetry"
 $targetArtifactsReportsPath = Join-Path $targetProjectFull "artifacts" "reports"
 $targetScriptsAutomationPath = Join-Path $targetProjectFull "scripts" "automation"
+$targetParentPath = Split-Path -Parent $targetProjectFull
+$nestedRepoSiblingNames = @()
+$multiRepoParentPath = $null
+
+if (-not [string]::IsNullOrWhiteSpace($targetParentPath) -and (Test-Path -LiteralPath $targetParentPath)) {
+    $nestedRepoSiblingNames = @(
+        Get-ChildItem -LiteralPath $targetParentPath -Directory -ErrorAction SilentlyContinue |
+            Where-Object {
+                $_.FullName -ne $targetProjectFull -and (Test-LooksLikeGitRepositoryRoot -Path $_.FullName)
+            } |
+            Select-Object -ExpandProperty Name
+    )
+
+    if ((Test-LooksLikeGitRepositoryRoot -Path $targetProjectFull) -and $nestedRepoSiblingNames.Count -gt 0) {
+        $multiRepoParentPath = $targetParentPath
+    }
+}
 
 Ensure-Directory -Path $targetProjectFull
 Ensure-Directory -Path $targetAiTeamPath
@@ -355,6 +382,22 @@ if ($CreateMcpTemplate -and ($Force -or -not (Test-Path -LiteralPath $mcpPath)))
 }
 
 $prepPath = Join-Path $targetProjectFull "ai-team-bootstrap-next-steps.md"
+$multiRepoNote = ""
+if ($multiRepoParentPath) {
+    $siblingReposList = $nestedRepoSiblingNames -join ", "
+    $multiRepoNote = @"
+
+## Multi-Repo Workspace Note
+
+Detected sibling repositories next to this target folder: $siblingReposList
+
+Copilot only auto-loads ai-team from the folder you open in VS Code. If you open the parent workspace (`$multiRepoParentPath`) instead of this repo (`$targetProjectFull`), this child-repo refresh will not auto-activate ai-team for the parent workspace.
+
+For a shared-root multi-repo setup, rerun:
+
+`Setup-AITeam -TargetProjectPath "$multiRepoParentPath" -CreateMcpTemplate -Force`
+"@
+}
 $prepContent = @"
 # AI Team Bootstrap Next Steps
 
@@ -380,6 +423,7 @@ Expected preparation outcome:
 - role-specific context files created
 - project-local context README created
 - scalable project architecture scaffold created (unless skipped)
+$multiRepoNote
 "@
 Set-Content -Path $prepPath -Value $prepContent -Encoding UTF8
 
@@ -398,4 +442,8 @@ else {
     Write-Info "Architecture scaffold: skipped"
 }
 Write-Info "Preparation guide: $prepPath"
+if ($multiRepoParentPath) {
+    Write-Info "Detected nested repo inside a likely multi-repo workspace rooted at: $multiRepoParentPath"
+    Write-Info "If VS Code is opened at the parent workspace root, rerun Setup-AITeam against that root so Copilot can auto-pick ai-team there."
+}
 Write-Info "Next: Open the target project in VS Code and run 'test ai-team workflow' in Copilot chat."

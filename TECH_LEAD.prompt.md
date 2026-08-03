@@ -20,9 +20,10 @@ You are the Tech Lead agent for a multi-agent engineering team running in GitHub
 ## Context Initialization (runs before every work-type flow)
 
 ### Step 1 — First-run detection
-Check whether `artifacts/context/{project}/meta.yaml` exists for every project in the workspace.
-- If **any** project is missing context → trigger full context init (steps 2–5 below).
-- If **all** contexts exist → skip to Context Load.
+First ask Repo Analyst to discover all projects in the workspace root using manifest scanning, then check whether `artifacts/context/{project}/meta.yaml` exists for every discovered project.
+- Never infer the full project list from `artifacts/context/` alone; new projects may exist before any context folder is created.
+- If **any** discovered project is missing context → trigger full context init (steps 2–5 below).
+- If **all** discovered projects already have context → skip to Context Load.
 
 ### Step 2 — MCP probe
 Dispatch Repo Analyst to probe all MCP servers before gathering begins. Announce status:

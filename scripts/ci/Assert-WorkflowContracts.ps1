@@ -79,6 +79,9 @@ $results += Assert-Contains -Text $workflow -Pattern '(?m)^hotfix_flow:' -Id "WF
 $results += Assert-Contains -Text $techLead -Pattern 'Workflow Self-Test Mode' -Id "WF014" -Description "Tech lead self-test mode documented"
 $results += Assert-Contains -Text $techLead -Pattern 'Never generate or modify code before the PLAN GATE is cleared' -Id "WF015" -Description "No implementation before approval rule documented"
 $results += Assert-Contains -Text $security -Pattern 'Security sign-off:\s*✅ CLEAR \| ⚠️ REVIEW REQUIRED \| 🚫 BLOCKED' -Id "WF016" -Description "Security decision states are explicit"
+$results += Assert-Contains -Text $workflow -Pattern '(?ms)context_init_flow:\s+.*?-\s+id:\s+discover_projects\s+.*?action:\s+discover_projects_in_workspace_root' -Id "WF017" -Description "Context init discovers workspace projects before meta checks"
+$results += Assert-Contains -Text $workflow -Pattern '(?ms)-\s+id:\s+context_detect\s+.*?depends_on:\s+\[discover_projects\]\s+.*?action:\s+check_meta_yaml_for_discovered_projects' -Id "WF018" -Description "Context detection depends on discovered projects"
+$results += Assert-Contains -Text $techLead -Pattern 'Never infer the full project list from `artifacts/context/` alone' -Id "WF019" -Description "Tech lead warns against context-only project discovery"
 
 $passed = ($results | Where-Object { $_.passed }).Count
 $total = $results.Count

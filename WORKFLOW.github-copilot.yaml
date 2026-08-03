@@ -247,10 +247,18 @@ parallel_audit_contract:
 # CONTEXT INIT FLOW  (runs before every work-type flow)
 # ─────────────────────────────────────────────────────────
 context_init_flow:
-  - id: context_detect
+  - id: discover_projects
     depends_on: []
+    owner: repo_analyst
+    action: discover_projects_in_workspace_root
+    output:
+      - discovered_projects         # list of project slugs discovered from manifests
+      - workspace_layout            # single-project | multi-repo | monorepo
+
+  - id: context_detect
+    depends_on: [discover_projects]
     owner: tech_lead
-    action: check_meta_yaml_for_all_projects
+    action: check_meta_yaml_for_discovered_projects
     output:
       - projects_missing_context    # list of project slugs
       - projects_with_context       # list of project slugs

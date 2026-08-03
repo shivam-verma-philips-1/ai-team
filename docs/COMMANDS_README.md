@@ -56,6 +56,8 @@ If you want to keep the project lighter, skip the architecture scaffold:
 Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
 ```
 
+For a shared-root multi-repo workspace, run setup against the workspace root that you open in VS Code, not only against an individual child repository. Copilot auto-loads the instructions from the opened folder, so refreshing only `workspace\repo-a` will not auto-activate ai-team when you later open `workspace\`.
+
 ## Verify Copilot Is Using ai-team
 
 In VS Code Copilot chat, run:
