@@ -44,17 +44,17 @@ workspace-root/
     PERFORMANCE_ENGINEER.prompt.md      ← MUST exist
     INFRASTRUCTURE_ENGINEER.prompt.md   ← MUST exist
     WORKFLOW.github-copilot.yaml        ← MUST exist
-  artifacts/context/                    ← CREATE if missing
-  artifacts/context/README.md          ← SHOULD exist after bootstrap
-  artifacts/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
+  ai-team/runtime/context/                    ← CREATE if missing
+  ai-team/runtime/context/README.md          ← SHOULD exist after bootstrap
+  ai-team/runtime/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
 ```
 
 **Verify**:
 - [ ] All 10 agent prompt files exist in `ai-team/`
 - [ ] `.github/copilot-instructions.md` exists
-- [ ] `artifacts/context/` folder exists (create if missing)
-- [ ] `artifacts/context/README.md` exists after bootstrap
-- [ ] `artifacts/context/ai-team-context-manifest.md` exists after bootstrap
+- [ ] `ai-team/runtime/context/` folder exists (create if missing)
+- [ ] `ai-team/runtime/context/README.md` exists after bootstrap
+- [ ] `ai-team/runtime/context/ai-team-context-manifest.md` exists after bootstrap
 
 ---
 
@@ -134,7 +134,7 @@ User prompt:   test ai-team workflow
 - [ ] Repo Analyst announces context gathering
 - [ ] Project count is > 0
 - [ ] MCP summary is emitted
-- [ ] Context files are written under `artifacts/context/{project}/`
+- [ ] Context files are written under `ai-team/runtime/context/{project}/`
 
 ---
 
@@ -284,7 +284,7 @@ Example:
 ### Context Initialization Verification
 
 **Verify**:
-- [ ] `artifacts/context/` folder is populated with sub-directories (one per project)
+- [ ] `ai-team/runtime/context/` folder is populated with sub-directories (one per project)
 - [ ] Each project sub-directory contains:
   - [ ] `meta.yaml` (project name, creation date, branch, MCP status)
   - [ ] `base/repo-structure.md` (module list, build toolchain)
@@ -328,7 +328,7 @@ User prompt:   [Describe a different task or bug in the same workspace]
 ### Verify Context Load
 
 **Verify**:
-- [ ] TECH_LEAD announces `[CONTEXT: loaded from artifacts/context/{project}/ | last-updated: {date}]`
+- [ ] TECH_LEAD announces `[CONTEXT: loaded from ai-team/runtime/context/{project}/ | last-updated: {date}]`
 - [ ] No "initializing..." announcement
 - [ ] REPO_ANALYST is NOT dispatched again
 - [ ] Response time is faster than Phase 2
@@ -498,7 +498,7 @@ Expected:      [HEALTH: PASS]
 - [ ] Check WORKFLOW.github-copilot.yaml for workspace-specific references
   - [ ] Self-test scenario mentions a project name (should be generic or your project name)
   - [ ] No hardcoded project slugs in core logic
-- [ ] Verify `artifacts/context/{project}/` folder naming matches your projects
+- [ ] Verify `ai-team/runtime/context/{project}/` folder naming matches your projects
 - [ ] Verify no `.git` folder is referenced in prompts (it's dynamically determined)
 
 ---
@@ -849,9 +849,9 @@ Expected:      Quick analysis detects new code (scope expansion)
 - **Check**: Is Copilot responding?
 - **Action**: Restart VS Code; check MCP connectivity with `show ai-team context`
 
-### Context files not created in artifacts/context/
+### Context files not created in ai-team/runtime/context/
 - **Check**: Does `artifacts/` folder exist?
-- **Action**: Create it manually: `mkdir -p artifacts/context/`
+- **Action**: Create it manually: `mkdir -p ai-team/runtime/context/`
 
 ### Agent missing in Parallel Agent Audit Table
 - **Check**: Did the agent emit a participation header?
@@ -879,3 +879,4 @@ If all phases pass with ✅ PASS:
 ---
 
 **For issues or improvements**: See PORTABILITY_ANALYSIS.md and TECH_LEAD.prompt.md.
+

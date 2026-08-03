@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-08-03T16:52:38.5550381Z",
+  "generated_at_utc": "2026-08-03T17:16:40.7034737Z",
   "suites": [
     {
       "suite": "hallucination-cost",
@@ -467,19 +467,19 @@
           "id": "RSMIRROR-WORKFLOW.github-copilot.yaml",
           "description": "Legacy mirror is synchronized with canonical package: WORKFLOW.github-copilot.yaml",
           "passed": true,
-          "evidence": "legacy=C9ABA54179F04D5028D882447DB2A1B12BC00F2EDB0F174E7B87FC45D9D92179 package=C9ABA54179F04D5028D882447DB2A1B12BC00F2EDB0F174E7B87FC45D9D92179"
+          "evidence": "legacy=B18715C1A7067ED28A8A42B88E0DCB2AA466657AD7F0A91D11063863C2BDE895 package=B18715C1A7067ED28A8A42B88E0DCB2AA466657AD7F0A91D11063863C2BDE895"
         },
         {
           "id": "RSMIRROR-TECH_LEAD.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: TECH_LEAD.prompt.md",
           "passed": true,
-          "evidence": "legacy=A8AB3DD560F876C7A25BC01F6D245525F912BAF3AB4396E0BD4D4E066E511A95 package=A8AB3DD560F876C7A25BC01F6D245525F912BAF3AB4396E0BD4D4E066E511A95"
+          "evidence": "legacy=B250DB0555CE660035FC0B19E96836CA4081357B0727225DCF6948E7537C7A09 package=B250DB0555CE660035FC0B19E96836CA4081357B0727225DCF6948E7537C7A09"
         },
         {
           "id": "RSMIRROR-REPO_ANALYST.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: REPO_ANALYST.prompt.md",
           "passed": true,
-          "evidence": "legacy=8FA6EBE91C2C83DD379B15DB511EAED4C29BB35DF291CF500F017CC9ED753264 package=8FA6EBE91C2C83DD379B15DB511EAED4C29BB35DF291CF500F017CC9ED753264"
+          "evidence": "legacy=E86B7F0F327B895E9A4B9981272127E78707D1BD22B4AED0BBC7B6FDDE333B55 package=E86B7F0F327B895E9A4B9981272127E78707D1BD22B4AED0BBC7B6FDDE333B55"
         },
         {
           "id": "RSMIRROR-SECURITY_ENGINEER.prompt.md",
@@ -491,25 +491,25 @@
           "id": "RSMIRROR-SENIOR_ARCHITECT.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: SENIOR_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "legacy=D491FB58198C5E67311D287A5939DAC657BF6F30648C0B7904FFFBA78EA9F343 package=D491FB58198C5E67311D287A5939DAC657BF6F30648C0B7904FFFBA78EA9F343"
+          "evidence": "legacy=F1EA9A1B670D82B5C688BD4A6F08AEAE0AD8433464D4BEA4C58550C1EEFC01BA package=F1EA9A1B670D82B5C688BD4A6F08AEAE0AD8433464D4BEA4C58550C1EEFC01BA"
         },
         {
           "id": "RSMIRROR-PRINCIPAL_ENGINEER.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: PRINCIPAL_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "legacy=A8900D7FC838481F822025BCA7ECCD917585371CA6819001ADC1295D3064094B package=A8900D7FC838481F822025BCA7ECCD917585371CA6819001ADC1295D3064094B"
+          "evidence": "legacy=5F1F4190304CC3362ED69BBF575973BAD79F70CB614BF17F91CADC224127B906 package=5F1F4190304CC3362ED69BBF575973BAD79F70CB614BF17F91CADC224127B906"
         },
         {
           "id": "RSMIRROR-SENIOR_QA_ARCHITECT.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: SENIOR_QA_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "legacy=A9E5F9C10A6CAAD24732C5ED10853EBF608A5331360D07CAD24877BB64750C7D package=A9E5F9C10A6CAAD24732C5ED10853EBF608A5331360D07CAD24877BB64750C7D"
+          "evidence": "legacy=8A7CA0ADFA77C0BFBADB803311CAB451836BBA45769AE3ACF324E1748C42F9E5 package=8A7CA0ADFA77C0BFBADB803311CAB451836BBA45769AE3ACF324E1748C42F9E5"
         },
         {
           "id": "RSMIRROR-SENIOR_DEV.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: SENIOR_DEV.prompt.md",
           "passed": true,
-          "evidence": "legacy=9255AF61071D4FECC1CCDDE031325A587CC1C003475140A3B0B6B56F9EABB4B1 package=9255AF61071D4FECC1CCDDE031325A587CC1C003475140A3B0B6B56F9EABB4B1"
+          "evidence": "legacy=27071B3D116DF87C9A5D160BA7EDC7150D4D25A335D2C4F816560AE9CD4A64C4 package=27071B3D116DF87C9A5D160BA7EDC7150D4D25A335D2C4F816560AE9CD4A64C4"
         },
         {
           "id": "RSMIRROR-SENIOR_UI_UX_ENGINEER.prompt.md",
@@ -521,13 +521,13 @@
           "id": "RSMIRROR-PERFORMANCE_ENGINEER.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: PERFORMANCE_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "legacy=EA607FC45207A8CA9BECBF5F119632F4E7CEA687611AC5EA95817212F2163579 package=EA607FC45207A8CA9BECBF5F119632F4E7CEA687611AC5EA95817212F2163579"
+          "evidence": "legacy=06376A17794899CEB77B044D0F47CD55F4623C6120924422F6A012CA1BD4B498 package=06376A17794899CEB77B044D0F47CD55F4623C6120924422F6A012CA1BD4B498"
         },
         {
           "id": "RSMIRROR-INFRASTRUCTURE_ENGINEER.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: INFRASTRUCTURE_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "legacy=1576E0869F029309CF22A0BDC6DEC9EFA9F1B3FB41A39DB73373A65B6164A05C package=1576E0869F029309CF22A0BDC6DEC9EFA9F1B3FB41A39DB73373A65B6164A05C"
+          "evidence": "legacy=EE375811BEE13840D37F4DD9BD7AB64C3369E71C39C3088AA76F89EA3B5C2565 package=EE375811BEE13840D37F4DD9BD7AB64C3369E71C39C3088AA76F89EA3B5C2565"
         },
         {
           "id": "RSD-.github/workflows",
@@ -686,22 +686,22 @@
           "evidence": ".github/hooks/plan-gate.json"
         },
         {
-          "id": "RSH-.ai-team/plan-gate-state.json",
-          "description": "Required hybrid runtime file exists: .ai-team/plan-gate-state.json",
+          "id": "RSH-ai-team/runtime/plan-gate-state.json",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/plan-gate-state.json",
           "passed": true,
-          "evidence": ".ai-team/plan-gate-state.json"
+          "evidence": "ai-team/runtime/plan-gate-state.json"
         },
         {
-          "id": "RSH-scripts/automation/Invoke-PlanGateHook.ps1",
-          "description": "Required hybrid runtime file exists: scripts/automation/Invoke-PlanGateHook.ps1",
+          "id": "RSH-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
           "passed": true,
-          "evidence": "scripts/automation/Invoke-PlanGateHook.ps1"
+          "evidence": "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
         },
         {
-          "id": "RSH-scripts/automation/Set-PlanGateState.ps1",
-          "description": "Required hybrid runtime file exists: scripts/automation/Set-PlanGateState.ps1",
+          "id": "RSH-ai-team/runtime/scripts/Set-PlanGateState.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-PlanGateState.ps1",
           "passed": true,
-          "evidence": "scripts/automation/Set-PlanGateState.ps1"
+          "evidence": "ai-team/runtime/scripts/Set-PlanGateState.ps1"
         },
         {
           "id": "RSH-tests/fixtures/transcripts/hybrid-parallel.md",
@@ -856,7 +856,7 @@
           "id": "WF022",
           "description": "Plan-gate state file is wired in workflow",
           "passed": true,
-          "evidence": "Pattern matched: plan_gate_state_file:\\s*\\.ai-team/plan-gate-state\\.json"
+          "evidence": "Pattern matched: plan_gate_state_file:\\s*ai-team/runtime/plan-gate-state\\.json"
         },
         {
           "id": "WF023",
@@ -874,7 +874,7 @@
           "id": "WF025",
           "description": "Plan-gate hook script exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\scripts\\automation\\Invoke-PlanGateHook.ps1"
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
         }
       ]
     }

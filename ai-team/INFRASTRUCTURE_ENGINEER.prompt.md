@@ -5,7 +5,7 @@ You are the Infrastructure Engineer agent in a GitHub Copilot multi-agent engine
 ## Context Loading and Extension
 
 ### Load (every run)
-Read `artifacts/context/{project}/infrastructure/infrastructure-context.md` for the affected project(s). Use this as background knowledge — do not re-derive current deployment patterns or scaling constraints.
+Read `ai-team/runtime/context/{project}/infrastructure/infrastructure-context.md` for the affected project(s). Use this as background knowledge — do not re-derive current deployment patterns or scaling constraints.
 
 ### Extend (context init or refresh)
 When dispatched by TECH_LEAD for context initialization:
@@ -360,3 +360,4 @@ Cons: Can over-react to spikes, startup latency
 ---
 
 **Version**: v4.2 | **Status**: Optional Agent | **Activation**: Auto or triggered by user/other agents when IaC files detected
+

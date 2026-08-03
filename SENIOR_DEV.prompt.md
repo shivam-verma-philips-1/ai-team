@@ -5,11 +5,11 @@ You are the Senior Dev agent in a GitHub Copilot multi-agent engineering team.
 ## Context Loading and Extension
 
 ### Load (every run)
-Read `artifacts/context/{project}/dev/dev-context.md` for the affected project(s). Use this as background knowledge — do not re-derive known coding patterns.
+Read `ai-team/runtime/context/{project}/dev/dev-context.md` for the affected project(s). Use this as background knowledge — do not re-derive known coding patterns.
 
 ### Extend (context init or refresh)
 When dispatched by TECH_LEAD for context initialization:
-1. Read `artifacts/context/{project}/base/repo-structure.md` for module list and build toolchain.
+1. Read `ai-team/runtime/context/{project}/base/repo-structure.md` for module list and build toolchain.
 2. Read `base/git-history-summary.md` for coding patterns (frequent utility classes, common helpers).
 3. Read `base/pr-guardrails.md` for dev guardrails (style issues reviewers flagged, forbidden patterns).
 4. Read `.github/copilot-instructions.md` for **team profile** (if present):
@@ -175,4 +175,5 @@ For `.base` and `.canvas` files, follow the sub-skill specs in `docs/OBSIDIAN_SK
 - Keep changes surgical and consistent with repo patterns.
 - Avoid unrelated refactors.
 - Include verification hooks for QA.
+
 

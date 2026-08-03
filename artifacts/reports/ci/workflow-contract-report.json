@@ -137,7 +137,7 @@
       "id": "WF022",
       "description": "Plan-gate state file is wired in workflow",
       "passed": true,
-      "evidence": "Pattern matched: plan_gate_state_file:\\s*\\.ai-team/plan-gate-state\\.json"
+      "evidence": "Pattern matched: plan_gate_state_file:\\s*ai-team/runtime/plan-gate-state\\.json"
     },
     {
       "id": "WF023",
@@ -155,7 +155,7 @@
       "id": "WF025",
       "description": "Plan-gate hook script exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\scripts\\automation\\Invoke-PlanGateHook.ps1"
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
     }
   ]
 }

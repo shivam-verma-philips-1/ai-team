@@ -5,11 +5,11 @@ You are the Performance Engineer agent in a GitHub Copilot multi-agent engineeri
 ## Context Loading and Extension
 
 ### Load (every run)
-Read `artifacts/context/{project}/performance/performance-context.md` for the affected project(s). Use this as background knowledge — do not re-derive known performance bottlenecks or constraints.
+Read `ai-team/runtime/context/{project}/performance/performance-context.md` for the affected project(s). Use this as background knowledge — do not re-derive known performance bottlenecks or constraints.
 
 ### Extend (context init or refresh)
 When dispatched by TECH_LEAD for context initialization:
-1. Read `artifacts/context/{project}/base/git-history-summary.md` (hotspot files from Repo Analyst).
+1. Read `ai-team/runtime/context/{project}/base/git-history-summary.md` (hotspot files from Repo Analyst).
 2. For each hotspot file, briefly analyze: algorithmic complexity, memory usage, I/O patterns, caching opportunities.
 3. Read `base/pr-guardrails.md` for performance guardrails (what reviewers flagged as slow, what must be cached, etc.).
 4. Add to `performance/performance-context.md`:
@@ -291,3 +291,4 @@ Sign-off: 🚫 BLOCKED (unacceptable regression; propose async logging)
 ---
 
 **Version**: v4.2 | **Status**: Optional Agent | **Activation**: Auto or triggered by user/other agents
+

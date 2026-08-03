@@ -206,7 +206,7 @@ execution_model:
   orchestration_pattern: four_phase_backbone_with_advisor_pool
   agent_directory: .github/agents
   hook_directory: .github/hooks
-  plan_gate_state_file: .ai-team/plan-gate-state.json
+  plan_gate_state_file: ai-team/runtime/plan-gate-state.json
   phase_sequence: [planner, coder, reviewer, tester]
   max_parallel_coders: 3
   planner_fan_out:
@@ -276,7 +276,7 @@ parallel_execution_contract:
     conditional: [architect_advisor, principal_advisor, performance_advisor, infrastructure_advisor, uiux_advisor]
   governance:
     hook_file: .github/hooks/plan-gate.json
-    plan_gate_state_file: .ai-team/plan-gate-state.json
+    plan_gate_state_file: ai-team/runtime/plan-gate-state.json
     security_sign_off: mandatory
   evidence_location: inline_in_synthesis_step
 
@@ -364,7 +364,7 @@ context_init_flow:
     output:
       - loaded_context_per_agent
       - staleness_warning           # emitted if last_updated > 7 days
-      - announcement: "[CONTEXT: loaded from artifacts/context/{project}/ | last-updated: {date}]"
+      - announcement: "[CONTEXT: loaded from ai-team/runtime/context/{project}/ | last-updated: {date}]"
 
 # ─────────────────────────────────────────────────────────
 # BUG FLOW
@@ -1013,7 +1013,7 @@ hooks:
   workspace_hook_files:
     - .github/hooks/plan-gate.json
   state_files:
-    - .ai-team/plan-gate-state.json
+    - ai-team/runtime/plan-gate-state.json
 
   # A. Copilot in-prompt lifecycle hooks
   copilot_hooks:
@@ -1071,3 +1071,4 @@ hooks:
     - hook: pre-push
       location: .git/hooks/pre-push
       purpose: remind_dev_to_review_security_context_before_push
+

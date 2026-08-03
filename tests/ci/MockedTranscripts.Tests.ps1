@@ -35,7 +35,7 @@ Describe "Mocked transcript fixtures" {
         $text | Should -Match "\[AGENT:\s*reviewer\s*\|"
         $text | Should -Match "\[AGENT:\s*tester\s*\|"
         $text | Should -Match "\[AGENT:\s*security-advisor\s*\|"
-        $text | Should -Match "PLAN GATE state file:\s*\.ai-team/plan-gate-state\.json"
+            $text | Should -Match "PLAN GATE state file:\s*ai-team/runtime/plan-gate-state\.json"
         $text | Should -Match "PLAN GATE hook file:\s*\.github/hooks/plan-gate\.json"
     }
 }

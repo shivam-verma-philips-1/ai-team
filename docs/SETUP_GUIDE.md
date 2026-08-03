@@ -28,16 +28,14 @@ What it does:
 
 - Copies ai-team files into `your-project/ai-team`
 - Creates/updates `.github/copilot-instructions.md`
-- Creates `artifacts/context/` and `.vscode/`
-- Writes a project-local `artifacts/context/README.md` and `artifacts/context/ai-team-context-manifest.md`
+- Creates `ai-team/runtime/context/` and `.vscode/` when an MCP template is requested
+- Writes a project-local `ai-team/runtime/context/README.md` and `ai-team/runtime/context/ai-team-context-manifest.md`
 - Optionally writes `.vscode/mcp.json` template
-- Creates `ai-team-bootstrap-next-steps.md` with context initialization commands
+- Creates `ai-team/bootstrap-next-steps.md` with context initialization commands
 - Scaffolds scalable workspace architecture folders by default:
-  - `docs/architecture/adr`
-  - `docs/runbooks`
-  - `.ai-team/policies`, `.ai-team/overrides`, `.ai-team/templates`
-  - `artifacts/reports`, `artifacts/telemetry`
-  - `scripts/automation`
+  - `ai-team/architecture/adr`
+  - `ai-team/runbooks`
+  - `ai-team/runtime/policies`, `ai-team/runtime/overrides`, `ai-team/runtime/templates`
 
 To skip architecture scaffolding:
 
@@ -60,7 +58,7 @@ cp source-workspace/.github/copilot-instructions.md your-project/.github/copilot
 # EDIT the Workspace section and General Coding Standards
 
 # 3. Create context folder
-mkdir -p your-project/artifacts/context
+mkdir -p your-project/ai-team/runtime/context
 
 # 4. Configure MCP in VS Code
 # Open .vscode/mcp.json and add your GitHub + Sonarqube connection
@@ -83,7 +81,7 @@ Done! ai-team is now active.
 Use one shared `ai-team/` package at the workspace root when multiple repositories are interconnected.
 
 - Keep orchestration files centralized in one place.
-- Keep per-project context in `artifacts/context/{project}/`.
+- Keep per-project context in `ai-team/runtime/context/{project}/`.
 - Use `base/cross-project-dependencies.md` to manage sequencing between repos.
 
 ### Track A — Existing Project Adoption
@@ -187,7 +185,7 @@ mkdir -p your-project/artifacts/context
 
 **Note**: On first task/bug/story in your project, TECH_LEAD will auto-create per-project sub-folders:
 ```
-artifacts/context/
+ai-team/runtime/context/
   your-project-name-1/
     meta.yaml
     base/
@@ -200,7 +198,7 @@ artifacts/context/
     [same structure]
 ```
 
-The bootstrap now also leaves a durable project-local context README and manifest in `artifacts/context/` so operators can inspect the context architecture before the first workflow run.
+The bootstrap now also leaves a durable project-local context README and manifest in `ai-team/runtime/context/` so operators can inspect the context architecture before the first workflow run.
 
 ### Step 4 — Configure MCP (GitHub + Sonarqube)
 
@@ -316,20 +314,20 @@ Expected:      [CONTEXT: initializing for N projects]
 
 **What happens**:
 1. REPO_ANALYST scans your project(s) and gathers git history + PR guardrails
-2. All 5 agents analyze and write context files to `artifacts/context/{project}/`
+2. All 5 agents analyze and write context files to `ai-team/runtime/context/{project}/`
 3. TECH_LEAD produces a PLAN GATE for your task
 4. On subsequent tasks, context loads from cache (much faster)
 
 **After initialization**:
 ```bash
-ls artifacts/context/
+ls ai-team/runtime/context/
 # Output:
 #   your-project-slug-1/
 #   your-project-slug-2/
 ```
 
 ```bash
-ls artifacts/context/your-project-slug-1/
+ls ai-team/runtime/context/your-project-slug-1/
 # Output:
 #   meta.yaml
 #   base/
@@ -447,7 +445,7 @@ Language stack: C#, .NET 7, xUnit, Azure SDK, Azure DevOps.
 - PR history → C# guardrails
 
 **⚠️ Note**: REPO_ANALYST currently doesn't auto-discover `.sln` or `.csproj`. Workaround:
-- Manually create `artifacts/context/{project-name}/` folder
+- Manually create `ai-team/runtime/context/{project-name}/` folder
 - REPO_ANALYST will then populate the base files
 - Agents extend from there
 
@@ -526,7 +524,7 @@ git log --oneline | head -5
 - Restart VS Code
 - Install "GitHub Copilot" extension (if missing)
 
-### Context files not created in artifacts/context/
+### Context files not created in ai-team/runtime/context/
 
 **Cause**: Repo Analyst failed to discover projects
 
@@ -572,7 +570,7 @@ After setup, verify all components are working:
 
 ```
 [ ] 1. Folder structure created
-    ai-team/ + .github/copilot-instructions.md + artifacts/context/
+    ai-team/ + .github/copilot-instructions.md + ai-team/runtime/context/
 
 [ ] 2. .github/copilot-instructions.md customized
     Workspace section describes your project
@@ -587,7 +585,7 @@ After setup, verify all components are working:
     Describe any task; [CONTEXT: initializing] message appears
 
 [ ] 6. Context files created
-    artifacts/context/{project-name}/ has 8 files
+    ai-team/runtime/context/{project-name}/ has 8 files
 
 [ ] 7. Parallel agents all active
     Parallel Agent Audit Table has 5 rows, all ✅
@@ -605,7 +603,7 @@ After setup, verify all components are working:
 
 ## Next Steps
 
-1. **Document your guardrails** — Review `artifacts/context/{project}/base/pr-guardrails.md` to understand your team's conventions
+1. **Document your guardrails** — Review `ai-team/runtime/context/{project}/base/pr-guardrails.md` to understand your team's conventions
 2. **Customize security rules** — Edit SECURITY_ENGINEER context to add domain-specific risks (HIPAA, PCI-DSS, etc.)
 3. **Train your team** — Share this SETUP_GUIDE with team members
 4. **Run real tasks** — Use ai-team for bugs, features, and stories in your project
@@ -632,3 +630,4 @@ After setup, verify all components are working:
 **Status**: Production-ready
 
 **Questions?** See PORTABILITY_ANALYSIS.md or message your engineering lead.
+

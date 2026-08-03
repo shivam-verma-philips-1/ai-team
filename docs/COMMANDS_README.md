@@ -23,10 +23,10 @@ This will:
 
 - copy the ai-team package into the target project
 - create or update `.github/copilot-instructions.md`
-- create `artifacts/context/README.md`
-- create `artifacts/context/ai-team-context-manifest.md`
+- create `ai-team/runtime/context/README.md`
+- create `ai-team/runtime/context/ai-team-context-manifest.md`
 - create the scalable workspace scaffold by default
-- generate `ai-team-bootstrap-next-steps.md`
+- generate `ai-team/bootstrap-next-steps.md`
 
 ## Create a New Empty Project Folder + Bootstrap
 
@@ -144,7 +144,7 @@ Expected behavior:
 The project-local context lives under:
 
 ```text
-artifacts/context/
+ai-team/runtime/context/
   README.md
   ai-team-context-manifest.md
   {project}/

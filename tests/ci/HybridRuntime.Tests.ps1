@@ -3,8 +3,8 @@ Describe "Hybrid runtime scaffolding" {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
         $agentsDir = Join-Path $repoRoot ".github" "agents"
         $hooksDir  = Join-Path $repoRoot ".github" "hooks"
-        $aiTeamDir = Join-Path $repoRoot ".ai-team"
-        $automDir  = Join-Path $repoRoot "scripts" "automation"
+        $aiTeamDir = Join-Path $repoRoot "ai-team" "runtime"
+        $automDir  = Join-Path $repoRoot "ai-team" "runtime" "scripts"
 
         $coreAgents    = @("orchestrator", "planner", "coder", "reviewer", "tester")
         $advisorAgents = @("security-advisor", "architect-advisor", "principal-advisor",
@@ -166,7 +166,7 @@ Describe "Hybrid runtime scaffolding" {
             $path = Join-Path $automDir "Set-PlanGateState.ps1"
             $tmpDir = Join-Path $env:TEMP "ai-team-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpDir | Out-Null
-            $innerDir = Join-Path $tmpDir ".ai-team"
+            $innerDir = Join-Path $tmpDir "ai-team" "runtime"
             New-Item -ItemType Directory -Path $innerDir | Out-Null
             try {
                 Push-Location $tmpDir
@@ -196,7 +196,24 @@ Describe "Hybrid runtime scaffolding" {
                 & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "agents") | Should -BeTrue -Because "agents dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks")  | Should -BeTrue -Because "hooks dir must be created"
-                Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
+            }
+            finally {
+                Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "setup-ai-team.ps1 keeps the minimal install visually focused on ai-team" {
+            $tmpTarget = Join-Path $env:TEMP "ai-team-setup-minimal-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            try {
+                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                Test-Path -LiteralPath (Join-Path $tmpTarget "artifacts") | Should -BeFalse -Because "minimal installs should not create root artifacts/"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "scripts") | Should -BeFalse -Because "minimal installs should not create root scripts/"
+                Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team") | Should -BeFalse -Because "minimal installs should not create root .ai-team/"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team-bootstrap-next-steps.md") | Should -BeFalse -Because "bootstrap guidance should live inside ai-team/"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "bootstrap-next-steps.md") | Should -BeTrue -Because "bootstrap guidance should live inside ai-team/"
             }
             finally {
                 Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
@@ -249,7 +266,7 @@ Describe "Hybrid runtime scaffolding" {
 
         It "workflow wires plan-gate hook and state file" {
             $wf | Should -Match "hook_file:\s*\.github/hooks/plan-gate\.json"
-            $wf | Should -Match "plan_gate_state_file:\s*\.ai-team/plan-gate-state\.json"
+            $wf | Should -Match "plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json"
         }
 
         It "workflow still retains all 5 work-type flows from master" {

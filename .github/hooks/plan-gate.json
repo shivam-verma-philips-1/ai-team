@@ -4,13 +4,13 @@
       {
         "type": "command",
         "windows": {
-          "command": "pwsh -ExecutionPolicy Bypass -File ./scripts/automation/Invoke-PlanGateHook.ps1"
+          "command": "pwsh -ExecutionPolicy Bypass -File ./ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
         },
         "linux": {
-          "command": "pwsh -File ./scripts/automation/Invoke-PlanGateHook.ps1"
+          "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
         },
         "osx": {
-          "command": "pwsh -File ./scripts/automation/Invoke-PlanGateHook.ps1"
+          "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
         },
         "timeout": 10
       }

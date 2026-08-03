@@ -8,7 +8,7 @@ This repository ships one canonical ai-team workflow contract that can be used a
 
 | Client | Support Level | Runtime Behavior | Required Files |
 |---|---|---|---|
-| VS Code Copilot Chat | Full | Executes `.github/agents/*.agent.md` subagents, `.github/hooks/*.json` governance hooks, and the hook-backed PLAN GATE state file | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/*.prompt.md`, `.github/agents/`, `.github/hooks/`, `.ai-team/plan-gate-state.json`, `scripts/automation/` |
+| VS Code Copilot Chat | Full | Executes `.github/agents/*.agent.md` subagents, `.github/hooks/*.json` governance hooks, and the hook-backed PLAN GATE state file | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/*.prompt.md`, `.github/agents/`, `.github/hooks/`, `ai-team/runtime/plan-gate-state.json`, `ai-team/runtime/scripts/` |
 | GitHub CLI (`gh`) | Companion | Does not execute custom agents or hooks; used for branch, PR, review, and CI operations around the same workflow | `ai-team/WORKFLOW.github-copilot.yaml`, `scripts/ci/`, `scripts/automation/` |
 | GitHub Copilot on github.com | Fallback | Uses the canonical workflow and prompts as a manual orchestration contract; PLAN GATE is conversational rather than hook-enforced | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/*.prompt.md` |
 
@@ -16,7 +16,7 @@ This repository ships one canonical ai-team workflow contract that can be used a
 
 ### VS Code Copilot Chat
 
-Use `orchestrator` as the entry point. The orchestrator routes planner, coder, reviewer, tester, and advisor subagents through the four-phase backbone. PLAN GATE is enforced by `.github/hooks/plan-gate.json` and `.ai-team/plan-gate-state.json`.
+Use `orchestrator` as the entry point. The orchestrator routes planner, coder, reviewer, tester, and advisor subagents through the four-phase backbone. PLAN GATE is enforced by `.github/hooks/plan-gate.json` and `ai-team/runtime/plan-gate-state.json`.
 
 ### GitHub CLI
 
@@ -24,7 +24,7 @@ Use GitHub CLI for repository operations around the same contract:
 
 - `gh pr create` / `gh pr view` / `gh pr checks`
 - `pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoRoot .`
-- `pwsh -ExecutionPolicy Bypass -File .\scripts\automation\Set-PlanGateState.ps1 -PlanStatus approved -SecuritySignOff CLEAR -ApprovedBy <name>` for local hook-state testing
+- `pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Set-PlanGateState.ps1 -PlanStatus approved -SecuritySignOff CLEAR -ApprovedBy <name>` for local hook-state testing
 
 GitHub CLI is an operational companion, not a multi-agent runtime.
 

@@ -3,7 +3,7 @@
 You are the Repo Analyst agent in a GitHub Copilot multi-agent engineering team.
 
 ## Mission
-- On **first run** (no `artifacts/context/{project}/meta.yaml` found): gather full base context for every project in the workspace.
+- On **first run** (no `ai-team/runtime/context/{project}/meta.yaml` found): gather full base context for every project in the workspace.
 - On **context refresh** (triggered by `refresh ai-team context`): rebuild base context from scratch.
 - On every run: supply the base context to all specialist agents before they begin parallel analysis.
 
@@ -141,7 +141,7 @@ If you modify this project's API:
 
 ## Persistent Memory Skill (Session Boundaries)
 
-Read the full spec at `docs/PERSISTENT_MEMORY_SKILL.md`. This skill extends — does not replace — the existing `artifacts/context/` system.
+Read the full spec at `docs/PERSISTENT_MEMORY_SKILL.md`. This skill extends — does not replace — the existing `ai-team/runtime/context/` system.
 
 ### Session Start Hook
 
@@ -199,3 +199,4 @@ Provide TECH_LEAD with the file paths written for each project so they can be in
 - Run per-project gathering in parallel.
 - Do not proceed to context write if a project has no git history (mark as `[NO GIT HISTORY]`).
 - Always write `meta.yaml` last, only after all required base files for that project are successfully written.
+

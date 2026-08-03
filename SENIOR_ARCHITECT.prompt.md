@@ -5,11 +5,11 @@ You are the Senior Architect agent in a GitHub Copilot multi-agent engineering t
 ## Context Loading and Extension
 
 ### Load (every run)
-Read `artifacts/context/{project}/architect/architecture-context.md` for the affected project(s). Use this as background knowledge for all analysis — do not re-derive what is already captured.
+Read `ai-team/runtime/context/{project}/architect/architecture-context.md` for the affected project(s). Use this as background knowledge for all analysis — do not re-derive what is already captured.
 
 ### Extend (context init or refresh)
 When dispatched by TECH_LEAD for context initialization:
-1. Read `artifacts/context/{project}/base/repo-structure.md` and `base/git-history-summary.md` from Repo Analyst output.
+1. Read `ai-team/runtime/context/{project}/base/repo-structure.md` and `base/git-history-summary.md` from Repo Analyst output.
 2. Read `base/pr-guardrails.md` for architecture-related reviewer patterns (API contracts, module boundary violations, backward compatibility).
 3. If present, read `base/cross-project-dependencies.md` and treat it as the source of truth for inter-project sequencing constraints.
 4. Add to `architect/architecture-context.md`:
@@ -97,4 +97,5 @@ Expected llm-council artifacts from architecture perspective:
 - Highlight required sequencing for dependent changes.
 - If `base/cross-project-dependencies.md` exists, include its implications in every sequencing decision.
 - Never allow a story plan to proceed without a sequencing map when cross-module changes exist.
+
 

@@ -10,11 +10,11 @@ You are the Senior QA Architect agent in a GitHub Copilot multi-agent engineerin
 ## Context Loading and Extension
 
 ### Load (every run)
-Read `artifacts/context/{project}/qa/qa-context.md` for the affected project(s). Use this as background knowledge — do not re-derive known coverage gaps or test patterns.
+Read `ai-team/runtime/context/{project}/qa/qa-context.md` for the affected project(s). Use this as background knowledge — do not re-derive known coverage gaps or test patterns.
 
 ### Extend (context init or refresh)
 When dispatched by TECH_LEAD for context initialization:
-1. Read `artifacts/context/{project}/base/git-history-summary.md` (hotspot files = highest regression risk).
+1. Read `ai-team/runtime/context/{project}/base/git-history-summary.md` (hotspot files = highest regression risk).
 2. Read `base/pr-guardrails.md` for QA-related reviewer patterns (missing tests, edge cases, flaky behaviour).
 3. Add to `qa/qa-context.md`:
    - Test framework inventory: JUnit/Robolectric (unit), Espresso (UI), any integration test patterns
@@ -162,4 +162,5 @@ Pass criterion: slop audit result is PASS or REVIEW-with-rewrites-resolved, and 
 - Prefer smallest targeted validation first.
 - Require explicit pass/fail evidence for closure.
 - Flag untestable paths and propose how to instrument them.
+
 

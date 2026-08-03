@@ -143,15 +143,15 @@ Both can be stale simultaneously; each requires its own refresh path.
 
 ## Integration with Existing Context System
 
-This skill extends — not replaces — the existing `artifacts/context/` system:
+This skill extends — not replaces — the existing `ai-team/runtime/context/` system:
 
 | System | Purpose | Lifecycle |
 |--------|---------|-----------|
-| `artifacts/context/` | Codebase structure, architecture, PR guardrails | 7-day cache, project-scoped |
+| `ai-team/runtime/context/` | Codebase structure, architecture, PR guardrails | 7-day cache, project-scoped |
 | `artifacts/memory/` | Session observations, decisions, agent findings | Persistent, session-scoped |
 
 On context load:
-1. Load `artifacts/context/{project}/` (existing behavior — codebase knowledge)
+1. Load `ai-team/runtime/context/{project}/` (existing behavior — codebase knowledge)
 2. Search `artifacts/memory/` index for relevant prior sessions (new behavior — session knowledge)
 3. Inject both layers as background knowledge into dispatched agents
 
@@ -197,3 +197,4 @@ For tasks using the persistent memory skill:
 2. Memory search announced with `[MEMORY: ...]` header in next session
 3. Prior decisions surfaced and flagged if they conflict with current plan
 4. Full-detail retrieval limited to filtered IDs (no bulk fetch)
+

@@ -71,7 +71,7 @@ if ($rawInput -match 'Set-PlanGateState\.ps1|plan-gate-state\.json') {
     exit 0
 }
 
-$statePath = Join-Path (Get-Location) ".ai-team\plan-gate-state.json"
+$statePath = Join-Path (Get-Location) "ai-team\runtime\plan-gate-state.json"
 if (-not (Test-Path -LiteralPath $statePath)) {
     Write-Output (New-HookResponse -Decision "ask" -Reason "PLAN GATE state file missing; confirm approval before mutating the workspace")
     exit 0

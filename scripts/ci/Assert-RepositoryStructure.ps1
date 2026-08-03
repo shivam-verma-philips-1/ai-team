@@ -80,9 +80,9 @@ $requiredHybridRuntimeFiles = @(
     ".github/agents/tester.agent.md",
     ".github/agents/security-advisor.agent.md",
     ".github/hooks/plan-gate.json",
-    ".ai-team/plan-gate-state.json",
-    "scripts/automation/Invoke-PlanGateHook.ps1",
-    "scripts/automation/Set-PlanGateState.ps1",
+    "ai-team/runtime/plan-gate-state.json",
+    "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+    "ai-team/runtime/scripts/Set-PlanGateState.ps1",
     "tests/fixtures/transcripts/hybrid-parallel.md"
 )
 
@@ -168,3 +168,4 @@ Write-Host "Repository structure checks: $passed/$total passed ($coverage%)"
 if (-not $report.threshold_passed) {
     throw "Repository structure coverage below threshold: $coverage% < 95%"
 }
+
