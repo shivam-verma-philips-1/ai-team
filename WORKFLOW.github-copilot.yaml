@@ -47,6 +47,8 @@ skill_activation_routing:
     - mcp-builder
     - skill-creator
     - claude-api
+    - obsidian
+    - persistent-memory
   triggers:
     frontend-design:
       when: "ui redesign, visual refresh, ux quality concerns, or user-facing flow change"
@@ -78,6 +80,22 @@ skill_activation_routing:
       required_signals:
         - provider_marker_check
         - migration_drift_guardrails
+    obsidian:
+      when: "create or update Obsidian vault documentation, ADRs, knowledge base notes, wikilinks, .base views, .canvas diagrams, or extract web content for a vault"
+      dispatch: [repo_analyst, senior_dev]
+      required_signals:
+        - frontmatter_valid
+        - wikilinks_resolve
+        - vault_path_stated
+      skill_ref: docs/OBSIDIAN_SKILL.md
+    persistent-memory:
+      when: "recover context from a prior session, session start with prior history, context staleness warning, or user asks to remember/recall previous findings"
+      dispatch: [repo_analyst, tech_lead]
+      required_signals:
+        - memory_search_announced
+        - three_layer_retrieval_followed
+        - prior_decisions_surfaced
+      skill_ref: docs/PERSISTENT_MEMORY_SKILL.md
   deferred:
     - docx
     - pdf

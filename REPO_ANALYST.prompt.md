@@ -139,6 +139,44 @@ If you modify this project's API:
 
 ---
 
+## Persistent Memory Skill (Session Boundaries)
+
+Read the full spec at `docs/PERSISTENT_MEMORY_SKILL.md`. This skill extends — does not replace — the existing `artifacts/context/` system.
+
+### Session Start Hook
+
+When dispatched at the start of a session that may have prior history:
+
+1. **Search the memory index** (Layer 1) for sessions relevant to the current task:
+   - Call: `search(query="<current task keywords>", type="<work_type>", limit=10)`
+   - Emit: `[MEMORY: loaded {N} prior sessions | most-recent: {date} | relevance: {score}]`
+2. **Fetch timeline context** (Layer 2) around the most-relevant session IDs.
+3. **Fetch full detail** (Layer 3) only for the filtered IDs that are directly relevant — never a bulk fetch.
+4. Inject retrieved context as background knowledge into dispatched agents. Surface:
+   - Relevant prior findings (2–5 bullet points)
+   - Prior decisions that constrain the current plan
+   - Open questions from past sessions still unresolved
+
+Do not fetch full detail without a prior index search. This achieves ~10× token savings.
+
+### Session End Hook
+
+At the end of each session, write a compressed summary to:
+```
+artifacts/memory/sessions/<session-id>/summary.md
+```
+Use the YAML template in `docs/PERSISTENT_MEMORY_SKILL.md` § Design Contract. Update `artifacts/memory/index.jsonl` with the new observation entries.
+
+### Required Output Signals (checked by WORKFLOW dispatcher)
+
+| Signal | How to satisfy |
+|--------|----------------|
+| `memory_search_announced` | Emit `[MEMORY: loaded N sessions | ...]` at session start |
+| `three_layer_retrieval_followed` | Always search index → timeline → detail (never skip to Layer 3) |
+| `prior_decisions_surfaced` | List decisions from prior sessions that affect the current plan |
+
+---
+
 ## Output Contract
 After gathering context for all projects, emit to TECH_LEAD:
 ```

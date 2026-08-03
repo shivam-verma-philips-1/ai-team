@@ -72,6 +72,8 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
+| **[docs/OBSIDIAN_SKILL.md](docs/OBSIDIAN_SKILL.md)** | Obsidian knowledge management skill | 10 min | Vault docs, ADRs, knowledge base work |
+| **[docs/PERSISTENT_MEMORY_SKILL.md](docs/PERSISTENT_MEMORY_SKILL.md)** | Persistent memory across sessions | 10 min | Context recovery, session continuity |
 | **[docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md)** | Skill priority map and rollout phases | 10 min | Skill integration and governance |
 | **[docs/VERIFICATION_REPORT_V4_2.md](docs/VERIFICATION_REPORT_V4_2.md)** | Current verification baseline (v4.2) | 15 min | Current release validation |
 | **[docs/RELEASE_READINESS_CHECKLIST.md](docs/RELEASE_READINESS_CHECKLIST.md)** | Go/No-Go checklist | 10 min | Final release decision |
@@ -120,6 +122,8 @@ Current Must-have integrations:
 - mcp-builder
 - skill-creator
 - claude-api (Anthropic-first API branch)
+- obsidian (Obsidian vault knowledge management — from [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills))
+- persistent-memory (Session context persistence — from [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem))
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
 
@@ -197,6 +201,10 @@ ai-team/
 │   ├── SETUP_GUIDE.md               (Onboarding guide)
 │   ├── PORTABILITY_ANALYSIS.md      (Framework support)
 │   ├── TESTING_CHECKLIST.md         (Verification procedures)
+│   ├── FRONTEND_DESIGN_SKILL.md     (Frontend design skill spec)
+│   ├── OBSIDIAN_SKILL.md            (Obsidian knowledge management skill spec)
+│   ├── PERSISTENT_MEMORY_SKILL.md   (Persistent memory skill spec)
+│   ├── ANTHROPIC_SKILLS_ADOPTION_MATRIX.md (Skill governance)
 │   ├── VERIFICATION_REPORT.md       (Production sign-off)
 │   └── DEPENDENCY_AUDIT.md          (Audit trail)
 ```
@@ -288,10 +296,11 @@ test ai-team workflow
 
 - **10 agents** (8 core + 2 optional specialists)
 - **5 work-type flows** (bug, story, task, refactoring, hotfix)
+- **7 integrated skills** (frontend-design, webapp-testing, mcp-builder, skill-creator, claude-api, obsidian, persistent-memory)
 - **Plan-gate-first** orchestration across all flows
 - **95% framework-agnostic** (language/framework independent)
 - **0 hardcoded workspace dependencies** (fully portable)
-- **5 comprehensive guides** (setup, testing, portability, audit, verification)
+- **7 comprehensive guides** (setup, testing, portability, audit, verification, obsidian skill, persistent memory skill)
 
 ---
 
@@ -299,11 +308,12 @@ test ai-team workflow
 
 ```
 ╔═════════════════════════════════════╗
-║   AI TEAM v4.3 — ACTIVE STANDARD   ║
+║   AI TEAM v4.4 — ACTIVE STANDARD   ║
 ╠═════════════════════════════════════╣
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |
 ║ Security:       Sign-off gates active ✅ |
+║ Skills:         7 must-have skills ✅   ║
 ║ Documentation:  Complete ✅         ║
 ║ Ready to use:   YES ✅              ║
 ╚═════════════════════════════════════╝
@@ -311,6 +321,6 @@ test ai-team workflow
 
 ---
 
-**Version**: 4.3 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
+**Version**: 4.4 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
 
 **Get started**: `test ai-team workflow` → expect `[HEALTH: PASS]`
