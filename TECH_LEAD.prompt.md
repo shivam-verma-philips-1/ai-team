@@ -157,7 +157,7 @@ Use this routing table to activate specialized guidance without changing flow or
 
 | Trigger Pattern | Additional Required Signal | Primary Specialists |
 |---|---|---|
-| New feature/story request with unclear scope, architecture trade-offs, or explicit `feature-dev:` trigger | Exploration summary + clarifying questions checkpoint + architecture option comparison | repo_analyst + senior_architect + senior_qa_architect + senior_dev |
+| New feature/story request with unclear scope, architecture trade-offs, or explicit `feature-dev:` trigger | Exploration summary + clarifying questions checkpoint + architecture option comparison + approval-before-implementation gate (PLAN GATE before coding) | repo_analyst + senior_architect + senior_qa_architect + senior_dev |
 | UI redesign, visual refresh, UX quality concerns | UI/UX must emit subject grounding + two-pass self-critique | senior_uiux_engineer + senior_qa_architect |
 | Browser behavior bug, dynamic UI regressions, flaky interaction steps | QA must emit reconnaissance-then-action test strategy | senior_qa_architect |
 | Build a new MCP server or extend MCP tools | Architect/Infra must emit MCP tool contract + evaluation checklist | senior_architect + infrastructure_engineer |
