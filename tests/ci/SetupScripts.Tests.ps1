@@ -23,4 +23,31 @@ Describe "Setup scripts contracts" {
         $content = Get-Content -LiteralPath $setupScript -Raw
         $content | Should -Match "test ai-team workflow"
     }
+
+    It "setup-ai-team.ps1 warns when bootstrapping a child repo inside a multi-repo workspace" {
+        $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
+        $workspaceRoot = Join-Path $tempRoot "workspace"
+        $repoA = Join-Path $workspaceRoot "repo-a"
+        $repoB = Join-Path $workspaceRoot "repo-b"
+
+        try {
+            New-Item -ItemType Directory -Path (Join-Path $repoA ".git") -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $repoB ".git") -Force | Out-Null
+
+            & pwsh -ExecutionPolicy Bypass -File $setupScript -TargetProjectPath $repoA -Force | Out-Null
+
+            $prepPath = Join-Path $repoA "ai-team-bootstrap-next-steps.md"
+            $prepContent = Get-Content -LiteralPath $prepPath -Raw
+            $escapedWorkspaceRoot = [regex]::Escape($workspaceRoot)
+
+            $prepContent | Should -Match "Multi-Repo Workspace Note"
+            $prepContent | Should -Match $escapedWorkspaceRoot
+            $prepContent | Should -Match "Copilot only auto-loads ai-team from the folder you open in VS Code"
+        }
+        finally {
+            if (Test-Path -LiteralPath $tempRoot) {
+                Remove-Item -LiteralPath $tempRoot -Recurse -Force
+            }
+        }
+    }
 }
