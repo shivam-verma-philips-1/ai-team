@@ -98,6 +98,7 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoR
 | **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)** | Repository layout and scalability conventions | 8 min | Extending structure/CI safely |
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
 | **[docs/RUNTIME_SUPPORT_MATRIX.md](docs/RUNTIME_SUPPORT_MATRIX.md)** | VS Code vs GitHub CLI vs GitHub web support model | 8 min | Choosing the right runtime surface |
+| **[docs/STOP_SLOP_ADOPTION.md](docs/STOP_SLOP_ADOPTION.md)** | Current `stop-slop` integration vs upstream package status | 6 min | Copy-quality skill verification |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
 | **[docs/FEATURE_DEV_SKILL.md](docs/FEATURE_DEV_SKILL.md)** | Structured feature planning workflow adapted from Claude's feature-dev plugin | 12 min | New features, unclear stories, architecture-heavy tasks |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
