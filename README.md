@@ -122,6 +122,9 @@ Current Must-have integrations:
 - mcp-builder
 - skill-creator
 - claude-api (Anthropic-first API branch)
+- ui-ux-pro-max (advanced design-system and industry-aware UX reasoning)
+- stop-slop (AI-writing artifact and cliché removal for user-facing copy)
+- context-engineering (context-window, memory, tool-design, and evaluation patterns)
 - obsidian (Obsidian vault knowledge management — from [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills))
 - persistent-memory (Session context persistence — from [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem))
 
@@ -297,7 +300,7 @@ test ai-team workflow
 
 - **10 agents** (8 core + 2 optional specialists)
 - **5 work-type flows** (bug, story, task, refactoring, hotfix)
-- **7 integrated skills** (frontend-design, webapp-testing, mcp-builder, skill-creator, claude-api, obsidian, persistent-memory)
+- **10 integrated skills** (frontend-design, webapp-testing, mcp-builder, skill-creator, claude-api, ui-ux-pro-max, stop-slop, context-engineering, obsidian, persistent-memory)
 - **Plan-gate-first** orchestration across all flows
 - **95% framework-agnostic** (language/framework independent)
 - **0 hardcoded workspace dependencies** (fully portable)
@@ -314,7 +317,7 @@ test ai-team workflow
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |
 ║ Security:       Sign-off gates active ✅ |
-║ Skills:         7 must-have skills ✅   ║
+║ Skills:         10 must-have skills ✅  ║
 ║ Documentation:  Complete ✅         ║
 ║ Ready to use:   YES ✅              ║
 ╚═════════════════════════════════════╝

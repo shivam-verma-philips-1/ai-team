@@ -48,6 +48,9 @@ skill_activation_routing:
     - mcp-builder
     - skill-creator
     - claude-api
+    - ui-ux-pro-max
+    - stop-slop
+    - context-engineering
     - obsidian
     - persistent-memory
   triggers:
@@ -81,6 +84,24 @@ skill_activation_routing:
       required_signals:
         - provider_marker_check
         - migration_drift_guardrails
+    ui-ux-pro-max:
+      when: "high-fidelity UI redesign, design system generation, or industry-specific UX reasoning"
+      dispatch: [senior_uiux_engineer, senior_qa_architect]
+      required_signals:
+        - design_system_rationale
+        - interaction_rules
+    stop-slop:
+      when: "user-facing copy must remove AI-writing artifacts, clichés, or passive/sloppy tone"
+      dispatch: [senior_uiux_engineer, senior_qa_architect]
+      required_signals:
+        - slop_pattern_detection
+        - copy_quality_score
+    context-engineering:
+      when: "agent context-window strategy, memory architecture, tool design, or evaluation harness decisions"
+      dispatch: [tech_lead, senior_architect, principal_engineer]
+      required_signals:
+        - context_budget_strategy
+        - evaluation_harness_checks
     obsidian:
       when: "create or update Obsidian vault documentation, ADRs, knowledge base notes, wikilinks, .base views, .canvas diagrams, or extract web content for a vault"
       dispatch: [repo_analyst, senior_dev]
