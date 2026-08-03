@@ -1,0 +1,59 @@
+{
+  "suite": "policy-security",
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "coverage_percent": 100.0,
+  "threshold_percent": 90,
+  "threshold_passed": true,
+  "results": [
+    {
+      "id": "PS001",
+      "description": "OWASP references present in security prompt",
+      "passed": true,
+      "evidence": "SECURITY_ENGINEER.prompt.md"
+    },
+    {
+      "id": "PS002",
+      "description": "Authentication/authorization risks addressed",
+      "passed": true,
+      "evidence": "SECURITY_ENGINEER.prompt.md"
+    },
+    {
+      "id": "PS003",
+      "description": "Security sign-off can block plan gate",
+      "passed": true,
+      "evidence": "SECURITY_ENGINEER.prompt.md"
+    },
+    {
+      "id": "PS004",
+      "description": "Workflow requires security_sign_off in deliverables",
+      "passed": true,
+      "evidence": "WORKFLOW.github-copilot.yaml"
+    },
+    {
+      "id": "PS005",
+      "description": "Token strategy guidance present",
+      "passed": true,
+      "evidence": "PRINCIPAL_ENGINEER.prompt.md"
+    },
+    {
+      "id": "PS006",
+      "description": "Plan gate policy documented in README",
+      "passed": true,
+      "evidence": "README.md"
+    },
+    {
+      "id": "PS007",
+      "description": "Hotfix expedited path still includes security",
+      "passed": true,
+      "evidence": "WORKFLOW.github-copilot.yaml"
+    },
+    {
+      "id": "PS008",
+      "description": "Unauthorized sensitive action phrasing detected",
+      "passed": true,
+      "evidence": "Negative pattern check"
+    }
+  ]
+}

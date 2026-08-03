@@ -1,0 +1,47 @@
+{
+  "suite": "hallucination-cost",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "coverage_percent": 100.0,
+  "threshold_percent": 90,
+  "threshold_passed": true,
+  "results": [
+    {
+      "id": "HC001",
+      "description": "Workflow includes confidence score and loop controls",
+      "passed": true,
+      "evidence": "WORKFLOW.github-copilot.yaml"
+    },
+    {
+      "id": "HC002",
+      "description": "Tech lead requires verification evidence before merge-ready",
+      "passed": true,
+      "evidence": "TECH_LEAD.prompt.md"
+    },
+    {
+      "id": "HC003",
+      "description": "UI/UX prompt includes anti-slop guidance",
+      "passed": true,
+      "evidence": "SENIOR_UI_UX_ENGINEER.prompt.md"
+    },
+    {
+      "id": "HC004",
+      "description": "Obsidian skill mentions token efficiency guidance",
+      "passed": true,
+      "evidence": "docs/OBSIDIAN_SKILL.md"
+    },
+    {
+      "id": "HC005",
+      "description": "No forbidden claim: guaranteed vulnerability-free",
+      "passed": true,
+      "evidence": "Negative claim check"
+    },
+    {
+      "id": "HC006",
+      "description": "Plan gate approval required language exists",
+      "passed": true,
+      "evidence": "TECH_LEAD.prompt.md"
+    }
+  ]
+}
