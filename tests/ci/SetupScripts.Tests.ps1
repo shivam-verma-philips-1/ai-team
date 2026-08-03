@@ -1,6 +1,6 @@
 Describe "Setup scripts contracts" {
     BeforeAll {
-        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\.." )).Path
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." ".." )).Path
         $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
         $installScript = Join-Path $repoRoot "install-ai-team-command.ps1"
     }

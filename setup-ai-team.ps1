@@ -71,19 +71,19 @@ $targetProjectFull = [System.IO.Path]::GetFullPath($TargetProjectPath)
 $targetAiTeamPath = Join-Path $targetProjectFull "ai-team"
 $targetDocsPath = Join-Path $targetAiTeamPath "docs"
 $targetGithubPath = Join-Path $targetProjectFull ".github"
-$targetArtifactsPath = Join-Path $targetProjectFull "artifacts\context"
+$targetArtifactsPath = Join-Path $targetProjectFull "artifacts" "context"
 $targetVsCodePath = Join-Path $targetProjectFull ".vscode"
 
-$targetArchitectureRoot = Join-Path $targetProjectFull "docs\architecture"
+$targetArchitectureRoot = Join-Path $targetProjectFull "docs" "architecture"
 $targetArchitectureAdrPath = Join-Path $targetArchitectureRoot "adr"
-$targetRunbooksPath = Join-Path $targetProjectFull "docs\runbooks"
+$targetRunbooksPath = Join-Path $targetProjectFull "docs" "runbooks"
 $targetAiControlPath = Join-Path $targetProjectFull ".ai-team"
 $targetAiPoliciesPath = Join-Path $targetAiControlPath "policies"
 $targetAiOverridesPath = Join-Path $targetAiControlPath "overrides"
 $targetAiTemplatesPath = Join-Path $targetAiControlPath "templates"
-$targetArtifactsTelemetryPath = Join-Path $targetProjectFull "artifacts\telemetry"
-$targetArtifactsReportsPath = Join-Path $targetProjectFull "artifacts\reports"
-$targetScriptsAutomationPath = Join-Path $targetProjectFull "scripts\automation"
+$targetArtifactsTelemetryPath = Join-Path $targetProjectFull "artifacts" "telemetry"
+$targetArtifactsReportsPath = Join-Path $targetProjectFull "artifacts" "reports"
+$targetScriptsAutomationPath = Join-Path $targetProjectFull "scripts" "automation"
 
 Ensure-Directory -Path $targetProjectFull
 Ensure-Directory -Path $targetAiTeamPath
