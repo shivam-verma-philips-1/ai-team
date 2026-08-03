@@ -86,6 +86,37 @@ Use these chat triggers after setup when the project or ai-team changes:
 - `refresh security context` — rebuild security context only
 - `show ai-team context` — list current context files and timestamps
 
+## Run Repository CI Verification Locally
+
+Use this before opening a PR to mirror required GitHub workflow checks:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoRoot .
+```
+
+Run executable tests (Pester):
+
+```powershell
+pwsh -ExecutionPolicy Bypass -Command "Invoke-Pester -Path .\tests\ci -Output Detailed"
+```
+
+Generate an improvement report using ai-team self-review rules:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-AITeamSelfReview.ps1 -RepoRoot .
+```
+
+Optional model-assisted review (Claude/GPT). Set one of these env vars first:
+
+- `OPENAI_API_KEY`
+- `ANTHROPIC_API_KEY`
+
+Then run:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-OptionalModelReview.ps1 -RepoRoot .
+```
+
 ## Run the Feature-Dev Planning Cycle
 
 Claude's plugin uses `/feature-dev`, but in GitHub Copilot chat you should trigger the same behavior with natural language:

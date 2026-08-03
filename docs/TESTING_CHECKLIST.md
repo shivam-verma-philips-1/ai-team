@@ -71,6 +71,36 @@ $ git rev-parse --git-dir
 
 ---
 
+## Phase 0: CI Contract + Coverage Gates (Required)
+
+**Duration**: 5–10 minutes  
+**Goal**: Verify local checks that mirror required GitHub Actions workflows.
+
+### Run CI Contract Suites
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoRoot .
+```
+
+**Verify**:
+- [ ] Workflow contract suite passes
+- [ ] Mocked transcript suite passes for bug/story/task/refactoring/hotfix
+- [ ] Policy/security suite passes
+- [ ] Hallucination/token-cost suite passes
+- [ ] Aggregate rule-check coverage is >= 90%
+
+### Run Executable Tests
+
+```powershell
+pwsh -ExecutionPolicy Bypass -Command "Invoke-Pester -Path .\tests\ci -Output Detailed"
+```
+
+**Verify**:
+- [ ] Pester test suite passes
+- [ ] Executable coverage target for CI is >= 90% (enforced in GitHub workflow)
+
+---
+
 ## Phase 1: Workflow Self-Test (10 Steps)
 
 **Duration**: 10 minutes  

@@ -60,6 +60,29 @@ test ai-team workflow
 
 For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMANDS_README.md).
 
+### CI Verification (PR + Master)
+
+This repository now includes required GitHub Actions workflows:
+
+- `.github/workflows/ai-team-ci-verification.yml`
+	- Runs on pull request events (`opened`, `synchronize`, `reopened`) and pushes to `master`
+	- Enforces:
+		- workflow contract checks
+		- mocked transcript checks for `bug`, `story`, `task`, `refactoring`, `hotfix`
+		- policy/security and hallucination/token-cost checks
+		- executable coverage >= 90%
+		- aggregate rule-check coverage >= 90%
+- `.github/workflows/ai-team-self-review.yml`
+	- Runs on schedule, manual dispatch, and pull request events
+	- Produces a full-project improvement report artifact
+	- Optionally runs model-assisted review with Claude/GPT when `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` secrets are configured
+
+Local reproduction command:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoRoot .
+```
+
 ---
 
 ## 📚 Documentation

@@ -46,6 +46,10 @@
 - [ ] Workflow/Prompt static contract checks completed
 - [ ] Documentation consistency checks completed
 - [ ] Verification report captured with pass/fail outcomes
+- [ ] `ai-team-ci-verification` workflow passed on PR and latest `master` merge
+- [ ] Executable test coverage is >= 90%
+- [ ] Aggregate rule-check coverage is >= 90%
+- [ ] `ai-team-self-review` workflow produced latest improvement report artifact
 
 ## Go / No-Go
 

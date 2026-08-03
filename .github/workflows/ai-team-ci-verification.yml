@@ -1,0 +1,80 @@
+name: ai-team-ci-verification
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  contract-and-policy-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PowerShell
+        uses: PowerShell/PowerShell-For-GitHub-Actions@v1
+
+      - name: Run CI verification harness
+        shell: pwsh
+        run: |
+          ./scripts/ci/Invoke-CiVerification.ps1 -RepoRoot .
+
+      - name: Upload verification reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-verification-reports
+          path: artifacts/reports/ci/
+
+  tests-and-coverage:
+    needs: contract-and-policy-checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PowerShell
+        uses: PowerShell/PowerShell-For-GitHub-Actions@v1
+
+      - name: Install Pester
+        shell: pwsh
+        run: |
+          Install-Module Pester -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Run Pester with coverage gate
+        shell: pwsh
+        run: |
+          $config = New-PesterConfiguration
+          $config.Run.Path = "tests/ci"
+          $config.Output.Verbosity = "Detailed"
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputPath = "artifacts/reports/ci/pester-results.xml"
+          $config.TestResult.OutputFormat = "NUnitXml"
+          $config.CodeCoverage.Enabled = $true
+          $config.CodeCoverage.Path = @(
+            "scripts/ci/*.ps1",
+            "setup-ai-team.ps1",
+            "install-ai-team-command.ps1"
+          )
+          $config.CodeCoverage.OutputPath = "artifacts/reports/ci/pester-coverage.xml"
+          $result = Invoke-Pester -Configuration $config
+          if (-not $result.FailedCount -eq 0) {
+            throw "Pester tests failed: $($result.FailedCount)"
+          }
+          $cov = [double]$result.CodeCoverage.CoveragePercent
+          Write-Host "Executable coverage: $cov%"
+          if ($cov -lt 90) {
+            throw "Executable coverage below threshold: $cov% < 90%"
+          }
+
+      - name: Upload test and coverage artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-test-and-coverage-reports
+          path: artifacts/reports/ci/
