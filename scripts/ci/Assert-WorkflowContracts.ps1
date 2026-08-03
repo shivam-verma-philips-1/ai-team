@@ -50,6 +50,18 @@ function Assert-Contains {
     New-Result -Id $Id -Description $Description -Passed $ok -Evidence $evidence
 }
 
+function Assert-PathExists {
+    param(
+        [string]$Path,
+        [string]$Id,
+        [string]$Description
+    )
+
+    $ok = Test-Path -LiteralPath $Path
+    $evidence = if ($ok) { "Path exists: $Path" } else { "Missing path: $Path" }
+    New-Result -Id $Id -Description $Description -Passed $ok -Evidence $evidence
+}
+
 $workflowPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.github-copilot.yaml"
 $techLeadPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "TECH_LEAD.prompt.md"
 $securityPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "SECURITY_ENGINEER.prompt.md"
@@ -63,7 +75,7 @@ $techLead = Get-Content -LiteralPath $techLeadPath -Raw
 $security = Get-Content -LiteralPath $securityPath -Raw
 
 $results = @()
-$results += Assert-Contains -Text $workflow -Pattern '(?m)^version:\s*"4\.4"' -Id "WF001" -Description "Workflow version is 4.4"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^version:\s*"5\.0"' -Id "WF001" -Description "Workflow version is 5.0"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^workflow_self_test:' -Id "WF002" -Description "Workflow self-test block exists"
 $results += Assert-Contains -Text $workflow -Pattern 'trigger_phrase:\s*"test ai-team workflow"' -Id "WF003" -Description "Self-test trigger phrase exists"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^\s*action:\s*workflow_self_test_dry_run\s*$' -Id "WF004" -Description "Self-test hook action exists"
@@ -79,6 +91,15 @@ $results += Assert-Contains -Text $workflow -Pattern '(?m)^hotfix_flow:' -Id "WF
 $results += Assert-Contains -Text $techLead -Pattern 'Workflow Self-Test Mode' -Id "WF014" -Description "Tech lead self-test mode documented"
 $results += Assert-Contains -Text $techLead -Pattern 'Never generate or modify code before the PLAN GATE is cleared' -Id "WF015" -Description "No implementation before approval rule documented"
 $results += Assert-Contains -Text $security -Pattern 'Security sign-off:\s*✅ CLEAR \| ⚠️ REVIEW REQUIRED \| 🚫 BLOCKED' -Id "WF016" -Description "Security decision states are explicit"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^hybrid_topology:' -Id "WF017" -Description "Hybrid topology section exists"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^execution_model:' -Id "WF018" -Description "Execution model section exists"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^core_agents:' -Id "WF019" -Description "Core agent section exists"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^advisor_agents:' -Id "WF020" -Description "Advisor agent section exists"
+$results += Assert-Contains -Text $workflow -Pattern 'hook_file:\s*\.github/hooks/plan-gate\.json' -Id "WF021" -Description "Plan-gate hook is wired in workflow"
+$results += Assert-Contains -Text $workflow -Pattern 'plan_gate_state_file:\s*\.ai-team/plan-gate-state\.json' -Id "WF022" -Description "Plan-gate state file is wired in workflow"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.github\agents\orchestrator.agent.md') -Id "WF023" -Description "Orchestrator agent file exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.github\hooks\plan-gate.json') -Id "WF024" -Description "Plan-gate hook file exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot 'scripts\automation\Invoke-PlanGateHook.ps1') -Id "WF025" -Description "Plan-gate hook script exists"
 
 $passed = ($results | Where-Object { $_.passed }).Count
 $total = $results.Count

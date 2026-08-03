@@ -22,6 +22,19 @@ Describe "CI verification harness" {
         }
     }
 
+    It "has all required automation scripts for hybrid runtime" {
+        $automDir = Join-Path $repoRoot "scripts" "automation"
+        $required = @(
+            "Invoke-PlanGateHook.ps1",
+            "Set-PlanGateState.ps1"
+        )
+
+        foreach ($file in $required) {
+            $p = Join-Path $automDir $file
+            Test-Path -LiteralPath $p | Should -BeTrue -Because "$file must exist in scripts/automation/"
+        }
+    }
+
     It "runs all verification suites successfully" {
         $script = Join-Path $scriptsDir "Invoke-CiVerification.ps1"
         & $script -RepoRoot $repoRoot

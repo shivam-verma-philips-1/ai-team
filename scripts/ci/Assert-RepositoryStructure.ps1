@@ -46,9 +46,13 @@ $legacyCompatFiles = @(
 
 $requiredDirs = @(
     ".github/workflows",
+    ".github/agents",
+    ".github/hooks",
+    ".ai-team",
     ".github/policies",
     "docs",
     "scripts/ci",
+    "scripts/automation",
     "tests/ci",
     "tests/fixtures/transcripts"
 )
@@ -66,6 +70,20 @@ $requiredCiScripts = @(
     "scripts/ci/Assert-HallucinationAndCost.ps1",
     "scripts/ci/Assert-RepositoryStructure.ps1",
     "scripts/ci/Merge-CiReports.ps1"
+)
+
+$requiredHybridRuntimeFiles = @(
+    ".github/agents/orchestrator.agent.md",
+    ".github/agents/planner.agent.md",
+    ".github/agents/coder.agent.md",
+    ".github/agents/reviewer.agent.md",
+    ".github/agents/tester.agent.md",
+    ".github/agents/security-advisor.agent.md",
+    ".github/hooks/plan-gate.json",
+    ".ai-team/plan-gate-state.json",
+    "scripts/automation/Invoke-PlanGateHook.ps1",
+    "scripts/automation/Set-PlanGateState.ps1",
+    "tests/fixtures/transcripts/hybrid-parallel.md"
 )
 
 $results = @()
@@ -111,11 +129,16 @@ foreach ($path in $requiredCiScripts) {
     $results += New-Check -Id "RSC-$path" -Description "Required CI script exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
 }
 
-# Ensure canonical package workflow references all 10 agent prompt files using ai-team package paths.
+foreach ($path in $requiredHybridRuntimeFiles) {
+    $full = Join-Path $RepoRoot $path
+    $results += New-Check -Id "RSH-$path" -Description "Required hybrid runtime file exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
+}
+
+# Ensure canonical package workflow still references the source prompt set for role mapping.
 $workflowPath = Join-Path $RepoRoot "ai-team/WORKFLOW.github-copilot.yaml"
 $workflowText = if (Test-Path -LiteralPath $workflowPath) { Get-Content -LiteralPath $workflowPath -Raw } else { "" }
-$promptPathCount = ([regex]::Matches($workflowText, 'prompt_file:\s*ai-team\/[^\s]+\.prompt\.md', 'IgnoreCase')).Count
-$results += New-Check -Id "RSP-001" -Description "Workflow references all 10 agent prompt paths" -Passed ($promptPathCount -eq 10) -Evidence "prompt_file count = $promptPathCount"
+$promptSourceCount = ([regex]::Matches($workflowText, '(?m)^\s*[a-z_]+:\s*ai-team\/[^^\s]+\.prompt\.md\s*$', 'IgnoreCase')).Count
+$results += New-Check -Id "RSP-001" -Description "Workflow references all 10 source prompt paths" -Passed ($promptSourceCount -eq 10) -Evidence "prompt source count = $promptSourceCount"
 
 $passed = ($results | Where-Object { $_.passed }).Count
 $total = $results.Count

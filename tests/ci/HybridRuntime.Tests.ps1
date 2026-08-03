@@ -1,0 +1,276 @@
+Describe "Hybrid runtime scaffolding" {
+    BeforeAll {
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
+        $agentsDir = Join-Path $repoRoot ".github" "agents"
+        $hooksDir  = Join-Path $repoRoot ".github" "hooks"
+        $aiTeamDir = Join-Path $repoRoot ".ai-team"
+        $automDir  = Join-Path $repoRoot "scripts" "automation"
+
+        $coreAgents    = @("orchestrator", "planner", "coder", "reviewer", "tester")
+        $advisorAgents = @("security-advisor", "architect-advisor", "principal-advisor",
+                           "performance-advisor", "infrastructure-advisor", "uiux-advisor")
+        $allAgents     = $coreAgents + $advisorAgents
+    }
+
+    Context "Agent files exist" {
+        It "all 11 agent files are present" {
+            foreach ($agent in $allAgents) {
+                $path = Join-Path $agentsDir "$agent.agent.md"
+                Test-Path -LiteralPath $path | Should -BeTrue -Because "$agent.agent.md must exist"
+            }
+        }
+    }
+
+    Context "Agent YAML frontmatter" {
+        It "each agent file has opening and closing frontmatter markers" {
+            foreach ($agent in $allAgents) {
+                $path = Join-Path $agentsDir "$agent.agent.md"
+                $text = Get-Content -LiteralPath $path -Raw
+                ($text -match "(?s)^---(.+?)---") | Should -BeTrue -Because "$agent must have YAML frontmatter"
+            }
+        }
+
+        It "each agent file has a description field" {
+            foreach ($agent in $allAgents) {
+                $path = Join-Path $agentsDir "$agent.agent.md"
+                $text = Get-Content -LiteralPath $path -Raw
+                ($text -match "(?m)^description:") | Should -BeTrue -Because "$agent must declare a description"
+            }
+        }
+
+        It "each agent file has a tools field" {
+            foreach ($agent in $allAgents) {
+                $path = Join-Path $agentsDir "$agent.agent.md"
+                $text = Get-Content -LiteralPath $path -Raw
+                ($text -match "(?m)^tools:") | Should -BeTrue -Because "$agent must declare tools"
+            }
+        }
+
+        It "each agent file has a body after frontmatter" {
+            foreach ($agent in $allAgents) {
+                $path = Join-Path $agentsDir "$agent.agent.md"
+                $text = Get-Content -LiteralPath $path -Raw
+                # Body = anything after the second ---
+                $bodyMatch = [regex]::Match($text, "(?s)^---.*?---\s*(.+)$")
+                $bodyMatch.Success | Should -BeTrue -Because "$agent must have body content"
+                $bodyMatch.Groups[1].Value.Trim().Length | Should -BeGreaterThan 20 -Because "$agent body must be non-trivial"
+            }
+        }
+    }
+
+    Context "Invocability contract" {
+        It "orchestrator is user-invocable (entry-point for end users)" {
+            $path = Join-Path $agentsDir "orchestrator.agent.md"
+            $text = Get-Content -LiteralPath $path -Raw
+            # Must NOT contain user-invocable: false
+            ($text -match "user-invocable:\s*false") | Should -BeFalse -Because "orchestrator must be user-invocable"
+        }
+
+        It "backbone non-orchestrator agents are NOT user-invocable (subagents only)" {
+            $nonEntryPoints = @("planner", "coder", "reviewer", "tester")
+            foreach ($agent in $nonEntryPoints) {
+                $path = Join-Path $agentsDir "$agent.agent.md"
+                $text = Get-Content -LiteralPath $path -Raw
+                ($text -match "user-invocable:\s*false") | Should -BeTrue -Because "$agent must be user-invocable: false"
+            }
+        }
+
+        It "all advisor agents are NOT user-invocable (subagents only)" {
+            foreach ($agent in $advisorAgents) {
+                $path = Join-Path $agentsDir "$agent.agent.md"
+                $text = Get-Content -LiteralPath $path -Raw
+                ($text -match "user-invocable:\s*false") | Should -BeTrue -Because "$agent must be user-invocable: false"
+            }
+        }
+    }
+
+    Context "Advisor constraint — read-only tools" {
+        It "advisor agents do not have edit or execute tools (read-only reviewers)" {
+            foreach ($agent in $advisorAgents) {
+                $path = Join-Path $agentsDir "$agent.agent.md"
+                $text = Get-Content -LiteralPath $path -Raw
+                $toolsMatch = [regex]::Match($text, "(?m)^tools:\s*\[([^\]]+)\]")
+                if ($toolsMatch.Success) {
+                    $tools = $toolsMatch.Groups[1].Value
+                    ($tools -match "\bedit\b")    | Should -BeFalse -Because "$agent advisor must not have edit tool"
+                    ($tools -match "\bexecute\b") | Should -BeFalse -Because "$agent advisor must not have execute tool"
+                }
+            }
+        }
+    }
+
+    Context "Plan-gate hook JSON" {
+        It "plan-gate.json is valid JSON" {
+            $path = Join-Path $hooksDir "plan-gate.json"
+            Test-Path -LiteralPath $path | Should -BeTrue
+            { Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 10 } | Should -Not -Throw
+        }
+
+        It "plan-gate.json has hooks.PreToolUse array" {
+            $path = Join-Path $hooksDir "plan-gate.json"
+            $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 10
+            $null -ne $json.hooks | Should -BeTrue
+            $null -ne $json.hooks.PreToolUse | Should -BeTrue
+            $json.hooks.PreToolUse.Count | Should -BeGreaterThan 0
+        }
+
+        It "plan-gate.json PreToolUse entry has a command for windows" {
+            $path = Join-Path $hooksDir "plan-gate.json"
+            $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 10
+            $entry = $json.hooks.PreToolUse[0]
+            $entry.type | Should -Be "command"
+            [string]::IsNullOrWhiteSpace($entry.windows.command) | Should -BeFalse -Because "windows command must be set"
+        }
+    }
+
+    Context "Plan-gate state JSON" {
+        It "plan-gate-state.json is valid JSON" {
+            $path = Join-Path $aiTeamDir "plan-gate-state.json"
+            Test-Path -LiteralPath $path | Should -BeTrue
+            { Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 10 } | Should -Not -Throw
+        }
+
+        It "plan-gate-state.json has required governance fields" {
+            $path = Join-Path $aiTeamDir "plan-gate-state.json"
+            $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 10
+            $null -ne $json.approved         | Should -BeTrue -Because "approved field required"
+            $null -ne $json.plan_status      | Should -BeTrue -Because "plan_status field required"
+            $null -ne $json.security_sign_off | Should -BeTrue -Because "security_sign_off field required"
+        }
+
+        It "plan-gate-state.json ships with approved = false (no pre-approved default)" {
+            $path = Join-Path $aiTeamDir "plan-gate-state.json"
+            $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 10
+            $json.approved | Should -BeFalse -Because "default state must require explicit approval"
+        }
+    }
+
+    Context "Automation scripts" {
+        It "Invoke-PlanGateHook.ps1 parses cleanly" {
+            $path = Join-Path $automDir "Invoke-PlanGateHook.ps1"
+            Test-Path -LiteralPath $path | Should -BeTrue
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$null, [ref]$errors)
+            $errors.Count | Should -Be 0
+        }
+
+        It "Set-PlanGateState.ps1 parses cleanly" {
+            $path = Join-Path $automDir "Set-PlanGateState.ps1"
+            Test-Path -LiteralPath $path | Should -BeTrue
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$null, [ref]$errors)
+            $errors.Count | Should -Be 0
+        }
+
+        It "Set-PlanGateState.ps1 accepts approved PlanStatus and writes valid JSON" {
+            $path = Join-Path $automDir "Set-PlanGateState.ps1"
+            $tmpDir = Join-Path $env:TEMP "ai-team-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpDir | Out-Null
+            $innerDir = Join-Path $tmpDir ".ai-team"
+            New-Item -ItemType Directory -Path $innerDir | Out-Null
+            try {
+                Push-Location $tmpDir
+                & $path -PlanStatus "approved" -SecuritySignOff "CLEAR" -ApprovedBy "test"
+                $state = Get-Content -LiteralPath (Join-Path $innerDir "plan-gate-state.json") -Raw | ConvertFrom-Json
+                $state.approved | Should -BeTrue
+                $state.security_sign_off | Should -Be "CLEAR"
+            }
+            finally {
+                Pop-Location
+                Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "Set-PlanGateState.ps1 ships default PlanStatus as pending (not approved)" {
+            $content = Get-Content -LiteralPath (Join-Path $automDir "Set-PlanGateState.ps1") -Raw
+            $content | Should -Match '\[string\]\$PlanStatus\s*=\s*"pending"'
+        }
+    }
+
+    Context "Setup script deploys hybrid runtime" {
+        It "setup-ai-team.ps1 scaffolds .github/agents and .github/hooks into target project" {
+            $tmpTarget = Join-Path $env:TEMP "ai-team-setup-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            try {
+                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "agents") | Should -BeTrue -Because "agents dir must be created"
+                Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks")  | Should -BeTrue -Because "hooks dir must be created"
+                Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
+            }
+            finally {
+                Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "setup-ai-team.ps1 deploys orchestrator and backbone agents into .github/agents/" {
+            $tmpTarget = Join-Path $env:TEMP "ai-team-setup-agents-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            try {
+                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                foreach ($agent in @("orchestrator", "planner", "coder", "reviewer", "tester")) {
+                    $agentPath = Join-Path $tmpTarget ".github" "agents" "$agent.agent.md"
+                    Test-Path -LiteralPath $agentPath | Should -BeTrue -Because "$agent.agent.md must be deployed"
+                }
+            }
+            finally {
+                Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "setup-ai-team.ps1 deploys plan-gate hook into .github/hooks/" {
+            $tmpTarget = Join-Path $env:TEMP "ai-team-setup-hooks-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            try {
+                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks" "plan-gate.json") | Should -BeTrue -Because "plan-gate.json must be deployed"
+            }
+            finally {
+                Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+    }
+
+    Context "Workflow hybrid topology" {
+        BeforeAll {
+            $wf = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.github-copilot.yaml") -Raw
+        }
+
+        It "workflow declares hybrid_topology with 4-phase backbone" {
+            $wf | Should -Match "(?m)^hybrid_topology:"
+            $wf | Should -Match "backbone:\s*\[planner,\s*coder,\s*reviewer,\s*tester\]"
+        }
+
+        It "workflow declares execution_model with vscode_custom_agents runtime" {
+            $wf | Should -Match "runtime:\s*vscode_custom_agents"
+        }
+
+        It "workflow wires plan-gate hook and state file" {
+            $wf | Should -Match "hook_file:\s*\.github/hooks/plan-gate\.json"
+            $wf | Should -Match "plan_gate_state_file:\s*\.ai-team/plan-gate-state\.json"
+        }
+
+        It "workflow still retains all 5 work-type flows from master" {
+            $wf | Should -Match "(?m)^bug_flow:"
+            $wf | Should -Match "(?m)^story_flow:"
+            $wf | Should -Match "(?m)^task_flow:"
+            $wf | Should -Match "(?m)^refactoring_flow:"
+            $wf | Should -Match "(?m)^hotfix_flow:"
+        }
+
+        It "workflow preserves PLAN GATE gates for all work types" {
+            ([regex]::Matches($wf, "PLAN GATE")).Count | Should -BeGreaterOrEqual 5
+        }
+
+        It "workflow preserves security_sign_off requirement" {
+            $wf | Should -Match "security_sign_off"
+        }
+
+        It "all 10 source prompt paths are still referenced in prompt_sources" {
+            $matches = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*ai-team\/[^\s]+\.prompt\.md\s*$')
+            $matches.Count | Should -Be 10 -Because "all 10 role prompts must remain referenced"
+        }
+    }
+}

@@ -1,6 +1,6 @@
-# AI Team v4.4 — Multi-Agent Orchestration System
+# AI Team v5.0 — Hybrid Multi-Agent SDLC System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.4
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 5.0
 
 ---
 
@@ -11,9 +11,9 @@
 pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
 ```
 
-This command copies ai-team into the target project, creates `.github/copilot-instructions.md`, prepares `artifacts/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team-bootstrap-next-steps.md` with context-prep chat commands.
+This command copies ai-team into the target project, creates `.github/copilot-instructions.md`, scaffolds `.github/agents/` and `.github/hooks/`, prepares `artifacts/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team-bootstrap-next-steps.md` with context-prep chat commands.
 It also writes a project-local context README and manifest under `artifacts/context/` so the stored context architecture is visible inside the project folder.
-By default, it also scaffolds a scalable workspace architecture (`docs/architecture`, `docs/runbooks`, `.ai-team`, `artifacts/reports`, `artifacts/telemetry`, `scripts/automation`).
+By default, it also scaffolds a scalable workspace architecture (`docs/architecture`, `docs/runbooks`, `.ai-team`, `artifacts/reports`, `artifacts/telemetry`, `scripts/automation`) plus a hook-backed PLAN GATE state file.
 
 ### Global Command (Run From Any Folder)
 ```powershell
@@ -109,30 +109,27 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoR
 
 ## 🎯 What Is AI Team?
 
-**AI Team** is a 10-agent orchestration system (8 core + 2 optional specialists) for engineering teams that:
+**AI Team** is a hybrid SDLC orchestration system for engineering teams that:
 
-- ✅ **Automates planning** — Break down tasks into actionable steps
+- ✅ **Uses a 4-phase backbone** — Planner -> Coder -> Reviewer -> Tester
 - ✅ **Enforces security** — Mandatory sign-off before implementation
-- ✅ **Coordinates specialists** — Core and optional agents with explicit activation rules
+- ✅ **Pulls specialists on demand** — Advisors join only when the task warrants it
 - ✅ **Works with any framework** — Python, JavaScript, Java, Android, Go, .NET, Rust, DevOps/IaC
-- ✅ **Has zero setup** — Auto-activates in any VS Code workspace
+- ✅ **Supports true subagent fan-out** — VS Code custom agents enable context-isolated delegation
 
 ---
 
-## 🧠 The 10 Agents
+## 🧠 The Hybrid Runtime
 
 | Agent | Role | Responsibility |
 |-------|------|---|
-| **TECH_LEAD** | Orchestration | Routes work, manages parallel teams, enforces PLAN GATE |
-| **REPO_ANALYST** | Context gathering | Discovers projects, git history, PR guardrails |
-| **SECURITY_ENGINEER** | Security | Scans for OWASP risks, can block unsafe plans |
-| **SENIOR_ARCHITECT** | Architecture | Module boundaries, cross-project dependencies |
-| **PRINCIPAL_ENGINEER** | Deep technical | Tech debt, edge cases, concurrency issues |
-| **SENIOR_QA_ARCHITECT** | QA & AC validation | Acceptance criteria, test strategy |
-| **SENIOR_DEV** | Implementation | File-level change planning (no premature code) |
-| **SENIOR_UI_UX_ENGINEER** | UX (conditional) | UI coherence, accessibility, state management |
-| **PERFORMANCE_ENGINEER** | Performance (optional) | Complexity, latency, memory, throughput risks |
-| **INFRASTRUCTURE_ENGINEER** | Infrastructure (optional) | IaC, deployment, scalability, HA/DR, cost |
+| **orchestrator** | Control plane | Routes subagents, manages fan-out/fan-in, owns PLAN GATE |
+| **planner** | SDLC planning | Classifies work, decomposes tasks, prepares the approval package |
+| **coder** | Implementation | Executes one approved task at a time |
+| **reviewer** | Technical review | Pressure-tests diffs, risks, and architecture fit |
+| **tester** | Verification | Validates behavior and blocks closure without evidence |
+
+Advisor pool: `security-advisor` (mandatory gate), `architect-advisor`, `principal-advisor`, `performance-advisor`, `infrastructure-advisor`, and `uiux-advisor`.
 
 ---
 

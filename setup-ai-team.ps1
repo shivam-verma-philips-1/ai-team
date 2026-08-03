@@ -71,6 +71,8 @@ $targetProjectFull = [System.IO.Path]::GetFullPath($TargetProjectPath)
 $targetAiTeamPath = Join-Path $targetProjectFull "ai-team"
 $targetDocsPath = Join-Path $targetAiTeamPath "docs"
 $targetGithubPath = Join-Path $targetProjectFull ".github"
+$targetGithubAgentsPath = Join-Path $targetGithubPath "agents"
+$targetGithubHooksPath = Join-Path $targetGithubPath "hooks"
 $targetArtifactsPath = Join-Path $targetProjectFull "artifacts" "context"
 $targetVsCodePath = Join-Path $targetProjectFull ".vscode"
 
@@ -81,16 +83,25 @@ $targetAiControlPath = Join-Path $targetProjectFull ".ai-team"
 $targetAiPoliciesPath = Join-Path $targetAiControlPath "policies"
 $targetAiOverridesPath = Join-Path $targetAiControlPath "overrides"
 $targetAiTemplatesPath = Join-Path $targetAiControlPath "templates"
+$targetPlanGateStatePath = Join-Path $targetAiControlPath "plan-gate-state.json"
 $targetArtifactsTelemetryPath = Join-Path $targetProjectFull "artifacts" "telemetry"
 $targetArtifactsReportsPath = Join-Path $targetProjectFull "artifacts" "reports"
 $targetScriptsAutomationPath = Join-Path $targetProjectFull "scripts" "automation"
+
+$sourceGithubAgentsPath = Join-Path $SourceAiTeamPath ".github" "agents"
+$sourceGithubHooksPath = Join-Path $SourceAiTeamPath ".github" "hooks"
+$sourceAutomationPath = Join-Path $SourceAiTeamPath "scripts" "automation"
 
 Ensure-Directory -Path $targetProjectFull
 Ensure-Directory -Path $targetAiTeamPath
 Ensure-Directory -Path $targetDocsPath
 Ensure-Directory -Path $targetGithubPath
+Ensure-Directory -Path $targetGithubAgentsPath
+Ensure-Directory -Path $targetGithubHooksPath
 Ensure-Directory -Path $targetArtifactsPath
 Ensure-Directory -Path $targetVsCodePath
+Ensure-Directory -Path $targetAiControlPath
+Ensure-Directory -Path $targetScriptsAutomationPath
 
 $targetContextReadmePath = Join-Path $targetArtifactsPath "README.md"
 $targetContextManifestPath = Join-Path $targetArtifactsPath "ai-team-context-manifest.md"
@@ -141,10 +152,27 @@ $contextManifest = @"
 - artifacts/context/{project}/qa/qa-context.md
 - artifacts/context/{project}/dev/dev-context.md
 - artifacts/context/{project}/security/security-context.md
+- .github/agents/*.agent.md
+- .github/hooks/*.json
+- .ai-team/plan-gate-state.json
+- scripts/automation/Invoke-PlanGateHook.ps1
+- scripts/automation/Set-PlanGateState.ps1
+"@
+
+$planGateStateTemplate = @"
+{
+    "approved": false,
+    "plan_status": "pending",
+    "security_sign_off": "REVIEW_REQUIRED",
+    "approved_by": "",
+    "approved_at": null,
+    "notes": ""
+}
 "@
 
 Write-TemplateFile -Path $targetContextReadmePath -Content $contextReadme -Overwrite:$Force
 Write-TemplateFile -Path $targetContextManifestPath -Content $contextManifest -Overwrite:$Force
+Write-TemplateFile -Path $targetPlanGateStatePath -Content $planGateStateTemplate -Overwrite:$Force
 
 if (-not $SkipArchitectureScaffold) {
         Ensure-Directory -Path $targetArchitectureRoot
@@ -172,6 +200,8 @@ if (-not $SkipArchitectureScaffold) {
         templates/
     .github/
         copilot-instructions.md
+        agents/
+        hooks/
     .vscode/
         mcp.json
     ai-team/
@@ -195,6 +225,8 @@ if (-not $SkipArchitectureScaffold) {
 - `ai-team/`: orchestration contract, prompts, and workflow definitions
 - `.ai-team/`: project-local policy, overrides, and templates for agent behavior
 - `artifacts/`: generated context, evidence, and operational telemetry
+- `.github/agents/`: VS Code custom agents for the 4-phase backbone and advisors
+- `.github/hooks/`: deterministic governance hooks
 - `docs/architecture/`: architecture references and ADR records
 - `scripts/automation/`: reproducible automation entry points
 "@
@@ -280,6 +312,48 @@ foreach ($pattern in $filesToCopy) {
     else {
         Get-ChildItem -Path $sourcePatternPath | ForEach-Object {
             $destinationPath = Join-Path $targetAiTeamPath $_.Name
+            if (-not (Test-Path -LiteralPath $destinationPath)) {
+                Copy-Item -Path $_.FullName -Destination $destinationPath
+            }
+        }
+    }
+}
+
+if (Test-Path -LiteralPath $sourceGithubAgentsPath) {
+    if ($Force) {
+        Copy-Item -Path (Join-Path $sourceGithubAgentsPath "*") -Destination $targetGithubAgentsPath -Force
+    }
+    else {
+        Get-ChildItem -Path $sourceGithubAgentsPath -File | ForEach-Object {
+            $destinationPath = Join-Path $targetGithubAgentsPath $_.Name
+            if (-not (Test-Path -LiteralPath $destinationPath)) {
+                Copy-Item -Path $_.FullName -Destination $destinationPath
+            }
+        }
+    }
+}
+
+if (Test-Path -LiteralPath $sourceGithubHooksPath) {
+    if ($Force) {
+        Copy-Item -Path (Join-Path $sourceGithubHooksPath "*") -Destination $targetGithubHooksPath -Force
+    }
+    else {
+        Get-ChildItem -Path $sourceGithubHooksPath -File | ForEach-Object {
+            $destinationPath = Join-Path $targetGithubHooksPath $_.Name
+            if (-not (Test-Path -LiteralPath $destinationPath)) {
+                Copy-Item -Path $_.FullName -Destination $destinationPath
+            }
+        }
+    }
+}
+
+if (Test-Path -LiteralPath $sourceAutomationPath) {
+    if ($Force) {
+        Copy-Item -Path (Join-Path $sourceAutomationPath "*") -Destination $targetScriptsAutomationPath -Force
+    }
+    else {
+        Get-ChildItem -Path $sourceAutomationPath -File | ForEach-Object {
+            $destinationPath = Join-Path $targetScriptsAutomationPath $_.Name
             if (-not (Test-Path -LiteralPath $destinationPath)) {
                 Copy-Item -Path $_.FullName -Destination $destinationPath
             }

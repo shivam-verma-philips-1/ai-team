@@ -1,7 +1,7 @@
 {
   "suite": "workflow-contracts",
-  "total": 16,
-  "passed": 16,
+  "total": 25,
+  "passed": 25,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 90,
@@ -9,9 +9,9 @@
   "results": [
     {
       "id": "WF001",
-      "description": "Workflow version is 4.4",
+      "description": "Workflow version is 5.0",
       "passed": true,
-      "evidence": "Pattern matched: (?m)^version:\\s*\"4\\.4\""
+      "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.0\""
     },
     {
       "id": "WF002",
@@ -102,6 +102,60 @@
       "description": "Security decision states are explicit",
       "passed": true,
       "evidence": "Pattern matched: Security sign-off:\\s*✅ CLEAR \\| ⚠️ REVIEW REQUIRED \\| 🚫 BLOCKED"
+    },
+    {
+      "id": "WF017",
+      "description": "Hybrid topology section exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^hybrid_topology:"
+    },
+    {
+      "id": "WF018",
+      "description": "Execution model section exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^execution_model:"
+    },
+    {
+      "id": "WF019",
+      "description": "Core agent section exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^core_agents:"
+    },
+    {
+      "id": "WF020",
+      "description": "Advisor agent section exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^advisor_agents:"
+    },
+    {
+      "id": "WF021",
+      "description": "Plan-gate hook is wired in workflow",
+      "passed": true,
+      "evidence": "Pattern matched: hook_file:\\s*\\.github/hooks/plan-gate\\.json"
+    },
+    {
+      "id": "WF022",
+      "description": "Plan-gate state file is wired in workflow",
+      "passed": true,
+      "evidence": "Pattern matched: plan_gate_state_file:\\s*\\.ai-team/plan-gate-state\\.json"
+    },
+    {
+      "id": "WF023",
+      "description": "Orchestrator agent file exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\agents\\orchestrator.agent.md"
+    },
+    {
+      "id": "WF024",
+      "description": "Plan-gate hook file exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\plan-gate.json"
+    },
+    {
+      "id": "WF025",
+      "description": "Plan-gate hook script exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\scripts\\automation\\Invoke-PlanGateHook.ps1"
     }
   ]
 }

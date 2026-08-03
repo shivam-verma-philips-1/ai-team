@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-08-03T09:58:14.5638877Z",
+  "generated_at_utc": "2026-08-03T16:40:14.2729395Z",
   "suites": [
     {
       "suite": "hallucination-cost",
@@ -50,8 +50,8 @@
     },
     {
       "suite": "mocked-transcripts",
-      "total": 25,
-      "passed": 25,
+      "total": 32,
+      "passed": 32,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -206,6 +206,48 @@
           "description": "hotfix transcript halts before implementation",
           "passed": true,
           "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "hybrid-parallel-000",
+          "description": "Fixture exists for hybrid-parallel",
+          "passed": true,
+          "evidence": "hybrid-parallel.md"
+        },
+        {
+          "id": "hybrid-parallel-001",
+          "description": "hybrid-parallel transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "hybrid-parallel-002",
+          "description": "hybrid-parallel transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "hybrid-parallel-003",
+          "description": "hybrid-parallel transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "hybrid-parallel-004",
+          "description": "hybrid-parallel transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "hybrid-parallel-005",
+          "description": "hybrid-parallel transcript shows planner-coder-reviewer-tester backbone",
+          "passed": true,
+          "evidence": "Expected 4-phase backbone markers"
+        },
+        {
+          "id": "hybrid-parallel-006",
+          "description": "hybrid-parallel transcript shows hook-backed plan gate runtime",
+          "passed": true,
+          "evidence": "Expected hook-backed plan gate markers"
         }
       ]
     },
@@ -270,8 +312,8 @@
     },
     {
       "suite": "repository-structure",
-      "total": 51,
-      "passed": 51,
+      "total": 66,
+      "passed": 66,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 95,
@@ -425,73 +467,91 @@
           "id": "RSMIRROR-WORKFLOW.github-copilot.yaml",
           "description": "Legacy mirror is synchronized with canonical package: WORKFLOW.github-copilot.yaml",
           "passed": true,
-          "evidence": "legacy=507EDFBF43B77EB601BFF109F2D2FD0CA9551C99CA9E546E2CC8DB15A45666AD package=507EDFBF43B77EB601BFF109F2D2FD0CA9551C99CA9E546E2CC8DB15A45666AD"
+          "evidence": "legacy=C9ABA54179F04D5028D882447DB2A1B12BC00F2EDB0F174E7B87FC45D9D92179 package=C9ABA54179F04D5028D882447DB2A1B12BC00F2EDB0F174E7B87FC45D9D92179"
         },
         {
           "id": "RSMIRROR-TECH_LEAD.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: TECH_LEAD.prompt.md",
           "passed": true,
-          "evidence": "legacy=1ED6F0DAD0D810999A8B86E5EE747B9640DE9E0E851F924BF3CC6139C5932B06 package=1ED6F0DAD0D810999A8B86E5EE747B9640DE9E0E851F924BF3CC6139C5932B06"
+          "evidence": "legacy=A8AB3DD560F876C7A25BC01F6D245525F912BAF3AB4396E0BD4D4E066E511A95 package=A8AB3DD560F876C7A25BC01F6D245525F912BAF3AB4396E0BD4D4E066E511A95"
         },
         {
           "id": "RSMIRROR-REPO_ANALYST.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: REPO_ANALYST.prompt.md",
           "passed": true,
-          "evidence": "legacy=24661E577C3B1550B478F9FBA401695C14CCA1B74886FB6F48DE82796C795629 package=24661E577C3B1550B478F9FBA401695C14CCA1B74886FB6F48DE82796C795629"
+          "evidence": "legacy=8FA6EBE91C2C83DD379B15DB511EAED4C29BB35DF291CF500F017CC9ED753264 package=8FA6EBE91C2C83DD379B15DB511EAED4C29BB35DF291CF500F017CC9ED753264"
         },
         {
           "id": "RSMIRROR-SECURITY_ENGINEER.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: SECURITY_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "legacy=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5 package=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5"
+          "evidence": "legacy=531E04B4DD58708A9E7A297AAB211873D6571703FB76A9672CB5A3E9992310BD package=531E04B4DD58708A9E7A297AAB211873D6571703FB76A9672CB5A3E9992310BD"
         },
         {
           "id": "RSMIRROR-SENIOR_ARCHITECT.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: SENIOR_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "legacy=479B2C16A6B03A8FBA8D89C039F67940F13A226115DA879FB206542AAA6EF4D4 package=479B2C16A6B03A8FBA8D89C039F67940F13A226115DA879FB206542AAA6EF4D4"
+          "evidence": "legacy=D491FB58198C5E67311D287A5939DAC657BF6F30648C0B7904FFFBA78EA9F343 package=D491FB58198C5E67311D287A5939DAC657BF6F30648C0B7904FFFBA78EA9F343"
         },
         {
           "id": "RSMIRROR-PRINCIPAL_ENGINEER.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: PRINCIPAL_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "legacy=73C4CD1F36304554FB3DCA4373455B446F1B72E1E35C0EB9F55DCEAC13380159 package=73C4CD1F36304554FB3DCA4373455B446F1B72E1E35C0EB9F55DCEAC13380159"
+          "evidence": "legacy=A8900D7FC838481F822025BCA7ECCD917585371CA6819001ADC1295D3064094B package=A8900D7FC838481F822025BCA7ECCD917585371CA6819001ADC1295D3064094B"
         },
         {
           "id": "RSMIRROR-SENIOR_QA_ARCHITECT.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: SENIOR_QA_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "legacy=5707FBECA8FB8C06D860FD9C774E3088C9BCEF8BC379D8D1D76E976517F42E2F package=5707FBECA8FB8C06D860FD9C774E3088C9BCEF8BC379D8D1D76E976517F42E2F"
+          "evidence": "legacy=A9E5F9C10A6CAAD24732C5ED10853EBF608A5331360D07CAD24877BB64750C7D package=A9E5F9C10A6CAAD24732C5ED10853EBF608A5331360D07CAD24877BB64750C7D"
         },
         {
           "id": "RSMIRROR-SENIOR_DEV.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: SENIOR_DEV.prompt.md",
           "passed": true,
-          "evidence": "legacy=A27CE2DC934F3D0FD121BC8F77929D8E802A3596E233D8C772CB781D44307D5F package=A27CE2DC934F3D0FD121BC8F77929D8E802A3596E233D8C772CB781D44307D5F"
+          "evidence": "legacy=9255AF61071D4FECC1CCDDE031325A587CC1C003475140A3B0B6B56F9EABB4B1 package=9255AF61071D4FECC1CCDDE031325A587CC1C003475140A3B0B6B56F9EABB4B1"
         },
         {
           "id": "RSMIRROR-SENIOR_UI_UX_ENGINEER.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: SENIOR_UI_UX_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "legacy=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA package=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA"
+          "evidence": "legacy=DC38D1C7FFF84BB7C9B84169C9E7195C7C60F7315167489E68A8B348CA385799 package=DC38D1C7FFF84BB7C9B84169C9E7195C7C60F7315167489E68A8B348CA385799"
         },
         {
           "id": "RSMIRROR-PERFORMANCE_ENGINEER.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: PERFORMANCE_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "legacy=DBD3E0647A25DF4519EAFAC5704E33E509500A6177B4F70C4521C5E88903C183 package=DBD3E0647A25DF4519EAFAC5704E33E509500A6177B4F70C4521C5E88903C183"
+          "evidence": "legacy=EA607FC45207A8CA9BECBF5F119632F4E7CEA687611AC5EA95817212F2163579 package=EA607FC45207A8CA9BECBF5F119632F4E7CEA687611AC5EA95817212F2163579"
         },
         {
           "id": "RSMIRROR-INFRASTRUCTURE_ENGINEER.prompt.md",
           "description": "Legacy mirror is synchronized with canonical package: INFRASTRUCTURE_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "legacy=219DB2893B0DF3BB758C50A164270D80B9AFA187B44826203EF2333F6AF221A7 package=219DB2893B0DF3BB758C50A164270D80B9AFA187B44826203EF2333F6AF221A7"
+          "evidence": "legacy=1576E0869F029309CF22A0BDC6DEC9EFA9F1B3FB41A39DB73373A65B6164A05C package=1576E0869F029309CF22A0BDC6DEC9EFA9F1B3FB41A39DB73373A65B6164A05C"
         },
         {
           "id": "RSD-.github/workflows",
           "description": "Required directory exists: .github/workflows",
           "passed": true,
           "evidence": ".github/workflows"
+        },
+        {
+          "id": "RSD-.github/agents",
+          "description": "Required directory exists: .github/agents",
+          "passed": true,
+          "evidence": ".github/agents"
+        },
+        {
+          "id": "RSD-.github/hooks",
+          "description": "Required directory exists: .github/hooks",
+          "passed": true,
+          "evidence": ".github/hooks"
+        },
+        {
+          "id": "RSD-.ai-team",
+          "description": "Required directory exists: .ai-team",
+          "passed": true,
+          "evidence": ".ai-team"
         },
         {
           "id": "RSD-.github/policies",
@@ -510,6 +570,12 @@
           "description": "Required directory exists: scripts/ci",
           "passed": true,
           "evidence": "scripts/ci"
+        },
+        {
+          "id": "RSD-scripts/automation",
+          "description": "Required directory exists: scripts/automation",
+          "passed": true,
+          "evidence": "scripts/automation"
         },
         {
           "id": "RSD-tests/ci",
@@ -578,17 +644,83 @@
           "evidence": "scripts/ci/Merge-CiReports.ps1"
         },
         {
-          "id": "RSP-001",
-          "description": "Workflow references all 10 agent prompt paths",
+          "id": "RSH-.github/agents/orchestrator.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/orchestrator.agent.md",
           "passed": true,
-          "evidence": "prompt_file count = 10"
+          "evidence": ".github/agents/orchestrator.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/planner.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/planner.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/planner.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/coder.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/coder.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/coder.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/reviewer.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/reviewer.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/reviewer.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/tester.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/tester.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/tester.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/security-advisor.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/security-advisor.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/security-advisor.agent.md"
+        },
+        {
+          "id": "RSH-.github/hooks/plan-gate.json",
+          "description": "Required hybrid runtime file exists: .github/hooks/plan-gate.json",
+          "passed": true,
+          "evidence": ".github/hooks/plan-gate.json"
+        },
+        {
+          "id": "RSH-.ai-team/plan-gate-state.json",
+          "description": "Required hybrid runtime file exists: .ai-team/plan-gate-state.json",
+          "passed": true,
+          "evidence": ".ai-team/plan-gate-state.json"
+        },
+        {
+          "id": "RSH-scripts/automation/Invoke-PlanGateHook.ps1",
+          "description": "Required hybrid runtime file exists: scripts/automation/Invoke-PlanGateHook.ps1",
+          "passed": true,
+          "evidence": "scripts/automation/Invoke-PlanGateHook.ps1"
+        },
+        {
+          "id": "RSH-scripts/automation/Set-PlanGateState.ps1",
+          "description": "Required hybrid runtime file exists: scripts/automation/Set-PlanGateState.ps1",
+          "passed": true,
+          "evidence": "scripts/automation/Set-PlanGateState.ps1"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/hybrid-parallel.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/hybrid-parallel.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/hybrid-parallel.md"
+        },
+        {
+          "id": "RSP-001",
+          "description": "Workflow references all 10 source prompt paths",
+          "passed": true,
+          "evidence": "prompt source count = 10"
         }
       ]
     },
     {
       "suite": "workflow-contracts",
-      "total": 16,
-      "passed": 16,
+      "total": 25,
+      "passed": 25,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -596,9 +728,9 @@
       "results": [
         {
           "id": "WF001",
-          "description": "Workflow version is 4.4",
+          "description": "Workflow version is 5.0",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^version:\\s*\"4\\.4\""
+          "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.0\""
         },
         {
           "id": "WF002",
@@ -689,12 +821,66 @@
           "description": "Security decision states are explicit",
           "passed": true,
           "evidence": "Pattern matched: Security sign-off:\\s*✅ CLEAR \\| ⚠️ REVIEW REQUIRED \\| 🚫 BLOCKED"
+        },
+        {
+          "id": "WF017",
+          "description": "Hybrid topology section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^hybrid_topology:"
+        },
+        {
+          "id": "WF018",
+          "description": "Execution model section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^execution_model:"
+        },
+        {
+          "id": "WF019",
+          "description": "Core agent section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^core_agents:"
+        },
+        {
+          "id": "WF020",
+          "description": "Advisor agent section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^advisor_agents:"
+        },
+        {
+          "id": "WF021",
+          "description": "Plan-gate hook is wired in workflow",
+          "passed": true,
+          "evidence": "Pattern matched: hook_file:\\s*\\.github/hooks/plan-gate\\.json"
+        },
+        {
+          "id": "WF022",
+          "description": "Plan-gate state file is wired in workflow",
+          "passed": true,
+          "evidence": "Pattern matched: plan_gate_state_file:\\s*\\.ai-team/plan-gate-state\\.json"
+        },
+        {
+          "id": "WF023",
+          "description": "Orchestrator agent file exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\agents\\orchestrator.agent.md"
+        },
+        {
+          "id": "WF024",
+          "description": "Plan-gate hook file exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\plan-gate.json"
+        },
+        {
+          "id": "WF025",
+          "description": "Plan-gate hook script exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\scripts\\automation\\Invoke-PlanGateHook.ps1"
         }
       ]
     }
   ],
-  "total_checks": 106,
-  "passed_checks": 106,
+  "total_checks": 137,
+  "passed_checks": 137,
   "failed_checks": 0,
   "aggregate_rule_coverage_percent": 100.0,
   "aggregate_rule_coverage_threshold_percent": 90,
