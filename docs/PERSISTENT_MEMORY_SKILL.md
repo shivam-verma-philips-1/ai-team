@@ -79,21 +79,21 @@ At the end of each session, REPO_ANALYST compresses session output into:
 
 ```yaml
 # artifacts/memory/sessions/{session-id}/summary.md
-session_id: {id}
-date: {ISO-8601}
-project: {project-slug}
-branch: {branch}
-work_type: bug | story | task | refactoring | hotfix
-outcome: completed | blocked | in-progress
+session_id: "<session-id>"
+date: "<ISO-8601>"             # e.g. 2024-01-15T10:30:00Z
+project: "<project-slug>"
+branch: "<branch-name>"
+work_type: "<work-type>"       # one of: bug, story, task, refactoring, hotfix
+outcome: "<outcome>"           # one of: completed, blocked, in-progress
 key_findings:
-  - {finding-1}
-  - {finding-2}
+  - "<finding-1>"
+  - "<finding-2>"
 decisions_made:
-  - {approved-plan-summary}
+  - "<approved-plan-summary>"
 files_changed:
-  - {file}: {nature-of-change}
+  "<file-path>": "<nature-of-change>"
 open_questions:
-  - {unresolved-item}
+  - "<unresolved-item>"
 ```
 
 ### 2. Memory Search Protocol (Session Start Hook)
