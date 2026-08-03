@@ -515,110 +515,111 @@ refactoring_flow:
     Refactoring flow for code cleanup, technical debt reduction, and maintainability improvements.
     Key constraint: No new behavior or features. All acceptance criteria focus on maintaining
     existing functionality while improving code structure, readability, or performance.
-  
+
   trigger:
-    - user_prefix: "[REFACTOR]" OR "[REFACTORING]"
+    - user_prefix_any: ["[REFACTOR]", "[REFACTORING]"]
     - keyword_detection: "refactor|refactoring|cleanup|technical_debt|debt_reduction|code_quality|maintainability"
     - task_tag: "#refactoring"
 
-  - id: refactoring_intake
-    depends_on: []
-    owner: tech_lead
-    action: verify_refactoring_scope_no_new_features
-    constraints:
-      - no_new_behavior_allowed: true
-      - no_new_features_allowed: true
-      - must_preserve_api: true
-      - must_maintain_test_coverage: true
-    output:
-      - refined_objective
-      - scope_verification
-      - refactoring_guardrails
+  steps:
+    - id: refactoring_intake
+      depends_on: []
+      owner: tech_lead
+      action: verify_refactoring_scope_no_new_features
+      constraints:
+        - no_new_behavior_allowed: true
+        - no_new_features_allowed: true
+        - must_preserve_api: true
+        - must_maintain_test_coverage: true
+      output:
+        - refined_objective
+        - scope_verification
+        - refactoring_guardrails
 
-  - id: refactoring_scope_check
-    depends_on: [refactoring_intake]
-    mode: parallel
-    participants: [senior_architect, principal_engineer]
-    action: confirm_refactoring_vs_feature_creep
-    verification:
-      - confirm_scope_is_pure_refactoring
-      - confirm_existing_tests_will_run_unchanged
-      - identify_breaking_change_risks
-    output:
-      - scope_confirmed: boolean
-      - breaking_change_risks: list
+    - id: refactoring_scope_check
+      depends_on: [refactoring_intake]
+      mode: parallel
+      participants: [senior_architect, principal_engineer]
+      action: confirm_refactoring_vs_feature_creep
+      verification:
+        - confirm_scope_is_pure_refactoring
+        - confirm_existing_tests_will_run_unchanged
+        - identify_breaking_change_risks
+      output:
+        - scope_confirmed: boolean
+        - breaking_change_risks: list
 
-  - id: refactoring_parallel_analysis
-    depends_on: [refactoring_scope_check]
-    mode: parallel
-    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
-    conditional_participants:
-      performance_engineer: optional_for_perf_improvements
-    parallel_audit: parallel_audit_contract
-    refactoring_focus:
-      - code_structure_improvements
-      - maintainability_analysis
-      - technical_debt_reduction
-      - performance_neutral_optimization
-      - test_coverage_preservation
-    output_contract:
-      - participation_header
-      - before_after_code_comparison
-      - findings
-      - refactoring_justification
-      - risks
-      - confidence
+    - id: refactoring_parallel_analysis
+      depends_on: [refactoring_scope_check]
+      mode: parallel
+      participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      conditional_participants:
+        performance_engineer: optional_for_perf_improvements
+      parallel_audit: parallel_audit_contract
+      refactoring_focus:
+        - code_structure_improvements
+        - maintainability_analysis
+        - technical_debt_reduction
+        - performance_neutral_optimization
+        - test_coverage_preservation
+      output_contract:
+        - participation_header
+        - before_after_code_comparison
+        - findings
+        - refactoring_justification
+        - risks
+        - confidence
 
-  - id: refactoring_synthesis
-    depends_on: [refactoring_parallel_analysis]
-    owner: tech_lead
-    pre_check: all_parallel_audit_headers_present
-    action: produce_refactoring_plan
-    plan_sections:
-      - files_affected
-      - before_after_comparison         # visual diff showing improvements
-      - test_strategy_before_after      # tests that must pass before/after
-      - coverage_impact                 # coverage % before/after (must maintain or improve)
-      - performance_impact              # if performance_engineer participated
-      - rollback_strategy               # how to revert if deployment fails
-      - estimated_effort
-    output:
-      - parallel_agent_audit_table
-      - file_level_change_map
-      - refactoring_verification_checklist
-      - risks_and_mitigations
-      - confidence_score
+    - id: refactoring_synthesis
+      depends_on: [refactoring_parallel_analysis]
+      owner: tech_lead
+      pre_check: all_parallel_audit_headers_present
+      action: produce_refactoring_plan
+      plan_sections:
+        - files_affected
+        - before_after_comparison         # visual diff showing improvements
+        - test_strategy_before_after      # tests that must pass before/after
+        - coverage_impact                 # coverage % before/after (must maintain or improve)
+        - performance_impact              # if performance_engineer participated
+        - rollback_strategy               # how to revert if deployment fails
+        - estimated_effort
+      output:
+        - parallel_agent_audit_table
+        - file_level_change_map
+        - refactoring_verification_checklist
+        - risks_and_mitigations
+        - confidence_score
 
-  - id: refactoring_plan_approval_gate
-    depends_on: [refactoring_synthesis]
-    owner: tech_lead
-    action: present_plan_in_chat_and_halt
-    required_message: "⏸ REFACTORING PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before refactoring begins."
-    blocks_until: user_approval_received
+    - id: refactoring_plan_approval_gate
+      depends_on: [refactoring_synthesis]
+      owner: tech_lead
+      action: present_plan_in_chat_and_halt
+      required_message: "⏸ REFACTORING PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before refactoring begins."
+      blocks_until: user_approval_received
 
-  - id: refactoring_implementation
-    depends_on: [refactoring_plan_approval_gate]
-    owner: senior_dev
-    mode: implementation_mode
-    action: execute_approved_refactoring_plan
-    guardrails:
-      - no_behavior_changes_allowed
-      - maintain_existing_api_contract
-      - all_original_tests_must_pass
+    - id: refactoring_implementation
+      depends_on: [refactoring_plan_approval_gate]
+      owner: senior_dev
+      mode: implementation_mode
+      action: execute_approved_refactoring_plan
+      guardrails:
+        - no_behavior_changes_allowed
+        - maintain_existing_api_contract
+        - all_original_tests_must_pass
 
-  - id: refactoring_verification
-    depends_on: [refactoring_implementation]
-    owner: senior_qa_architect
-    action: validate_refactoring_guarantees
-    verification_checklist:
-      - all_original_tests_pass: true
-      - test_coverage_before: "{baseline_coverage}"
-      - test_coverage_after: "{new_coverage}"
-      - coverage_maintained_or_improved: coverage_after >= coverage_before
-      - no_behavior_changes: code_compiles_and_runs_identically
-      - no_performance_regression: if performance_analyzed then perf_unchanged_or_better
-      - code_review_passed: maintainability_improved
-    pass_condition: "all_verification_checks_passed == true"
+    - id: refactoring_verification
+      depends_on: [refactoring_implementation]
+      owner: senior_qa_architect
+      action: validate_refactoring_guarantees
+      verification_checklist:
+        - all_original_tests_pass: true
+        - test_coverage_before: "{baseline_coverage}"
+        - test_coverage_after: "{new_coverage}"
+        - coverage_maintained_or_improved: coverage_after >= coverage_before
+        - no_behavior_changes: code_compiles_and_runs_identically
+        - no_performance_regression: if performance_analyzed then perf_unchanged_or_better
+        - code_review_passed: maintainability_improved
+      pass_condition: "all_verification_checks_passed == true"
 
 # ─────────────────────────────────────────────────────────
 # HOTFIX/EMERGENCY FLOW  (fast-track production issues)
@@ -628,103 +629,104 @@ hotfix_flow:
     Emergency/hotfix flow for critical production issues (revenue loss, data loss, security breach).
     Bypasses full PLAN GATE depth but SECURITY_ENGINEER is always mandatory.
     Allows "expedited" path: skip full analysis, approve minimal fix, deploy fast, analyze later.
-  
+
   trigger:
-    - user_prefix: "[HOTFIX]" OR "[EMERGENCY]" OR "[CRITICAL]"
+    - user_prefix_any: ["[HOTFIX]", "[EMERGENCY]", "[CRITICAL]"]
     - keyword_detection: "production_down|urgent|emergency|critical|revenue_loss|data_loss|security_breach"
     - user_request: "Can we skip plan gate and go fast?"
 
-  - id: hotfix_intake
-    depends_on: []
-    owner: tech_lead
-    action: collect_impact_statement_and_route
-    required:
-      - "Confirm: This is production-critical"
-      - "Impact statement: {brief description of customer impact}"
-      - "SLA target: {desired recovery time}"
-    output:
-      - impact_statement
-      - sla_target
-      - route: expedited | full_analysis
+  steps:
+    - id: hotfix_intake
+      depends_on: []
+      owner: tech_lead
+      action: collect_impact_statement_and_route
+      required:
+        - "Confirm: This is production-critical"
+        - "Impact statement: {brief description of customer impact}"
+        - "SLA target: {desired recovery time}"
+      output:
+        - impact_statement
+        - sla_target
+        - route: expedited | full_analysis
 
-  - id: hotfix_quick_analysis
-    depends_on: [hotfix_intake]
-    condition: "route == expedited"
-    mode: parallel
-    participants: [security_engineer]
-    optional_participants: [principal_engineer]
-    action: quick_security_review_and_risk_check
-    timeout_seconds: 300  # 5 min max for expedited
-    output:
-      - security_sign_off: CLEAR | REVIEW_REQUIRED | BLOCKED
-      - quick_risks: list
-      - mitigation_recommendations
+    - id: hotfix_quick_analysis
+      depends_on: [hotfix_intake]
+      condition: "route == expedited"
+      mode: parallel
+      participants: [security_engineer]
+      optional_participants: [principal_engineer]
+      action: quick_security_review_and_risk_check
+      timeout_seconds: 300  # 5 min max for expedited
+      output:
+        - security_sign_off: CLEAR | REVIEW_REQUIRED | BLOCKED
+        - quick_risks: list
+        - mitigation_recommendations
 
-  - id: hotfix_full_analysis
-    depends_on: [hotfix_intake]
-    condition: "route == full_analysis"
-    mode: parallel
-    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
-    action: thorough_analysis_like_task_flow
-    output:
-      - parallel_agent_audit_table
-      - findings
+    - id: hotfix_full_analysis
+      depends_on: [hotfix_intake]
+      condition: "route == full_analysis"
+      mode: parallel
+      participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      action: thorough_analysis_like_task_flow
+      output:
+        - parallel_agent_audit_table
+        - findings
 
-  - id: hotfix_plan
-    depends_on: [hotfix_quick_analysis, hotfix_full_analysis]
-    owner: tech_lead
-    action: produce_hotfix_plan_or_expedited_action
-    sections:
-      - impact_summary: "Why this is critical"
-      - proposed_fix: "What's the minimum viable fix?"
-      - temporary_vs_permanent: "Is this temporary or permanent solution?"
-      - rollback_strategy: "How to undo if this makes things worse?"
-      - security_sign_off: CLEAR | REVIEW_REQUIRED | BLOCKED
-    user_choice:
-      - "[EXPEDITED] Skip full plan, deploy now" → hotfix_implementation (direct)
-      - "[FULL PLAN GATE] Wait for complete analysis" → hotfix_approval_gate (standard)
-      - "[CANCEL] We can wait for better fix" → route to task_flow (regular path)
+    - id: hotfix_plan
+      depends_on: [hotfix_quick_analysis, hotfix_full_analysis]
+      owner: tech_lead
+      action: produce_hotfix_plan_or_expedited_action
+      sections:
+        - impact_summary: "Why this is critical"
+        - proposed_fix: "What's the minimum viable fix?"
+        - temporary_vs_permanent: "Is this temporary or permanent solution?"
+        - rollback_strategy: "How to undo if this makes things worse?"
+        - security_sign_off: CLEAR | REVIEW_REQUIRED | BLOCKED
+      user_choice:
+        - "[EXPEDITED] Skip full plan, deploy now -> hotfix_implementation (direct)"
+        - "[FULL PLAN GATE] Wait for complete analysis -> hotfix_approval_gate (standard)"
+        - "[CANCEL] We can wait for better fix -> route to task_flow (regular path)"
 
-  - id: hotfix_approval_gate
-    depends_on: [hotfix_plan]
-    condition: "user_choice == FULL_PLAN_GATE"
-    owner: tech_lead
-    action: present_full_plan_and_halt
-    required_message: "⏸ HOTFIX PLAN GATE — Production emergency. Please reply 'approve' or describe changes before deployment."
-    blocks_until: user_approval_received
+    - id: hotfix_approval_gate
+      depends_on: [hotfix_plan]
+      condition: "user_choice == FULL_PLAN_GATE"
+      owner: tech_lead
+      action: present_full_plan_and_halt
+      required_message: "⏸ HOTFIX PLAN GATE — Production emergency. Please reply 'approve' or describe changes before deployment."
+      blocks_until: user_approval_received
 
-  - id: hotfix_implementation
-    depends_on: [hotfix_approval_gate, hotfix_plan]
-    condition: "user_choice == EXPEDITED OR user_choice == FULL_PLAN_GATE_approved"
-    owner: senior_dev
-    mode: implementation_mode
-    action: implement_hotfix_fast
-    guardrails:
-      - minimal_change_only: true
-      - no_scope_expansion: true
-      - rollback_procedure_ready: true
-    priority: urgent
+    - id: hotfix_implementation
+      depends_on: [hotfix_approval_gate, hotfix_plan]
+      condition: "user_choice == EXPEDITED OR user_choice == FULL_PLAN_GATE_approved"
+      owner: senior_dev
+      mode: implementation_mode
+      action: implement_hotfix_fast
+      guardrails:
+        - minimal_change_only: true
+        - no_scope_expansion: true
+        - rollback_procedure_ready: true
+      priority: urgent
 
-  - id: hotfix_verification
-    depends_on: [hotfix_implementation]
-    owner: senior_qa_architect
-    action: smoke_test_and_verify_issue_resolved
-    verification_checklist:
-      - production_issue_resolved: true
-      - no_new_critical_regressions: true
-      - rollback_procedure_tested: true
-      - customer_impact_mitigated: true
-    pass_condition: "issue_resolved == true AND no_new_critical_issues == true"
+    - id: hotfix_verification
+      depends_on: [hotfix_implementation]
+      owner: senior_qa_architect
+      action: smoke_test_and_verify_issue_resolved
+      verification_checklist:
+        - production_issue_resolved: true
+        - no_new_critical_regressions: true
+        - rollback_procedure_tested: true
+        - customer_impact_mitigated: true
+      pass_condition: "issue_resolved == true AND no_new_critical_issues == true"
 
-  - id: hotfix_follow_up
-    depends_on: [hotfix_verification]
-    owner: tech_lead
-    action: schedule_post_incident_review
-    tasks:
-      - root_cause_analysis: "Why did this issue occur?"
-      - permanent_fix: "What's the long-term solution? Create [TASK]"
-      - prevention: "How do we prevent this in future?"
-    note: "Follow-up can run as separate task flow after production is stable"
+    - id: hotfix_follow_up
+      depends_on: [hotfix_verification]
+      owner: tech_lead
+      action: schedule_post_incident_review
+      tasks:
+        - root_cause_analysis: "Why did this issue occur?"
+        - permanent_fix: "What's the long-term solution? Create [TASK]"
+        - prevention: "How do we prevent this in future?"
+      note: "Follow-up can run as separate task flow after production is stable"
 
 # ─────────────────────────────────────────────────────────
 # SHARED LOOP CONTROL
@@ -894,25 +896,25 @@ workflow_self_test:
 
   expected_step_trace:
     - step: context_detect
-      expected: Tech Lead checks for meta.yaml (mock as missing → triggers init path)
+      expected: "Tech Lead checks for meta.yaml (mock as missing -> triggers init path)"
     - step: mcp_probe
-      expected: Repo Analyst emits mock MCP probe result
+      expected: "Repo Analyst emits mock MCP probe result"
     - step: base_context_gather
-      expected: Repo Analyst emits mock context for detected projects
+      expected: "Repo Analyst emits mock context for detected projects"
     - step: role_context_extension
-      expected: All 7 context agents (SA, PE, QA, DEV, SEC, PERF, INFRA) emit mock context files
+      expected: "All 7 context agents (SA, PE, QA, DEV, SEC, PERF, INFRA) emit mock context files"
     - step: context_merge
-      expected: Tech Lead emits [CONTEXT: initialized for 1 project — ready]
+      expected: "Tech Lead emits [CONTEXT: initialized for 1 project - ready]"
     - step: task_intake
-      expected: Tech Lead emits refined_objective for the mock prompt
+      expected: "Tech Lead emits refined_objective for the mock prompt"
     - step: task_parallel_analysis
-      expected: All 5 agents emit participation_header and mock findings
+      expected: "All 5 agents emit participation_header and mock findings"
     - step: task_synthesis
-      expected: Tech Lead emits parallel_agent_audit_table (required + conditional rows) + requirements_doc_bundle + security_sign_off
+      expected: "Tech Lead emits parallel_agent_audit_table (required + conditional rows) + requirements_doc_bundle + security_sign_off"
     - step: task_plan_approval_gate
-      expected: PLAN GATE message appears; no code generated
+      expected: "PLAN GATE message appears; no code generated"
     - step: self_test_stop
-      expected: Tech Lead halts; does not proceed to implementation
+      expected: "Tech Lead halts; does not proceed to implementation"
 
   success_criteria:
     all_5_agents_emitted_participation_header: true
