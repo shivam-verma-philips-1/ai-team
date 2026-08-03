@@ -118,6 +118,51 @@ Expected systematic-debugging artifacts from Senior Dev:
 - minimal safe fix implementation after root cause is confirmed
 - defense-in-depth guard added alongside the fix
 
+## Obsidian Documentation Skill
+
+Read the full spec at `docs/OBSIDIAN_SKILL.md`. Apply this skill whenever dispatched to create or update documentation in an Obsidian vault context.
+
+### When to Apply
+
+Activate when the task involves any of:
+- Creating or updating `.md`, `.base`, or `.canvas` files in a vault
+- Producing ADRs, runbooks, or knowledge base notes
+- Working with wikilinks, callouts, frontmatter properties, or Bases views
+- Extracting web research into vault notes
+
+### Required Output Signals (checked by WORKFLOW dispatcher)
+
+| Signal | How to satisfy |
+|--------|----------------|
+| `frontmatter_valid` | Every `.md` file includes a valid YAML frontmatter block (`---` delimiters, `title`, `date`, `tags`) |
+| `wikilinks_resolve` | All `[[WikiLink]]` references point to files that exist or will be created in the same vault |
+| `vault_path_stated` | Output explicitly names the vault root path where files will be written |
+
+### Key Patterns
+
+**Frontmatter** (required on every vault note):
+```markdown
+---
+title: <Title>
+date: <YYYY-MM-DD>
+tags:
+  - <tag-1>
+  - <tag-2>
+---
+```
+
+**Wikilinks**: Use `[[Note Title]]` for internal links; `[[Note Title|Display Text]]` for aliased links. Never use plain Markdown links (`[text](path)`) for internal vault navigation.
+
+**Callouts**: Use Obsidian callout syntax for notes/warnings:
+```markdown
+> [!NOTE]
+> Content here
+```
+
+For `.base` and `.canvas` files, follow the sub-skill specs in `docs/OBSIDIAN_SKILL.md`.
+
+---
+
 ## Output Format
 1. Current mode (Planning / Implementation)
 2. Relevant code areas

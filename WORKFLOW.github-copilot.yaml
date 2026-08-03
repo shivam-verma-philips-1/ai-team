@@ -13,6 +13,7 @@ defaults:
   min_confidence_to_finalize: 0.75
   require_verification_evidence: true
   uiux_participation_condition: "only_if_ui_impact"
+  requirements_doc_bundle_required_for: [story, task]
 
 # ─────────────────────────────────────────────────────────
 # SKILL ACTIVATION ROUTING (v4.4 — added brainstorming, TDD,
@@ -43,17 +44,31 @@ skill_activation_routing:
       - run_workflow_self_test
       - capture_promotion_evidence
   must_have:
+    - feature-dev
     - frontend-design
     - webapp-testing
     - mcp-builder
     - skill-creator
     - claude-api
+    - ui-ux-pro-max
+    - stop-slop
+    - context-engineering
+    - obsidian
+    - persistent-memory
     - brainstorming
     - test-driven-development
     - systematic-debugging
     - llm-council
     - playwright
   triggers:
+    feature-dev:
+      when: "new feature/story request with unclear scope, architecture trade-offs, or explicit feature-dev trigger"
+      dispatch: [repo_analyst, senior_architect, senior_qa_architect, senior_dev]
+      required_signals:
+        - codebase_exploration_summary
+        - clarifying_questions_checkpoint
+        - architecture_option_comparison
+        - approval_before_implementation
     frontend-design:
       when: "ui redesign, visual refresh, ux quality concerns, or user-facing flow change"
       dispatch: [senior_uiux_engineer, senior_qa_architect]
@@ -84,6 +99,40 @@ skill_activation_routing:
       required_signals:
         - provider_marker_check
         - migration_drift_guardrails
+    ui-ux-pro-max:
+      when: "high-fidelity UI redesign, design system generation, or industry-specific UX reasoning"
+      dispatch: [senior_uiux_engineer, senior_qa_architect]
+      required_signals:
+        - design_system_rationale
+        - interaction_rules
+    stop-slop:
+      when: "user-facing copy must remove AI-writing artifacts, clichés, or passive/sloppy tone"
+      dispatch: [senior_uiux_engineer, senior_qa_architect]
+      required_signals:
+        - slop_pattern_detection
+        - copy_quality_score
+    context-engineering:
+      when: "agent context-window strategy, memory architecture, tool design, or evaluation harness decisions"
+      dispatch: [tech_lead, senior_architect, principal_engineer]
+      required_signals:
+        - context_budget_strategy
+        - evaluation_harness_checks
+    obsidian:
+      when: "create or update Obsidian vault documentation, ADRs, knowledge base notes, wikilinks, .base views, .canvas diagrams, or extract web content for a vault"
+      dispatch: [repo_analyst, senior_dev]
+      required_signals:
+        - frontmatter_valid
+        - wikilinks_resolve
+        - vault_path_stated
+      skill_ref: docs/OBSIDIAN_SKILL.md
+    persistent-memory:
+      when: "recover context from a prior session, session start with prior history, context staleness warning, or user asks to remember/recall previous findings"
+      dispatch: [repo_analyst, tech_lead]
+      required_signals:
+        - memory_search_announced
+        - three_layer_retrieval_followed
+        - prior_decisions_surfaced
+      skill_ref: docs/PERSISTENT_MEMORY_SKILL.md
     # ── New skills (v4.4) ──────────────────────────────────────────────────
     brainstorming:
       source: "https://github.com/obra/superpowers"
@@ -370,16 +419,18 @@ story_flow:
   - id: story_synthesis
     depends_on: [story_decomposition]
     owner: tech_lead
-    action: consolidate_full_story_plan
+    action: consolidate_full_story_plan_and_requirements_doc_bundle
     output:
       - unified_story_plan
+      - requirements_doc_bundle        # PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
       - risks_and_mitigations
       - confidence_score
 
   - id: story_plan_approval_gate
     depends_on: [story_synthesis]
     owner: tech_lead
-    action: present_full_story_plan_in_chat_and_halt
+    pre_check: requirements_doc_bundle_present  # enforces defaults.requirements_doc_bundle_required_for: [story, task]
+    action: present_full_story_plan_plus_requirements_docs_in_chat_and_halt
     required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
     blocks_until: user_approval_received
 
@@ -426,9 +477,10 @@ task_flow:
     depends_on: [task_parallel_analysis]
     owner: tech_lead
     pre_check: all_parallel_audit_headers_present
-    action: produce_technical_plan
+    action: produce_technical_plan_and_requirements_doc_bundle
     output:
       - parallel_agent_audit_table
+      - requirements_doc_bundle        # PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
       - file_level_change_map
       - verification_checklist
       - risks_and_mitigations
@@ -437,7 +489,8 @@ task_flow:
   - id: task_plan_approval_gate
     depends_on: [task_synthesis]
     owner: tech_lead
-    action: present_plan_in_chat_and_halt
+    pre_check: requirements_doc_bundle_present  # enforces defaults.requirements_doc_bundle_required_for: [story, task]
+    action: present_plan_plus_requirements_docs_in_chat_and_halt
     required_message: "⏸ PLAN GATE — The plan above is ready for your review. Please reply 'approve' (or describe changes) before implementation begins."
     blocks_until: user_approval_received
 
@@ -700,6 +753,11 @@ deliverable_contract:
     - verification_checklist
     - confidence_score
     - plan_gate_message
+  conditional_required_sections:
+    - section: requirements_doc_bundle   # PRD, TRD, App flow, UI/UX brief, Backend schema, Implementation plan
+      condition: work_type in defaults.requirements_doc_bundle_required_for  # [story, task]
+      guard: requirements_doc_bundle_present
+      absent_value: "N/A"               # must appear as N/A for Bug/Refactoring/Hotfix
 
 # ─────────────────────────────────────────────────────────
 # GRAPH SPEC  (DAG node + edge definitions for each flow)
@@ -850,7 +908,7 @@ workflow_self_test:
     - step: task_parallel_analysis
       expected: All 5 agents emit participation_header and mock findings
     - step: task_synthesis
-      expected: Tech Lead emits parallel_agent_audit_table (required + conditional rows) + security_sign_off
+      expected: Tech Lead emits parallel_agent_audit_table (required + conditional rows) + requirements_doc_bundle + security_sign_off
     - step: task_plan_approval_gate
       expected: PLAN GATE message appears; no code generated
     - step: self_test_stop
@@ -861,6 +919,7 @@ workflow_self_test:
     security_engineer_in_audit_table: true
     context_init_announced: true
     parallel_audit_table_present: true
+    requirements_doc_bundle_present: true
     security_sign_off_present: true
     plan_gate_message_present: true
     no_code_generated: true
@@ -871,13 +930,14 @@ workflow_self_test:
       - context_init_trace
       - step_execution_trace
       - parallel_agent_audit_table
+      - requirements_doc_bundle_status
       - security_sign_off_status
       - plan_gate_verification
       - graph_branch_taken
       - overall_health: "PASS | PARTIAL | FAIL"
     overall_health_rules:
       PASS: all success_criteria met
-      PARTIAL: plan_gate fired but ≥1 agent missing or confidence < 0.75 or security sign-off absent
+      PARTIAL: plan_gate fired but ≥1 agent missing or confidence < 0.75 or security sign-off absent or requirements_doc_bundle absent
       FAIL: plan_gate did not fire OR code was generated before approval
 
 # ─────────────────────────────────────────────────────────
@@ -941,4 +1001,3 @@ hooks:
     - hook: pre-push
       location: .git/hooks/pre-push
       purpose: remind_dev_to_review_security_context_before_push
-
