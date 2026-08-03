@@ -76,6 +76,36 @@ This document defines which Anthropic and external skill repositories are integr
   - Triggers: Session start with prior history, context staleness warning, explicit recall request.
   - Required evidence: Memory search announced, 3-layer retrieval followed, prior decisions surfaced.
   - Skill doc: docs/PERSISTENT_MEMORY_SKILL.md
+- brainstorming
+  - Why now: Prevents premature implementation by anchoring design in validated intent before the PLAN GATE fires.
+  - Source: https://github.com/obra/superpowers
+  - Owners: TECH_LEAD, SENIOR_ARCHITECT.
+  - Triggers: Rough idea or design ambiguity before coding; user wants to think through a problem first.
+  - Required evidence: Clarifying questions answered, design document produced, sections validated by user before planning proceeds.
+- test-driven-development
+  - Why now: Enforces RED-GREEN-REFACTOR discipline and prevents untested code from entering the codebase.
+  - Source: https://github.com/obra/superpowers
+  - Owners: SENIOR_QA_ARCHITECT, SENIOR_DEV.
+  - Triggers: Any new feature, bug fix, or code change requiring test coverage.
+  - Required evidence: Failing test (RED) confirmed before implementation; green after minimal code; refactor applied with tests still passing.
+- systematic-debugging
+  - Why now: Provides a structured 4-phase root-cause process for non-obvious or intermittent bugs.
+  - Source: https://github.com/obra/superpowers
+  - Owners: PRINCIPAL_ENGINEER, SENIOR_DEV.
+  - Triggers: Non-obvious bug, unknown root cause, or intermittent/hard-to-reproduce failure.
+  - Required evidence: Hypothesis list, evidence gathered per hypothesis, root cause confirmed, defense-in-depth applied.
+- llm-council
+  - Why now: Delivers multi-perspective pressure-testing for high-stakes decisions, filling the gap between single-agent analysis and committee review.
+  - Source: https://github.com/aiwithremy/claude-skills-llm-council, https://mcpmarket.com/tools/skills/agent-council
+  - Owners: TECH_LEAD, SENIOR_ARCHITECT, PRINCIPAL_ENGINEER.
+  - Triggers: User says "council this", "war room this", "pressure-test this", or "stress-test this"; complex architectural trade-off with multiple options.
+  - Required evidence: 5 advisor perspectives collected in parallel, anonymous peer-review round completed, chairman verdict with clear recommendation and one next step.
+- playwright
+  - Why now: Extends webapp-testing with a deterministic browser automation layer for end-to-end UI verification.
+  - Source: https://github.com/lackeyjb/playwright-skill
+  - Owner: SENIOR_QA_ARCHITECT.
+  - Triggers: Browser automation, end-to-end UI test, interaction replay, screenshot comparison, or form/flow verification in a real browser.
+  - Required evidence: Headed/headless mode declared, selector evidence captured, automation script produced, pass/fail evidence recorded.
 
 ### Should-have (next phase candidate)
 
@@ -119,13 +149,13 @@ This document defines which Anthropic and external skill repositories are integr
 
 ## File-Level Ownership Map
 
-- TECH_LEAD.prompt.md: feature-dev and skill-creator orchestration hooks, obsidian + persistent-memory routing, context-engineering orchestration triggers and verification hooks
+- TECH_LEAD.prompt.md: feature-dev and skill-creator orchestration hooks, obsidian + persistent-memory routing, context-engineering orchestration triggers, brainstorming routing, llm-council routing
 - SENIOR_UI_UX_ENGINEER.prompt.md: frontend-design behavior contract, ui-ux-pro-max and stop-slop design/copy quality guidance
-- SENIOR_QA_ARCHITECT.prompt.md: webapp-testing runtime verification strategy, ui/copy quality verification evidence for ui-ux-pro-max and stop-slop
-- SENIOR_ARCHITECT.prompt.md: mcp-builder architecture rules
+- SENIOR_QA_ARCHITECT.prompt.md: webapp-testing runtime verification strategy, playwright automation integration, test-driven-development cycle, ui/copy quality verification evidence for ui-ux-pro-max and stop-slop
+- SENIOR_ARCHITECT.prompt.md: mcp-builder architecture rules, brainstorming design validation, llm-council architecture perspective
 - INFRASTRUCTURE_ENGINEER.prompt.md: mcp-builder delivery and operational gates
-- PRINCIPAL_ENGINEER.prompt.md: claude-api analysis and drift guards
-- SENIOR_DEV.prompt.md: claude-api implementation guardrails, obsidian documentation output
+- PRINCIPAL_ENGINEER.prompt.md: claude-api analysis and drift guards, systematic-debugging hypothesis and root-cause process, llm-council technical perspective
+- SENIOR_DEV.prompt.md: claude-api implementation guardrails, test-driven-development implementation, systematic-debugging evidence gathering, obsidian documentation output
 - REPO_ANALYST.prompt.md: persistent-memory capture and retrieval, obsidian vault context
 - WORKFLOW.github-copilot.yaml: centralized skill routing metadata
 - docs/OBSIDIAN_SKILL.md: obsidian skill specification (sub-skills, design contract, quality bar)

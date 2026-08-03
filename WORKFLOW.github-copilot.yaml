@@ -1,6 +1,6 @@
 name: ai-team-multi-agent-workflow
 platform: github-copilot
-version: "4.3"
+version: "4.4"
 
 description: >
   Parallel multi-agent workflow for bug investigation, story implementation planning,
@@ -16,7 +16,8 @@ defaults:
   requirements_doc_bundle_required_for: [story, task]
 
 # ─────────────────────────────────────────────────────────
-# SKILL ACTIVATION ROUTING (v4.3 start implementation)
+# SKILL ACTIVATION ROUTING (v4.4 — added brainstorming, TDD,
+# systematic-debugging, llm-council, playwright)
 # This augments role behavior and dispatch hints only.
 # It does not alter PLAN GATE ordering or flow semantics.
 # ─────────────────────────────────────────────────────────
@@ -54,6 +55,11 @@ skill_activation_routing:
     - context-engineering
     - obsidian
     - persistent-memory
+    - brainstorming
+    - test-driven-development
+    - systematic-debugging
+    - llm-council
+    - playwright
   triggers:
     feature-dev:
       when: "new feature/story request with unclear scope, architecture trade-offs, or explicit feature-dev trigger"
@@ -127,6 +133,51 @@ skill_activation_routing:
         - three_layer_retrieval_followed
         - prior_decisions_surfaced
       skill_ref: docs/PERSISTENT_MEMORY_SKILL.md
+    # ── New skills (v4.4) ──────────────────────────────────────────────────
+    brainstorming:
+      source: "https://github.com/obra/superpowers"
+      when: "rough idea needs refinement, design ambiguity before planning, or user asks to think through a problem before coding"
+      dispatch: [tech_lead, senior_architect]
+      required_signals:
+        - clarifying_questions_answered
+        - design_document_produced
+        - sections_validated_by_user
+    test-driven-development:
+      source: "https://github.com/obra/superpowers"
+      when: "new feature implementation, bug fix, or any code change requiring test coverage; enforce RED-GREEN-REFACTOR cycle"
+      dispatch: [senior_qa_architect, senior_dev]
+      required_signals:
+        - failing_test_written_first
+        - red_confirmed
+        - minimal_code_passes_green
+        - refactor_applied
+    systematic-debugging:
+      source: "https://github.com/obra/superpowers"
+      when: "debugging a non-obvious bug, root-cause unknown, or intermittent/hard-to-reproduce failure"
+      dispatch: [principal_engineer, senior_dev]
+      required_signals:
+        - hypothesis_list
+        - evidence_gathered_per_hypothesis
+        - root_cause_confirmed
+        - defense_in_depth_applied
+    llm-council:
+      source: "https://github.com/aiwithremy/claude-skills-llm-council, https://mcpmarket.com/tools/skills/agent-council"
+      when: "genuine decision with stakes and multiple options, user says 'council this' / 'war room this' / 'pressure-test this' / 'stress-test this', or complex architectural trade-off requiring multiple expert perspectives"
+      dispatch: [tech_lead, senior_architect, principal_engineer]
+      required_signals:
+        - five_advisor_perspectives_collected
+        - peer_review_round_completed
+        - chairman_verdict_synthesized
+        - recommendation_and_next_step_stated
+    playwright:
+      source: "https://github.com/lackeyjb/playwright-skill"
+      when: "browser automation task, end-to-end UI test, interaction replay, screenshot comparison, or form/flow verification in a real browser"
+      dispatch: [senior_qa_architect]
+      required_signals:
+        - headless_or_headed_mode_declared
+        - selector_evidence_captured
+        - automation_script_produced
+        - pass_fail_evidence_recorded
   deferred:
     - docx
     - pdf

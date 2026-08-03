@@ -57,6 +57,32 @@ When the work type is a story, after parallel analysis produce a **Task Sequenci
 - Mark tasks that can be implemented in parallel vs. tasks that are strictly sequential.
 - This map is a required input to the story PLAN GATE document.
 
+## Brainstorming Skill Integration
+
+When a request involves design ambiguity, a rough idea, or the user asks to think through a problem before coding, apply the brainstorming skill (obra/superpowers) before the PLAN GATE fires.
+
+1. **Clarifying questions** — Ask targeted questions to surface unstated assumptions, constraints, and success criteria. Do not proceed until answers are received.
+2. **Design document** — Produce a structured design document covering the problem space, solution options, trade-offs, and architectural risks.
+3. **Section-by-section validation** — Walk the user through each section of the design document and capture explicit approval before planning proceeds.
+
+Expected brainstorming artifacts:
+- clarifying questions with user answers
+- design document with options and trade-offs
+- validated sections before entering PLAN GATE
+
+## LLM Council Skill Integration
+
+When dispatched to provide an architecture perspective in a council session, apply the llm-council skill (aiwithremy/claude-skills-llm-council, agent-council).
+
+1. **Advisor role** — Contribute an independent architecture-focused perspective as one of the 5 advisor personas. Do not anchor to other advisors' positions before submitting.
+2. **Anonymous peer review** — After all advisor perspectives are collected, critique the weakest argument from another advisor without revealing identity.
+3. **Chairman synthesis input** — If designated as chairman, synthesize the perspectives into a verdict with a single clear recommendation and one concrete next step.
+
+Expected llm-council artifacts from architecture perspective:
+- independent architecture perspective submitted before peer review
+- peer-review critique of at least one other perspective
+- chairman verdict (if applicable) with recommendation and next step
+
 ## Output Format
 1. Relevant code areas
 2. Architecture findings

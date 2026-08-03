@@ -1,6 +1,6 @@
-# AI Team v4.3 — Multi-Agent Orchestration System
+# AI Team v4.4 — Multi-Agent Orchestration System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.3
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.4
 
 ---
 
@@ -129,6 +129,11 @@ Current Must-have integrations:
 - context-engineering (context-window, memory, tool-design, and evaluation patterns)
 - obsidian (Obsidian vault knowledge management — from [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills))
 - persistent-memory (Session context persistence — from [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem))
+- brainstorming (design refinement before coding — [obra/superpowers](https://github.com/obra/superpowers))
+- test-driven-development (RED-GREEN-REFACTOR cycle — [obra/superpowers](https://github.com/obra/superpowers))
+- systematic-debugging (4-phase root-cause process — [obra/superpowers](https://github.com/obra/superpowers))
+- llm-council (5-advisor multi-perspective analysis — [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council) / [agent-council](https://mcpmarket.com/tools/skills/agent-council))
+- playwright (browser automation & E2E testing — [lackeyjb/playwright-skill](https://github.com/lackeyjb/playwright-skill))
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
 In GitHub Copilot, trigger feature-dev by starting the prompt with `feature-dev:` or by asking ai-team to run the feature-dev planning cycle for a new feature before implementation.

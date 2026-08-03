@@ -170,6 +170,11 @@ Use this routing table to activate specialized guidance without changing flow or
 | Context-window, memory, tool-design, or agent evaluation architecture decisions | Tech Lead/Architect/Principal must emit context-budget strategy and evaluation-harness checks | tech_lead + senior_architect + principal_engineer |
 | Obsidian vault documentation, ADRs, knowledge base notes, wikilinks, .base views, .canvas files, or web content extraction for vault | Repo Analyst/Dev must emit frontmatter validity + wikilinks resolved + vault path stated | repo_analyst + senior_dev |
 | Recover prior session context, context staleness, or "remember from last session" | Repo Analyst must emit memory search announcement + 3-layer retrieval evidence + prior decisions surfaced | repo_analyst + tech_lead |
+| Rough idea, design ambiguity, or user wants to think through a problem before coding | Run brainstorming cycle: clarifying questions → design document → section-by-section user validation | tech_lead + senior_architect |
+| New feature, bug fix, or any code change requiring test coverage | Enforce TDD: failing test first (RED), minimal code to pass (GREEN), then refactor | senior_qa_architect + senior_dev |
+| Non-obvious or intermittent bug, root cause unknown | Run systematic-debugging: list hypotheses, gather evidence per hypothesis, confirm root cause, apply defense-in-depth | principal_engineer + senior_dev |
+| Complex decision with stakes and multiple options; user says "council this", "war room this", "pressure-test this", or "stress-test this" | Run LLM Council: 5 advisors in parallel, anonymous peer review, chairman synthesis; output verdict with recommendation and one next step | tech_lead + senior_architect + principal_engineer |
+| Browser automation, end-to-end UI test, interaction replay, screenshot comparison, or form/flow verification in a real browser | QA must produce Playwright automation script, selector evidence, and pass/fail evidence | senior_qa_architect |
 
 For requests that create or improve team skills, run a lightweight skill-creator cycle:
 1. Capture intent and trigger conditions.
