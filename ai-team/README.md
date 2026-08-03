@@ -94,6 +94,7 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoR
 | **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** | Deploy to new projects | 20 min | 🔥 First time onboarding |
 | **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)** | Repository layout and scalability conventions | 8 min | Extending structure/CI safely |
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
+| **[docs/RUNTIME_SUPPORT_MATRIX.md](docs/RUNTIME_SUPPORT_MATRIX.md)** | VS Code vs GitHub CLI vs GitHub web support model | 8 min | Choosing the right runtime surface |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
 | **[docs/FEATURE_DEV_SKILL.md](docs/FEATURE_DEV_SKILL.md)** | Structured feature planning workflow adapted from Claude's feature-dev plugin | 12 min | New features, unclear stories, architecture-heavy tasks |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
@@ -130,6 +131,16 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoR
 | **tester** | Verification | Validates behavior and blocks closure without evidence |
 
 Advisor pool: `security-advisor` (mandatory gate), `architect-advisor`, `principal-advisor`, `performance-advisor`, `infrastructure-advisor`, and `uiux-advisor`.
+
+## Runtime Support
+
+The hybrid runtime has one canonical contract, but the execution surface matters:
+
+- **VS Code Copilot Chat**: Full support. Uses `.github/agents/`, `.github/hooks/`, and the hook-backed PLAN GATE state file.
+- **GitHub CLI (`gh`)**: Companion support. Use it for branch, PR, review, and CI operations around the same workflow.
+- **GitHub Copilot on github.com**: Fallback support. Use `ai-team/WORKFLOW.github-copilot.yaml` and the prompt pack as a manual orchestration contract because custom agents and hooks are not executed there.
+
+See [docs/RUNTIME_SUPPORT_MATRIX.md](docs/RUNTIME_SUPPORT_MATRIX.md) for the operating plan by client.
 
 ---
 

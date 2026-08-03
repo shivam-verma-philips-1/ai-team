@@ -439,6 +439,12 @@ Run these commands in VS Code Copilot chat:
 3. show ai-team context
 4. open artifacts/context/README.md
 
+Recommended runtime by client:
+
+- VS Code Copilot Chat: start with `orchestrator`, let planner/coder/reviewer/tester run as subagents, and keep PLAN GATE enforced through `.github/hooks/plan-gate.json`.
+- GitHub Copilot on github.com: use `ai-team/WORKFLOW.github-copilot.yaml` as a manual orchestration contract because repository-local custom agents and hooks are not executed there.
+- GitHub CLI: use `gh` for PR/review/checks and `pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoRoot .` for verification around the same workflow.
+
 Then describe your first real task:
 
 - [TASK] <your task>
@@ -454,6 +460,7 @@ Expected preparation outcome:
 - role-specific context files created
 - project-local context README created
 - scalable project architecture scaffold created (unless skipped)
+- client runtime selected with the right support model
 "@
 Set-Content -Path $prepPath -Value $prepContent -Encoding UTF8
 
