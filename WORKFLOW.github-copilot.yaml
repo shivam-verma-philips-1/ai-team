@@ -112,7 +112,7 @@ skill_activation_routing:
         - root_cause_confirmed
         - defense_in_depth_applied
     llm-council:
-      source: "https://github.com/aiwithremy/claude-skills-llm-council"
+      source: "https://github.com/aiwithremy/claude-skills-llm-council, https://mcpmarket.com/tools/skills/agent-council"
       when: "genuine decision with stakes and multiple options, user says 'council this' / 'war room this' / 'pressure-test this' / 'stress-test this', or complex architectural trade-off requiring multiple expert perspectives"
       dispatch: [tech_lead, senior_architect, principal_engineer]
       required_signals:

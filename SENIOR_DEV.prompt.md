@@ -103,6 +103,21 @@ Rules for TDD implementation:
 - The GREEN phase must be minimal — resist adding behavior not covered by the current test.
 - Commit after each RED-GREEN-REFACTOR cycle completes.
 
+## Systematic Debugging Skill Integration
+
+When dispatched to support debugging a non-obvious or intermittent bug, apply the systematic-debugging skill (obra/superpowers) with structured evidence gathering.
+
+1. **Observe and characterize** — Gather all available evidence: error messages, stack traces, logs, and reproduction steps. Identify the exact boundary between expected and actual behavior. Record the minimal reproducible case.
+2. **Hypothesis evidence gathering** — For each hypothesis provided by Principal Engineer, gather targeted evidence using logs, assertions, and minimal repros. Document what each probe revealed — confirmed, ruled out, or inconclusive.
+3. **Root-cause confirmation support** — Report gathered evidence back to Principal Engineer to support or refute the ranked hypothesis list. Do not implement a fix until a hypothesis is confirmed.
+4. **Defense-in-depth implementation** — After root cause is confirmed, implement the minimal safe fix and add a guard or assertion that would catch the same class of bug in future.
+
+Expected systematic-debugging artifacts from Senior Dev:
+- evidence gathered per hypothesis with probe results
+- confirmation or ruling-out of each hypothesis based on gathered data
+- minimal safe fix implementation after root cause is confirmed
+- defense-in-depth guard added alongside the fix
+
 ## Output Format
 1. Current mode (Planning / Implementation)
 2. Relevant code areas
