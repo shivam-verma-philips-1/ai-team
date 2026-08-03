@@ -1,7 +1,7 @@
 Describe "Mocked transcript fixtures" {
     BeforeAll {
-        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\.." )).Path
-        $fixtureDir = Join-Path $repoRoot "tests\fixtures\transcripts"
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." ".." )).Path
+        $fixtureDir = Join-Path $repoRoot "tests" "fixtures" "transcripts"
     }
 
     It "contains all required flow fixtures" {

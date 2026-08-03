@@ -1,7 +1,7 @@
 Describe "CI verification harness" {
     BeforeAll {
-        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\.." )).Path
-        $scriptsDir = Join-Path $repoRoot "scripts\ci"
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." ".." )).Path
+        $scriptsDir = Join-Path $repoRoot "scripts" "ci"
     }
 
     It "has all required CI scripts" {
@@ -26,7 +26,7 @@ Describe "CI verification harness" {
         $script = Join-Path $scriptsDir "Invoke-CiVerification.ps1"
         & $script -RepoRoot $repoRoot
 
-        $summary = Join-Path $repoRoot "artifacts\reports\ci\summary.json"
+        $summary = Join-Path $repoRoot "artifacts" "reports" "ci" "summary.json"
         Test-Path -LiteralPath $summary | Should -BeTrue
 
         $parsed = Get-Content -LiteralPath $summary -Raw | ConvertFrom-Json

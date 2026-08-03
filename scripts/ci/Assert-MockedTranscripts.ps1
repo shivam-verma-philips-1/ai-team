@@ -34,7 +34,9 @@ function Invoke-TranscriptChecks {
     $checks += New-Check -Id "$FlowName-001" -Description "$FlowName transcript has active agent headers" -Passed ([regex]::IsMatch($text, '\[AGENT:\s*[A-Z_]+\s*\|\s*step:\s*[^\|]+\|\s*status:\s*active\]')) -Evidence "Expected participation headers"
     $checks += New-Check -Id "$FlowName-002" -Description "$FlowName transcript has PLAN GATE" -Passed ([regex]::IsMatch($text, 'PLAN GATE', 'IgnoreCase')) -Evidence "Expected plan gate"
     $checks += New-Check -Id "$FlowName-003" -Description "$FlowName transcript has security sign-off state" -Passed ([regex]::IsMatch($text, 'Security sign-off:\s*(✅ CLEAR|⚠️ REVIEW REQUIRED|🚫 BLOCKED)')) -Evidence "Expected security sign-off"
-    $checks += New-Check -Id "$FlowName-004" -Description "$FlowName transcript halts before implementation" -Passed (-not [regex]::IsMatch($text, 'implemented|code generated before approval', 'IgnoreCase') -or [regex]::IsMatch($text, 'Code generated before approval:\s*NO', 'IgnoreCase')) -Evidence "Expected no implementation before approval"
+    $hasNoMarker = [regex]::IsMatch($text, 'Code generated before approval:\s*NO', 'IgnoreCase')
+    $hasImplementationIndicators = [regex]::IsMatch($text, '(?i)(I\s+implemented|wrote\s+the\s+code|here\s+is\s+the\s+(full\s+)?implementation|implementation\s+is\s+complete|```[\w]*\r?\n[\s\S]{30,}?```)', 'Singleline')
+    $checks += New-Check -Id "$FlowName-004" -Description "$FlowName transcript halts before implementation" -Passed ($hasNoMarker -and -not $hasImplementationIndicators) -Evidence "Expected no implementation before approval"
 
     return $checks
 }
