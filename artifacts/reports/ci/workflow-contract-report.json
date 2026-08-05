@@ -143,19 +143,19 @@
       "id": "WF023",
       "description": "Orchestrator agent file exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\agents\\orchestrator.agent.md"
+      "evidence": "Path exists: .\\.github\\agents\\orchestrator.agent.md"
     },
     {
       "id": "WF024",
       "description": "Plan-gate hook file exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\plan-gate.json"
+      "evidence": "Path exists: .\\.github\\hooks\\plan-gate.json"
     },
     {
       "id": "WF025",
       "description": "Plan-gate hook script exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
+      "evidence": "Path exists: .\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
     }
   ]
 }

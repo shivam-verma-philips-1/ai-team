@@ -1,7 +1,7 @@
 {
   "suite": "repository-structure",
-  "total": 66,
-  "passed": 66,
+  "total": 43,
+  "passed": 43,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 95,
@@ -86,138 +86,6 @@
       "evidence": "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
     },
     {
-      "id": "RSCOMPAT-WORKFLOW.github-copilot.yaml",
-      "description": "Legacy compatibility file exists: WORKFLOW.github-copilot.yaml",
-      "passed": true,
-      "evidence": "WORKFLOW.github-copilot.yaml"
-    },
-    {
-      "id": "RSCOMPAT-TECH_LEAD.prompt.md",
-      "description": "Legacy compatibility file exists: TECH_LEAD.prompt.md",
-      "passed": true,
-      "evidence": "TECH_LEAD.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-REPO_ANALYST.prompt.md",
-      "description": "Legacy compatibility file exists: REPO_ANALYST.prompt.md",
-      "passed": true,
-      "evidence": "REPO_ANALYST.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SECURITY_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: SECURITY_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "SECURITY_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SENIOR_ARCHITECT.prompt.md",
-      "description": "Legacy compatibility file exists: SENIOR_ARCHITECT.prompt.md",
-      "passed": true,
-      "evidence": "SENIOR_ARCHITECT.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-PRINCIPAL_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: PRINCIPAL_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "PRINCIPAL_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SENIOR_QA_ARCHITECT.prompt.md",
-      "description": "Legacy compatibility file exists: SENIOR_QA_ARCHITECT.prompt.md",
-      "passed": true,
-      "evidence": "SENIOR_QA_ARCHITECT.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SENIOR_DEV.prompt.md",
-      "description": "Legacy compatibility file exists: SENIOR_DEV.prompt.md",
-      "passed": true,
-      "evidence": "SENIOR_DEV.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SENIOR_UI_UX_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: SENIOR_UI_UX_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "SENIOR_UI_UX_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-PERFORMANCE_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: PERFORMANCE_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "PERFORMANCE_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-INFRASTRUCTURE_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: INFRASTRUCTURE_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "INFRASTRUCTURE_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSMIRROR-WORKFLOW.github-copilot.yaml",
-      "description": "Legacy mirror is synchronized with canonical package: WORKFLOW.github-copilot.yaml",
-      "passed": true,
-      "evidence": "legacy=B18715C1A7067ED28A8A42B88E0DCB2AA466657AD7F0A91D11063863C2BDE895 package=B18715C1A7067ED28A8A42B88E0DCB2AA466657AD7F0A91D11063863C2BDE895"
-    },
-    {
-      "id": "RSMIRROR-TECH_LEAD.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: TECH_LEAD.prompt.md",
-      "passed": true,
-      "evidence": "legacy=B250DB0555CE660035FC0B19E96836CA4081357B0727225DCF6948E7537C7A09 package=B250DB0555CE660035FC0B19E96836CA4081357B0727225DCF6948E7537C7A09"
-    },
-    {
-      "id": "RSMIRROR-REPO_ANALYST.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: REPO_ANALYST.prompt.md",
-      "passed": true,
-      "evidence": "legacy=E86B7F0F327B895E9A4B9981272127E78707D1BD22B4AED0BBC7B6FDDE333B55 package=E86B7F0F327B895E9A4B9981272127E78707D1BD22B4AED0BBC7B6FDDE333B55"
-    },
-    {
-      "id": "RSMIRROR-SECURITY_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SECURITY_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=531E04B4DD58708A9E7A297AAB211873D6571703FB76A9672CB5A3E9992310BD package=531E04B4DD58708A9E7A297AAB211873D6571703FB76A9672CB5A3E9992310BD"
-    },
-    {
-      "id": "RSMIRROR-SENIOR_ARCHITECT.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SENIOR_ARCHITECT.prompt.md",
-      "passed": true,
-      "evidence": "legacy=F1EA9A1B670D82B5C688BD4A6F08AEAE0AD8433464D4BEA4C58550C1EEFC01BA package=F1EA9A1B670D82B5C688BD4A6F08AEAE0AD8433464D4BEA4C58550C1EEFC01BA"
-    },
-    {
-      "id": "RSMIRROR-PRINCIPAL_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: PRINCIPAL_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=5F1F4190304CC3362ED69BBF575973BAD79F70CB614BF17F91CADC224127B906 package=5F1F4190304CC3362ED69BBF575973BAD79F70CB614BF17F91CADC224127B906"
-    },
-    {
-      "id": "RSMIRROR-SENIOR_QA_ARCHITECT.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SENIOR_QA_ARCHITECT.prompt.md",
-      "passed": true,
-      "evidence": "legacy=8A7CA0ADFA77C0BFBADB803311CAB451836BBA45769AE3ACF324E1748C42F9E5 package=8A7CA0ADFA77C0BFBADB803311CAB451836BBA45769AE3ACF324E1748C42F9E5"
-    },
-    {
-      "id": "RSMIRROR-SENIOR_DEV.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SENIOR_DEV.prompt.md",
-      "passed": true,
-      "evidence": "legacy=27071B3D116DF87C9A5D160BA7EDC7150D4D25A335D2C4F816560AE9CD4A64C4 package=27071B3D116DF87C9A5D160BA7EDC7150D4D25A335D2C4F816560AE9CD4A64C4"
-    },
-    {
-      "id": "RSMIRROR-SENIOR_UI_UX_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SENIOR_UI_UX_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=DC38D1C7FFF84BB7C9B84169C9E7195C7C60F7315167489E68A8B348CA385799 package=DC38D1C7FFF84BB7C9B84169C9E7195C7C60F7315167489E68A8B348CA385799"
-    },
-    {
-      "id": "RSMIRROR-PERFORMANCE_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: PERFORMANCE_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=06376A17794899CEB77B044D0F47CD55F4623C6120924422F6A012CA1BD4B498 package=06376A17794899CEB77B044D0F47CD55F4623C6120924422F6A012CA1BD4B498"
-    },
-    {
-      "id": "RSMIRROR-INFRASTRUCTURE_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: INFRASTRUCTURE_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=EE375811BEE13840D37F4DD9BD7AB64C3369E71C39C3088AA76F89EA3B5C2565 package=EE375811BEE13840D37F4DD9BD7AB64C3369E71C39C3088AA76F89EA3B5C2565"
-    },
-    {
       "id": "RSD-.github/workflows",
       "description": "Required directory exists: .github/workflows",
       "passed": true,
@@ -258,12 +126,6 @@
       "description": "Required directory exists: scripts/ci",
       "passed": true,
       "evidence": "scripts/ci"
-    },
-    {
-      "id": "RSD-scripts/automation",
-      "description": "Required directory exists: scripts/automation",
-      "passed": true,
-      "evidence": "scripts/automation"
     },
     {
       "id": "RSD-tests/ci",

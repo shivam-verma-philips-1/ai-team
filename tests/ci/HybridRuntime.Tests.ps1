@@ -285,6 +285,28 @@ Describe "Hybrid runtime scaffolding" {
             $wf | Should -Match "security_sign_off"
         }
 
+        It "workflow declares dispatch profiles for work types" {
+            $wf | Should -Match "(?m)^\s*dispatch_profiles:"
+            $wf | Should -Match "(?m)^\s*bug:\s*$"
+            $wf | Should -Match "(?m)^\s*story:\s*$"
+            $wf | Should -Match "(?m)^\s*task:\s*$"
+            $wf | Should -Match "(?m)^\s*refactoring:\s*$"
+            $wf | Should -Match "(?m)^\s*hotfix:\s*$"
+        }
+
+        It "workflow exposes on-demand skill refs for high-value skills" {
+            $skillRefCount = ([regex]::Matches($wf, 'skill_ref:\s*docs/')).Count
+            $skillRefCount | Should -BeGreaterOrEqual 4
+            $wf | Should -Match "FEATURE_DEV_SKILL\.md"
+            $wf | Should -Match "FRONTEND_DESIGN_SKILL\.md"
+            $wf | Should -Match "PERSISTENT_MEMORY_SKILL\.md"
+            $wf | Should -Match "OBSIDIAN_SKILL\.md"
+        }
+
+        It "workflow records model tiers for core and advisor agents" {
+            ([regex]::Matches($wf, "model_tier:")).Count | Should -Be 11
+        }
+
         It "all 10 source prompt paths are still referenced in prompt_sources" {
             $matches = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*ai-team\/[^\s]+\.prompt\.md\s*$')
             $matches.Count | Should -Be 10 -Because "all 10 role prompts must remain referenced"

@@ -28,6 +28,7 @@ skill_activation_routing:
     provider_default: anthropic_first
     artifact_skills_phase: deferred
     preserve_plan_gate_contract: true
+    dispatch_policy: smallest_sufficient_roster
   deferred_promotion_gate:
     purpose: "Control when deferred skills can move to active routing"
     required_criteria:
@@ -66,6 +67,7 @@ skill_activation_routing:
     feature-dev:
       when: "new feature/story request with unclear scope, architecture trade-offs, or explicit feature-dev trigger"
       dispatch: [repo_analyst, senior_architect, senior_qa_architect, senior_dev]
+      skill_ref: docs/FEATURE_DEV_SKILL.md
       required_signals:
         - codebase_exploration_summary
         - clarifying_questions_checkpoint
@@ -74,6 +76,7 @@ skill_activation_routing:
     frontend-design:
       when: "ui redesign, visual refresh, ux quality concerns, or user-facing flow change"
       dispatch: [senior_uiux_engineer, senior_qa_architect]
+      skill_ref: docs/FRONTEND_DESIGN_SKILL.md
       required_signals:
         - subject_grounding
         - two_pass_design_check
@@ -140,6 +143,7 @@ skill_activation_routing:
       source: "https://github.com/obra/superpowers"
       when: "rough idea needs refinement, design ambiguity before planning, or user asks to think through a problem before coding"
       dispatch: [tech_lead, senior_architect]
+      skill_ref: docs/FEATURE_DEV_SKILL.md
       required_signals:
         - clarifying_questions_answered
         - design_document_produced
@@ -209,6 +213,22 @@ execution_model:
   plan_gate_state_file: ai-team/runtime/plan-gate-state.json
   phase_sequence: [planner, coder, reviewer, tester]
   max_parallel_coders: 3
+  dispatch_profiles:
+    bug:
+      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      optional: [senior_uiux_engineer]
+    story:
+      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      optional: [senior_uiux_engineer]
+    task:
+      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      optional: [performance_engineer, infrastructure_engineer]
+    refactoring:
+      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      optional: [performance_engineer]
+    hotfix:
+      required: [security_engineer, principal_engineer, senior_dev, senior_qa_architect]
+      optional: [senior_architect]
   planner_fan_out:
     owner: orchestrator
     participants: [coder]
@@ -221,38 +241,49 @@ core_agents:
   orchestrator:
     agent_file: .github/agents/orchestrator.agent.md
     responsibility: route_subagents_and_own_plan_gate
+    model_tier: control-plane
   planner:
     agent_file: .github/agents/planner.agent.md
     responsibility: classify_work_and_prepare_approved_plan
+    model_tier: reasoning
   coder:
     agent_file: .github/agents/coder.agent.md
     responsibility: implement_one_approved_task_at_a_time
+    model_tier: implementation
   reviewer:
     agent_file: .github/agents/reviewer.agent.md
     responsibility: review_completed_work_against_plan_and_risks
+    model_tier: reasoning
   tester:
     agent_file: .github/agents/tester.agent.md
     responsibility: verify_behavior_and_gate_closure_on_evidence
+    model_tier: verification
 
 advisor_agents:
   security_advisor:
     agent_file: .github/agents/security-advisor.agent.md
     responsibility: mandatory_security_sign_off
+    model_tier: security
   architect_advisor:
     agent_file: .github/agents/architect-advisor.agent.md
     responsibility: architecture_impact_and_task_sequencing
+    model_tier: architecture
   principal_advisor:
     agent_file: .github/agents/principal-advisor.agent.md
     responsibility: deep_technical_analysis
+    model_tier: deep-analysis
   performance_advisor:
     agent_file: .github/agents/performance-advisor.agent.md
     responsibility: performance_analysis_complexity_memory_io_and_scaling
+    model_tier: performance
   infrastructure_advisor:
     agent_file: .github/agents/infrastructure-advisor.agent.md
     responsibility: infrastructure_analysis_iac_deployment_ha_dr_and_cost
+    model_tier: infrastructure
   uiux_advisor:
     agent_file: .github/agents/uiux-advisor.agent.md
     responsibility: uiux_impact_analysis
+    model_tier: design
 
 prompt_sources:
   tech_lead: ai-team/TECH_LEAD.prompt.md

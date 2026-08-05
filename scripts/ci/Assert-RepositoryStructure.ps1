@@ -30,19 +30,7 @@ $requiredPackageFiles = @(
     "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
 )
 
-$legacyCompatFiles = @(
-    "WORKFLOW.github-copilot.yaml",
-    "TECH_LEAD.prompt.md",
-    "REPO_ANALYST.prompt.md",
-    "SECURITY_ENGINEER.prompt.md",
-    "SENIOR_ARCHITECT.prompt.md",
-    "PRINCIPAL_ENGINEER.prompt.md",
-    "SENIOR_QA_ARCHITECT.prompt.md",
-    "SENIOR_DEV.prompt.md",
-    "SENIOR_UI_UX_ENGINEER.prompt.md",
-    "PERFORMANCE_ENGINEER.prompt.md",
-    "INFRASTRUCTURE_ENGINEER.prompt.md"
-)
+$legacyCompatFiles = @()
 
 $requiredDirs = @(
     ".github/workflows",
@@ -52,7 +40,6 @@ $requiredDirs = @(
     ".github/policies",
     "docs",
     "scripts/ci",
-    "scripts/automation",
     "tests/ci",
     "tests/fixtures/transcripts"
 )

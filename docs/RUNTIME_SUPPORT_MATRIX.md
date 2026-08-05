@@ -9,7 +9,7 @@ This repository ships one canonical ai-team workflow contract that can be used a
 | Client | Support Level | Runtime Behavior | Required Files |
 |---|---|---|---|
 | VS Code Copilot Chat | Full | Executes `.github/agents/*.agent.md` subagents, `.github/hooks/*.json` governance hooks, and the hook-backed PLAN GATE state file | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/*.prompt.md`, `.github/agents/`, `.github/hooks/`, `ai-team/runtime/plan-gate-state.json`, `ai-team/runtime/scripts/` |
-| GitHub CLI (`gh`) | Companion | Does not execute custom agents or hooks; used for branch, PR, review, and CI operations around the same workflow | `ai-team/WORKFLOW.github-copilot.yaml`, `scripts/ci/`, `scripts/automation/` |
+| GitHub CLI (`gh`) | Companion | Does not execute custom agents or hooks; used for branch, PR, review, and CI operations around the same workflow | `ai-team/WORKFLOW.github-copilot.yaml`, `scripts/ci/` |
 | GitHub Copilot on github.com | Fallback | Uses the canonical workflow and prompts as a manual orchestration contract; PLAN GATE is conversational rather than hook-enforced | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/*.prompt.md` |
 
 ## Operating Plan
@@ -39,6 +39,5 @@ GitHub web Copilot can follow `ai-team/WORKFLOW.github-copilot.yaml`, but it doe
 
 ## Reduction Review
 
-- Root-level workflow and prompt files are compatibility mirrors; keep them unless the migration contract changes.
 - `artifacts/reports/ci/*.json` files are tracked CI evidence outputs in this repository; keep them unless the CI harness is redesigned.
 - Duplicate setup-script parse assertions were removed from `tests/ci/SetupScripts.Tests.ps1` because `tests/ci/HybridRuntime.Tests.ps1` already covers the automation scripts directly.
