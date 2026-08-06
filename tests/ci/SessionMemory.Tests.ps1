@@ -19,7 +19,7 @@ Describe "Session memory runtime" {
 
     Context "Write behavior" {
         BeforeAll {
-            $tmpDir = Join-Path $env:TEMP "ai-team-memory-test-$(New-Guid)"
+            $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-memory-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpDir | Out-Null
             $lt = [char]60
             $gt = [char]62
@@ -67,7 +67,7 @@ Describe "Session memory runtime" {
 
     Context "Search behavior" {
         BeforeAll {
-            $tmpDir = Join-Path $env:TEMP "ai-team-memory-search-$(New-Guid)"
+            $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-memory-search-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpDir | Out-Null
             & $writeScript -SessionId "sess-a" -Project "widget-service" -Branch "main" -WorkType "bug" `
                 -Outcome "completed" -KeyFindings @("null pointer in widget loader") -Owner "repo_analyst" -RepoRoot $tmpDir
@@ -94,7 +94,7 @@ Describe "Session memory runtime" {
         }
 
         It "returns an empty array when the memory index does not exist" {
-            $emptyDir = Join-Path $env:TEMP "ai-team-memory-empty-$(New-Guid)"
+            $emptyDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-memory-empty-$(New-Guid)"
             New-Item -ItemType Directory -Path $emptyDir | Out-Null
             try {
                 $resultsJson = & $searchScript -Query "anything" -RepoRoot $emptyDir

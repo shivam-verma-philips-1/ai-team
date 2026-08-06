@@ -164,7 +164,7 @@ Describe "Hybrid runtime scaffolding" {
 
         It "Set-PlanGateState.ps1 accepts approved PlanStatus and writes valid JSON" {
             $path = Join-Path $automDir "Set-PlanGateState.ps1"
-            $tmpDir = Join-Path $env:TEMP "ai-team-test-$(New-Guid)"
+            $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpDir | Out-Null
             $innerDir = Join-Path $tmpDir "ai-team" "runtime"
             New-Item -ItemType Directory -Path $innerDir | Out-Null
@@ -189,7 +189,7 @@ Describe "Hybrid runtime scaffolding" {
 
     Context "Setup script deploys hybrid runtime" {
         It "setup-ai-team.ps1 scaffolds .github/agents and .github/hooks into target project" {
-            $tmpTarget = Join-Path $env:TEMP "ai-team-setup-test-$(New-Guid)"
+            $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             try {
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
@@ -204,7 +204,7 @@ Describe "Hybrid runtime scaffolding" {
         }
 
         It "setup-ai-team.ps1 keeps the minimal install visually focused on ai-team" {
-            $tmpTarget = Join-Path $env:TEMP "ai-team-setup-minimal-test-$(New-Guid)"
+            $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-minimal-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             try {
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
@@ -221,7 +221,7 @@ Describe "Hybrid runtime scaffolding" {
         }
 
         It "setup-ai-team.ps1 deploys orchestrator and backbone agents into .github/agents/" {
-            $tmpTarget = Join-Path $env:TEMP "ai-team-setup-agents-test-$(New-Guid)"
+            $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             try {
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
@@ -237,7 +237,7 @@ Describe "Hybrid runtime scaffolding" {
         }
 
         It "setup-ai-team.ps1 deploys plan-gate hook into .github/hooks/" {
-            $tmpTarget = Join-Path $env:TEMP "ai-team-setup-hooks-test-$(New-Guid)"
+            $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-hooks-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             try {
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"

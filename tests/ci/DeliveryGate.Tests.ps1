@@ -40,7 +40,7 @@ Describe "Delivery gate runtime" {
 
     Context "Set-DeliveryGateState.ps1 behavior" {
         BeforeAll {
-            $tmpDir = Join-Path $env:TEMP "ai-team-delivery-set-$(New-Guid)"
+            $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-delivery-set-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpDir | Out-Null
         }
 
@@ -64,7 +64,7 @@ Describe "Delivery gate runtime" {
 
     Context "Invoke-DeliveryGateHook.ps1 decisions" {
         BeforeAll {
-            $tmpDir = Join-Path $env:TEMP "ai-team-delivery-hook-$(New-Guid)"
+            $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-delivery-hook-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpDir | Out-Null
         }
 
@@ -127,7 +127,7 @@ Describe "Delivery gate runtime" {
 
     Context "Invoke-HarnessDoctor.ps1 never blocks" {
         It "exits 0 even against an empty repo root with no harness files" {
-            $emptyDir = Join-Path $env:TEMP "ai-team-doctor-empty-$(New-Guid)"
+            $emptyDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-doctor-empty-$(New-Guid)"
             New-Item -ItemType Directory -Path $emptyDir | Out-Null
             try {
                 & pwsh -NoProfile -ExecutionPolicy Bypass -File $doctorScript -RepoRoot $emptyDir | Out-Null

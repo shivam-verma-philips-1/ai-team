@@ -39,7 +39,7 @@ Describe "Harness integrity runtime" {
 
     Context "Drift detection (isolated fixture)" {
         BeforeAll {
-            $tmpDir = Join-Path $env:TEMP "ai-team-harness-drift-$(New-Guid)"
+            $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-harness-drift-$(New-Guid)"
             $runtimeDir = Join-Path $tmpDir "ai-team" "runtime"
             New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
             New-Item -ItemType Directory -Path (Join-Path $runtimeDir "scripts") -Force | Out-Null
@@ -86,7 +86,7 @@ Describe "Harness integrity runtime" {
 
     Context "MCP policy default-allow rejection (isolated fixture)" {
         BeforeAll {
-            $tmpDir = Join-Path $env:TEMP "ai-team-harness-policy-$(New-Guid)"
+            $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-harness-policy-$(New-Guid)"
             $runtimeDir = Join-Path $tmpDir "ai-team" "runtime"
             New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
 
