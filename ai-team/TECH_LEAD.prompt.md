@@ -282,4 +282,19 @@ When this trigger is received:
 - Do not approve merge-ready state without test/verification evidence.
 - Cap loop attempts to 3, then escalate with blocker summary containing unresolved blockers.
 - In every parallel step, validate all participation headers before synthesis (see Parallel Participation Verification above).
+- Announce the current budget zone at the start of every loop iteration (see Budget Zones and Anti-Stall below).
+
+---
+
+## Budget Zones and Anti-Stall
+
+Announce the zone at the start of each loop iteration: `[BUDGET: zone={green|yellow|red} | loop={n}/3]`
+
+| Zone | Loop | Behavior |
+|---|---|---|
+| green | 1 | Normal analysis depth. |
+| yellow | 2 | Narrow scope to the smallest unresolved gap only; no re-analysis of confirmed findings. |
+| red | 3 | Final attempt; if unresolved, stop and escalate — do not start a 4th loop. |
+
+**Anti-stall rule**: if two consecutive loop iterations produce no new file-level finding, treat it as stalled — escalate immediately with a blocker summary instead of consuming the remaining loop budget.
 

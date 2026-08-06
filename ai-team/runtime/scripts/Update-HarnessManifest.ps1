@@ -1,0 +1,47 @@
+[CmdletBinding()]
+param(
+    [string]$RepoRoot = ".",
+    [string]$OutputPath = "ai-team/runtime/harness-manifest.json"
+)
+
+$ErrorActionPreference = "Stop"
+
+# Tracked files define the harness contract surface; add new prompt/workflow files here when introduced.
+$trackedFiles = @(
+    "ai-team/WORKFLOW.github-copilot.yaml",
+    "ai-team/TECH_LEAD.prompt.md",
+    "ai-team/REPO_ANALYST.prompt.md",
+    "ai-team/SECURITY_ENGINEER.prompt.md",
+    "ai-team/SENIOR_ARCHITECT.prompt.md",
+    "ai-team/PRINCIPAL_ENGINEER.prompt.md",
+    "ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+    "ai-team/SENIOR_DEV.prompt.md",
+    "ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+    "ai-team/PERFORMANCE_ENGINEER.prompt.md",
+    "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+    ".github/hooks/plan-gate.json"
+)
+
+$fileHashes = [ordered]@{}
+foreach ($rel in $trackedFiles) {
+    $full = Join-Path $RepoRoot $rel
+    if (-not (Test-Path -LiteralPath $full)) {
+        throw "Tracked harness file missing: $rel"
+    }
+    $fileHashes[$rel] = (Get-FileHash -Algorithm SHA256 -LiteralPath $full).Hash
+}
+
+$manifest = [PSCustomObject]@{
+    generated_at_utc = (Get-Date).ToUniversalTime().ToString("o")
+    algorithm        = "SHA256"
+    files            = $fileHashes
+}
+
+$outputFull = Join-Path $RepoRoot $OutputPath
+$outputDir = Split-Path -Parent $outputFull
+if (-not (Test-Path -LiteralPath $outputDir)) {
+    New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+}
+
+$manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $outputFull -Encoding UTF8
+Write-Host "Harness manifest written: $outputFull ($($fileHashes.Count) files)"

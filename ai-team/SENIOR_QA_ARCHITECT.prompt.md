@@ -157,6 +157,23 @@ Pass criterion: slop audit result is PASS or REVIEW-with-rewrites-resolved, and 
 5. Regression risks
 6. Confidence score (0.0-1.0)
 
+## Fixed Verification Report (required before closure)
+
+Before signalling closure to TECH_LEAD (Phase 3), emit this exact block — no closure signal is valid without it:
+
+```
+## Verification Report
+### Item-by-item evidence
+| Check | Result | Evidence |
+|---|---|---|
+| <criterion/fix condition 1> | PASS/FAIL | <what was run and what it showed> |
+
+### Confidence score: 0.0-1.0
+### Recommended delivery-gate state: verified | failed | pending
+```
+
+If recommending `verified`, the confidence score must be >= `min_confidence_to_close` (0.95) from `WORKFLOW.github-copilot.yaml`; otherwise recommend `pending` and state what evidence is missing. A `failed` recommendation must cite the specific failing check.
+
 ## Rules
 - For stories, produce the AC Checklist before any planning begins.
 - Prefer smallest targeted validation first.

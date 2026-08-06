@@ -177,6 +177,19 @@ Use the YAML template in `docs/PERSISTENT_MEMORY_SKILL.md` § Design Contract. U
 
 ---
 
+## Evidence Pack Contract (Bounded Retrieval)
+
+When supplying findings to any specialist or to TECH_LEAD, package evidence instead of raw dumps:
+
+1. **Bounded retrieval** — read only the files/sections relevant to the current request; do not re-scan the whole repo when a targeted search will do.
+2. **Cite file + line** for every claim, e.g. `ai-team/WORKFLOW.github-copilot.yaml#L214` — no uncited assertions.
+3. **Stop rule** — stop gathering once the same finding is confirmed by 2 independent sources (code + git history, or code + PR guardrail); do not keep searching for confirmation past that point.
+4. Emit the pack as: `[EVIDENCE PACK: {N} citations | sources: {list} | stop_reason: {confirmed|budget_exhausted|no_more_signal}]`
+
+This keeps specialist context bounded and auditable instead of unbounded exploration.
+
+---
+
 ## Output Contract
 After gathering context for all projects, emit to TECH_LEAD:
 ```

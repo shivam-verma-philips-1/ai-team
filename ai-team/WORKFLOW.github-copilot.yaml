@@ -12,10 +12,31 @@ description: >
 defaults:
   max_loops: 3
   min_confidence_to_finalize: 0.75
+  min_confidence_to_close: 0.95
   require_verification_evidence: true
   max_parallel_coders: 3
   uiux_participation_condition: "only_if_ui_impact"
   requirements_doc_bundle_required_for: [story, task]
+
+# ─────────────────────────────────────────────────────────
+# WORK CARD STATE MACHINE
+# One work card per task/bug/story-task/refactor-step/hotfix.
+# Owner: tech_lead. Transitions are one-directional except verified -> in_progress on re-open.
+# ─────────────────────────────────────────────────────────
+work_card_states:
+  states: [proposed, approved, in_progress, verified, closed]
+  transitions:
+    proposed: [approved]
+    approved: [in_progress]
+    in_progress: [verified, in_progress]
+    verified: [closed, in_progress]
+    closed: []
+  entry_conditions:
+    approved: "PLAN GATE approval received"
+    in_progress: "senior_dev implementation mode active"
+    verified: "senior_qa_architect verification evidence present"
+    closed: "security_sign_off != BLOCKED and verification passed"
+  reopen_rule: "verified -> in_progress only if tester reports a failing check"
 
 # ─────────────────────────────────────────────────────────
 # SKILL ACTIVATION ROUTING (v4.4 — added brainstorming, TDD,
@@ -213,6 +234,8 @@ execution_model:
   plan_gate_state_file: ai-team/runtime/plan-gate-state.json
   phase_sequence: [planner, coder, reviewer, tester]
   max_parallel_coders: 3
+  delivery_gate_hook_file: .github/hooks/delivery-gate.json
+  delivery_gate_state_file: ai-team/runtime/delivery-gate-state.json
   dispatch_profiles:
     bug:
       required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
@@ -308,6 +331,8 @@ parallel_execution_contract:
   governance:
     hook_file: .github/hooks/plan-gate.json
     plan_gate_state_file: ai-team/runtime/plan-gate-state.json
+    delivery_gate_hook_file: .github/hooks/delivery-gate.json
+    delivery_gate_state_file: ai-team/runtime/delivery-gate-state.json
     security_sign_off: mandatory
   evidence_location: inline_in_synthesis_step
 

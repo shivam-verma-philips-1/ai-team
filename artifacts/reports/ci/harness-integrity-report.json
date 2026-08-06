@@ -1,0 +1,119 @@
+{
+  "suite": "harness-integrity",
+  "total": 18,
+  "passed": 18,
+  "failed": 0,
+  "coverage_percent": 100.0,
+  "threshold_percent": 90,
+  "threshold_passed": true,
+  "results": [
+    {
+      "id": "HI001",
+      "description": "Harness manifest exists",
+      "passed": true,
+      "evidence": "ai-team/runtime/harness-manifest.json"
+    },
+    {
+      "id": "HI002",
+      "description": "Harness manifest declares SHA256 algorithm",
+      "passed": true,
+      "evidence": "algorithm=SHA256"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/WORKFLOW.github-copilot.yaml",
+      "description": "No drift detected: ai-team/WORKFLOW.github-copilot.yaml",
+      "passed": true,
+      "evidence": "expected=0E1B3FADF2E1134A4D4DB3F469E48255A6992BBF33507149B5374326058D5BCC actual=0E1B3FADF2E1134A4D4DB3F469E48255A6992BBF33507149B5374326058D5BCC"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/TECH_LEAD.prompt.md",
+      "description": "No drift detected: ai-team/TECH_LEAD.prompt.md",
+      "passed": true,
+      "evidence": "expected=759F29C2C4A9795850075E3EC7BA911F97C8FD0A348E6406D4A4FAD0BB218195 actual=759F29C2C4A9795850075E3EC7BA911F97C8FD0A348E6406D4A4FAD0BB218195"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/REPO_ANALYST.prompt.md",
+      "description": "No drift detected: ai-team/REPO_ANALYST.prompt.md",
+      "passed": true,
+      "evidence": "expected=AFB66DB7C6B2A8E0B858150DAFFAFAEA053FC33B594EFD9ED7886A56E33E9CDC actual=AFB66DB7C6B2A8E0B858150DAFFAFAEA053FC33B594EFD9ED7886A56E33E9CDC"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/SECURITY_ENGINEER.prompt.md",
+      "description": "No drift detected: ai-team/SECURITY_ENGINEER.prompt.md",
+      "passed": true,
+      "evidence": "expected=531E04B4DD58708A9E7A297AAB211873D6571703FB76A9672CB5A3E9992310BD actual=531E04B4DD58708A9E7A297AAB211873D6571703FB76A9672CB5A3E9992310BD"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/SENIOR_ARCHITECT.prompt.md",
+      "description": "No drift detected: ai-team/SENIOR_ARCHITECT.prompt.md",
+      "passed": true,
+      "evidence": "expected=F1EA9A1B670D82B5C688BD4A6F08AEAE0AD8433464D4BEA4C58550C1EEFC01BA actual=F1EA9A1B670D82B5C688BD4A6F08AEAE0AD8433464D4BEA4C58550C1EEFC01BA"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/PRINCIPAL_ENGINEER.prompt.md",
+      "description": "No drift detected: ai-team/PRINCIPAL_ENGINEER.prompt.md",
+      "passed": true,
+      "evidence": "expected=5F1F4190304CC3362ED69BBF575973BAD79F70CB614BF17F91CADC224127B906 actual=5F1F4190304CC3362ED69BBF575973BAD79F70CB614BF17F91CADC224127B906"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+      "description": "No drift detected: ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+      "passed": true,
+      "evidence": "expected=FB7526867A28B160C4B0ED77048BC41D6C0750A2E17E0C38C540246D14745E51 actual=FB7526867A28B160C4B0ED77048BC41D6C0750A2E17E0C38C540246D14745E51"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/SENIOR_DEV.prompt.md",
+      "description": "No drift detected: ai-team/SENIOR_DEV.prompt.md",
+      "passed": true,
+      "evidence": "expected=193B4D1C89568B45EBED5A7764BD9FF6DBB3025CAF5F9C1F9587D8329197F799 actual=193B4D1C89568B45EBED5A7764BD9FF6DBB3025CAF5F9C1F9587D8329197F799"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+      "description": "No drift detected: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+      "passed": true,
+      "evidence": "expected=DC38D1C7FFF84BB7C9B84169C9E7195C7C60F7315167489E68A8B348CA385799 actual=DC38D1C7FFF84BB7C9B84169C9E7195C7C60F7315167489E68A8B348CA385799"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/PERFORMANCE_ENGINEER.prompt.md",
+      "description": "No drift detected: ai-team/PERFORMANCE_ENGINEER.prompt.md",
+      "passed": true,
+      "evidence": "expected=06376A17794899CEB77B044D0F47CD55F4623C6120924422F6A012CA1BD4B498 actual=06376A17794899CEB77B044D0F47CD55F4623C6120924422F6A012CA1BD4B498"
+    },
+    {
+      "id": "HI-DRIFT-ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+      "description": "No drift detected: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+      "passed": true,
+      "evidence": "expected=EE375811BEE13840D37F4DD9BD7AB64C3369E71C39C3088AA76F89EA3B5C2565 actual=EE375811BEE13840D37F4DD9BD7AB64C3369E71C39C3088AA76F89EA3B5C2565"
+    },
+    {
+      "id": "HI-DRIFT-.github/hooks/plan-gate.json",
+      "description": "No drift detected: .github/hooks/plan-gate.json",
+      "passed": true,
+      "evidence": "expected=B3E73E642FA5F25AFF426A896D94CEA3972BEFFB72FA30CB9E1904D26D4FB0E8 actual=B3E73E642FA5F25AFF426A896D94CEA3972BEFFB72FA30CB9E1904D26D4FB0E8"
+    },
+    {
+      "id": "HI003",
+      "description": "MCP policy file exists",
+      "passed": true,
+      "evidence": "ai-team/runtime/mcp-policy.json"
+    },
+    {
+      "id": "HI004",
+      "description": "MCP policy defaults to deny",
+      "passed": true,
+      "evidence": "default_action=deny"
+    },
+    {
+      "id": "HI005",
+      "description": "Every declared MCP server has an explicit allow/deny action",
+      "passed": true,
+      "evidence": "servers=3"
+    },
+    {
+      "id": "HI006",
+      "description": "Update-HarnessManifest.ps1 exists",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+    }
+  ]
+}

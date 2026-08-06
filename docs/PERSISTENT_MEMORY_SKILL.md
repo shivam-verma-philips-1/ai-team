@@ -170,6 +170,30 @@ Memory skill usage should meet:
 
 ---
 
+## Runtime Implementation
+
+This skill is runtime-backed by two deterministic PowerShell scripts — the design contract above is not aspirational, it is what these scripts implement.
+
+### Write (Session End Hook)
+```powershell
+pwsh -File ai-team/runtime/scripts/Write-SessionMemory.ps1 `
+  -SessionId <id> -Project <slug> -Branch <branch> -WorkType <bug|story|task|refactoring|hotfix> `
+  -Outcome <completed|blocked|in-progress> -KeyFindings <string[]> -DecisionsMade <string[]> `
+  -OpenQuestions <string[]> -Owner <role> -Namespace <namespace>
+```
+- Strips `<private>...</private>` content and replaces it with `[REDACTED]` before anything is written to disk.
+- Writes `artifacts/memory/sessions/{id}/summary.md` (YAML per the Design Contract) and an `observations.jsonl` stub.
+- Appends one compact JSON line to `artifacts/memory/index.jsonl` carrying `namespace` and `owner` for ownership scoping.
+- Creates/updates `artifacts/memory/meta.yaml` with `schema_version` and `updated_at_utc`.
+
+### Search (Session Start Hook — Layer 1)
+```powershell
+pwsh -File ai-team/runtime/scripts/Search-SessionMemory.ps1 -Query "<keywords>" -WorkType <work_type> -Limit 10
+```
+- Reads only `index.jsonl` (never the full `summary.md`) and returns a relevance-scored JSON array — this is the Layer 1 index step; fetch `summary.md` for the returned IDs only for Layer 2/3.
+
+---
+
 ## Output Template (REPO_ANALYST at Session Start)
 
 When recovering prior memory:

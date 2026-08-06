@@ -163,6 +163,17 @@ For `.base` and `.canvas` files, follow the sub-skill specs in `docs/OBSIDIAN_SK
 
 ---
 
+## Deterministic Mechanical-Edit Path
+
+For changes that are provably mechanical — rename, import reorder, formatting, config-value update, dependency version bump with no API surface change — skip the full Planning Mode narrative:
+
+1. State the transform is mechanical and name the deterministic rule applied (e.g. "rename symbol X to Y across all references").
+2. List the exact files/symbols touched — no alternative-approach discussion needed.
+3. Still require PLAN GATE approval before executing; this path shortens *planning depth*, not the approval gate.
+4. If the transform has any behavioral ambiguity, fall back to full Planning Mode.
+
+---
+
 ## Output Format
 1. Current mode (Planning / Implementation)
 2. Relevant code areas

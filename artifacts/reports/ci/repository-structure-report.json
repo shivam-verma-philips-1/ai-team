@@ -1,7 +1,7 @@
 {
   "suite": "repository-structure",
-  "total": 43,
-  "passed": 43,
+  "total": 66,
+  "passed": 66,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 95,
@@ -182,6 +182,18 @@
       "evidence": "scripts/ci/Assert-HallucinationAndCost.ps1"
     },
     {
+      "id": "RSC-scripts/ci/Assert-HarnessIntegrity.ps1",
+      "description": "Required CI script exists: scripts/ci/Assert-HarnessIntegrity.ps1",
+      "passed": true,
+      "evidence": "scripts/ci/Assert-HarnessIntegrity.ps1"
+    },
+    {
+      "id": "RSC-scripts/ci/Assert-ScenarioMatrix.ps1",
+      "description": "Required CI script exists: scripts/ci/Assert-ScenarioMatrix.ps1",
+      "passed": true,
+      "evidence": "scripts/ci/Assert-ScenarioMatrix.ps1"
+    },
+    {
       "id": "RSC-scripts/ci/Assert-RepositoryStructure.ps1",
       "description": "Required CI script exists: scripts/ci/Assert-RepositoryStructure.ps1",
       "passed": true,
@@ -236,10 +248,34 @@
       "evidence": ".github/hooks/plan-gate.json"
     },
     {
+      "id": "RSH-.github/hooks/delivery-gate.json",
+      "description": "Required hybrid runtime file exists: .github/hooks/delivery-gate.json",
+      "passed": true,
+      "evidence": ".github/hooks/delivery-gate.json"
+    },
+    {
       "id": "RSH-ai-team/runtime/plan-gate-state.json",
       "description": "Required hybrid runtime file exists: ai-team/runtime/plan-gate-state.json",
       "passed": true,
       "evidence": "ai-team/runtime/plan-gate-state.json"
+    },
+    {
+      "id": "RSH-ai-team/runtime/delivery-gate-state.json",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/delivery-gate-state.json",
+      "passed": true,
+      "evidence": "ai-team/runtime/delivery-gate-state.json"
+    },
+    {
+      "id": "RSH-ai-team/runtime/harness-manifest.json",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/harness-manifest.json",
+      "passed": true,
+      "evidence": "ai-team/runtime/harness-manifest.json"
+    },
+    {
+      "id": "RSH-ai-team/runtime/mcp-policy.json",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/mcp-policy.json",
+      "passed": true,
+      "evidence": "ai-team/runtime/mcp-policy.json"
     },
     {
       "id": "RSH-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
@@ -254,10 +290,112 @@
       "evidence": "ai-team/runtime/scripts/Set-PlanGateState.ps1"
     },
     {
+      "id": "RSH-ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Set-DeliveryGateState.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Write-SessionMemory.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-SessionMemory.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Write-SessionMemory.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Search-SessionMemory.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Search-SessionMemory.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Search-SessionMemory.ps1"
+    },
+    {
       "id": "RSH-tests/fixtures/transcripts/hybrid-parallel.md",
       "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/hybrid-parallel.md",
       "passed": true,
       "evidence": "tests/fixtures/transcripts/hybrid-parallel.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/python-bug.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/python-bug.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/python-bug.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/java-spring-boot-story.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/typescript-task-newproject.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/typescript-task-newproject.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/typescript-task-newproject.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/android-refactoring.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/android-refactoring.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/android-refactoring.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/kotlin-task.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/kotlin-task.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/kotlin-task.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/java-hotfix.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/java-hotfix.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/java-hotfix.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/coordination-fanout.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/coordination-fanout.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/coordination-fanout.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/parallel-ownership.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/parallel-ownership.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/parallel-ownership.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/verification-evidence.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/verification-evidence.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/verification-evidence.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/bug-investigation-depth.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/bug-investigation-depth.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md"
     },
     {
       "id": "RSP-001",

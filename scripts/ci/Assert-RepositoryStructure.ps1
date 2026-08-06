@@ -55,6 +55,8 @@ $requiredCiScripts = @(
     "scripts/ci/Assert-MockedTranscripts.ps1",
     "scripts/ci/Assert-PolicySecurity.ps1",
     "scripts/ci/Assert-HallucinationAndCost.ps1",
+    "scripts/ci/Assert-HarnessIntegrity.ps1",
+    "scripts/ci/Assert-ScenarioMatrix.ps1",
     "scripts/ci/Assert-RepositoryStructure.ps1",
     "scripts/ci/Merge-CiReports.ps1"
 )
@@ -67,10 +69,31 @@ $requiredHybridRuntimeFiles = @(
     ".github/agents/tester.agent.md",
     ".github/agents/security-advisor.agent.md",
     ".github/hooks/plan-gate.json",
+    ".github/hooks/delivery-gate.json",
     "ai-team/runtime/plan-gate-state.json",
+    "ai-team/runtime/delivery-gate-state.json",
+    "ai-team/runtime/harness-manifest.json",
+    "ai-team/runtime/mcp-policy.json",
     "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
     "ai-team/runtime/scripts/Set-PlanGateState.ps1",
-    "tests/fixtures/transcripts/hybrid-parallel.md"
+    "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+    "ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+    "ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+    "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+    "ai-team/runtime/scripts/Write-SessionMemory.ps1",
+    "ai-team/runtime/scripts/Search-SessionMemory.ps1",
+    "tests/fixtures/transcripts/hybrid-parallel.md",
+    "tests/fixtures/transcripts/scenarios/python-bug.md",
+    "tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
+    "tests/fixtures/transcripts/scenarios/typescript-task-newproject.md",
+    "tests/fixtures/transcripts/scenarios/android-refactoring.md",
+    "tests/fixtures/transcripts/scenarios/kotlin-task.md",
+    "tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md",
+    "tests/fixtures/transcripts/scenarios/java-hotfix.md",
+    "tests/fixtures/transcripts/scenarios/coordination-fanout.md",
+    "tests/fixtures/transcripts/scenarios/parallel-ownership.md",
+    "tests/fixtures/transcripts/scenarios/verification-evidence.md",
+    "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md"
 )
 
 $results = @()
