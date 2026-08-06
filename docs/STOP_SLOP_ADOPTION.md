@@ -13,7 +13,7 @@ This is true on both:
 
 The repository currently includes these `stop-slop` adoption points:
 
-- `ai-team/WORKFLOW.github-copilot.yaml`
+- `ai-team/WORKFLOW.yaml`
   - `stop-slop` is listed under `must_have`
   - `stop-slop` has an activation trigger
   - required signals are `slop_pattern_detection` and `copy_quality_score`

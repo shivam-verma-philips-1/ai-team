@@ -62,17 +62,26 @@ function Assert-PathExists {
     New-Result -Id $Id -Description $Description -Passed $ok -Evidence $evidence
 }
 
-$workflowPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.github-copilot.yaml"
+$workflowPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.yaml"
+$codexAdapterPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.codex.yaml"
+$copilotAdapterPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.github-copilot.yaml"
 $techLeadPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "TECH_LEAD.prompt.md"
 $securityPath = Resolve-AITeamFile -RepoRoot $RepoRoot -Name "SECURITY_ENGINEER.prompt.md"
+$agentsPath = Join-Path $RepoRoot "AGENTS.md"
 
 if (-not (Test-Path -LiteralPath $workflowPath)) { throw "Missing workflow file: $workflowPath" }
+if (-not (Test-Path -LiteralPath $codexAdapterPath)) { throw "Missing Codex adapter: $codexAdapterPath" }
+if (-not (Test-Path -LiteralPath $copilotAdapterPath)) { throw "Missing GitHub Copilot adapter: $copilotAdapterPath" }
 if (-not (Test-Path -LiteralPath $techLeadPath)) { throw "Missing tech lead prompt: $techLeadPath" }
 if (-not (Test-Path -LiteralPath $securityPath)) { throw "Missing security prompt: $securityPath" }
+if (-not (Test-Path -LiteralPath $agentsPath)) { throw "Missing Codex project instructions: $agentsPath" }
 
 $workflow = Get-Content -LiteralPath $workflowPath -Raw
+$codexAdapter = Get-Content -LiteralPath $codexAdapterPath -Raw
+$copilotAdapter = Get-Content -LiteralPath $copilotAdapterPath -Raw
 $techLead = Get-Content -LiteralPath $techLeadPath -Raw
 $security = Get-Content -LiteralPath $securityPath -Raw
+$agents = Get-Content -LiteralPath $agentsPath -Raw
 
 $results = @()
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^version:\s*"5\.0"' -Id "WF001" -Description "Workflow version is 5.0"
@@ -95,11 +104,23 @@ $results += Assert-Contains -Text $workflow -Pattern '(?m)^hybrid_topology:' -Id
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^execution_model:' -Id "WF018" -Description "Execution model section exists"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^core_agents:' -Id "WF019" -Description "Core agent section exists"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^advisor_agents:' -Id "WF020" -Description "Advisor agent section exists"
-$results += Assert-Contains -Text $workflow -Pattern 'hook_file:\s*\.github/hooks/plan-gate\.json' -Id "WF021" -Description "Plan-gate hook is wired in workflow"
+$results += Assert-Contains -Text $copilotAdapter -Pattern 'plan_gate_hook_file:\s*\.github/hooks/plan-gate\.json' -Id "WF021" -Description "Copilot adapter wires the plan-gate hook"
 $results += Assert-Contains -Text $workflow -Pattern 'plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json' -Id "WF022" -Description "Plan-gate state file is wired in workflow"
 $results += Assert-PathExists -Path (Join-Path $RepoRoot '.github/agents/orchestrator.agent.md') -Id "WF023" -Description "Orchestrator agent file exists"
 $results += Assert-PathExists -Path (Join-Path $RepoRoot '.github/hooks/plan-gate.json') -Id "WF024" -Description "Plan-gate hook file exists"
 $results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Invoke-PlanGateHook.ps1') -Id "WF025" -Description "Plan-gate hook script exists"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^platform:\s*platform-neutral\s*$' -Id "WF026" -Description "Canonical workflow is platform-neutral"
+$results += Assert-Contains -Text $codexAdapter -Pattern '(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$' -Id "WF027" -Description "Codex adapter references canonical workflow"
+$results += Assert-Contains -Text $copilotAdapter -Pattern '(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$' -Id "WF028" -Description "Copilot adapter references canonical workflow"
+$adapterText = "$codexAdapter`n$copilotAdapter"
+$adapterHasCanonicalDefinitions = [regex]::IsMatch($adapterText, '(?m)^(bug_flow|story_flow|task_flow|refactoring_flow|hotfix_flow|prompt_sources|graph_spec|workflow_self_test):')
+$results += New-Result -Id "WF029" -Description "Platform adapters do not duplicate canonical workflow definitions" -Passed (-not $adapterHasCanonicalDefinitions) -Evidence $(if ($adapterHasCanonicalDefinitions) { "Canonical definition found in adapter" } else { "Adapters contain bindings only" })
+$results += Assert-Contains -Text $codexAdapter -Pattern 'runtime:\s*codex_subagents' -Id "WF030" -Description "Codex adapter maps execution to Codex subagents"
+$results += Assert-Contains -Text $copilotAdapter -Pattern 'runtime:\s*vscode_custom_agents' -Id "WF031" -Description "Copilot adapter maps execution to VS Code custom agents"
+$results += Assert-Contains -Text $agents -Pattern 'automatically use AI Team for engineering work' -Id "WF032" -Description "AGENTS.md activates AI Team for ordinary engineering prompts"
+$results += Assert-Contains -Text $agents -Pattern 'Do not create, edit, delete, move, format, generate, stage, commit' -Id "WF033" -Description "AGENTS.md blocks mutation before PLAN GATE approval"
+$hotfixDirectImplementation = [regex]::IsMatch($workflow, 'hotfix_plan[\s\S]{0,2500}hotfix_implementation[\s\S]{0,500}condition:\s*"[^\"]*user_choice\s*==\s*EXPEDITED')
+$results += New-Result -Id "WF034" -Description "Expedited hotfixes still require PLAN GATE approval" -Passed (-not $hotfixDirectImplementation) -Evidence $(if ($hotfixDirectImplementation) { "Expedited route bypasses approval" } else { "All hotfix implementations depend on approval" })
 
 $passed = ($results | Where-Object { $_.passed }).Count
 $total = $results.Count

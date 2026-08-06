@@ -157,7 +157,7 @@ This document defines which Anthropic and external skill repositories are integr
 - PRINCIPAL_ENGINEER.prompt.md: claude-api analysis and drift guards, systematic-debugging hypothesis and root-cause process, llm-council technical perspective
 - SENIOR_DEV.prompt.md: claude-api implementation guardrails, test-driven-development implementation, systematic-debugging evidence gathering, obsidian documentation output
 - REPO_ANALYST.prompt.md: persistent-memory capture and retrieval, obsidian vault context
-- WORKFLOW.github-copilot.yaml: centralized skill routing metadata
+- WORKFLOW.yaml: centralized, platform-neutral skill routing metadata
 - docs/OBSIDIAN_SKILL.md: obsidian skill specification (sub-skills, design contract, quality bar)
 - docs/PERSISTENT_MEMORY_SKILL.md: persistent memory skill specification (3-layer retrieval, storage, integration)
 

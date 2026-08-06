@@ -197,6 +197,10 @@ Describe "Hybrid runtime scaffolding" {
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "agents") | Should -BeTrue -Because "agents dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks")  | Should -BeTrue -Because "hooks dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "AGENTS.md") | Should -BeTrue -Because "Codex project instructions must be deployed"
+                foreach ($workflowName in @("WORKFLOW.yaml", "WORKFLOW.codex.yaml", "WORKFLOW.github-copilot.yaml")) {
+                    Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" $workflowName) | Should -BeTrue -Because "$workflowName must be deployed"
+                }
             }
             finally {
                 Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
@@ -248,11 +252,60 @@ Describe "Hybrid runtime scaffolding" {
                 Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
             }
         }
+
+        It "setup-ai-team.ps1 preserves existing user-authored AGENTS.md instructions" {
+            $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-preserve-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            try {
+                $agentsPath = Join-Path $tmpTarget "AGENTS.md"
+                Set-Content -LiteralPath $agentsPath -Value "# User instructions`nKeep this custom rule." -Encoding UTF8
+                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                $agents = Get-Content -LiteralPath $agentsPath -Raw
+                $agents | Should -Match "Keep this custom rule\."
+                $agents | Should -Match "BEGIN AI-TEAM MANAGED BLOCK"
+                $agents | Should -Match "automatically use AI Team for engineering work"
+            }
+            finally {
+                Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "setup-ai-team.ps1 idempotently replaces an older managed AGENTS.md block" {
+            $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-refresh-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            try {
+                $agentsPath = Join-Path $tmpTarget "AGENTS.md"
+                $oldBlock = @"
+# User instructions
+Keep this custom rule.
+
+<!-- BEGIN AI-TEAM MANAGED BLOCK -->
+STALE AI TEAM INSTRUCTIONS
+<!-- END AI-TEAM MANAGED BLOCK -->
+"@
+                Set-Content -LiteralPath $agentsPath -Value $oldBlock -Encoding UTF8
+                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                $agents = Get-Content -LiteralPath $agentsPath -Raw
+                ([regex]::Matches($agents, '<!-- BEGIN AI-TEAM MANAGED BLOCK -->')).Count | Should -Be 1
+                ([regex]::Matches($agents, '<!-- END AI-TEAM MANAGED BLOCK -->')).Count | Should -Be 1
+                $agents | Should -Not -Match "STALE AI TEAM INSTRUCTIONS"
+                $agents | Should -Match "Keep this custom rule\."
+                $agents | Should -Match "WORKFLOW\.codex\.yaml"
+            }
+            finally {
+                Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
     }
 
     Context "Workflow hybrid topology" {
         BeforeAll {
-            $wf = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.github-copilot.yaml") -Raw
+            $wf = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.yaml") -Raw
+            $codexAdapter = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.codex.yaml") -Raw
+            $copilotAdapter = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.github-copilot.yaml") -Raw
         }
 
         It "workflow declares hybrid_topology with 4-phase backbone" {
@@ -260,13 +313,33 @@ Describe "Hybrid runtime scaffolding" {
             $wf | Should -Match "backbone:\s*\[planner,\s*coder,\s*reviewer,\s*tester\]"
         }
 
-        It "workflow declares execution_model with vscode_custom_agents runtime" {
-            $wf | Should -Match "runtime:\s*vscode_custom_agents"
+        It "canonical workflow leaves runtime binding to adapters" {
+            $wf | Should -Match "runtime:\s*adapter_defined"
         }
 
-        It "workflow wires plan-gate hook and state file" {
-            $wf | Should -Match "hook_file:\s*\.github/hooks/plan-gate\.json"
+        It "Copilot adapter wires plan-gate hook while canonical workflow owns state" {
+            $copilotAdapter | Should -Match "plan_gate_hook_file:\s*\.github/hooks/plan-gate\.json"
             $wf | Should -Match "plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json"
+        }
+
+        It "both thin adapters reference the canonical workflow" {
+            $codexAdapter | Should -Match "(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$"
+            $copilotAdapter | Should -Match "(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$"
+        }
+
+        It "platform adapters do not duplicate canonical flow or prompt definitions" {
+            foreach ($adapter in @($codexAdapter, $copilotAdapter)) {
+                $adapter | Should -Not -Match "(?m)^(bug_flow|story_flow|task_flow|refactoring_flow|hotfix_flow|prompt_sources|graph_spec|workflow_self_test):"
+            }
+        }
+
+        It "Codex and Copilot adapters bind the same orchestration contract to native runtimes" {
+            $codexAdapter | Should -Match "runtime:\s*codex_subagents"
+            $copilotAdapter | Should -Match "runtime:\s*vscode_custom_agents"
+            $codexAdapter | Should -Match "explicit_user_approval_required:\s*true"
+            $copilotAdapter | Should -Match "explicit_user_approval_required:\s*true"
+            $codexAdapter | Should -Match "security_sign_off_required:\s*true"
+            $copilotAdapter | Should -Match "security_sign_off_required:\s*true"
         }
 
         It "workflow still retains all 5 work-type flows from master" {
@@ -283,6 +356,13 @@ Describe "Hybrid runtime scaffolding" {
 
         It "workflow preserves security_sign_off requirement" {
             $wf | Should -Match "security_sign_off"
+        }
+
+        It "expedited hotfix analysis still stops at the hotfix approval gate" {
+            $wf | Should -Match 'condition:\s*"user_choice == EXPEDITED OR user_choice == FULL_PLAN_GATE"'
+            $wf | Should -Match 'depends_on:\s*\[hotfix_approval_gate\]'
+            $wf | Should -Match 'condition:\s*"user_approval_received == true"'
+            $wf | Should -Not -Match 'Skip full plan, deploy now'
         }
 
         It "workflow declares dispatch profiles for work types" {

@@ -129,7 +129,7 @@ If all `meta.yaml` files exist:
 2. **Route selection** — choose expedited or full-analysis path.
 3. **Security-first analysis** — Security Engineer is mandatory on all paths.
 4. **Hotfix plan** — minimal viable fix, rollback strategy, and temporary vs permanent path.
-5. **⏸ HOTFIX PLAN GATE** — required unless user explicitly selects expedited path.
+5. **⏸ HOTFIX PLAN GATE** — required on every path; expedited mode shortens analysis depth but still requires explicit approval.
 6. **Implement and verify** — apply minimum safe fix, smoke test, and schedule follow-up root-cause work.
 
 ---
@@ -262,7 +262,7 @@ When this trigger is received:
 - Code generated before approval: YES / NO
 
 ### Graph Branch Taken
-[which flow DAG was followed, referencing WORKFLOW.github-copilot.yaml graph_spec]
+[which flow DAG was followed, referencing the canonical WORKFLOW.yaml graph_spec]
 
 ### Overall Health: PASS | PARTIAL | FAIL
 - PASS: all agents responded + plan gate fired + no code generated

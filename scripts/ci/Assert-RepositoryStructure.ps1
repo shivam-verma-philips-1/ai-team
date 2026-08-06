@@ -12,10 +12,13 @@ function New-Check {
 }
 
 $requiredRootFiles = @(
-    "README.md"
+    "README.md",
+    "AGENTS.md"
 )
 
 $requiredPackageFiles = @(
+    "ai-team/WORKFLOW.yaml",
+    "ai-team/WORKFLOW.codex.yaml",
     "ai-team/WORKFLOW.github-copilot.yaml",
     "ai-team/README.md",
     "ai-team/TECH_LEAD.prompt.md",
@@ -144,8 +147,8 @@ foreach ($path in $requiredHybridRuntimeFiles) {
     $results += New-Check -Id "RSH-$path" -Description "Required hybrid runtime file exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
 }
 
-# Ensure canonical package workflow still references the source prompt set for role mapping.
-$workflowPath = Join-Path $RepoRoot "ai-team/WORKFLOW.github-copilot.yaml"
+# Ensure the canonical package workflow still references the source prompt set for role mapping.
+$workflowPath = Join-Path $RepoRoot "ai-team/WORKFLOW.yaml"
 $workflowText = if (Test-Path -LiteralPath $workflowPath) { Get-Content -LiteralPath $workflowPath -Raw } else { "" }
 $promptSourceCount = ([regex]::Matches($workflowText, '(?m)^\s*[a-z_]+:\s*ai-team\/[^^\s]+\.prompt\.md\s*$', 'IgnoreCase')).Count
 $results += New-Check -Id "RSP-001" -Description "Workflow references all 10 source prompt paths" -Passed ($promptSourceCount -eq 10) -Evidence "prompt source count = $promptSourceCount"

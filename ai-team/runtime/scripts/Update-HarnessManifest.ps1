@@ -25,6 +25,9 @@ function Get-NormalizedTextSha256 {
 
 # Tracked files define the harness contract surface; add new prompt/workflow files here when introduced.
 $trackedFiles = @(
+    "AGENTS.md",
+    "ai-team/WORKFLOW.yaml",
+    "ai-team/WORKFLOW.codex.yaml",
     "ai-team/WORKFLOW.github-copilot.yaml",
     "ai-team/TECH_LEAD.prompt.md",
     "ai-team/REPO_ANALYST.prompt.md",

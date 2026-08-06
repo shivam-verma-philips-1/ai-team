@@ -29,6 +29,8 @@ $findings = New-Object 'System.Collections.Generic.List[object]'
 
 $targets = @(
     "README.md",
+    "ai-team/WORKFLOW.yaml",
+    "ai-team/WORKFLOW.codex.yaml",
     "ai-team/WORKFLOW.github-copilot.yaml",
     "ai-team/TECH_LEAD.prompt.md",
     "ai-team/SECURITY_ENGINEER.prompt.md",
@@ -49,7 +51,7 @@ foreach ($rel in $targets) {
         Add-Finding -List $findings -Severity "medium" -Category "docs-drift" -File $rel -Message "README is missing self-test command guidance." -Recommendation "Add explicit self-test command and expected health indicators."
     }
 
-    if ($rel -eq "ai-team/WORKFLOW.github-copilot.yaml") {
+    if ($rel -eq "ai-team/WORKFLOW.yaml") {
         if (-not [regex]::IsMatch($text, 'workflow_self_test', 'IgnoreCase')) {
             Add-Finding -List $findings -Severity "high" -Category "workflow-contract" -File $rel -Message "workflow_self_test section missing." -Recommendation "Reinstate workflow self-test section and hook wiring."
         }

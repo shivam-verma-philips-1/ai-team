@@ -32,13 +32,13 @@ function Read-Text {
     Get-Content -LiteralPath $Path -Raw
 }
 
-$workflow = Read-Text (Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.github-copilot.yaml")
+$workflow = Read-Text (Resolve-AITeamFile -RepoRoot $RepoRoot -Name "WORKFLOW.yaml")
 $techLead = Read-Text (Resolve-AITeamFile -RepoRoot $RepoRoot -Name "TECH_LEAD.prompt.md")
 $uiux = Read-Text (Resolve-AITeamFile -RepoRoot $RepoRoot -Name "SENIOR_UI_UX_ENGINEER.prompt.md")
 $obsi = Read-Text (Join-Path $RepoRoot "docs/OBSIDIAN_SKILL.md")
 
 $results = @()
-$results += New-Check -Id "HC001" -Description "Workflow includes confidence score and loop controls" -Passed ([regex]::IsMatch($workflow, 'confidence_score', 'IgnoreCase') -and [regex]::IsMatch($workflow, 'max_loops', 'IgnoreCase')) -Evidence "WORKFLOW.github-copilot.yaml"
+$results += New-Check -Id "HC001" -Description "Workflow includes confidence score and loop controls" -Passed ([regex]::IsMatch($workflow, 'confidence_score', 'IgnoreCase') -and [regex]::IsMatch($workflow, 'max_loops', 'IgnoreCase')) -Evidence "WORKFLOW.yaml"
 $results += New-Check -Id "HC002" -Description "Tech lead requires verification evidence before merge-ready" -Passed ([regex]::IsMatch($techLead, 'Do not approve merge-ready state without test/verification evidence', 'IgnoreCase')) -Evidence "TECH_LEAD.prompt.md"
 $results += New-Check -Id "HC003" -Description "UI/UX prompt includes anti-slop guidance" -Passed ([regex]::IsMatch($uiux, 'slop|clich', 'IgnoreCase')) -Evidence "SENIOR_UI_UX_ENGINEER.prompt.md"
 $results += New-Check -Id "HC004" -Description "Obsidian skill mentions token efficiency guidance" -Passed ([regex]::IsMatch($obsi, 'token', 'IgnoreCase')) -Evidence "docs/OBSIDIAN_SKILL.md"

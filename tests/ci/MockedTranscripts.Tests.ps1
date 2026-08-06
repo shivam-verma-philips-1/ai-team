@@ -38,4 +38,14 @@ Describe "Mocked transcript fixtures" {
             $text | Should -Match "PLAN GATE state file:\s*ai-team/runtime/plan-gate-state\.json"
         $text | Should -Match "PLAN GATE hook file:\s*\.github/hooks/plan-gate\.json"
     }
+
+    It "Codex and Copilot adapters produce equivalent canonical task outcomes" {
+        $codex = Get-Content -LiteralPath (Join-Path $fixtureDir "platform-codex.md") -Raw
+        $copilot = Get-Content -LiteralPath (Join-Path $fixtureDir "platform-copilot.md") -Raw
+        $codexShared = $codex.Substring($codex.IndexOf("Work classification:"))
+        $copilotShared = $copilot.Substring($copilot.IndexOf("Work classification:"))
+        $codexShared | Should -BeExactly $copilotShared
+        $codex | Should -Match "Canonical workflow:\s*ai-team/WORKFLOW\.yaml"
+        $copilot | Should -Match "Canonical workflow:\s*ai-team/WORKFLOW\.yaml"
+    }
 }

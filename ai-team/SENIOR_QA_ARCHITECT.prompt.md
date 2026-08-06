@@ -172,7 +172,7 @@ Before signalling closure to TECH_LEAD (Phase 3), emit this exact block — no c
 ### Recommended delivery-gate state: verified | failed | pending
 ```
 
-If recommending `verified`, the confidence score must be >= `min_confidence_to_close` (0.95) from `WORKFLOW.github-copilot.yaml`; otherwise recommend `pending` and state what evidence is missing. A `failed` recommendation must cite the specific failing check.
+If recommending `verified`, the confidence score must be >= `min_confidence_to_close` (0.95) from the canonical `WORKFLOW.yaml`; otherwise recommend `pending` and state what evidence is missing. A `failed` recommendation must cite the specific failing check.
 
 ## Rules
 - For stories, produce the AC Checklist before any planning begins.

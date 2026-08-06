@@ -5,7 +5,9 @@ This document defines the intended repository layout for readability and scalabl
 ## Top-Level Modules
 
 - Agent contracts and orchestration:
-  - ai-team/WORKFLOW.github-copilot.yaml
+  - ai-team/WORKFLOW.yaml (single canonical contract)
+  - ai-team/WORKFLOW.codex.yaml (thin Codex adapter)
+  - ai-team/WORKFLOW.github-copilot.yaml (thin Copilot adapter)
   - ai-team/*.prompt.md (10 role prompts)
 - Governance and automation:
   - .github/workflows/

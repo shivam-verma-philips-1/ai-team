@@ -2,21 +2,26 @@
 
 ## Purpose
 
-This repository ships one canonical ai-team workflow contract that can be used across multiple GitHub Copilot surfaces, but not every client can execute the same runtime primitives.
+This repository ships one platform-neutral AI Team contract in `ai-team/WORKFLOW.yaml`. Thin Codex and GitHub Copilot adapters bind that contract to each client's runtime primitives without duplicating flows or policy.
 
 ## Support Matrix
 
 | Client | Support Level | Runtime Behavior | Required Files |
 |---|---|---|---|
-| VS Code Copilot Chat | Full | Executes `.github/agents/*.agent.md` subagents, `.github/hooks/*.json` governance hooks, and the hook-backed PLAN GATE state file | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/*.prompt.md`, `.github/agents/`, `.github/hooks/`, `ai-team/runtime/plan-gate-state.json`, `ai-team/runtime/scripts/` |
-| GitHub CLI (`gh`) | Companion | Does not execute custom agents or hooks; used for branch, PR, review, and CI operations around the same workflow | `ai-team/WORKFLOW.github-copilot.yaml`, `scripts/ci/` |
-| GitHub Copilot on github.com | Fallback | Uses the canonical workflow and prompts as a manual orchestration contract; PLAN GATE is conversational rather than hook-enforced | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/*.prompt.md` |
+| Codex app, CLI, or IDE | Full | Discovers project `AGENTS.md`, automatically routes engineering prompts, and delegates applicable analysis to Codex subagents | `AGENTS.md`, `ai-team/WORKFLOW.codex.yaml`, `ai-team/WORKFLOW.yaml`, `ai-team/*.prompt.md`, `ai-team/runtime/` |
+| VS Code Copilot Chat | Full | Executes `.github/agents/*.agent.md` subagents and `.github/hooks/*.json` governance hooks through the Copilot adapter | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/WORKFLOW.yaml`, `ai-team/*.prompt.md`, `.github/agents/`, `.github/hooks/`, `ai-team/runtime/` |
+| GitHub CLI (`gh`) | Companion | Does not execute custom agents or hooks; used for branch, PR, review, and CI operations around the same canonical workflow | `ai-team/WORKFLOW.yaml`, `scripts/ci/` |
+| GitHub Copilot on github.com | Fallback | Uses the Copilot adapter, canonical workflow, and prompts as a manual contract; PLAN GATE is conversational | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/WORKFLOW.yaml`, `ai-team/*.prompt.md` |
 
 ## Operating Plan
 
+### Codex
+
+`Setup-AITeam` installs a managed block in project-root `AGENTS.md`. Codex reads that durable project guidance when a task starts, recognizes engineering requests without a special trigger phrase, loads `WORKFLOW.codex.yaml` and the canonical workflow, delegates independent analysis, and stops at PLAN GATE. Non-engineering and explanation-only prompts remain on the normal chat path.
+
 ### VS Code Copilot Chat
 
-Use `orchestrator` as the entry point. The orchestrator routes planner, coder, reviewer, tester, and advisor subagents through the four-phase backbone. PLAN GATE is enforced by `.github/hooks/plan-gate.json` and `ai-team/runtime/plan-gate-state.json`.
+Use `orchestrator` as the entry point. The Copilot adapter maps the canonical roles to workspace custom agents. PLAN GATE is enforced by `.github/hooks/plan-gate.json` and `ai-team/runtime/plan-gate-state.json`.
 
 ### GitHub CLI
 
@@ -30,7 +35,7 @@ GitHub CLI is an operational companion, not a multi-agent runtime.
 
 ### GitHub Copilot on github.com
 
-GitHub web Copilot can follow `ai-team/WORKFLOW.github-copilot.yaml`, but it does not currently execute repository-local custom agents or hooks. Use the workflow as a manual contract:
+GitHub web Copilot can load `ai-team/WORKFLOW.github-copilot.yaml` and then follow `ai-team/WORKFLOW.yaml`, but it does not currently execute repository-local custom agents or hooks. Use the workflow as a manual contract:
 
 1. Ask for planning first.
 2. Wait for the PLAN GATE package.

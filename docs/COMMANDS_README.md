@@ -21,6 +21,9 @@ Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Fo
 
 This will:
 
+- install the canonical `ai-team/WORKFLOW.yaml` and thin Codex/Copilot adapters
+- create or refresh the setup-managed AI Team block in project-root `AGENTS.md` without replacing user-authored instructions
+
 - copy the ai-team package into the target project
 - create or update `.github/copilot-instructions.md`
 - create `ai-team/runtime/context/README.md`
@@ -56,9 +59,9 @@ If you want to keep the project lighter, skip the architecture scaffold:
 Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
 ```
 
-## Verify Copilot Is Using ai-team
+## Verify Codex or Copilot Is Using ai-team
 
-In VS Code Copilot chat, run:
+In Codex or VS Code Copilot chat, run:
 
 ```text
 test ai-team workflow
@@ -161,7 +164,7 @@ This layout keeps generated context inside the project folder and makes refresh 
 
 ## GitHub Online Copilot Agent Compatibility
 
-`ai-team` fully supports GitHub Copilot in VS Code through `.github/copilot-instructions.md` and workspace-local files.
+`ai-team` fully supports Codex through project-root `AGENTS.md` and `ai-team/WORKFLOW.codex.yaml`, and GitHub Copilot in VS Code through `.github/copilot-instructions.md` and `ai-team/WORKFLOW.github-copilot.yaml`. Both adapters load the same `ai-team/WORKFLOW.yaml` contract.
 
 For GitHub's online Copilot coding agent (cloud/PR agent):
 
@@ -172,4 +175,4 @@ Recommendation:
 
 - Keep ai-team orchestration files committed in the target repository.
 - Use CI checks and repository-level instructions for cloud agent workflows.
-- Treat `test ai-team workflow` and other chat triggers as VS Code-first validation paths.
+- Treat `test ai-team workflow` as a Codex or VS Code validation path.

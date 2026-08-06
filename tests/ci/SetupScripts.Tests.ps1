@@ -41,10 +41,26 @@ Describe "Setup scripts contracts" {
         $content | Should -Match "plan-gate-state"
     }
 
-    It "setup-ai-team.ps1 documents VS Code Copilot Chat as the full runtime" {
+    It "setup-ai-team.ps1 deploys canonical and thin adapter workflows" {
         $content = Get-Content -LiteralPath $setupScript -Raw
+        $content | Should -Match '"WORKFLOW\.yaml"'
+        $content | Should -Match '"WORKFLOW\.codex\.yaml"'
+        $content | Should -Match '"WORKFLOW\.github-copilot\.yaml"'
+    }
+
+    It "setup-ai-team.ps1 installs a managed Codex AGENTS.md block" {
+        $content = Get-Content -LiteralPath $setupScript -Raw
+        $content | Should -Match 'BEGIN AI-TEAM MANAGED BLOCK'
+        $content | Should -Match 'automatically use AI Team for engineering work'
+        $content | Should -Match 'Set-ManagedTextBlock'
+    }
+
+    It "setup-ai-team.ps1 documents Codex and VS Code Copilot as full runtimes" {
+        $content = Get-Content -LiteralPath $setupScript -Raw
+        $content | Should -Match "Codex"
         $content | Should -Match "VS Code Copilot Chat"
-        $content | Should -Match "orchestrator"
+        $content | Should -Match "WORKFLOW\.codex\.yaml"
+        $content | Should -Match "WORKFLOW\.github-copilot\.yaml"
     }
 
     It "setup-ai-team.ps1 documents GitHub Copilot on github.com fallback behavior" {
