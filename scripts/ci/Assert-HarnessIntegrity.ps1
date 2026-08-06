@@ -6,6 +6,23 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+function Get-NormalizedTextSha256 {
+    param([string]$Path)
+
+    # Normalize line endings so integrity checks are OS-independent.
+    $content = Get-Content -LiteralPath $Path -Raw
+    $normalized = $content -replace "`r`n", "`n"
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($normalized)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $hashBytes = $sha.ComputeHash($bytes)
+        return ([System.BitConverter]::ToString($hashBytes)).Replace("-", "")
+    }
+    finally {
+        $sha.Dispose()
+    }
+}
+
 function New-Check {
     param([string]$Id, [string]$Description, [bool]$Passed, [string]$Evidence = "")
     [PSCustomObject]@{ id = $Id; description = $Description; passed = $Passed; evidence = $Evidence }
@@ -30,7 +47,7 @@ if ($manifestExists) {
             $results += New-Check -Id "HI-DRIFT-$rel" -Description "Tracked harness file exists: $rel" -Passed $false -Evidence "Missing file"
             continue
         }
-        $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $full).Hash
+        $actualHash = Get-NormalizedTextSha256 -Path $full
         $results += New-Check -Id "HI-DRIFT-$rel" -Description "No drift detected: $rel" -Passed ($actualHash -eq $expectedHash) -Evidence "expected=$expectedHash actual=$actualHash"
     }
 }
