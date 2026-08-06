@@ -44,10 +44,8 @@ $lines.Add("namespace: `"$Namespace`"")
 $lines.Add("owner: `"$Owner`"")
 $lines.Add("work_type: `"$WorkType`"")
 $lines.Add("outcome: `"$Outcome`"")
-$lines.Add("key_findings:")
-if ($cleanFindings.Count -eq 0) { $lines.Add("  []") } else { foreach ($f in $cleanFindings) { $lines.Add("  - `"$f`"") } }
-$lines.Add("decisions_made:")
-if ($cleanDecisions.Count -eq 0) { $lines.Add("  []") } else { foreach ($d in $cleanDecisions) { $lines.Add("  - `"$d`"") } }
+if ($cleanFindings.Count -eq 0) { $lines.Add("key_findings: []") } else { $lines.Add("key_findings:"); foreach ($f in $cleanFindings) { $lines.Add("  - `"$f`"") } }
+if ($cleanDecisions.Count -eq 0) { $lines.Add("decisions_made: []") } else { $lines.Add("decisions_made:"); foreach ($d in $cleanDecisions) { $lines.Add("  - `"$d`"") } }
 $lines.Add("files_changed:")
 if ($FilesChanged.Count -eq 0) {
     $lines.Add("  {}")
@@ -57,8 +55,7 @@ else {
         $lines.Add("  `"$key`": `"$(Remove-PrivateBlocks $FilesChanged[$key])`"")
     }
 }
-$lines.Add("open_questions:")
-if ($cleanQuestions.Count -eq 0) { $lines.Add("  []") } else { foreach ($q in $cleanQuestions) { $lines.Add("  - `"$q`"") } }
+if ($cleanQuestions.Count -eq 0) { $lines.Add("open_questions: []") } else { $lines.Add("open_questions:"); foreach ($q in $cleanQuestions) { $lines.Add("  - `"$q`"") } }
 
 $summaryPath = Join-Path $sessionDir "summary.md"
 Set-Content -LiteralPath $summaryPath -Value ($lines -join "`n") -Encoding UTF8

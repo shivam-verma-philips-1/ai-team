@@ -97,9 +97,9 @@ $results += Assert-Contains -Text $workflow -Pattern '(?m)^core_agents:' -Id "WF
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^advisor_agents:' -Id "WF020" -Description "Advisor agent section exists"
 $results += Assert-Contains -Text $workflow -Pattern 'hook_file:\s*\.github/hooks/plan-gate\.json' -Id "WF021" -Description "Plan-gate hook is wired in workflow"
 $results += Assert-Contains -Text $workflow -Pattern 'plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json' -Id "WF022" -Description "Plan-gate state file is wired in workflow"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot '.github\agents\orchestrator.agent.md') -Id "WF023" -Description "Orchestrator agent file exists"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot '.github\hooks\plan-gate.json') -Id "WF024" -Description "Plan-gate hook file exists"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team\runtime\scripts\Invoke-PlanGateHook.ps1') -Id "WF025" -Description "Plan-gate hook script exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.github/agents/orchestrator.agent.md') -Id "WF023" -Description "Orchestrator agent file exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.github/hooks/plan-gate.json') -Id "WF024" -Description "Plan-gate hook file exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Invoke-PlanGateHook.ps1') -Id "WF025" -Description "Plan-gate hook script exists"
 
 $passed = ($results | Where-Object { $_.passed }).Count
 $total = $results.Count

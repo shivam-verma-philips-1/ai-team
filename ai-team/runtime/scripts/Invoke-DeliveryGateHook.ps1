@@ -30,7 +30,7 @@ if ([string]::IsNullOrWhiteSpace($rawInput) -or $rawInput -notmatch $deliveryAct
     exit 0
 }
 
-$statePath = Join-Path (Get-Location) "ai-team\runtime\delivery-gate-state.json"
+$statePath = Join-Path (Get-Location) "ai-team/runtime/delivery-gate-state.json"
 if (-not (Test-Path -LiteralPath $statePath)) {
     Write-Output (New-HookResponse -Decision "ask" -Reason "DELIVERY GATE state file missing; confirm verification evidence before closing")
     exit 0

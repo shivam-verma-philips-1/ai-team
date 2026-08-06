@@ -175,12 +175,12 @@ Replace "General Coding Standards" (lines 85–88) with your team's standards:
   - For SaaS: OWASP Top 10, input validation
 ```
 
-### Step 3 — Create artifacts/context Folder
+### Step 3 — Create ai-team/runtime/context Folder
 
 The ai-team stores project context here. Create the folder:
 
 ```bash
-mkdir -p your-project/artifacts/context
+mkdir -p your-project/ai-team/runtime/context
 ```
 
 **Note**: On first task/bug/story in your project, TECH_LEAD will auto-create per-project sub-folders:

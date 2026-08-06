@@ -36,7 +36,10 @@ $trackedFiles = @(
     "ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
     "ai-team/PERFORMANCE_ENGINEER.prompt.md",
     "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
-    ".github/hooks/plan-gate.json"
+    ".github/hooks/plan-gate.json",
+    ".github/hooks/delivery-gate.json",
+    "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+    "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
 )
 
 $fileHashes = [ordered]@{}

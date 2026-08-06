@@ -366,7 +366,7 @@ test ai-team workflow
 
 ---
 
-**Version**: 4.4 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
+**Version**: 5.0 | **Last Updated**: 2026-08-06 | **Status**: Active Standard
 
 **Get started**: `test ai-team workflow` → expect `[HEALTH: PASS]`
 

@@ -11,7 +11,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$statePath = Join-Path (Get-Location) "ai-team\runtime\delivery-gate-state.json"
+$statePath = Join-Path (Get-Location) "ai-team/runtime/delivery-gate-state.json"
 $stateDir = Split-Path -Parent $statePath
 if (-not (Test-Path -LiteralPath $stateDir)) {
     New-Item -ItemType Directory -Path $stateDir -Force | Out-Null

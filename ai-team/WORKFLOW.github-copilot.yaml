@@ -39,7 +39,7 @@ work_card_states:
   reopen_rule: "verified -> in_progress only if tester reports a failing check"
 
 # ─────────────────────────────────────────────────────────
-# SKILL ACTIVATION ROUTING (v4.4 — added brainstorming, TDD,
+# SKILL ACTIVATION ROUTING (v5.0 — added brainstorming, TDD,
 # systematic-debugging, llm-council, playwright)
 # This augments role behavior and dispatch hints only.
 # It does not alter PLAN GATE ordering or flow semantics.
