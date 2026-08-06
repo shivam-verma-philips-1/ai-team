@@ -1,0 +1,20 @@
+{
+    "default_action": "deny",
+    "servers": {
+        "github": {
+            "action": "allow",
+            "scopes": ["read"],
+            "notes": "PR history, code scanning alerts, guardrail extraction"
+        },
+        "sonarqube": {
+            "action": "allow",
+            "scopes": ["read"],
+            "notes": "security hotspots, coverage, quality gate status"
+        },
+        "azure-devops": {
+            "action": "allow",
+            "scopes": ["read"],
+            "notes": "work item cross-reference only"
+        }
+    }
+}

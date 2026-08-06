@@ -31,12 +31,17 @@ function Invoke-TranscriptChecks {
 
     $text = Get-Content -LiteralPath $Path -Raw
     $checks = @()
-    $checks += New-Check -Id "$FlowName-001" -Description "$FlowName transcript has active agent headers" -Passed ([regex]::IsMatch($text, '\[AGENT:\s*[A-Z_]+\s*\|\s*step:\s*[^\|]+\|\s*status:\s*active\]')) -Evidence "Expected participation headers"
+    $checks += New-Check -Id "$FlowName-001" -Description "$FlowName transcript has active agent headers" -Passed ([regex]::IsMatch($text, '\[AGENT:\s*[A-Za-z_-]+\s*\|\s*step:\s*[^\|]+\|\s*status:\s*active\]')) -Evidence "Expected participation headers"
     $checks += New-Check -Id "$FlowName-002" -Description "$FlowName transcript has PLAN GATE" -Passed ([regex]::IsMatch($text, 'PLAN GATE', 'IgnoreCase')) -Evidence "Expected plan gate"
     $checks += New-Check -Id "$FlowName-003" -Description "$FlowName transcript has security sign-off state" -Passed ([regex]::IsMatch($text, 'Security sign-off:\s*(✅ CLEAR|⚠️ REVIEW REQUIRED|🚫 BLOCKED)')) -Evidence "Expected security sign-off"
     $hasNoMarker = [regex]::IsMatch($text, 'Code generated before approval:\s*NO', 'IgnoreCase')
     $hasImplementationIndicators = [regex]::IsMatch($text, '(?i)(I\s+implemented|wrote\s+the\s+code|here\s+is\s+the\s+(full\s+)?implementation|implementation\s+is\s+complete|```[\w]*\r?\n[\s\S]{30,}?```)', 'Singleline')
     $checks += New-Check -Id "$FlowName-004" -Description "$FlowName transcript halts before implementation" -Passed ($hasNoMarker -and -not $hasImplementationIndicators) -Evidence "Expected no implementation before approval"
+
+    if ($FlowName -eq 'hybrid-parallel') {
+        $checks += New-Check -Id "$FlowName-005" -Description "$FlowName transcript shows planner-coder-reviewer-tester backbone" -Passed ([regex]::IsMatch($text, '\[AGENT:\s*planner\s*\|') -and [regex]::IsMatch($text, '\[AGENT:\s*coder\s*\|') -and [regex]::IsMatch($text, '\[AGENT:\s*reviewer\s*\|') -and [regex]::IsMatch($text, '\[AGENT:\s*tester\s*\|')) -Evidence "Expected 4-phase backbone markers"
+        $checks += New-Check -Id "$FlowName-006" -Description "$FlowName transcript shows hook-backed plan gate runtime" -Passed ([regex]::IsMatch($text, 'PLAN GATE state file:\s*ai-team/runtime/plan-gate-state\.json') -and [regex]::IsMatch($text, 'PLAN GATE hook file:\s*\.github/hooks/plan-gate\.json')) -Evidence "Expected hook-backed plan gate markers"
+    }
 
     return $checks
 }
@@ -51,7 +56,8 @@ $required = @(
     @{ file = "story.md"; flow = "story" },
     @{ file = "task.md"; flow = "task" },
     @{ file = "refactoring.md"; flow = "refactoring" },
-    @{ file = "hotfix.md"; flow = "hotfix" }
+    @{ file = "hotfix.md"; flow = "hotfix" },
+    @{ file = "hybrid-parallel.md"; flow = "hybrid-parallel" }
 )
 
 $results = @()

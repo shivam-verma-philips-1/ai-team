@@ -1,6 +1,6 @@
-# AI Team v4.4 — Multi-Agent Orchestration System
+# AI Team v5.0 — Hybrid Multi-Agent SDLC System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 4.4
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 5.0
 
 ---
 
@@ -11,9 +11,9 @@
 pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
 ```
 
-This command copies ai-team into the target project, creates `.github/copilot-instructions.md`, prepares `artifacts/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team-bootstrap-next-steps.md` with context-prep chat commands.
-It also writes a project-local context README and manifest under `artifacts/context/` so the stored context architecture is visible inside the project folder.
-By default, it also scaffolds a scalable workspace architecture (`docs/architecture`, `docs/runbooks`, `.ai-team`, `artifacts/reports`, `artifacts/telemetry`, `scripts/automation`).
+This command copies ai-team into the target project, creates `.github/copilot-instructions.md`, scaffolds `.github/agents/` and `.github/hooks/`, prepares `ai-team/runtime/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team/bootstrap-next-steps.md` with context-prep chat commands.
+It also writes a project-local context README and manifest under `ai-team/runtime/context/` so the stored context architecture is visible inside the ai-team package.
+By default, the generated project keeps visible ai-team assets inside the `ai-team/` folder, with optional internal scaffold under `ai-team/architecture/`, `ai-team/runbooks/`, and `ai-team/runtime/`.
 
 ### Global Command (Run From Any Folder)
 ```powershell
@@ -97,6 +97,8 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoR
 | **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** | Deploy to new projects | 20 min | 🔥 First time onboarding |
 | **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)** | Repository layout and scalability conventions | 8 min | Extending structure/CI safely |
 | **[docs/PORTABILITY_ANALYSIS.md](docs/PORTABILITY_ANALYSIS.md)** | Framework support & portability | 15 min | Checking if your framework is supported |
+| **[docs/RUNTIME_SUPPORT_MATRIX.md](docs/RUNTIME_SUPPORT_MATRIX.md)** | VS Code vs GitHub CLI vs GitHub web support model | 8 min | Choosing the right runtime surface |
+| **[docs/STOP_SLOP_ADOPTION.md](docs/STOP_SLOP_ADOPTION.md)** | Current `stop-slop` integration vs upstream package status | 6 min | Copy-quality skill verification |
 | **[docs/TESTING_CHECKLIST.md](docs/TESTING_CHECKLIST.md)** | Verify everything works | 45 min | Before going to production |
 | **[docs/FEATURE_DEV_SKILL.md](docs/FEATURE_DEV_SKILL.md)** | Structured feature planning workflow adapted from Claude's feature-dev plugin | 12 min | New features, unclear stories, architecture-heavy tasks |
 | **[docs/FRONTEND_DESIGN_SKILL.md](docs/FRONTEND_DESIGN_SKILL.md)** | Deep frontend design method | 12 min | UI stories and redesign work |
@@ -112,30 +114,37 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoR
 
 ## 🎯 What Is AI Team?
 
-**AI Team** is a 10-agent orchestration system (8 core + 2 optional specialists) for engineering teams that:
+**AI Team** is a hybrid SDLC orchestration system for engineering teams that:
 
-- ✅ **Automates planning** — Break down tasks into actionable steps
+- ✅ **Uses a 4-phase backbone** — Planner -> Coder -> Reviewer -> Tester
 - ✅ **Enforces security** — Mandatory sign-off before implementation
-- ✅ **Coordinates specialists** — Core and optional agents with explicit activation rules
+- ✅ **Pulls specialists on demand** — Advisors join only when the task warrants it
 - ✅ **Works with any framework** — Python, JavaScript, Java, Android, Go, .NET, Rust, DevOps/IaC
-- ✅ **Has zero setup** — Auto-activates in any VS Code workspace
+- ✅ **Supports true subagent fan-out** — VS Code custom agents enable context-isolated delegation
 
 ---
 
-## 🧠 The 10 Agents
+## 🧠 The Hybrid Runtime
 
 | Agent | Role | Responsibility |
 |-------|------|---|
-| **TECH_LEAD** | Orchestration | Routes work, manages parallel teams, enforces PLAN GATE |
-| **REPO_ANALYST** | Context gathering | Discovers projects, git history, PR guardrails |
-| **SECURITY_ENGINEER** | Security | Scans for OWASP risks, can block unsafe plans |
-| **SENIOR_ARCHITECT** | Architecture | Module boundaries, cross-project dependencies |
-| **PRINCIPAL_ENGINEER** | Deep technical | Tech debt, edge cases, concurrency issues |
-| **SENIOR_QA_ARCHITECT** | QA & AC validation | Acceptance criteria, test strategy |
-| **SENIOR_DEV** | Implementation | File-level change planning (no premature code) |
-| **SENIOR_UI_UX_ENGINEER** | UX (conditional) | UI coherence, accessibility, state management |
-| **PERFORMANCE_ENGINEER** | Performance (optional) | Complexity, latency, memory, throughput risks |
-| **INFRASTRUCTURE_ENGINEER** | Infrastructure (optional) | IaC, deployment, scalability, HA/DR, cost |
+| **orchestrator** | Control plane | Routes subagents, manages fan-out/fan-in, owns PLAN GATE |
+| **planner** | SDLC planning | Classifies work, decomposes tasks, prepares the approval package |
+| **coder** | Implementation | Executes one approved task at a time |
+| **reviewer** | Technical review | Pressure-tests diffs, risks, and architecture fit |
+| **tester** | Verification | Validates behavior and blocks closure without evidence |
+
+Advisor pool: `security-advisor` (mandatory gate), `architect-advisor`, `principal-advisor`, `performance-advisor`, `infrastructure-advisor`, and `uiux-advisor`.
+
+## Runtime Support
+
+The hybrid runtime has one canonical contract, but the execution surface matters:
+
+- **VS Code Copilot Chat**: Full support. Uses `.github/agents/`, `.github/hooks/`, and the hook-backed PLAN GATE state file.
+- **GitHub CLI (`gh`)**: Companion support. Use it for branch, PR, review, and CI operations around the same workflow.
+- **GitHub Copilot on github.com**: Fallback support. Use `ai-team/WORKFLOW.github-copilot.yaml` and the prompt pack as a manual orchestration contract because custom agents and hooks are not executed there.
+
+See [docs/RUNTIME_SUPPORT_MATRIX.md](docs/RUNTIME_SUPPORT_MATRIX.md) for the operating plan by client.
 
 ---
 
@@ -360,6 +369,7 @@ test ai-team workflow
 
 ---
 
-**Version**: 4.4 | **Last Updated**: 2026-08-02 | **Status**: Active Standard
+**Version**: 5.0 | **Last Updated**: 2026-08-06 | **Status**: Active Standard
 
 **Get started**: `test ai-team workflow` → expect `[HEALTH: PASS]`
+

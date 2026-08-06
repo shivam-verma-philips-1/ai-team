@@ -1,7 +1,7 @@
 {
   "suite": "repository-structure",
-  "total": 51,
-  "passed": 51,
+  "total": 66,
+  "passed": 66,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 95,
@@ -86,142 +86,28 @@
       "evidence": "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
     },
     {
-      "id": "RSCOMPAT-WORKFLOW.github-copilot.yaml",
-      "description": "Legacy compatibility file exists: WORKFLOW.github-copilot.yaml",
-      "passed": true,
-      "evidence": "WORKFLOW.github-copilot.yaml"
-    },
-    {
-      "id": "RSCOMPAT-TECH_LEAD.prompt.md",
-      "description": "Legacy compatibility file exists: TECH_LEAD.prompt.md",
-      "passed": true,
-      "evidence": "TECH_LEAD.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-REPO_ANALYST.prompt.md",
-      "description": "Legacy compatibility file exists: REPO_ANALYST.prompt.md",
-      "passed": true,
-      "evidence": "REPO_ANALYST.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SECURITY_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: SECURITY_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "SECURITY_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SENIOR_ARCHITECT.prompt.md",
-      "description": "Legacy compatibility file exists: SENIOR_ARCHITECT.prompt.md",
-      "passed": true,
-      "evidence": "SENIOR_ARCHITECT.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-PRINCIPAL_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: PRINCIPAL_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "PRINCIPAL_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SENIOR_QA_ARCHITECT.prompt.md",
-      "description": "Legacy compatibility file exists: SENIOR_QA_ARCHITECT.prompt.md",
-      "passed": true,
-      "evidence": "SENIOR_QA_ARCHITECT.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SENIOR_DEV.prompt.md",
-      "description": "Legacy compatibility file exists: SENIOR_DEV.prompt.md",
-      "passed": true,
-      "evidence": "SENIOR_DEV.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-SENIOR_UI_UX_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: SENIOR_UI_UX_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "SENIOR_UI_UX_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-PERFORMANCE_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: PERFORMANCE_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "PERFORMANCE_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSCOMPAT-INFRASTRUCTURE_ENGINEER.prompt.md",
-      "description": "Legacy compatibility file exists: INFRASTRUCTURE_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "INFRASTRUCTURE_ENGINEER.prompt.md"
-    },
-    {
-      "id": "RSMIRROR-WORKFLOW.github-copilot.yaml",
-      "description": "Legacy mirror is synchronized with canonical package: WORKFLOW.github-copilot.yaml",
-      "passed": true,
-      "evidence": "legacy=507EDFBF43B77EB601BFF109F2D2FD0CA9551C99CA9E546E2CC8DB15A45666AD package=507EDFBF43B77EB601BFF109F2D2FD0CA9551C99CA9E546E2CC8DB15A45666AD"
-    },
-    {
-      "id": "RSMIRROR-TECH_LEAD.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: TECH_LEAD.prompt.md",
-      "passed": true,
-      "evidence": "legacy=1ED6F0DAD0D810999A8B86E5EE747B9640DE9E0E851F924BF3CC6139C5932B06 package=1ED6F0DAD0D810999A8B86E5EE747B9640DE9E0E851F924BF3CC6139C5932B06"
-    },
-    {
-      "id": "RSMIRROR-REPO_ANALYST.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: REPO_ANALYST.prompt.md",
-      "passed": true,
-      "evidence": "legacy=24661E577C3B1550B478F9FBA401695C14CCA1B74886FB6F48DE82796C795629 package=24661E577C3B1550B478F9FBA401695C14CCA1B74886FB6F48DE82796C795629"
-    },
-    {
-      "id": "RSMIRROR-SECURITY_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SECURITY_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5 package=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5"
-    },
-    {
-      "id": "RSMIRROR-SENIOR_ARCHITECT.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SENIOR_ARCHITECT.prompt.md",
-      "passed": true,
-      "evidence": "legacy=479B2C16A6B03A8FBA8D89C039F67940F13A226115DA879FB206542AAA6EF4D4 package=479B2C16A6B03A8FBA8D89C039F67940F13A226115DA879FB206542AAA6EF4D4"
-    },
-    {
-      "id": "RSMIRROR-PRINCIPAL_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: PRINCIPAL_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=73C4CD1F36304554FB3DCA4373455B446F1B72E1E35C0EB9F55DCEAC13380159 package=73C4CD1F36304554FB3DCA4373455B446F1B72E1E35C0EB9F55DCEAC13380159"
-    },
-    {
-      "id": "RSMIRROR-SENIOR_QA_ARCHITECT.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SENIOR_QA_ARCHITECT.prompt.md",
-      "passed": true,
-      "evidence": "legacy=5707FBECA8FB8C06D860FD9C774E3088C9BCEF8BC379D8D1D76E976517F42E2F package=5707FBECA8FB8C06D860FD9C774E3088C9BCEF8BC379D8D1D76E976517F42E2F"
-    },
-    {
-      "id": "RSMIRROR-SENIOR_DEV.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SENIOR_DEV.prompt.md",
-      "passed": true,
-      "evidence": "legacy=A27CE2DC934F3D0FD121BC8F77929D8E802A3596E233D8C772CB781D44307D5F package=A27CE2DC934F3D0FD121BC8F77929D8E802A3596E233D8C772CB781D44307D5F"
-    },
-    {
-      "id": "RSMIRROR-SENIOR_UI_UX_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: SENIOR_UI_UX_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA package=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA"
-    },
-    {
-      "id": "RSMIRROR-PERFORMANCE_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: PERFORMANCE_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=DBD3E0647A25DF4519EAFAC5704E33E509500A6177B4F70C4521C5E88903C183 package=DBD3E0647A25DF4519EAFAC5704E33E509500A6177B4F70C4521C5E88903C183"
-    },
-    {
-      "id": "RSMIRROR-INFRASTRUCTURE_ENGINEER.prompt.md",
-      "description": "Legacy mirror is synchronized with canonical package: INFRASTRUCTURE_ENGINEER.prompt.md",
-      "passed": true,
-      "evidence": "legacy=219DB2893B0DF3BB758C50A164270D80B9AFA187B44826203EF2333F6AF221A7 package=219DB2893B0DF3BB758C50A164270D80B9AFA187B44826203EF2333F6AF221A7"
-    },
-    {
       "id": "RSD-.github/workflows",
       "description": "Required directory exists: .github/workflows",
       "passed": true,
       "evidence": ".github/workflows"
+    },
+    {
+      "id": "RSD-.github/agents",
+      "description": "Required directory exists: .github/agents",
+      "passed": true,
+      "evidence": ".github/agents"
+    },
+    {
+      "id": "RSD-.github/hooks",
+      "description": "Required directory exists: .github/hooks",
+      "passed": true,
+      "evidence": ".github/hooks"
+    },
+    {
+      "id": "RSD-.ai-team",
+      "description": "Required directory exists: .ai-team",
+      "passed": true,
+      "evidence": ".ai-team"
     },
     {
       "id": "RSD-.github/policies",
@@ -296,6 +182,18 @@
       "evidence": "scripts/ci/Assert-HallucinationAndCost.ps1"
     },
     {
+      "id": "RSC-scripts/ci/Assert-HarnessIntegrity.ps1",
+      "description": "Required CI script exists: scripts/ci/Assert-HarnessIntegrity.ps1",
+      "passed": true,
+      "evidence": "scripts/ci/Assert-HarnessIntegrity.ps1"
+    },
+    {
+      "id": "RSC-scripts/ci/Assert-ScenarioMatrix.ps1",
+      "description": "Required CI script exists: scripts/ci/Assert-ScenarioMatrix.ps1",
+      "passed": true,
+      "evidence": "scripts/ci/Assert-ScenarioMatrix.ps1"
+    },
+    {
       "id": "RSC-scripts/ci/Assert-RepositoryStructure.ps1",
       "description": "Required CI script exists: scripts/ci/Assert-RepositoryStructure.ps1",
       "passed": true,
@@ -308,10 +206,202 @@
       "evidence": "scripts/ci/Merge-CiReports.ps1"
     },
     {
-      "id": "RSP-001",
-      "description": "Workflow references all 10 agent prompt paths",
+      "id": "RSH-.github/agents/orchestrator.agent.md",
+      "description": "Required hybrid runtime file exists: .github/agents/orchestrator.agent.md",
       "passed": true,
-      "evidence": "prompt_file count = 10"
+      "evidence": ".github/agents/orchestrator.agent.md"
+    },
+    {
+      "id": "RSH-.github/agents/planner.agent.md",
+      "description": "Required hybrid runtime file exists: .github/agents/planner.agent.md",
+      "passed": true,
+      "evidence": ".github/agents/planner.agent.md"
+    },
+    {
+      "id": "RSH-.github/agents/coder.agent.md",
+      "description": "Required hybrid runtime file exists: .github/agents/coder.agent.md",
+      "passed": true,
+      "evidence": ".github/agents/coder.agent.md"
+    },
+    {
+      "id": "RSH-.github/agents/reviewer.agent.md",
+      "description": "Required hybrid runtime file exists: .github/agents/reviewer.agent.md",
+      "passed": true,
+      "evidence": ".github/agents/reviewer.agent.md"
+    },
+    {
+      "id": "RSH-.github/agents/tester.agent.md",
+      "description": "Required hybrid runtime file exists: .github/agents/tester.agent.md",
+      "passed": true,
+      "evidence": ".github/agents/tester.agent.md"
+    },
+    {
+      "id": "RSH-.github/agents/security-advisor.agent.md",
+      "description": "Required hybrid runtime file exists: .github/agents/security-advisor.agent.md",
+      "passed": true,
+      "evidence": ".github/agents/security-advisor.agent.md"
+    },
+    {
+      "id": "RSH-.github/hooks/plan-gate.json",
+      "description": "Required hybrid runtime file exists: .github/hooks/plan-gate.json",
+      "passed": true,
+      "evidence": ".github/hooks/plan-gate.json"
+    },
+    {
+      "id": "RSH-.github/hooks/delivery-gate.json",
+      "description": "Required hybrid runtime file exists: .github/hooks/delivery-gate.json",
+      "passed": true,
+      "evidence": ".github/hooks/delivery-gate.json"
+    },
+    {
+      "id": "RSH-ai-team/runtime/plan-gate-state.json",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/plan-gate-state.json",
+      "passed": true,
+      "evidence": "ai-team/runtime/plan-gate-state.json"
+    },
+    {
+      "id": "RSH-ai-team/runtime/delivery-gate-state.json",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/delivery-gate-state.json",
+      "passed": true,
+      "evidence": "ai-team/runtime/delivery-gate-state.json"
+    },
+    {
+      "id": "RSH-ai-team/runtime/harness-manifest.json",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/harness-manifest.json",
+      "passed": true,
+      "evidence": "ai-team/runtime/harness-manifest.json"
+    },
+    {
+      "id": "RSH-ai-team/runtime/mcp-policy.json",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/mcp-policy.json",
+      "passed": true,
+      "evidence": "ai-team/runtime/mcp-policy.json"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Set-PlanGateState.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-PlanGateState.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Set-PlanGateState.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Set-DeliveryGateState.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Write-SessionMemory.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-SessionMemory.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Write-SessionMemory.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Search-SessionMemory.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Search-SessionMemory.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Search-SessionMemory.ps1"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/hybrid-parallel.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/hybrid-parallel.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/hybrid-parallel.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/python-bug.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/python-bug.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/python-bug.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/java-spring-boot-story.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/typescript-task-newproject.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/typescript-task-newproject.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/typescript-task-newproject.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/android-refactoring.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/android-refactoring.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/android-refactoring.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/kotlin-task.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/kotlin-task.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/kotlin-task.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/java-hotfix.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/java-hotfix.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/java-hotfix.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/coordination-fanout.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/coordination-fanout.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/coordination-fanout.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/parallel-ownership.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/parallel-ownership.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/parallel-ownership.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/verification-evidence.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/verification-evidence.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/verification-evidence.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/bug-investigation-depth.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/bug-investigation-depth.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md"
+    },
+    {
+      "id": "RSP-001",
+      "description": "Workflow references all 10 source prompt paths",
+      "passed": true,
+      "evidence": "prompt source count = 10"
     }
   ]
 }

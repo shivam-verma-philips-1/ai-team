@@ -10,6 +10,8 @@ Describe "CI verification harness" {
             "Assert-MockedTranscripts.ps1",
             "Assert-PolicySecurity.ps1",
             "Assert-HallucinationAndCost.ps1",
+            "Assert-HarnessIntegrity.ps1",
+            "Assert-ScenarioMatrix.ps1",
             "Assert-RepositoryStructure.ps1",
             "Merge-CiReports.ps1",
             "Invoke-CiVerification.ps1",
@@ -19,6 +21,25 @@ Describe "CI verification harness" {
         foreach ($file in $required) {
             $p = Join-Path $scriptsDir $file
             Test-Path -LiteralPath $p | Should -BeTrue -Because "$file must exist"
+        }
+    }
+
+    It "has all required automation scripts for hybrid runtime" {
+        $automDir = Join-Path $repoRoot "ai-team" "runtime" "scripts"
+        $required = @(
+            "Invoke-PlanGateHook.ps1",
+            "Set-PlanGateState.ps1",
+            "Invoke-DeliveryGateHook.ps1",
+            "Set-DeliveryGateState.ps1",
+            "Update-HarnessManifest.ps1",
+            "Invoke-HarnessDoctor.ps1",
+            "Write-SessionMemory.ps1",
+            "Search-SessionMemory.ps1"
+        )
+
+        foreach ($file in $required) {
+            $p = Join-Path $automDir $file
+            Test-Path -LiteralPath $p | Should -BeTrue -Because "$file must exist in ai-team/runtime/scripts/"
         }
     }
 

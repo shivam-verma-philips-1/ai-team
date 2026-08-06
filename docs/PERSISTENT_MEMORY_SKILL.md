@@ -143,15 +143,15 @@ Both can be stale simultaneously; each requires its own refresh path.
 
 ## Integration with Existing Context System
 
-This skill extends — not replaces — the existing `artifacts/context/` system:
+This skill extends — not replaces — the existing `ai-team/runtime/context/` system:
 
 | System | Purpose | Lifecycle |
 |--------|---------|-----------|
-| `artifacts/context/` | Codebase structure, architecture, PR guardrails | 7-day cache, project-scoped |
+| `ai-team/runtime/context/` | Codebase structure, architecture, PR guardrails | 7-day cache, project-scoped |
 | `artifacts/memory/` | Session observations, decisions, agent findings | Persistent, session-scoped |
 
 On context load:
-1. Load `artifacts/context/{project}/` (existing behavior — codebase knowledge)
+1. Load `ai-team/runtime/context/{project}/` (existing behavior — codebase knowledge)
 2. Search `artifacts/memory/` index for relevant prior sessions (new behavior — session knowledge)
 3. Inject both layers as background knowledge into dispatched agents
 
@@ -167,6 +167,30 @@ Memory skill usage should meet:
 - [ ] Private content excluded with `<private>` blocks
 - [ ] Loaded memory announced with `[MEMORY: ...]` header
 - [ ] Memory results do not override current context — they augment it
+
+---
+
+## Runtime Implementation
+
+This skill is runtime-backed by two deterministic PowerShell scripts — the design contract above is not aspirational, it is what these scripts implement.
+
+### Write (Session End Hook)
+```powershell
+pwsh -File ai-team/runtime/scripts/Write-SessionMemory.ps1 `
+  -SessionId <id> -Project <slug> -Branch <branch> -WorkType <bug|story|task|refactoring|hotfix> `
+  -Outcome <completed|blocked|in-progress> -KeyFindings <string[]> -DecisionsMade <string[]> `
+  -OpenQuestions <string[]> -Owner <role> -Namespace <namespace>
+```
+- Strips `<private>...</private>` content and replaces it with `[REDACTED]` before anything is written to disk.
+- Writes `artifacts/memory/sessions/{id}/summary.md` (YAML per the Design Contract) and an `observations.jsonl` stub.
+- Appends one compact JSON line to `artifacts/memory/index.jsonl` carrying `namespace` and `owner` for ownership scoping.
+- Creates/updates `artifacts/memory/meta.yaml` with `schema_version` and `updated_at_utc`.
+
+### Search (Session Start Hook — Layer 1)
+```powershell
+pwsh -File ai-team/runtime/scripts/Search-SessionMemory.ps1 -Query "<keywords>" -WorkType <work_type> -Limit 10
+```
+- Reads only `index.jsonl` (never the full `summary.md`) and returns a relevance-scored JSON array — this is the Layer 1 index step; fetch `summary.md` for the returned IDs only for Layer 2/3.
 
 ---
 
@@ -197,3 +221,4 @@ For tasks using the persistent memory skill:
 2. Memory search announced with `[MEMORY: ...]` header in next session
 3. Prior decisions surfaced and flagged if they conflict with current plan
 4. Full-detail retrieval limited to filtered IDs (no bulk fetch)
+

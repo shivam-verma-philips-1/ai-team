@@ -8,8 +8,10 @@ This folder contains deterministic CI checks for ai-team governance.
 2. Assert-MockedTranscripts.ps1
 3. Assert-PolicySecurity.ps1
 4. Assert-HallucinationAndCost.ps1
-5. Assert-RepositoryStructure.ps1
-6. Merge-CiReports.ps1
+5. Assert-HarnessIntegrity.ps1
+6. Assert-ScenarioMatrix.ps1
+7. Assert-RepositoryStructure.ps1
+8. Merge-CiReports.ps1
 
 Use Invoke-CiVerification.ps1 to run all suites.
 

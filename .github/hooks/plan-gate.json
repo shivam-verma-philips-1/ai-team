@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "windows": {
+          "command": "pwsh -ExecutionPolicy Bypass -File ./ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
+        },
+        "linux": {
+          "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
+        },
+        "osx": {
+          "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
+        },
+        "timeout": 10
+      }
+    ]
+  }
+}

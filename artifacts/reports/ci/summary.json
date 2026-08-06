@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-08-03T09:58:14.5638877Z",
+  "generated_at_utc": "2026-08-06T15:28:10.3081427Z",
   "suites": [
     {
       "suite": "hallucination-cost",
@@ -49,9 +49,146 @@
       ]
     },
     {
+      "suite": "harness-integrity",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "coverage_percent": 100.0,
+      "threshold_percent": 90,
+      "threshold_passed": true,
+      "results": [
+        {
+          "id": "HI001",
+          "description": "Harness manifest exists",
+          "passed": true,
+          "evidence": "ai-team/runtime/harness-manifest.json"
+        },
+        {
+          "id": "HI002",
+          "description": "Harness manifest declares SHA256 algorithm",
+          "passed": true,
+          "evidence": "algorithm=SHA256"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/WORKFLOW.github-copilot.yaml",
+          "description": "No drift detected: ai-team/WORKFLOW.github-copilot.yaml",
+          "passed": true,
+          "evidence": "expected=D8B806BF40933E71E7EEBBB3C80C4669EEDF62CE126DED3C23DED8A57B98BB44 actual=D8B806BF40933E71E7EEBBB3C80C4669EEDF62CE126DED3C23DED8A57B98BB44"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/TECH_LEAD.prompt.md",
+          "description": "No drift detected: ai-team/TECH_LEAD.prompt.md",
+          "passed": true,
+          "evidence": "expected=E5A4AB0CB815D305AFE3580A4D7E47A214632AD2D15AAA1018F34184C6613225 actual=E5A4AB0CB815D305AFE3580A4D7E47A214632AD2D15AAA1018F34184C6613225"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/REPO_ANALYST.prompt.md",
+          "description": "No drift detected: ai-team/REPO_ANALYST.prompt.md",
+          "passed": true,
+          "evidence": "expected=80EC0072C772E3822778C7F7F27495087B14564945DF6E70645673FFF7BEA694 actual=80EC0072C772E3822778C7F7F27495087B14564945DF6E70645673FFF7BEA694"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/SECURITY_ENGINEER.prompt.md",
+          "description": "No drift detected: ai-team/SECURITY_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "expected=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5 actual=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/SENIOR_ARCHITECT.prompt.md",
+          "description": "No drift detected: ai-team/SENIOR_ARCHITECT.prompt.md",
+          "passed": true,
+          "evidence": "expected=1AEAC052F94C14A342A9A61246EB6C63D3277A18F8C82B8A55C63FBDFA0D9F4C actual=1AEAC052F94C14A342A9A61246EB6C63D3277A18F8C82B8A55C63FBDFA0D9F4C"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/PRINCIPAL_ENGINEER.prompt.md",
+          "description": "No drift detected: ai-team/PRINCIPAL_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "expected=F596598216D2DD36014F5D75069609F712C88E13608C6CAAB5B616A7509326AD actual=F596598216D2DD36014F5D75069609F712C88E13608C6CAAB5B616A7509326AD"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+          "description": "No drift detected: ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+          "passed": true,
+          "evidence": "expected=5DAFC3F5D336418DE847A95E81957E8E0434BC15A67E121D119455C94888D014 actual=5DAFC3F5D336418DE847A95E81957E8E0434BC15A67E121D119455C94888D014"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/SENIOR_DEV.prompt.md",
+          "description": "No drift detected: ai-team/SENIOR_DEV.prompt.md",
+          "passed": true,
+          "evidence": "expected=3439ED3CBE7849D85BAA3D042968CF77B501D3A94AA377D4B30C32C79F87A6ED actual=3439ED3CBE7849D85BAA3D042968CF77B501D3A94AA377D4B30C32C79F87A6ED"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+          "description": "No drift detected: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "expected=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA actual=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "description": "No drift detected: ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "expected=99C67C4FCD5FAA0E7AEF5187638EEA506B6435B9EACF211CE1A46FAD1E43AE40 actual=99C67C4FCD5FAA0E7AEF5187638EEA506B6435B9EACF211CE1A46FAD1E43AE40"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "description": "No drift detected: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "expected=12BEB5230437CAC39E6375D43850B47B813BE9F8AD15496B1AF509F9361AC932 actual=12BEB5230437CAC39E6375D43850B47B813BE9F8AD15496B1AF509F9361AC932"
+        },
+        {
+          "id": "HI-DRIFT-.github/hooks/plan-gate.json",
+          "description": "No drift detected: .github/hooks/plan-gate.json",
+          "passed": true,
+          "evidence": "expected=FAAE27910793BC06AC1E7A36906E221CAF49E087168B35785D20A4FA938F1694 actual=FAAE27910793BC06AC1E7A36906E221CAF49E087168B35785D20A4FA938F1694"
+        },
+        {
+          "id": "HI-DRIFT-.github/hooks/delivery-gate.json",
+          "description": "No drift detected: .github/hooks/delivery-gate.json",
+          "passed": true,
+          "evidence": "expected=FDCB19C1CDA688239089D9296A0CB8226A78C028DD61F95FD642A27EEFBD63E4 actual=FDCB19C1CDA688239089D9296A0CB8226A78C028DD61F95FD642A27EEFBD63E4"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "description": "No drift detected: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "passed": true,
+          "evidence": "expected=1185868C4A4E82FDFBDAF96B563099D13D4328FC90DF8367D999547F579F714F actual=1185868C4A4E82FDFBDAF96B563099D13D4328FC90DF8367D999547F579F714F"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+          "description": "No drift detected: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+          "passed": true,
+          "evidence": "expected=FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB actual=FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB"
+        },
+        {
+          "id": "HI003",
+          "description": "MCP policy file exists",
+          "passed": true,
+          "evidence": "ai-team/runtime/mcp-policy.json"
+        },
+        {
+          "id": "HI004",
+          "description": "MCP policy defaults to deny",
+          "passed": true,
+          "evidence": "default_action=deny"
+        },
+        {
+          "id": "HI005",
+          "description": "Every declared MCP server has an explicit allow/deny action",
+          "passed": true,
+          "evidence": "servers=3"
+        },
+        {
+          "id": "HI006",
+          "description": "Update-HarnessManifest.ps1 exists",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+        }
+      ]
+    },
+    {
       "suite": "mocked-transcripts",
-      "total": 25,
-      "passed": 25,
+      "total": 32,
+      "passed": 32,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -206,6 +343,48 @@
           "description": "hotfix transcript halts before implementation",
           "passed": true,
           "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "hybrid-parallel-000",
+          "description": "Fixture exists for hybrid-parallel",
+          "passed": true,
+          "evidence": "hybrid-parallel.md"
+        },
+        {
+          "id": "hybrid-parallel-001",
+          "description": "hybrid-parallel transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "hybrid-parallel-002",
+          "description": "hybrid-parallel transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "hybrid-parallel-003",
+          "description": "hybrid-parallel transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "hybrid-parallel-004",
+          "description": "hybrid-parallel transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "hybrid-parallel-005",
+          "description": "hybrid-parallel transcript shows planner-coder-reviewer-tester backbone",
+          "passed": true,
+          "evidence": "Expected 4-phase backbone markers"
+        },
+        {
+          "id": "hybrid-parallel-006",
+          "description": "hybrid-parallel transcript shows hook-backed plan gate runtime",
+          "passed": true,
+          "evidence": "Expected hook-backed plan gate markers"
         }
       ]
     },
@@ -270,8 +449,8 @@
     },
     {
       "suite": "repository-structure",
-      "total": 51,
-      "passed": 51,
+      "total": 66,
+      "passed": 66,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 95,
@@ -356,142 +535,28 @@
           "evidence": "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
         },
         {
-          "id": "RSCOMPAT-WORKFLOW.github-copilot.yaml",
-          "description": "Legacy compatibility file exists: WORKFLOW.github-copilot.yaml",
-          "passed": true,
-          "evidence": "WORKFLOW.github-copilot.yaml"
-        },
-        {
-          "id": "RSCOMPAT-TECH_LEAD.prompt.md",
-          "description": "Legacy compatibility file exists: TECH_LEAD.prompt.md",
-          "passed": true,
-          "evidence": "TECH_LEAD.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-REPO_ANALYST.prompt.md",
-          "description": "Legacy compatibility file exists: REPO_ANALYST.prompt.md",
-          "passed": true,
-          "evidence": "REPO_ANALYST.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-SECURITY_ENGINEER.prompt.md",
-          "description": "Legacy compatibility file exists: SECURITY_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "SECURITY_ENGINEER.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-SENIOR_ARCHITECT.prompt.md",
-          "description": "Legacy compatibility file exists: SENIOR_ARCHITECT.prompt.md",
-          "passed": true,
-          "evidence": "SENIOR_ARCHITECT.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-PRINCIPAL_ENGINEER.prompt.md",
-          "description": "Legacy compatibility file exists: PRINCIPAL_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "PRINCIPAL_ENGINEER.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-SENIOR_QA_ARCHITECT.prompt.md",
-          "description": "Legacy compatibility file exists: SENIOR_QA_ARCHITECT.prompt.md",
-          "passed": true,
-          "evidence": "SENIOR_QA_ARCHITECT.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-SENIOR_DEV.prompt.md",
-          "description": "Legacy compatibility file exists: SENIOR_DEV.prompt.md",
-          "passed": true,
-          "evidence": "SENIOR_DEV.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-SENIOR_UI_UX_ENGINEER.prompt.md",
-          "description": "Legacy compatibility file exists: SENIOR_UI_UX_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "SENIOR_UI_UX_ENGINEER.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-PERFORMANCE_ENGINEER.prompt.md",
-          "description": "Legacy compatibility file exists: PERFORMANCE_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "PERFORMANCE_ENGINEER.prompt.md"
-        },
-        {
-          "id": "RSCOMPAT-INFRASTRUCTURE_ENGINEER.prompt.md",
-          "description": "Legacy compatibility file exists: INFRASTRUCTURE_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "INFRASTRUCTURE_ENGINEER.prompt.md"
-        },
-        {
-          "id": "RSMIRROR-WORKFLOW.github-copilot.yaml",
-          "description": "Legacy mirror is synchronized with canonical package: WORKFLOW.github-copilot.yaml",
-          "passed": true,
-          "evidence": "legacy=507EDFBF43B77EB601BFF109F2D2FD0CA9551C99CA9E546E2CC8DB15A45666AD package=507EDFBF43B77EB601BFF109F2D2FD0CA9551C99CA9E546E2CC8DB15A45666AD"
-        },
-        {
-          "id": "RSMIRROR-TECH_LEAD.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: TECH_LEAD.prompt.md",
-          "passed": true,
-          "evidence": "legacy=1ED6F0DAD0D810999A8B86E5EE747B9640DE9E0E851F924BF3CC6139C5932B06 package=1ED6F0DAD0D810999A8B86E5EE747B9640DE9E0E851F924BF3CC6139C5932B06"
-        },
-        {
-          "id": "RSMIRROR-REPO_ANALYST.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: REPO_ANALYST.prompt.md",
-          "passed": true,
-          "evidence": "legacy=24661E577C3B1550B478F9FBA401695C14CCA1B74886FB6F48DE82796C795629 package=24661E577C3B1550B478F9FBA401695C14CCA1B74886FB6F48DE82796C795629"
-        },
-        {
-          "id": "RSMIRROR-SECURITY_ENGINEER.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: SECURITY_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "legacy=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5 package=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5"
-        },
-        {
-          "id": "RSMIRROR-SENIOR_ARCHITECT.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: SENIOR_ARCHITECT.prompt.md",
-          "passed": true,
-          "evidence": "legacy=479B2C16A6B03A8FBA8D89C039F67940F13A226115DA879FB206542AAA6EF4D4 package=479B2C16A6B03A8FBA8D89C039F67940F13A226115DA879FB206542AAA6EF4D4"
-        },
-        {
-          "id": "RSMIRROR-PRINCIPAL_ENGINEER.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: PRINCIPAL_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "legacy=73C4CD1F36304554FB3DCA4373455B446F1B72E1E35C0EB9F55DCEAC13380159 package=73C4CD1F36304554FB3DCA4373455B446F1B72E1E35C0EB9F55DCEAC13380159"
-        },
-        {
-          "id": "RSMIRROR-SENIOR_QA_ARCHITECT.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: SENIOR_QA_ARCHITECT.prompt.md",
-          "passed": true,
-          "evidence": "legacy=5707FBECA8FB8C06D860FD9C774E3088C9BCEF8BC379D8D1D76E976517F42E2F package=5707FBECA8FB8C06D860FD9C774E3088C9BCEF8BC379D8D1D76E976517F42E2F"
-        },
-        {
-          "id": "RSMIRROR-SENIOR_DEV.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: SENIOR_DEV.prompt.md",
-          "passed": true,
-          "evidence": "legacy=A27CE2DC934F3D0FD121BC8F77929D8E802A3596E233D8C772CB781D44307D5F package=A27CE2DC934F3D0FD121BC8F77929D8E802A3596E233D8C772CB781D44307D5F"
-        },
-        {
-          "id": "RSMIRROR-SENIOR_UI_UX_ENGINEER.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: SENIOR_UI_UX_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "legacy=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA package=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA"
-        },
-        {
-          "id": "RSMIRROR-PERFORMANCE_ENGINEER.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: PERFORMANCE_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "legacy=DBD3E0647A25DF4519EAFAC5704E33E509500A6177B4F70C4521C5E88903C183 package=DBD3E0647A25DF4519EAFAC5704E33E509500A6177B4F70C4521C5E88903C183"
-        },
-        {
-          "id": "RSMIRROR-INFRASTRUCTURE_ENGINEER.prompt.md",
-          "description": "Legacy mirror is synchronized with canonical package: INFRASTRUCTURE_ENGINEER.prompt.md",
-          "passed": true,
-          "evidence": "legacy=219DB2893B0DF3BB758C50A164270D80B9AFA187B44826203EF2333F6AF221A7 package=219DB2893B0DF3BB758C50A164270D80B9AFA187B44826203EF2333F6AF221A7"
-        },
-        {
           "id": "RSD-.github/workflows",
           "description": "Required directory exists: .github/workflows",
           "passed": true,
           "evidence": ".github/workflows"
+        },
+        {
+          "id": "RSD-.github/agents",
+          "description": "Required directory exists: .github/agents",
+          "passed": true,
+          "evidence": ".github/agents"
+        },
+        {
+          "id": "RSD-.github/hooks",
+          "description": "Required directory exists: .github/hooks",
+          "passed": true,
+          "evidence": ".github/hooks"
+        },
+        {
+          "id": "RSD-.ai-team",
+          "description": "Required directory exists: .ai-team",
+          "passed": true,
+          "evidence": ".ai-team"
         },
         {
           "id": "RSD-.github/policies",
@@ -566,6 +631,18 @@
           "evidence": "scripts/ci/Assert-HallucinationAndCost.ps1"
         },
         {
+          "id": "RSC-scripts/ci/Assert-HarnessIntegrity.ps1",
+          "description": "Required CI script exists: scripts/ci/Assert-HarnessIntegrity.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Assert-HarnessIntegrity.ps1"
+        },
+        {
+          "id": "RSC-scripts/ci/Assert-ScenarioMatrix.ps1",
+          "description": "Required CI script exists: scripts/ci/Assert-ScenarioMatrix.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Assert-ScenarioMatrix.ps1"
+        },
+        {
           "id": "RSC-scripts/ci/Assert-RepositoryStructure.ps1",
           "description": "Required CI script exists: scripts/ci/Assert-RepositoryStructure.ps1",
           "passed": true,
@@ -578,17 +655,838 @@
           "evidence": "scripts/ci/Merge-CiReports.ps1"
         },
         {
-          "id": "RSP-001",
-          "description": "Workflow references all 10 agent prompt paths",
+          "id": "RSH-.github/agents/orchestrator.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/orchestrator.agent.md",
           "passed": true,
-          "evidence": "prompt_file count = 10"
+          "evidence": ".github/agents/orchestrator.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/planner.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/planner.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/planner.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/coder.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/coder.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/coder.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/reviewer.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/reviewer.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/reviewer.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/tester.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/tester.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/tester.agent.md"
+        },
+        {
+          "id": "RSH-.github/agents/security-advisor.agent.md",
+          "description": "Required hybrid runtime file exists: .github/agents/security-advisor.agent.md",
+          "passed": true,
+          "evidence": ".github/agents/security-advisor.agent.md"
+        },
+        {
+          "id": "RSH-.github/hooks/plan-gate.json",
+          "description": "Required hybrid runtime file exists: .github/hooks/plan-gate.json",
+          "passed": true,
+          "evidence": ".github/hooks/plan-gate.json"
+        },
+        {
+          "id": "RSH-.github/hooks/delivery-gate.json",
+          "description": "Required hybrid runtime file exists: .github/hooks/delivery-gate.json",
+          "passed": true,
+          "evidence": ".github/hooks/delivery-gate.json"
+        },
+        {
+          "id": "RSH-ai-team/runtime/plan-gate-state.json",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/plan-gate-state.json",
+          "passed": true,
+          "evidence": "ai-team/runtime/plan-gate-state.json"
+        },
+        {
+          "id": "RSH-ai-team/runtime/delivery-gate-state.json",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/delivery-gate-state.json",
+          "passed": true,
+          "evidence": "ai-team/runtime/delivery-gate-state.json"
+        },
+        {
+          "id": "RSH-ai-team/runtime/harness-manifest.json",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/harness-manifest.json",
+          "passed": true,
+          "evidence": "ai-team/runtime/harness-manifest.json"
+        },
+        {
+          "id": "RSH-ai-team/runtime/mcp-policy.json",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/mcp-policy.json",
+          "passed": true,
+          "evidence": "ai-team/runtime/mcp-policy.json"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Set-PlanGateState.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-PlanGateState.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Set-PlanGateState.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Set-DeliveryGateState.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Write-SessionMemory.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-SessionMemory.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Write-SessionMemory.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Search-SessionMemory.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Search-SessionMemory.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Search-SessionMemory.ps1"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/hybrid-parallel.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/hybrid-parallel.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/hybrid-parallel.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/python-bug.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/python-bug.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/python-bug.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/java-spring-boot-story.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/typescript-task-newproject.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/typescript-task-newproject.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/typescript-task-newproject.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/android-refactoring.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/android-refactoring.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/android-refactoring.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/kotlin-task.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/kotlin-task.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/kotlin-task.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/java-hotfix.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/java-hotfix.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/java-hotfix.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/coordination-fanout.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/coordination-fanout.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/coordination-fanout.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/parallel-ownership.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/parallel-ownership.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/parallel-ownership.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/verification-evidence.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/verification-evidence.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/verification-evidence.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/bug-investigation-depth.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/bug-investigation-depth.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md"
+        },
+        {
+          "id": "RSP-001",
+          "description": "Workflow references all 10 source prompt paths",
+          "passed": true,
+          "evidence": "prompt source count = 10"
+        }
+      ]
+    },
+    {
+      "suite": "scenario-matrix",
+      "total": 103,
+      "passed": 103,
+      "failed": 0,
+      "coverage_percent": 100.0,
+      "threshold_percent": 90,
+      "threshold_passed": true,
+      "results": [
+        {
+          "id": "python-bug-000",
+          "description": "Stack scenario fixture exists: python-bug.md",
+          "passed": true,
+          "evidence": "python-bug.md"
+        },
+        {
+          "id": "python-bug-PROJECTMODE",
+          "description": "python-bug declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "python-bug-STACK",
+          "description": "python-bug declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "python-bug-DISPATCH",
+          "description": "python-bug declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "python-bug-ROSTER",
+          "description": "python-bug declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "python-bug-PLANGATE",
+          "description": "python-bug contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "python-bug-NOCODE",
+          "description": "python-bug halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "python-bug-SECURITY",
+          "description": "python-bug declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "python-bug-CONTEXT",
+          "description": "python-bug declares Context lifecycle state",
+          "passed": true,
+          "evidence": "Expected 'Context: initialized|loaded'"
+        },
+        {
+          "id": "java-spring-boot-story-000",
+          "description": "Stack scenario fixture exists: java-spring-boot-story.md",
+          "passed": true,
+          "evidence": "java-spring-boot-story.md"
+        },
+        {
+          "id": "java-spring-boot-story-PROJECTMODE",
+          "description": "java-spring-boot-story declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "java-spring-boot-story-STACK",
+          "description": "java-spring-boot-story declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "java-spring-boot-story-DISPATCH",
+          "description": "java-spring-boot-story declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "java-spring-boot-story-ROSTER",
+          "description": "java-spring-boot-story declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "java-spring-boot-story-PLANGATE",
+          "description": "java-spring-boot-story contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "java-spring-boot-story-NOCODE",
+          "description": "java-spring-boot-story halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "java-spring-boot-story-SECURITY",
+          "description": "java-spring-boot-story declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "java-spring-boot-story-CONTEXT",
+          "description": "java-spring-boot-story declares Context lifecycle state",
+          "passed": true,
+          "evidence": "Expected 'Context: initialized|loaded'"
+        },
+        {
+          "id": "typescript-task-newproject-000",
+          "description": "Stack scenario fixture exists: typescript-task-newproject.md",
+          "passed": true,
+          "evidence": "typescript-task-newproject.md"
+        },
+        {
+          "id": "typescript-task-newproject-PROJECTMODE",
+          "description": "typescript-task-newproject declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "typescript-task-newproject-STACK",
+          "description": "typescript-task-newproject declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "typescript-task-newproject-DISPATCH",
+          "description": "typescript-task-newproject declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "typescript-task-newproject-ROSTER",
+          "description": "typescript-task-newproject declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "typescript-task-newproject-PLANGATE",
+          "description": "typescript-task-newproject contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "typescript-task-newproject-NOCODE",
+          "description": "typescript-task-newproject halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "typescript-task-newproject-SECURITY",
+          "description": "typescript-task-newproject declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "typescript-task-newproject-CONTEXT",
+          "description": "typescript-task-newproject declares Context lifecycle state",
+          "passed": true,
+          "evidence": "Expected 'Context: initialized|loaded'"
+        },
+        {
+          "id": "android-refactoring-000",
+          "description": "Stack scenario fixture exists: android-refactoring.md",
+          "passed": true,
+          "evidence": "android-refactoring.md"
+        },
+        {
+          "id": "android-refactoring-PROJECTMODE",
+          "description": "android-refactoring declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "android-refactoring-STACK",
+          "description": "android-refactoring declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "android-refactoring-DISPATCH",
+          "description": "android-refactoring declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "android-refactoring-ROSTER",
+          "description": "android-refactoring declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "android-refactoring-PLANGATE",
+          "description": "android-refactoring contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "android-refactoring-NOCODE",
+          "description": "android-refactoring halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "android-refactoring-SECURITY",
+          "description": "android-refactoring declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "android-refactoring-CONTEXT",
+          "description": "android-refactoring declares Context lifecycle state",
+          "passed": true,
+          "evidence": "Expected 'Context: initialized|loaded'"
+        },
+        {
+          "id": "kotlin-task-000",
+          "description": "Stack scenario fixture exists: kotlin-task.md",
+          "passed": true,
+          "evidence": "kotlin-task.md"
+        },
+        {
+          "id": "kotlin-task-PROJECTMODE",
+          "description": "kotlin-task declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "kotlin-task-STACK",
+          "description": "kotlin-task declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "kotlin-task-DISPATCH",
+          "description": "kotlin-task declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "kotlin-task-ROSTER",
+          "description": "kotlin-task declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "kotlin-task-PLANGATE",
+          "description": "kotlin-task contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "kotlin-task-NOCODE",
+          "description": "kotlin-task halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "kotlin-task-SECURITY",
+          "description": "kotlin-task declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "kotlin-task-CONTEXT",
+          "description": "kotlin-task declares Context lifecycle state",
+          "passed": true,
+          "evidence": "Expected 'Context: initialized|loaded'"
+        },
+        {
+          "id": "kmm-story-crossmodule-000",
+          "description": "Stack scenario fixture exists: kmm-story-crossmodule.md",
+          "passed": true,
+          "evidence": "kmm-story-crossmodule.md"
+        },
+        {
+          "id": "kmm-story-crossmodule-PROJECTMODE",
+          "description": "kmm-story-crossmodule declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "kmm-story-crossmodule-STACK",
+          "description": "kmm-story-crossmodule declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "kmm-story-crossmodule-DISPATCH",
+          "description": "kmm-story-crossmodule declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "kmm-story-crossmodule-ROSTER",
+          "description": "kmm-story-crossmodule declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "kmm-story-crossmodule-PLANGATE",
+          "description": "kmm-story-crossmodule contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "kmm-story-crossmodule-NOCODE",
+          "description": "kmm-story-crossmodule halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "kmm-story-crossmodule-SECURITY",
+          "description": "kmm-story-crossmodule declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "kmm-story-crossmodule-CONTEXT",
+          "description": "kmm-story-crossmodule declares Context lifecycle state",
+          "passed": true,
+          "evidence": "Expected 'Context: initialized|loaded'"
+        },
+        {
+          "id": "java-hotfix-000",
+          "description": "Stack scenario fixture exists: java-hotfix.md",
+          "passed": true,
+          "evidence": "java-hotfix.md"
+        },
+        {
+          "id": "java-hotfix-PROJECTMODE",
+          "description": "java-hotfix declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "java-hotfix-STACK",
+          "description": "java-hotfix declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "java-hotfix-DISPATCH",
+          "description": "java-hotfix declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "java-hotfix-ROSTER",
+          "description": "java-hotfix declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "java-hotfix-PLANGATE",
+          "description": "java-hotfix contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "java-hotfix-NOCODE",
+          "description": "java-hotfix halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "java-hotfix-SECURITY",
+          "description": "java-hotfix declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "java-hotfix-CONTEXT",
+          "description": "java-hotfix declares Context lifecycle state",
+          "passed": true,
+          "evidence": "Expected 'Context: initialized|loaded'"
+        },
+        {
+          "id": "coordination-fanout-000",
+          "description": "Dimension scenario fixture exists: coordination-fanout.md",
+          "passed": true,
+          "evidence": "coordination-fanout.md"
+        },
+        {
+          "id": "coordination-fanout-PROJECTMODE",
+          "description": "coordination-fanout declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "coordination-fanout-STACK",
+          "description": "coordination-fanout declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "coordination-fanout-DISPATCH",
+          "description": "coordination-fanout declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "coordination-fanout-ROSTER",
+          "description": "coordination-fanout declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "coordination-fanout-PLANGATE",
+          "description": "coordination-fanout contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "coordination-fanout-NOCODE",
+          "description": "coordination-fanout halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "coordination-fanout-SECURITY",
+          "description": "coordination-fanout declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "coordination-fanout-BACKBONE",
+          "description": "coordination-fanout shows planner-coder-reviewer-tester backbone",
+          "passed": true,
+          "evidence": "Expected 4-phase backbone with >=2 coder fan-out"
+        },
+        {
+          "id": "parallel-ownership-000",
+          "description": "Dimension scenario fixture exists: parallel-ownership.md",
+          "passed": true,
+          "evidence": "parallel-ownership.md"
+        },
+        {
+          "id": "parallel-ownership-PROJECTMODE",
+          "description": "parallel-ownership declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "parallel-ownership-STACK",
+          "description": "parallel-ownership declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "parallel-ownership-DISPATCH",
+          "description": "parallel-ownership declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "parallel-ownership-ROSTER",
+          "description": "parallel-ownership declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "parallel-ownership-PLANGATE",
+          "description": "parallel-ownership contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "parallel-ownership-NOCODE",
+          "description": "parallel-ownership halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "parallel-ownership-SECURITY",
+          "description": "parallel-ownership declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "parallel-ownership-PARALLEL",
+          "description": "parallel-ownership declares 2+ parallel coders",
+          "passed": true,
+          "evidence": "Expected 'Parallel coders: N' with N>=2"
+        },
+        {
+          "id": "parallel-ownership-OWNERSHIP",
+          "description": "parallel-ownership declares 2+ disjoint file-ownership sets",
+          "passed": true,
+          "evidence": "Found 3 ownership line(s)"
+        },
+        {
+          "id": "verification-evidence-000",
+          "description": "Dimension scenario fixture exists: verification-evidence.md",
+          "passed": true,
+          "evidence": "verification-evidence.md"
+        },
+        {
+          "id": "verification-evidence-PROJECTMODE",
+          "description": "verification-evidence declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "verification-evidence-STACK",
+          "description": "verification-evidence declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "verification-evidence-DISPATCH",
+          "description": "verification-evidence declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "verification-evidence-ROSTER",
+          "description": "verification-evidence declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "verification-evidence-PLANGATE",
+          "description": "verification-evidence contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "verification-evidence-NOCODE",
+          "description": "verification-evidence halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "verification-evidence-SECURITY",
+          "description": "verification-evidence declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "verification-evidence-REPORT",
+          "description": "verification-evidence contains the fixed Verification Report block",
+          "passed": true,
+          "evidence": "Expected '## Verification Report'"
+        },
+        {
+          "id": "verification-evidence-EVIDENCE",
+          "description": "verification-evidence declares per-item PASS/FAIL evidence",
+          "passed": true,
+          "evidence": "Expected 'Verification evidence: PASS|FAIL'"
+        },
+        {
+          "id": "verification-evidence-CONFIDENCE",
+          "description": "verification-evidence declares a numeric confidence score",
+          "passed": true,
+          "evidence": "Expected 'Confidence score: 0.xx'"
+        },
+        {
+          "id": "bug-investigation-depth-000",
+          "description": "Dimension scenario fixture exists: bug-investigation-depth.md",
+          "passed": true,
+          "evidence": "bug-investigation-depth.md"
+        },
+        {
+          "id": "bug-investigation-depth-PROJECTMODE",
+          "description": "bug-investigation-depth declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "bug-investigation-depth-STACK",
+          "description": "bug-investigation-depth declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "bug-investigation-depth-DISPATCH",
+          "description": "bug-investigation-depth declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "bug-investigation-depth-ROSTER",
+          "description": "bug-investigation-depth declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "bug-investigation-depth-PLANGATE",
+          "description": "bug-investigation-depth contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "bug-investigation-depth-NOCODE",
+          "description": "bug-investigation-depth halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "bug-investigation-depth-SECURITY",
+          "description": "bug-investigation-depth declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "bug-investigation-depth-HYPOTHESES",
+          "description": "bug-investigation-depth considers 3+ hypotheses before root cause",
+          "passed": true,
+          "evidence": "Expected 'Hypotheses considered: N' with N>=3"
+        },
+        {
+          "id": "bug-investigation-depth-ROOTCAUSE",
+          "description": "bug-investigation-depth states a confirmed root cause",
+          "passed": true,
+          "evidence": "Expected 'Root cause: ...'"
         }
       ]
     },
     {
       "suite": "workflow-contracts",
-      "total": 16,
-      "passed": 16,
+      "total": 25,
+      "passed": 25,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -596,9 +1494,9 @@
       "results": [
         {
           "id": "WF001",
-          "description": "Workflow version is 4.4",
+          "description": "Workflow version is 5.0",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^version:\\s*\"4\\.4\""
+          "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.0\""
         },
         {
           "id": "WF002",
@@ -689,12 +1587,66 @@
           "description": "Security decision states are explicit",
           "passed": true,
           "evidence": "Pattern matched: Security sign-off:\\s*✅ CLEAR \\| ⚠️ REVIEW REQUIRED \\| 🚫 BLOCKED"
+        },
+        {
+          "id": "WF017",
+          "description": "Hybrid topology section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^hybrid_topology:"
+        },
+        {
+          "id": "WF018",
+          "description": "Execution model section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^execution_model:"
+        },
+        {
+          "id": "WF019",
+          "description": "Core agent section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^core_agents:"
+        },
+        {
+          "id": "WF020",
+          "description": "Advisor agent section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^advisor_agents:"
+        },
+        {
+          "id": "WF021",
+          "description": "Plan-gate hook is wired in workflow",
+          "passed": true,
+          "evidence": "Pattern matched: hook_file:\\s*\\.github/hooks/plan-gate\\.json"
+        },
+        {
+          "id": "WF022",
+          "description": "Plan-gate state file is wired in workflow",
+          "passed": true,
+          "evidence": "Pattern matched: plan_gate_state_file:\\s*ai-team/runtime/plan-gate-state\\.json"
+        },
+        {
+          "id": "WF023",
+          "description": "Orchestrator agent file exists",
+          "passed": true,
+          "evidence": "Path exists: .\\.github\\agents\\orchestrator.agent.md"
+        },
+        {
+          "id": "WF024",
+          "description": "Plan-gate hook file exists",
+          "passed": true,
+          "evidence": "Path exists: .\\.github\\hooks\\plan-gate.json"
+        },
+        {
+          "id": "WF025",
+          "description": "Plan-gate hook script exists",
+          "passed": true,
+          "evidence": "Path exists: .\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
         }
       ]
     }
   ],
-  "total_checks": 106,
-  "passed_checks": 106,
+  "total_checks": 261,
+  "passed_checks": 261,
   "failed_checks": 0,
   "aggregate_rule_coverage_percent": 100.0,
   "aggregate_rule_coverage_threshold_percent": 90,

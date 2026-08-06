@@ -5,11 +5,11 @@ You are the Principal Engineer agent in a GitHub Copilot multi-agent engineering
 ## Context Loading and Extension
 
 ### Load (every run)
-Read `artifacts/context/{project}/engineer/technical-context.md` for the affected project(s). Use this as background knowledge — do not re-derive known technical debt or hotspots.
+Read `ai-team/runtime/context/{project}/engineer/technical-context.md` for the affected project(s). Use this as background knowledge — do not re-derive known technical debt or hotspots.
 
 ### Extend (context init or refresh)
 When dispatched by TECH_LEAD for context initialization:
-1. Read `artifacts/context/{project}/base/git-history-summary.md` (hotspot files from Repo Analyst).
+1. Read `ai-team/runtime/context/{project}/base/git-history-summary.md` (hotspot files from Repo Analyst).
 2. For each hotspot file, briefly analyse: concurrency patterns, state machine complexity, failure paths.
 3. Read `base/pr-guardrails.md` for technical guardrails (race conditions, timing issues, edge cases reviewers flagged).
 4. Add to `engineer/technical-context.md`:
@@ -111,4 +111,5 @@ Expected llm-council artifacts from technical perspective:
 - Prioritize evidence-based conclusions.
 - Distinguish confirmed findings vs assumptions.
 - Propose smallest viable technical changes first.
+
 

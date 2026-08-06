@@ -1,22 +1,45 @@
 name: ai-team-multi-agent-workflow
 platform: github-copilot
-version: "4.4"
+version: "5.0"
 
 description: >
-  Parallel multi-agent workflow for bug investigation, story implementation planning,
-  engineering task execution, refactoring, and hotfix response. Tech Lead orchestrates
-  specialist agents with a mandatory in-chat plan-gate before any code is generated or
-  changed. Looped verification runs until exit criteria are met.
+  Hybrid multi-agent workflow for bug investigation, story implementation planning,
+  engineering task execution, refactoring, and hotfix response. A 4-phase SDLC
+  backbone (planner, coder, reviewer, tester) runs on VS Code custom subagents,
+  pulls specialist advisors on demand, and enforces PLAN GATE through hook-backed
+  approval state before code is generated or changed.
 
 defaults:
   max_loops: 3
   min_confidence_to_finalize: 0.75
+  min_confidence_to_close: 0.95
   require_verification_evidence: true
+  max_parallel_coders: 3
   uiux_participation_condition: "only_if_ui_impact"
   requirements_doc_bundle_required_for: [story, task]
 
 # ─────────────────────────────────────────────────────────
-# SKILL ACTIVATION ROUTING (v4.4 — added brainstorming, TDD,
+# WORK CARD STATE MACHINE
+# One work card per task/bug/story-task/refactor-step/hotfix.
+# Owner: tech_lead. Transitions are one-directional except verified -> in_progress on re-open.
+# ─────────────────────────────────────────────────────────
+work_card_states:
+  states: [proposed, approved, in_progress, verified, closed]
+  transitions:
+    proposed: [approved]
+    approved: [in_progress]
+    in_progress: [verified, in_progress]
+    verified: [closed, in_progress]
+    closed: []
+  entry_conditions:
+    approved: "PLAN GATE approval received"
+    in_progress: "senior_dev implementation mode active"
+    verified: "senior_qa_architect verification evidence present"
+    closed: "security_sign_off != BLOCKED and verification passed"
+  reopen_rule: "verified -> in_progress only if tester reports a failing check"
+
+# ─────────────────────────────────────────────────────────
+# SKILL ACTIVATION ROUTING (v5.0 — added brainstorming, TDD,
 # systematic-debugging, llm-council, playwright)
 # This augments role behavior and dispatch hints only.
 # It does not alter PLAN GATE ordering or flow semantics.
@@ -26,6 +49,7 @@ skill_activation_routing:
     provider_default: anthropic_first
     artifact_skills_phase: deferred
     preserve_plan_gate_contract: true
+    dispatch_policy: smallest_sufficient_roster
   deferred_promotion_gate:
     purpose: "Control when deferred skills can move to active routing"
     required_criteria:
@@ -64,6 +88,7 @@ skill_activation_routing:
     feature-dev:
       when: "new feature/story request with unclear scope, architecture trade-offs, or explicit feature-dev trigger"
       dispatch: [repo_analyst, senior_architect, senior_qa_architect, senior_dev]
+      skill_ref: docs/FEATURE_DEV_SKILL.md
       required_signals:
         - codebase_exploration_summary
         - clarifying_questions_checkpoint
@@ -72,6 +97,7 @@ skill_activation_routing:
     frontend-design:
       when: "ui redesign, visual refresh, ux quality concerns, or user-facing flow change"
       dispatch: [senior_uiux_engineer, senior_qa_architect]
+      skill_ref: docs/FRONTEND_DESIGN_SKILL.md
       required_signals:
         - subject_grounding
         - two_pass_design_check
@@ -138,6 +164,7 @@ skill_activation_routing:
       source: "https://github.com/obra/superpowers"
       when: "rough idea needs refinement, design ambiguity before planning, or user asks to think through a problem before coding"
       dispatch: [tech_lead, senior_architect]
+      skill_ref: docs/FEATURE_DEV_SKILL.md
       required_signals:
         - clarifying_questions_answered
         - design_document_produced
@@ -191,41 +218,127 @@ skill_activation_routing:
     - slack-gif-creator
     - internal-comms
 
-roles:
-  tech_lead:
-    prompt_file: ai-team/TECH_LEAD.prompt.md
-    responsibility: orchestration_synthesis_and_plan_gate
-  senior_architect:
-    prompt_file: ai-team/SENIOR_ARCHITECT.prompt.md
+hybrid_topology:
+  backbone: [planner, coder, reviewer, tester]
+  planner_maps_to: [tech_lead, repo_analyst, senior_architect]
+  coder_maps_to: [senior_dev]
+  reviewer_maps_to: [principal_engineer, senior_architect]
+  tester_maps_to: [senior_qa_architect]
+  mandatory_gate: security_advisor
+
+execution_model:
+  runtime: vscode_custom_agents
+  orchestration_pattern: four_phase_backbone_with_advisor_pool
+  agent_directory: .github/agents
+  hook_directory: .github/hooks
+  plan_gate_state_file: ai-team/runtime/plan-gate-state.json
+  phase_sequence: [planner, coder, reviewer, tester]
+  max_parallel_coders: 3
+  delivery_gate_hook_file: .github/hooks/delivery-gate.json
+  delivery_gate_state_file: ai-team/runtime/delivery-gate-state.json
+  dispatch_profiles:
+    bug:
+      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      optional: [senior_uiux_engineer]
+    story:
+      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      optional: [senior_uiux_engineer]
+    task:
+      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      optional: [performance_engineer, infrastructure_engineer]
+    refactoring:
+      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      optional: [performance_engineer]
+    hotfix:
+      required: [security_engineer, principal_engineer, senior_dev, senior_qa_architect]
+      optional: [senior_architect]
+  planner_fan_out:
+    owner: orchestrator
+    participants: [coder]
+  review_fan_in:
+    owner: orchestrator
+    always_required: [reviewer, tester, security_advisor]
+    conditional: [architect_advisor, principal_advisor, performance_advisor, infrastructure_advisor, uiux_advisor]
+
+core_agents:
+  orchestrator:
+    agent_file: .github/agents/orchestrator.agent.md
+    responsibility: route_subagents_and_own_plan_gate
+    model_tier: control-plane
+  planner:
+    agent_file: .github/agents/planner.agent.md
+    responsibility: classify_work_and_prepare_approved_plan
+    model_tier: reasoning
+  coder:
+    agent_file: .github/agents/coder.agent.md
+    responsibility: implement_one_approved_task_at_a_time
+    model_tier: implementation
+  reviewer:
+    agent_file: .github/agents/reviewer.agent.md
+    responsibility: review_completed_work_against_plan_and_risks
+    model_tier: reasoning
+  tester:
+    agent_file: .github/agents/tester.agent.md
+    responsibility: verify_behavior_and_gate_closure_on_evidence
+    model_tier: verification
+
+advisor_agents:
+  security_advisor:
+    agent_file: .github/agents/security-advisor.agent.md
+    responsibility: mandatory_security_sign_off
+    model_tier: security
+  architect_advisor:
+    agent_file: .github/agents/architect-advisor.agent.md
     responsibility: architecture_impact_and_task_sequencing
-  principal_engineer:
-    prompt_file: ai-team/PRINCIPAL_ENGINEER.prompt.md
+    model_tier: architecture
+  principal_advisor:
+    agent_file: .github/agents/principal-advisor.agent.md
     responsibility: deep_technical_analysis
-  senior_qa_architect:
-    prompt_file: ai-team/SENIOR_QA_ARCHITECT.prompt.md
-    responsibility: ac_validation_verification_and_regression_strategy
-  senior_dev:
-    prompt_file: ai-team/SENIOR_DEV.prompt.md
-    responsibility: planning_mode_then_implementation_mode
-  senior_uiux_engineer:
-    prompt_file: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md
-    responsibility: uiux_impact_analysis
-  repo_analyst:
-    prompt_file: ai-team/REPO_ANALYST.prompt.md
-    responsibility: base_context_gathering_git_history_and_pr_guardrails
-  security_engineer:
-    prompt_file: ai-team/SECURITY_ENGINEER.prompt.md
-    responsibility: security_analysis_owasp_codeql_sonar_and_compliance
-  performance_engineer:
-    prompt_file: ai-team/PERFORMANCE_ENGINEER.prompt.md
+    model_tier: deep-analysis
+  performance_advisor:
+    agent_file: .github/agents/performance-advisor.agent.md
     responsibility: performance_analysis_complexity_memory_io_and_scaling
-  infrastructure_engineer:
-    prompt_file: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md
+    model_tier: performance
+  infrastructure_advisor:
+    agent_file: .github/agents/infrastructure-advisor.agent.md
     responsibility: infrastructure_analysis_iac_deployment_ha_dr_and_cost
+    model_tier: infrastructure
+  uiux_advisor:
+    agent_file: .github/agents/uiux-advisor.agent.md
+    responsibility: uiux_impact_analysis
+    model_tier: design
+
+prompt_sources:
+  tech_lead: ai-team/TECH_LEAD.prompt.md
+  repo_analyst: ai-team/REPO_ANALYST.prompt.md
+  security_engineer: ai-team/SECURITY_ENGINEER.prompt.md
+  senior_architect: ai-team/SENIOR_ARCHITECT.prompt.md
+  principal_engineer: ai-team/PRINCIPAL_ENGINEER.prompt.md
+  senior_qa_architect: ai-team/SENIOR_QA_ARCHITECT.prompt.md
+  senior_dev: ai-team/SENIOR_DEV.prompt.md
+  senior_uiux_engineer: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md
+  performance_engineer: ai-team/PERFORMANCE_ENGINEER.prompt.md
+  infrastructure_engineer: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md
+
+parallel_execution_contract:
+  phase_sequence: [planner, coder, reviewer, tester]
+  coder_parallelism:
+    strategy: planner_decomposes_independent_tasks
+    max_parallel_coders: 3
+  review_fan_in:
+    always_required: [reviewer, tester, security_advisor]
+    conditional: [architect_advisor, principal_advisor, performance_advisor, infrastructure_advisor, uiux_advisor]
+  governance:
+    hook_file: .github/hooks/plan-gate.json
+    plan_gate_state_file: ai-team/runtime/plan-gate-state.json
+    delivery_gate_hook_file: .github/hooks/delivery-gate.json
+    delivery_gate_state_file: ai-team/runtime/delivery-gate-state.json
+    security_sign_off: mandatory
+  evidence_location: inline_in_synthesis_step
 
 # ─────────────────────────────────────────────────────────
-# PARALLEL AUDIT CONTRACT
-# Applied to every step with mode: parallel
+# LEGACY PARALLEL AUDIT CONTRACT
+# Retained for transcript compatibility while runtime moves to subagent fan-out/fan-in.
 # ─────────────────────────────────────────────────────────
 parallel_audit_contract:
   participation_header_format: "[AGENT: {role} | step: {step_id} | status: active]"
@@ -307,7 +420,7 @@ context_init_flow:
     output:
       - loaded_context_per_agent
       - staleness_warning           # emitted if last_updated > 7 days
-      - announcement: "[CONTEXT: loaded from artifacts/context/{project}/ | last-updated: {date}]"
+      - announcement: "[CONTEXT: loaded from ai-team/runtime/context/{project}/ | last-updated: {date}]"
 
 # ─────────────────────────────────────────────────────────
 # BUG FLOW
@@ -887,14 +1000,16 @@ graph_spec:
 workflow_self_test:
   trigger_phrase: "test ai-team workflow"
   description: >
-    Dry-run verification pass. Tech Lead runs a mock Task scenario end-to-end.
-    Includes context init probe and security engineer participation. No code written.
+    Dry-run verification pass. Orchestrator runs a mock Task scenario across planner,
+    parallel coders, reviewer, tester, and security advisor. No code written.
   mock_scenario:
     work_type: task
     prompt: "[SELF-TEST] Simulate adding a validation check to a hypothetical method in a service."
     note: All agents respond with mock findings; no actual workspace files are read or changed.
 
   expected_step_trace:
+    - step: orchestrator_bootstrap
+      expected: "Orchestrator announces the 4-phase backbone and hook-backed PLAN GATE"
     - step: context_detect
       expected: "Tech Lead checks for meta.yaml (mock as missing -> triggers init path)"
     - step: mcp_probe
@@ -906,17 +1021,22 @@ workflow_self_test:
     - step: context_merge
       expected: "Tech Lead emits [CONTEXT: initialized for 1 project - ready]"
     - step: task_intake
-      expected: "Tech Lead emits refined_objective for the mock prompt"
+      expected: "Planner emits refined_objective for the mock prompt"
+    - step: coder_fanout
+      expected: "Planner emits up to 3 independent tasks sized for parallel coders"
     - step: task_parallel_analysis
-      expected: "All 5 agents emit participation_header and mock findings"
+      expected: "Reviewer, Tester, and Security Advisor emit mock findings after coder fan-out"
     - step: task_synthesis
-      expected: "Tech Lead emits parallel_agent_audit_table (required + conditional rows) + requirements_doc_bundle + security_sign_off"
+      expected: "Orchestrator emits parallel_agent_audit_table + requirements_doc_bundle + security_sign_off"
     - step: task_plan_approval_gate
       expected: "PLAN GATE message appears; no code generated"
     - step: self_test_stop
       expected: "Tech Lead halts; does not proceed to implementation"
 
   success_criteria:
+    core_phase_backbone_present: true
+    hook_enforced_plan_gate_present: true
+    advisor_pool_routed: true
     all_5_agents_emitted_participation_header: true
     security_engineer_in_audit_table: true
     context_init_announced: true
@@ -946,6 +1066,10 @@ workflow_self_test:
 # HOOKS
 # ─────────────────────────────────────────────────────────
 hooks:
+  workspace_hook_files:
+    - .github/hooks/plan-gate.json
+  state_files:
+    - ai-team/runtime/plan-gate-state.json
 
   # A. Copilot in-prompt lifecycle hooks
   copilot_hooks:
@@ -1003,3 +1127,4 @@ hooks:
     - hook: pre-push
       location: .git/hooks/pre-push
       purpose: remind_dev_to_review_security_context_before_push
+

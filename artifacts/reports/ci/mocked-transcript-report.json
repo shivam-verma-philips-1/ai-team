@@ -1,7 +1,7 @@
 {
   "suite": "mocked-transcripts",
-  "total": 25,
-  "passed": 25,
+  "total": 32,
+  "passed": 32,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 90,
@@ -156,6 +156,48 @@
       "description": "hotfix transcript halts before implementation",
       "passed": true,
       "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "hybrid-parallel-000",
+      "description": "Fixture exists for hybrid-parallel",
+      "passed": true,
+      "evidence": "hybrid-parallel.md"
+    },
+    {
+      "id": "hybrid-parallel-001",
+      "description": "hybrid-parallel transcript has active agent headers",
+      "passed": true,
+      "evidence": "Expected participation headers"
+    },
+    {
+      "id": "hybrid-parallel-002",
+      "description": "hybrid-parallel transcript has PLAN GATE",
+      "passed": true,
+      "evidence": "Expected plan gate"
+    },
+    {
+      "id": "hybrid-parallel-003",
+      "description": "hybrid-parallel transcript has security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "hybrid-parallel-004",
+      "description": "hybrid-parallel transcript halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "hybrid-parallel-005",
+      "description": "hybrid-parallel transcript shows planner-coder-reviewer-tester backbone",
+      "passed": true,
+      "evidence": "Expected 4-phase backbone markers"
+    },
+    {
+      "id": "hybrid-parallel-006",
+      "description": "hybrid-parallel transcript shows hook-backed plan gate runtime",
+      "passed": true,
+      "evidence": "Expected hook-backed plan gate markers"
     }
   ]
 }

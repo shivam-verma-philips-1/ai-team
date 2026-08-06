@@ -1,7 +1,7 @@
-# AI Team Testing Checklist — v4.2
+# AI Team Testing Checklist — v5.0
 
 **Purpose**: Verify all ai-team components work correctly before deploying to production or new projects.  
-**Estimated Time**: 30–45 minutes  
+**Estimated Time**: 60–90 minutes (30–45 minutes for Phases 0–19; +30–45 minutes for Phases 0.5, 20, 21)  
 **Prerequisites**: VS Code, ai-team folder in workspace, MCP servers configured
 
 ---
@@ -44,17 +44,17 @@ workspace-root/
     PERFORMANCE_ENGINEER.prompt.md      ← MUST exist
     INFRASTRUCTURE_ENGINEER.prompt.md   ← MUST exist
     WORKFLOW.github-copilot.yaml        ← MUST exist
-  artifacts/context/                    ← CREATE if missing
-  artifacts/context/README.md          ← SHOULD exist after bootstrap
-  artifacts/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
+  ai-team/runtime/context/                    ← CREATE if missing
+  ai-team/runtime/context/README.md          ← SHOULD exist after bootstrap
+  ai-team/runtime/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
 ```
 
 **Verify**:
 - [ ] All 10 agent prompt files exist in `ai-team/`
 - [ ] `.github/copilot-instructions.md` exists
-- [ ] `artifacts/context/` folder exists (create if missing)
-- [ ] `artifacts/context/README.md` exists after bootstrap
-- [ ] `artifacts/context/ai-team-context-manifest.md` exists after bootstrap
+- [ ] `ai-team/runtime/context/` folder exists (create if missing)
+- [ ] `ai-team/runtime/context/README.md` exists after bootstrap
+- [ ] `ai-team/runtime/context/ai-team-context-manifest.md` exists after bootstrap
 
 ---
 
@@ -87,6 +87,8 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoR
 - [ ] Mocked transcript suite passes for bug/story/task/refactoring/hotfix
 - [ ] Policy/security suite passes
 - [ ] Hallucination/token-cost suite passes
+- [ ] Harness integrity suite passes (manifest drift check + MCP policy default-deny)
+- [ ] Scenario matrix suite passes (11 stack/dimension fixtures)
 - [ ] Aggregate rule-check coverage is >= 90%
 
 ### Run Executable Tests
@@ -98,6 +100,43 @@ pwsh -ExecutionPolicy Bypass -Command "Invoke-Pester -Path .\tests\ci -Output De
 **Verify**:
 - [ ] Pester test suite passes
 - [ ] Executable coverage target for CI is >= 90% (enforced in GitHub workflow)
+
+---
+
+## Phase 0.5: New-Project vs Existing-Project Track
+
+**Duration**: 10 minutes
+**Goal**: Confirm the harness coordinates correctly on both onboarding paths, since these are the two entry conditions every real request falls into.
+
+### Track A — New Project (no prior `ai-team/runtime/context/{project}/meta.yaml`)
+
+**Action**: Point ai-team at a workspace with no existing context, then describe any task.
+
+**Expected**:
+```
+[CONTEXT-INIT: MCP probe → github=✅|❌  sonarqube=✅|❌  azure-devops=✅|❌]
+[CONTEXT: initialized for {N} projects — ready]
+```
+
+**Verify**:
+- [ ] Full context-init flow fires (MCP probe → base gather → role extension → merge)
+- [ ] `meta.yaml` is written per discovered project
+- [ ] Tech Lead's plan states `Project mode: new` equivalent (context just initialized)
+- [ ] Reference fixture: `tests/fixtures/transcripts/scenarios/typescript-task-newproject.md`
+
+### Track B — Existing Project (context already cached)
+
+**Action**: Re-run a task in a workspace with a fresh (<7 day) `meta.yaml`.
+
+**Expected**:
+```
+[CONTEXT: loaded from ai-team/runtime/context/{project}/ | last-updated: {date} | branch: {branch}]
+```
+
+**Verify**:
+- [ ] Context Load path is used (no re-gather of base context)
+- [ ] Staleness warning fires only when `last_updated` > 7 days
+- [ ] All other stack scenario fixtures (`tests/fixtures/transcripts/scenarios/*.md` except `typescript-task-newproject.md`) represent this track
 
 ---
 
@@ -134,7 +173,7 @@ User prompt:   test ai-team workflow
 - [ ] Repo Analyst announces context gathering
 - [ ] Project count is > 0
 - [ ] MCP summary is emitted
-- [ ] Context files are written under `artifacts/context/{project}/`
+- [ ] Context files are written under `ai-team/runtime/context/{project}/`
 
 ---
 
@@ -284,7 +323,7 @@ Example:
 ### Context Initialization Verification
 
 **Verify**:
-- [ ] `artifacts/context/` folder is populated with sub-directories (one per project)
+- [ ] `ai-team/runtime/context/` folder is populated with sub-directories (one per project)
 - [ ] Each project sub-directory contains:
   - [ ] `meta.yaml` (project name, creation date, branch, MCP status)
   - [ ] `base/repo-structure.md` (module list, build toolchain)
@@ -328,7 +367,7 @@ User prompt:   [Describe a different task or bug in the same workspace]
 ### Verify Context Load
 
 **Verify**:
-- [ ] TECH_LEAD announces `[CONTEXT: loaded from artifacts/context/{project}/ | last-updated: {date}]`
+- [ ] TECH_LEAD announces `[CONTEXT: loaded from ai-team/runtime/context/{project}/ | last-updated: {date}]`
 - [ ] No "initializing..." announcement
 - [ ] REPO_ANALYST is NOT dispatched again
 - [ ] Response time is faster than Phase 2
@@ -498,7 +537,7 @@ Expected:      [HEALTH: PASS]
 - [ ] Check WORKFLOW.github-copilot.yaml for workspace-specific references
   - [ ] Self-test scenario mentions a project name (should be generic or your project name)
   - [ ] No hardcoded project slugs in core logic
-- [ ] Verify `artifacts/context/{project}/` folder naming matches your projects
+- [ ] Verify `ai-team/runtime/context/{project}/` folder naming matches your projects
 - [ ] Verify no `.git` folder is referenced in prompts (it's dynamically determined)
 
 ---
@@ -802,7 +841,94 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ---
 
-## Final Verification Scorecard (v4.2 Complete)
+## Phase 20: Harness Integrity, Delivery Gate, Session Memory, Doctor (v5.0)
+
+**Duration**: 15 minutes
+**Goal**: Verify the four runtime-integrity capabilities added in v5.0.
+
+### 20a — Harness Integrity (drift detection)
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Update-HarnessManifest.ps1 -RepoRoot .
+pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Assert-HarnessIntegrity.ps1 -RepoRoot .
+```
+**Verify**:
+- [ ] Manifest regenerates with a SHA256 hash per tracked contract file
+- [ ] Assert-HarnessIntegrity passes with 0 drifted files
+- [ ] `ai-team/runtime/mcp-policy.json` has `default_action: deny` and every server has an explicit `allow`/`deny`
+- [ ] **Negative test**: hand-edit one tracked prompt file without regenerating the manifest, re-run the assert, and confirm it fails on that file's `HI-DRIFT-*` check; then revert or regenerate
+
+### 20b — Delivery Gate (confidence + evidence threshold)
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Set-DeliveryGateState.ps1 -VerificationStatus verified -ConfidenceScore 0.80
+```
+**Verify**:
+- [ ] A simulated `git push` while confidence is below 0.95 returns `ask` (see `Invoke-DeliveryGateHook.ps1`)
+- [ ] Setting `-VerificationStatus failed` returns `deny`
+- [ ] Setting confidence to 0.95+ with `verified` status returns `allow`
+- [ ] Non-delivery actions (e.g. reading a file) always return `allow` without consulting gate state
+
+### 20c — Session Memory (write, redact, search)
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Write-SessionMemory.ps1 -SessionId <id> -Project <slug> -WorkType task -Outcome completed -KeyFindings @("finding text")
+pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Search-SessionMemory.ps1 -Query "<keyword>"
+```
+**Verify**:
+- [ ] `artifacts/memory/sessions/{id}/summary.md` is written with `namespace` and `owner` fields
+- [ ] Content wrapped in `<private>...</private>` never appears in `summary.md` or `index.jsonl`
+- [ ] Search returns a relevance-scored JSON array using only the index (Layer 1), not full summaries
+
+### 20d — Doctor (never blocks)
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Invoke-HarnessDoctor.ps1 -RepoRoot .
+```
+**Verify**:
+- [ ] Exit code is always 0, even when run against an empty/incomplete repo root
+- [ ] Each `[DOCTOR: ...]` line reports OK/WARN without throwing
+
+---
+
+## Phase 21: Stack + Dimension Scenario Matrix (v5.0)
+
+**Duration**: 15 minutes
+**Goal**: Confirm coordination, thinking depth, parallel execution, planning, and verification are all exercised across the frameworks/languages currently most used in the field.
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Assert-ScenarioMatrix.ps1 -RepoRoot .
+```
+
+### Stack coverage (`tests/fixtures/transcripts/scenarios/`)
+
+| Stack | Fixture | Work type | Project mode |
+|---|---|---|---|
+| Python | `python-bug.md` | bug | existing |
+| Java + Spring Boot | `java-spring-boot-story.md` | story | existing |
+| TypeScript | `typescript-task-newproject.md` | task | new |
+| Android | `android-refactoring.md` | refactoring | existing |
+| Kotlin | `kotlin-task.md` | task | existing |
+| Kotlin Multiplatform (KMM) | `kmm-story-crossmodule.md` | story (cross-module) | existing |
+| Java | `java-hotfix.md` | hotfix | existing |
+
+**Verify per stack fixture**:
+- [ ] Declares `Project mode`, `Stack`, `Dispatch profile`, `Roster`, and `Context` lifecycle
+- [ ] PLAN GATE present with an explicit security sign-off state
+- [ ] No implementation before approval
+
+### Dimension coverage (stack-agnostic)
+
+| Dimension | Fixture | What it proves |
+|---|---|---|
+| Coordination / fan-out | `coordination-fanout.md` | planner → coder (2+) → reviewer → tester backbone actually fans out |
+| Parallel execution | `parallel-ownership.md` | 2+ coders own disjoint file sets — no overlapping edits |
+| Bug-investigation depth ("thinking") | `bug-investigation-depth.md` | 3+ ranked hypotheses are evaluated with evidence before a root cause is declared |
+| Verification | `verification-evidence.md` | Fixed Verification Report block with per-item PASS/FAIL and a numeric confidence score |
+
+**Verify**:
+- [ ] `Assert-ScenarioMatrix.ps1` passes at 100% (11 fixtures × per-fixture checks)
+- [ ] KMM fixture's cross-module dependency line is present and file ownership is split by module
+
+---
+
+## Final Verification Scorecard (v5.0 Complete)
 
 | Phase | Result | Notes |
 |-------|--------|-------|
@@ -825,6 +951,8 @@ Expected:      Quick analysis detects new code (scope expansion)
 | 17. Hotfix/Emergency Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Expedited routing: ✅ |
 | 18. Documentation Flow | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Optional; — |
 | 19. Confidence Reasons | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Optional; — |
+| 20. Harness Integrity / Delivery Gate / Memory | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Manifest drift: — | Delivery gate: — | Doctor: — |
+| 21. Stack + Dimension Scenario Matrix | ✅ PASS / ⚠️ PARTIAL / 🚫 FAIL | Stacks covered: 7/7 | Dimensions covered: 4/4 |
 
 ---
 
@@ -849,9 +977,9 @@ Expected:      Quick analysis detects new code (scope expansion)
 - **Check**: Is Copilot responding?
 - **Action**: Restart VS Code; check MCP connectivity with `show ai-team context`
 
-### Context files not created in artifacts/context/
+### Context files not created in ai-team/runtime/context/
 - **Check**: Does `artifacts/` folder exist?
-- **Action**: Create it manually: `mkdir -p artifacts/context/`
+- **Action**: Create it manually: `mkdir -p ai-team/runtime/context/`
 
 ### Agent missing in Parallel Agent Audit Table
 - **Check**: Did the agent emit a participation header?
@@ -879,3 +1007,4 @@ If all phases pass with ✅ PASS:
 ---
 
 **For issues or improvements**: See PORTABILITY_ANALYSIS.md and TECH_LEAD.prompt.md.
+

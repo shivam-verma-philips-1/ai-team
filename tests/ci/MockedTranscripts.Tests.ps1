@@ -5,7 +5,7 @@ Describe "Mocked transcript fixtures" {
     }
 
     It "contains all required flow fixtures" {
-        $required = @("bug.md", "story.md", "task.md", "refactoring.md", "hotfix.md")
+        $required = @("bug.md", "story.md", "task.md", "refactoring.md", "hotfix.md", "hybrid-parallel.md")
         foreach ($f in $required) {
             Test-Path -LiteralPath (Join-Path $fixtureDir $f) | Should -BeTrue
         }
@@ -26,5 +26,16 @@ Describe "Mocked transcript fixtures" {
             $text = Get-Content -LiteralPath $file.FullName -Raw
             $text | Should -Match "Security sign-off:\s*(✅ CLEAR|⚠️ REVIEW REQUIRED|🚫 BLOCKED)"
         }
+    }
+
+    It "hybrid fixture captures fan-out, fan-in, and hook-backed plan gate markers" {
+        $text = Get-Content -LiteralPath (Join-Path $fixtureDir "hybrid-parallel.md") -Raw
+        $text | Should -Match "\[AGENT:\s*planner\s*\|"
+        $text | Should -Match "\[AGENT:\s*coder\s*\|"
+        $text | Should -Match "\[AGENT:\s*reviewer\s*\|"
+        $text | Should -Match "\[AGENT:\s*tester\s*\|"
+        $text | Should -Match "\[AGENT:\s*security-advisor\s*\|"
+            $text | Should -Match "PLAN GATE state file:\s*ai-team/runtime/plan-gate-state\.json"
+        $text | Should -Match "PLAN GATE hook file:\s*\.github/hooks/plan-gate\.json"
     }
 }

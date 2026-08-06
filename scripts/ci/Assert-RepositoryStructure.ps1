@@ -30,22 +30,13 @@ $requiredPackageFiles = @(
     "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
 )
 
-$legacyCompatFiles = @(
-    "WORKFLOW.github-copilot.yaml",
-    "TECH_LEAD.prompt.md",
-    "REPO_ANALYST.prompt.md",
-    "SECURITY_ENGINEER.prompt.md",
-    "SENIOR_ARCHITECT.prompt.md",
-    "PRINCIPAL_ENGINEER.prompt.md",
-    "SENIOR_QA_ARCHITECT.prompt.md",
-    "SENIOR_DEV.prompt.md",
-    "SENIOR_UI_UX_ENGINEER.prompt.md",
-    "PERFORMANCE_ENGINEER.prompt.md",
-    "INFRASTRUCTURE_ENGINEER.prompt.md"
-)
+$legacyCompatFiles = @()
 
 $requiredDirs = @(
     ".github/workflows",
+    ".github/agents",
+    ".github/hooks",
+    ".ai-team",
     ".github/policies",
     "docs",
     "scripts/ci",
@@ -64,8 +55,45 @@ $requiredCiScripts = @(
     "scripts/ci/Assert-MockedTranscripts.ps1",
     "scripts/ci/Assert-PolicySecurity.ps1",
     "scripts/ci/Assert-HallucinationAndCost.ps1",
+    "scripts/ci/Assert-HarnessIntegrity.ps1",
+    "scripts/ci/Assert-ScenarioMatrix.ps1",
     "scripts/ci/Assert-RepositoryStructure.ps1",
     "scripts/ci/Merge-CiReports.ps1"
+)
+
+$requiredHybridRuntimeFiles = @(
+    ".github/agents/orchestrator.agent.md",
+    ".github/agents/planner.agent.md",
+    ".github/agents/coder.agent.md",
+    ".github/agents/reviewer.agent.md",
+    ".github/agents/tester.agent.md",
+    ".github/agents/security-advisor.agent.md",
+    ".github/hooks/plan-gate.json",
+    ".github/hooks/delivery-gate.json",
+    "ai-team/runtime/plan-gate-state.json",
+    "ai-team/runtime/delivery-gate-state.json",
+    "ai-team/runtime/harness-manifest.json",
+    "ai-team/runtime/mcp-policy.json",
+    "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+    "ai-team/runtime/scripts/Set-PlanGateState.ps1",
+    "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+    "ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+    "ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+    "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+    "ai-team/runtime/scripts/Write-SessionMemory.ps1",
+    "ai-team/runtime/scripts/Search-SessionMemory.ps1",
+    "tests/fixtures/transcripts/hybrid-parallel.md",
+    "tests/fixtures/transcripts/scenarios/python-bug.md",
+    "tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
+    "tests/fixtures/transcripts/scenarios/typescript-task-newproject.md",
+    "tests/fixtures/transcripts/scenarios/android-refactoring.md",
+    "tests/fixtures/transcripts/scenarios/kotlin-task.md",
+    "tests/fixtures/transcripts/scenarios/kmm-story-crossmodule.md",
+    "tests/fixtures/transcripts/scenarios/java-hotfix.md",
+    "tests/fixtures/transcripts/scenarios/coordination-fanout.md",
+    "tests/fixtures/transcripts/scenarios/parallel-ownership.md",
+    "tests/fixtures/transcripts/scenarios/verification-evidence.md",
+    "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md"
 )
 
 $results = @()
@@ -111,11 +139,16 @@ foreach ($path in $requiredCiScripts) {
     $results += New-Check -Id "RSC-$path" -Description "Required CI script exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
 }
 
-# Ensure canonical package workflow references all 10 agent prompt files using ai-team package paths.
+foreach ($path in $requiredHybridRuntimeFiles) {
+    $full = Join-Path $RepoRoot $path
+    $results += New-Check -Id "RSH-$path" -Description "Required hybrid runtime file exists: $path" -Passed (Test-Path -LiteralPath $full) -Evidence $path
+}
+
+# Ensure canonical package workflow still references the source prompt set for role mapping.
 $workflowPath = Join-Path $RepoRoot "ai-team/WORKFLOW.github-copilot.yaml"
 $workflowText = if (Test-Path -LiteralPath $workflowPath) { Get-Content -LiteralPath $workflowPath -Raw } else { "" }
-$promptPathCount = ([regex]::Matches($workflowText, 'prompt_file:\s*ai-team\/[^\s]+\.prompt\.md', 'IgnoreCase')).Count
-$results += New-Check -Id "RSP-001" -Description "Workflow references all 10 agent prompt paths" -Passed ($promptPathCount -eq 10) -Evidence "prompt_file count = $promptPathCount"
+$promptSourceCount = ([regex]::Matches($workflowText, '(?m)^\s*[a-z_]+:\s*ai-team\/[^^\s]+\.prompt\.md\s*$', 'IgnoreCase')).Count
+$results += New-Check -Id "RSP-001" -Description "Workflow references all 10 source prompt paths" -Passed ($promptSourceCount -eq 10) -Evidence "prompt source count = $promptSourceCount"
 
 $passed = ($results | Where-Object { $_.passed }).Count
 $total = $results.Count
@@ -145,3 +178,4 @@ Write-Host "Repository structure checks: $passed/$total passed ($coverage%)"
 if (-not $report.threshold_passed) {
     throw "Repository structure coverage below threshold: $coverage% < 95%"
 }
+
