@@ -6,6 +6,14 @@ param(
 # Diagnostic only: reports harness health but never blocks and always exits 0.
 $ErrorActionPreference = "Continue"
 
+$modulePath = Join-Path $RepoRoot "powershell/AITeam/AITeam.psd1"
+if (-not (Test-Path -LiteralPath $modulePath)) {
+    Write-Host "[DOCTOR: package-module = WARN] $modulePath"
+}
+else {
+    Import-Module -Name $modulePath -Force -ErrorAction SilentlyContinue
+}
+
 function Write-DoctorCheck {
     param([string]$Name, [bool]$Ok, [string]$Detail = "")
     $status = if ($Ok) { "OK" } else { "WARN" }
@@ -23,7 +31,12 @@ if ($manifestOk) {
         foreach ($prop in $manifest.files.PSObject.Properties) {
             $full = Join-Path $RepoRoot $prop.Name
             if (-not (Test-Path -LiteralPath $full)) { $driftCount++; continue }
-            $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $full).Hash
+            $actual = if (Get-Command -Name Get-AITeamCanonicalHash -ErrorAction SilentlyContinue) {
+                Get-AITeamCanonicalHash -Path $full
+            }
+            else {
+                $null
+            }
             if ($actual -ne $prop.Value) { $driftCount++ }
         }
         Write-DoctorCheck -Name "harness-manifest-drift" -Ok ($driftCount -eq 0) -Detail "$driftCount file(s) drifted"

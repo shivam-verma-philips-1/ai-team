@@ -1,0 +1,89 @@
+name: Release AI Team package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build stable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = '${{ github.ref_name }}'
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "Stable releases require a vMAJOR.MINOR.PATCH tag; received $tag" }
+          Import-Module "$PWD/powershell/AITeam/AITeam.psd1" -Force
+          $version = $tag.TrimStart('v')
+          $manifest = New-AITeamPackageManifest -PackageRoot $PWD -PackageVersion $version
+          if ($manifest.package_version -ne $version) { throw 'Package version does not match the release tag.' }
+
+          $dist = Join-Path $PWD 'dist'
+          $staging = Join-Path $dist 'ai-team'
+          New-Item -ItemType Directory -Path $staging -Force | Out-Null
+          foreach ($relativePath in (Get-AITeamManagedFileInventory -PackageRoot $PWD)) {
+            $source = Resolve-AITeamPackagePath -RootPath $PWD -RelativePath $relativePath
+            $destination = Join-Path $staging $relativePath
+            New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+            Copy-Item -LiteralPath $source -Destination $destination
+          }
+          $manifestPath = Join-Path $staging 'ai-team/package-manifest.json'
+          New-Item -ItemType Directory -Path (Split-Path -Parent $manifestPath) -Force | Out-Null
+          $manifest | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $manifestPath -Encoding utf8 -NoNewline
+
+          $zipPath = Join-Path $dist "ai-team-$version.zip"
+          if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+          $stream = [System.IO.File]::Open($zipPath, [System.IO.FileMode]::CreateNew)
+          try {
+            $archive = [System.IO.Compression.ZipArchive]::new($stream, [System.IO.Compression.ZipArchiveMode]::Create, $false)
+            try {
+              foreach ($file in (Get-ChildItem -LiteralPath $staging -File -Recurse | Sort-Object FullName)) {
+                $entryName = [System.IO.Path]::GetRelativePath($staging, $file.FullName).Replace('\', '/')
+                $entry = $archive.CreateEntry($entryName, [System.IO.Compression.CompressionLevel]::Optimal)
+                $entry.LastWriteTime = [DateTimeOffset]::new(1980, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
+                $entryStream = $entry.Open()
+                try { [System.IO.File]::OpenRead($file.FullName).CopyTo($entryStream) } finally { $entryStream.Dispose() }
+              }
+            }
+            finally { $archive.Dispose() }
+          }
+          finally { $stream.Dispose() }
+          Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $dist "ai-team-$version.manifest.json")
+
+      - name: Attest release archive
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/ai-team-*.zip
+
+      - name: Create offline attestation bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          gh attestation download "dist/ai-team-$version.zip" --repo '${{ github.repository }}' --bundle "dist/ai-team-$version.intoto.jsonl"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-team-${{ github.ref_name }}
+          path: dist/
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release create '${{ github.ref_name }}' dist/ai-team-*.zip dist/ai-team-*.manifest.json dist/ai-team-*.intoto.jsonl --title 'AI Team ${{ github.ref_name }}' --generate-notes

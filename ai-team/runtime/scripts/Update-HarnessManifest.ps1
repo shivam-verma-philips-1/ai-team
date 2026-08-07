@@ -6,26 +6,17 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-function Get-NormalizedTextSha256 {
-    param([string]$Path)
-
-    # Normalize line endings so manifest hashes remain stable across Windows/Linux checkouts.
-    $content = Get-Content -LiteralPath $Path -Raw
-    $normalized = $content -replace "`r`n", "`n"
-    $bytes = [System.Text.Encoding]::UTF8.GetBytes($normalized)
-    $sha = [System.Security.Cryptography.SHA256]::Create()
-    try {
-        $hashBytes = $sha.ComputeHash($bytes)
-        return ([System.BitConverter]::ToString($hashBytes)).Replace("-", "")
-    }
-    finally {
-        $sha.Dispose()
-    }
+$modulePath = Join-Path $RepoRoot "powershell/AITeam/AITeam.psd1"
+if (-not (Test-Path -LiteralPath $modulePath)) {
+    throw "AI Team package module missing: $modulePath"
 }
+Import-Module -Name $modulePath -Force -ErrorAction Stop
 
 # Tracked files define the harness contract surface; add new prompt/workflow files here when introduced.
 $trackedFiles = @(
     "AGENTS.md",
+    "powershell/AITeam/AITeam.psd1",
+    "powershell/AITeam/AITeam.psm1",
     "ai-team/WORKFLOW.yaml",
     "ai-team/WORKFLOW.codex.yaml",
     "ai-team/WORKFLOW.github-copilot.yaml",
@@ -70,7 +61,7 @@ foreach ($rel in $trackedFiles) {
     if (-not (Test-Path -LiteralPath $full)) {
         throw "Tracked harness file missing: $rel"
     }
-    $fileHashes[$rel] = Get-NormalizedTextSha256 -Path $full
+    $fileHashes[$rel] = Get-AITeamCanonicalHash -Path $full
 }
 
 $manifest = [PSCustomObject]@{
