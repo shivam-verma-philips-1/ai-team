@@ -15,7 +15,15 @@
         'Test-AITeamPackageManifest',
         'New-AITeamPackageManifest',
         'New-AITeamAttestationVerificationCommand',
-        'Test-AITeamReleaseAttestation'
+        'Test-AITeamReleaseAttestation',
+        'New-AITeamProject',
+        'Install-AITeamProject',
+        'Get-AITeamStatus',
+        'Update-AITeamProject',
+        'Get-AITeamPreview',
+        'Invoke-AITeamDoctor',
+        'Update-AITeamModule',
+        'Invoke-AITeamCli'
     )
     CmdletsToExport   = @()
     VariablesToExport = @()
