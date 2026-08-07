@@ -59,6 +59,8 @@ Describe "AI Team lifecycle module and CLI" {
         New-Item -ItemType Directory -Path $target -Force | Out-Null
         & git -C $target init --quiet
         try {
+            $global:AITeamLifecycleTestPackageRoot = $repoRoot
+            Mock -ModuleName AITeam Resolve-AITeamVerifiedReleasePackage { [PSCustomObject]@{ version='5.2.0'; package_root=$global:AITeamLifecycleTestPackageRoot } }
             $result = Install-AITeamProject -Path $target
             $result.success | Should -BeFalse
             $result.exit_code | Should -Be 3
@@ -66,18 +68,29 @@ Describe "AI Team lifecycle module and CLI" {
             Test-Path -LiteralPath (Join-Path $target 'AGENTS.md') | Should -BeFalse
         }
         finally {
+            Remove-Variable -Name AITeamLifecycleTestPackageRoot -Scope Global -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
 
     It "forwards explicit stable-version options through the CLI dispatcher" {
+        $global:AITeamLifecycleCliInstallVersion = $null
+        Mock -ModuleName AITeam Install-AITeamProject {
+            param([string]$Path, [string]$Version, [switch]$ApproveHooks)
+            $global:AITeamLifecycleCliInstallVersion = $Version
+            [PSCustomObject]@{ operation='install'; success=$true; healthy=$true; exit_code=0 }
+        }
+        $install = Invoke-AITeamCli -Arguments @('install', '.', '-Version', '5.2.0', '-ApproveHooks')
         $update = Invoke-AITeamCli -Arguments @('update', '.', '-Version', '5.3.0-rc.1')
         $module = Invoke-AITeamCli -Arguments @('self-update', '-Version', 'not-a-version')
 
+        $install.exit_code | Should -Be 0
+        $global:AITeamLifecycleCliInstallVersion | Should -Be '5.2.0'
         $update.exit_code | Should -Be 1
         $update.errors -join ' ' | Should -Be 'Only stable MAJOR.MINOR.PATCH releases can be updated; master and prereleases are preview-only.'
         $module.exit_code | Should -Be 1
         $module.errors -join ' ' | Should -Be 'self-update requires an exact stable version.'
+        Remove-Variable AITeamLifecycleCliInstallVersion -Scope Global -ErrorAction SilentlyContinue
     }
 
     It "preserves JSON exit codes at the process boundary" {
@@ -140,10 +153,10 @@ Describe "AI Team lifecycle module and CLI" {
             $global:AITeamLifecycleTestTarget = $target
             $global:AITeamLifecycleTestPackageRoot = $repoRoot
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
-            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.1'; package_root = $global:AITeamLifecycleTestPackageRoot; artifact_path = 'C:\safe\ai-team-5.2.1.zip'; bundle_path = 'C:\safe\ai-team-5.2.1.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @() } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamLifecycleTestPackageRoot; artifact_path = 'C:\safe\ai-team-5.2.0.zip'; bundle_path = 'C:\safe\ai-team-5.2.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v5.2.0'} } }
 
-            $result = Update-AITeamProject -Path $global:AITeamLifecycleTestTarget -Version '5.2.1' -WhatIf
+            $result = Update-AITeamProject -Path $global:AITeamLifecycleTestTarget -Version '5.2.0' -WhatIf -ApproveHooks
 
             $result.success | Should -BeTrue
             $result.preview | Should -BeTrue
@@ -194,7 +207,7 @@ Describe "AI Team lifecycle module and CLI" {
             $global:AITeamLifecycleStagingDestination = $null
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
             Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamLifecyclePackageRoot; artifact_path = 'C:\safe\ai-team-5.2.0.zip'; bundle_path = 'C:\safe\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @() } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v5.2.0'} } }
             Mock -ModuleName AITeam Test-AITeamPackageManifest { [PSCustomObject]@{ healthy = $true; errors = @(); manifest = $global:AITeamLifecycleManifest } }
             Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
             Mock -ModuleName AITeam Test-AITeamModuleStagingIntegrity {
@@ -228,7 +241,7 @@ Describe "AI Team lifecycle module and CLI" {
             $global:AITeamLifecycleManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 32
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
             Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamLifecyclePackageRoot; artifact_path = 'C:\safe\ai-team-5.2.0.zip'; bundle_path = 'C:\safe\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @() } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v5.2.0'} } }
             Mock -ModuleName AITeam Test-AITeamPackageManifest { [PSCustomObject]@{ healthy = $true; errors = @(); manifest = $global:AITeamLifecycleManifest } }
             Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
             Mock -ModuleName AITeam Test-AITeamSafeDestinationAncestors {

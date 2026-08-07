@@ -1,0 +1,306 @@
+Describe 'AI Team deployment security review regressions' {
+    BeforeAll {
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
+        $moduleManifest = Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1'
+        Get-Module AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
+        Import-Module $moduleManifest -Force
+
+        function New-SecurityTestProject {
+            $path = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-security-$(New-Guid)"
+            New-Item -ItemType Directory -Path $path -Force | Out-Null
+            & git -C $path init --quiet
+            return $path
+        }
+
+        function Invoke-TrustedTestInstall {
+            param([string]$Path, [string]$PackageRoot = $repoRoot, [switch]$ApproveHooks, [string]$FailurePoint, [scriptblock]$BeforeCommit)
+            $global:AITeamSecurityPath = $Path
+            $global:AITeamSecurityPackage = $PackageRoot
+            $global:AITeamSecurityApprove = $ApproveHooks.IsPresent
+            $global:AITeamSecurityFailurePoint = $FailurePoint
+            $global:AITeamSecurityBeforeCommit = $BeforeCommit
+            return InModuleScope AITeam {
+                Invoke-AITeamTrustedTestInstall -Path $global:AITeamSecurityPath -PackageRoot $global:AITeamSecurityPackage -ApproveHooks:$global:AITeamSecurityApprove -FailurePoint $global:AITeamSecurityFailurePoint -BeforeCommit $global:AITeamSecurityBeforeCommit
+            }
+        }
+
+        function Get-TreeDigest {
+            param([string]$Path)
+            return (@(Get-ChildItem $Path -File -Recurse -Force | Where-Object FullName -NotMatch '[\\/]\.git[\\/]' | ForEach-Object {
+                $relative = [IO.Path]::GetRelativePath($Path, $_.FullName).Replace('\', '/')
+                "$relative=$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)"
+            } | Sort-Object) -join "`n")
+        }
+
+        function New-ModifiedTestPackage {
+            param([scriptblock]$Mutation)
+            $root = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-package-$(New-Guid)"
+            New-Item -ItemType Directory -Path $root -Force | Out-Null
+            foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $repoRoot -IncludeSeedAssets)) {
+                $source = Join-Path $repoRoot $relative
+                $target = Join-Path $root $relative
+                New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+                Copy-Item -LiteralPath $source -Destination $target
+            }
+            New-Item -ItemType Directory -Path (Join-Path $root 'ai-team') -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Destination (Join-Path $root 'ai-team/package-manifest.json')
+            & $Mutation $root
+            $manifest = New-AITeamPackageManifest -PackageRoot $root -PackageVersion '5.2.0'
+            $manifest | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath (Join-Path $root 'ai-team/package-manifest.json') -Encoding utf8
+            return $root
+        }
+    }
+
+    AfterEach {
+        Remove-Variable AITeamSecurityPath,AITeamSecurityPackage,AITeamSecurityApprove,AITeamSecurityFailurePoint,AITeamSecurityBeforeCommit -Scope Global -ErrorAction SilentlyContinue
+    }
+
+    It 'never trusts forged project install-state hashes for overwrite or health' {
+        $target = New-SecurityTestProject
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $managed = Join-Path $target 'ai-team/WORKFLOW.yaml'
+            Add-Content -LiteralPath $managed -Value "`nowner modification"
+            $forgedHash = Get-AITeamCanonicalHash -Path $managed
+            [ordered]@{
+                schema_version = 1
+                installed_version = '999.0.0'
+                last_verified_managed_hashes = [ordered]@{ 'ai-team/WORKFLOW.yaml' = $forgedHash }
+                managed_block_hashes = [ordered]@{}
+            } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $target 'ai-team/runtime/deployments/install-state.json') -Encoding utf8
+            $before = [IO.File]::ReadAllBytes($managed)
+
+            $result = Invoke-TrustedTestInstall -Path $target -ApproveHooks
+            $result.exit_code | Should -Be 3
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($managed)) | Should -Be ([Convert]::ToBase64String($before))
+            (Get-AITeamStatus -Path $target).healthy | Should -BeFalse
+        }
+        finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'rejects a forged stale journal that attempts to delete owner.txt' {
+        $target = New-SecurityTestProject
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $owner = Join-Path $target 'owner.txt'
+            Set-Content $owner -Value 'project owner' -NoNewline
+            $global:AITeamSecurityPath = $target
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
+            $transactionId = 'a' * 32
+            $authorizationPath = Join-Path $paths.metadata_root "transaction-$transactionId.authorization.json"
+            $forgedEntry = [ordered]@{ relative_path='owner.txt'; existed=$false; prior_hash=$null; intended_hash=(Get-FileHash $owner -Algorithm SHA256).Hash }
+            [ordered]@{ schema_version=1; transaction_id=$transactionId; target_path=$target; entries=@($forgedEntry) } |
+                ConvertTo-Json -Depth 12 | Set-Content $authorizationPath -NoNewline
+            $authorizationHash = (Get-FileHash $authorizationPath -Algorithm SHA256).Hash
+            [ordered]@{ schema_version=2; process_id=2147483647; started_at_utc='2000-01-01T00:00:00Z'; transaction_id=$transactionId; authorization_path=$authorizationPath; authorization_hash=$authorizationHash; simulated_crash=$true } |
+                ConvertTo-Json -Depth 12 | Set-Content $paths.lock_path -NoNewline
+            [ordered]@{
+                schema_version = 2; transaction_id = $transactionId; target_path = $target; state = 'applying'
+                backup_path = (Join-Path $paths.backup_root $transactionId)
+                entries = @([ordered]@{ relative_path='owner.txt'; existed=$false; prior_hash=$null; intended_hash=(Get-FileHash $owner -Algorithm SHA256).Hash; backup_hash=$null; state='applied'; operation_index=0 })
+            } | ConvertTo-Json -Depth 12 | Set-Content $paths.journal_path -NoNewline
+
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Not -Be 0
+            Get-Content $owner -Raw | Should -Be 'project owner'
+        }
+        finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'exposes no public offline SourcePath bypass' {
+        (Get-Command Install-AITeamProject -Module AITeam).Parameters.Keys | Should -Not -Contain 'SourcePath'
+        { Install-AITeamProject -Path . -SourcePath $repoRoot } | Should -Throw
+        Get-Command Invoke-AITeamTrustedTestInstall -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
+    }
+
+    It 'rejects torn journals and preserves concurrent edits across the rename crash window' {
+        $target = New-SecurityTestProject
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $global:AITeamSecurityPath = $target
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
+            '{"process_id":2147483647,"started_at_utc":"2000-01-01T00:00:00Z"}' | Set-Content $paths.lock_path -NoNewline
+            '{"schema_version":2,' | Set-Content $paths.journal_path -NoNewline
+            $owner = Join-Path $target 'owner.txt'; Set-Content $owner 'keep' -NoNewline
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Not -Be 0
+            Get-Content $owner -Raw | Should -Be 'keep'
+
+            Remove-Item $paths.journal_path,$paths.lock_path -Force -ErrorAction SilentlyContinue
+            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root 'ai-team/README.md') "`nrelease change" }
+            $failed = Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks -FailurePoint 'after-rename:0'
+            $failed.exit_code | Should -Not -Be 0
+            Set-Content (Join-Path $target 'ai-team/README.md') 'concurrent owner edit' -NoNewline
+            (Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks).exit_code | Should -Be 3
+            Get-Content (Join-Path $target 'ai-team/README.md') -Raw | Should -Be 'concurrent owner edit'
+        }
+        finally {
+            if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'rejects linked metadata roots and verifies owner-only metadata protection' {
+        $target = New-SecurityTestProject
+        $external = Join-Path ([IO.Path]::GetTempPath()) "ai-team-metadata-external-$(New-Guid)"
+        New-Item -ItemType Directory $external | Out-Null
+        try {
+            $global:AITeamSecurityPath = $target
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
+            try { New-Item -ItemType Junction -Path $paths.metadata_root -Target $external -ErrorAction Stop | Out-Null }
+            catch { Set-ItResult -Skipped -Because "Junction unavailable: $($_.Exception.Message)"; return }
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 3
+            @(Get-ChildItem $external -Force).Count | Should -Be 0
+            Remove-Item $paths.metadata_root -Force
+
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $global:AITeamSecurityMetadata = $paths.metadata_root
+            InModuleScope AITeam { Test-AITeamMetadataSecurity -Path $global:AITeamSecurityMetadata | Should -BeTrue }
+            if ($IsWindows) { (Get-Acl $paths.metadata_root).AreAccessRulesProtected | Should -BeTrue }
+        }
+        finally {
+            Remove-Variable AITeamSecurityMetadata -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item $target,$external -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'fails closed when a destination is substituted with a hard link after planning' {
+        $target = New-SecurityTestProject
+        $external = Join-Path ([IO.Path]::GetTempPath()) "ai-team-race-external-$(New-Guid).txt"
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root 'ai-team/README.md') "`nrace release" }
+            Set-Content -LiteralPath $external -Value 'external owner bytes' -NoNewline
+            $global:AITeamSecurityRaceExternal = $external
+            $race = {
+                param($entry)
+                if ($entry.relative_path -eq 'ai-team/README.md') {
+                    Remove-Item -LiteralPath $entry.target_path -Force
+                    New-Item -ItemType HardLink -Path $entry.target_path -Target $global:AITeamSecurityRaceExternal | Out-Null
+                }
+            }
+
+            $result = Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks -BeforeCommit $race
+            $result.exit_code | Should -Be 3
+            Get-Content -LiteralPath $external -Raw | Should -Be 'external owner bytes'
+        }
+        finally {
+            Remove-Variable AITeamSecurityRaceExternal -Scope Global -ErrorAction SilentlyContinue
+            if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item $external -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'rejects inverted nested and non-standalone marker structures before staging' {
+        $cases = @(
+            '<!-- END AI-TEAM MANAGED BLOCK -->`ntext`n<!-- BEGIN AI-TEAM MANAGED BLOCK -->',
+            '<!-- BEGIN AI-TEAM MANAGED BLOCK -->`n<!-- BEGIN AI-TEAM MANAGED BLOCK -->`n<!-- END AI-TEAM MANAGED BLOCK -->`n<!-- END AI-TEAM MANAGED BLOCK -->',
+            'prefix <!-- BEGIN AI-TEAM MANAGED BLOCK -->`ntext`n<!-- END AI-TEAM MANAGED BLOCK --> suffix'
+        )
+        foreach ($content in $cases) {
+            $target = New-SecurityTestProject
+            try {
+                Set-Content (Join-Path $target 'AGENTS.md') $content -NoNewline
+                $before = Get-TreeDigest $target
+                (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 3
+                (Get-TreeDigest $target) | Should -Be $before
+            }
+            finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+    }
+
+    It 'preserves BOM CRLF and every byte outside the exact managed block' {
+        $target = New-SecurityTestProject
+        try {
+            $path = Join-Path $target 'AGENTS.md'
+            $prefix = "# owner`r`n  trailing spaces   `r`n"
+            $oldBlock = "<!-- BEGIN AI-TEAM MANAGED BLOCK -->`r`nold`r`n<!-- END AI-TEAM MANAGED BLOCK -->"
+            $suffix = "`r`n`r`nowner suffix  `r`n"
+            $bom = [byte[]](0xEF,0xBB,0xBF)
+            [IO.File]::WriteAllBytes($path, $bom + [Text.Encoding]::UTF8.GetBytes($prefix + $oldBlock + $suffix))
+
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $after = [IO.File]::ReadAllBytes($path)
+            $after[0..2] | Should -Be $bom
+            [Text.Encoding]::UTF8.GetString($after) | Should -Match ([regex]::Escape($prefix))
+            [Text.Encoding]::UTF8.GetString($after) | Should -Match ([regex]::Escape($suffix) + '$')
+            [Text.Encoding]::UTF8.GetString($after) | Should -Not -Match '(?<!\r)\n'
+        }
+        finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'uses one pure planner for preview and apply including seeds blocks and hook consent' {
+        $target = New-SecurityTestProject
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            Set-Content (Join-Path $target 'ai-team/runtime/plan-gate-state.json') '{"owner":"preserve"}' -NoNewline
+            $package = New-ModifiedTestPackage { param($root) Set-Content (Join-Path $root '.github/hooks/plan-gate.json') '{"changed":true}' -NoNewline }
+            $global:AITeamSecurityPath = $target; $global:AITeamSecurityPackage = $package
+            $withoutConsent = InModuleScope AITeam { New-AITeamDeploymentPlan -Path $global:AITeamSecurityPath -PackageRoot $global:AITeamSecurityPackage }
+            $withoutConsent.conflicts -join ' ' | Should -Match 'hook'
+            $plan = InModuleScope AITeam { New-AITeamDeploymentPlan -Path $global:AITeamSecurityPath -PackageRoot $global:AITeamSecurityPackage -ApproveHooks }
+            @($plan.changed_files) | Should -Contain '.github/hooks/plan-gate.json'
+            @($plan.changed_files) | Should -Not -Contain 'ai-team/runtime/plan-gate-state.json'
+            (Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks).changed_files | Should -Be $plan.changed_files
+            Get-Content (Join-Path $target 'ai-team/runtime/plan-gate-state.json') -Raw | Should -Be '{"owner":"preserve"}'
+        }
+        finally {
+            if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'rejects requested release identity mismatch and semantic downgrade' {
+        $target = New-SecurityTestProject
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $global:AITeamSecurityTarget = $target
+            $global:AITeamSecurityRepo = $repoRoot
+            Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy=$true; errors=@() } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version='5.1.0'; package_root=$global:AITeamSecurityRepo; artifact_path='artifact.zip'; bundle_path='bundle.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v5.1.0' } } }
+            (Update-AITeamProject -Path $target -Version '5.1.0' -ApproveHooks).errors -join ' ' | Should -Match 'downgrade'
+
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version='5.2.0'; package_root=$global:AITeamSecurityRepo; artifact_path='artifact.zip'; bundle_path='bundle.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v9.9.9' } } }
+            (Update-AITeamProject -Path $target -Version '5.3.0' -ApproveHooks).errors -join ' ' | Should -Match 'identity|requested|source ref'
+        }
+        finally {
+            Remove-Variable AITeamSecurityTarget,AITeamSecurityRepo -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'requires the module manifest version to equal the attested release identity' {
+        $package = New-ModifiedTestPackage {
+            param($root)
+            $moduleManifest = Join-Path $root 'powershell/AITeam/AITeam.psd1'
+            (Get-Content -LiteralPath $moduleManifest -Raw) -replace "ModuleVersion\s*=\s*'5\.2\.0'", "ModuleVersion     = '5.1.0'" |
+                Set-Content -LiteralPath $moduleManifest -Encoding utf8 -NoNewline
+        }
+        try {
+            $global:AITeamSecurityPackage = $package
+            {
+                InModuleScope AITeam {
+                    Assert-AITeamReleaseIdentity -PackageRoot $global:AITeamSecurityPackage -RequestedVersion '5.2.0' -ResolvedVersion '5.2.0' -Attestation ([PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v5.2.0' } })
+                }
+            } | Should -Throw -ExpectedMessage '*module version*'
+        }
+        finally { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'bounds retained backups even across repeated failed deployments' {
+        $target = New-SecurityTestProject
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root 'ai-team/README.md') "`nfailed release" }
+            1..5 | ForEach-Object { (Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks -FailurePoint 'after-rename:0').exit_code | Should -Not -Be 0 }
+            $global:AITeamSecurityPath = $target
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
+            @(Get-ChildItem $paths.backup_root -Directory -ErrorAction SilentlyContinue).Count | Should -BeLessOrEqual 3
+        }
+        finally {
+            if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+}

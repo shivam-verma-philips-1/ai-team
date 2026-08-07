@@ -3,478 +3,507 @@ Set-StrictMode -Version Latest
 $script:DeploymentMetadataRetention = 3
 
 function Get-AITeamPathComparison {
-    if ([System.OperatingSystem]::IsWindows()) { return [System.StringComparison]::OrdinalIgnoreCase }
-    return [System.StringComparison]::Ordinal
+    if ([OperatingSystem]::IsWindows()) { return [StringComparison]::OrdinalIgnoreCase }
+    return [StringComparison]::Ordinal
+}
+
+function Get-AITeamRawHash {
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256 -ErrorAction Stop).Hash
+}
+
+function Get-AITeamBytesHash {
+    param([Parameter(Mandatory)][byte[]]$Bytes)
+    return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($Bytes))
 }
 
 function Test-AITeamContainedPath {
-    param(
-        [Parameter(Mandatory)][string]$RootPath,
-        [Parameter(Mandatory)][string]$CandidatePath
-    )
-
-    $root = [System.IO.Path]::GetFullPath($RootPath).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-    $candidate = [System.IO.Path]::GetFullPath($CandidatePath)
-    $relative = [System.IO.Path]::GetRelativePath($root, $candidate)
-    return $relative -ne '..' -and
-        -not $relative.StartsWith("..$([System.IO.Path]::DirectorySeparatorChar)", (Get-AITeamPathComparison)) -and
-        -not [System.IO.Path]::IsPathRooted($relative)
+    param([Parameter(Mandatory)][string]$RootPath, [Parameter(Mandatory)][string]$CandidatePath)
+    $root = [IO.Path]::GetFullPath($RootPath).TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+    $candidate = [IO.Path]::GetFullPath($CandidatePath)
+    $relative = [IO.Path]::GetRelativePath($root, $candidate)
+    return $relative -ne '..' -and -not $relative.StartsWith("..$([IO.Path]::DirectorySeparatorChar)", (Get-AITeamPathComparison)) -and -not [IO.Path]::IsPathRooted($relative)
 }
 
 function Test-AITeamHardLink {
     param([Parameter(Mandatory)][string]$Path)
-
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
-    try {
-        $item = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
-        return @($item.LinkType) -contains 'HardLink'
-    }
+    try { return @((Get-Item -LiteralPath $Path -Force -ErrorAction Stop).LinkType) -contains 'HardLink' }
     catch { return $true }
 }
 
 function Assert-AITeamSafeDeploymentPath {
-    param(
-        [Parameter(Mandatory)][string]$RootPath,
-        [Parameter(Mandatory)][string]$Path,
-        [switch]$AllowHardLink
-    )
-
-    $root = [System.IO.Path]::GetFullPath($RootPath)
-    $candidate = [System.IO.Path]::GetFullPath($Path)
-    if (-not (Test-AITeamContainedPath -RootPath $root -CandidatePath $candidate)) {
-        throw "CONFLICT: Deployment path escapes the workspace: $candidate"
-    }
-    if (-not (Test-AITeamSafeDestinationAncestors -Path $candidate)) {
-        throw "CONFLICT: Deployment path traverses a reparse point: $candidate"
-    }
-    if ((Test-Path -LiteralPath $candidate) -and (Test-AITeamReparsePoint -Path $candidate)) {
-        throw "CONFLICT: Deployment path is a reparse point: $candidate"
-    }
-    if (-not $AllowHardLink -and (Test-AITeamHardLink -Path $candidate)) {
-        throw "CONFLICT: Deployment path is a hard link: $candidate"
-    }
+    param([Parameter(Mandatory)][string]$RootPath, [Parameter(Mandatory)][string]$Path, [switch]$AllowHardLink)
+    $root = [IO.Path]::GetFullPath($RootPath)
+    $candidate = [IO.Path]::GetFullPath($Path)
+    if (-not (Test-AITeamContainedPath -RootPath $root -CandidatePath $candidate)) { throw "CONFLICT: Deployment path escapes its authorized root: $candidate" }
+    if (-not (Test-AITeamSafeDestinationAncestors -Path $candidate)) { throw "CONFLICT: Deployment path traverses a reparse point: $candidate" }
+    if ((Test-Path -LiteralPath $candidate) -and (Test-AITeamReparsePoint -Path $candidate)) { throw "CONFLICT: Deployment path is a reparse point: $candidate" }
+    if (-not $AllowHardLink -and (Test-AITeamHardLink -Path $candidate)) { throw "CONFLICT: Deployment path is a hard link: $candidate" }
     return $candidate
 }
 
 function Get-AITeamDeploymentPaths {
     param([Parameter(Mandatory)][string]$Path)
-
-    $target = [System.IO.Path]::GetFullPath($Path).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-    $parent = [System.IO.Path]::GetDirectoryName($target)
+    $target = [IO.Path]::GetFullPath($Path).TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+    $parent = [IO.Path]::GetDirectoryName($target)
     if (-not $parent) { throw 'The workspace must have a parent directory.' }
-    $leaf = ([System.IO.Path]::GetFileName($target) -replace '[^A-Za-z0-9_.-]', '_')
+    $leaf = ([IO.Path]::GetFileName($target) -replace '[^A-Za-z0-9_.-]', '_')
     if (-not $leaf) { $leaf = 'workspace' }
-    $metadataRoot = Join-Path $parent ".$leaf.ai-team-deployments"
+    $metadata = Join-Path $parent ".$leaf.ai-team-deployments"
     return [PSCustomObject]@{
         target = $target
-        metadata_root = $metadataRoot
-        backup_root = (Join-Path $metadataRoot 'backups')
-        lock_path = (Join-Path $metadataRoot 'deployment.lock.json')
-        journal_path = (Join-Path $metadataRoot 'journal.json')
-        staging_path = (Join-Path $parent ".$leaf.ai-team-$([Guid]::NewGuid()).staging")
+        metadata_root = $metadata
+        backup_root = (Join-Path $metadata 'backups')
+        baseline_path = (Join-Path $metadata 'trusted-baseline.json')
+        lock_path = (Join-Path $metadata 'deployment.lock.json')
+        journal_path = (Join-Path $metadata 'journal.json')
+        staging_path = (Join-Path $parent ".$leaf.ai-team-$([Guid]::NewGuid().ToString('N')).staging")
     }
 }
 
-function Set-AITeamUserOnlyDirectory {
+function Test-AITeamMetadataSecurity {
     param([Parameter(Mandatory)][string]$Path)
-
-    New-Item -ItemType Directory -Path $Path -Force -ErrorAction Stop | Out-Null
-    if ([System.OperatingSystem]::IsWindows()) {
-        $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-        $aclOutput = & icacls.exe $Path /inheritance:r /grant:r "${identity}:(OI)(CI)F" 2>&1
-        if ($LASTEXITCODE -ne 0) { throw "Unable to secure deployment metadata for the current user: $($aclOutput | Out-String)" }
+    try {
+        if (-not (Test-Path -LiteralPath $Path -PathType Container) -or (Test-AITeamReparsePoint -Path $Path)) { return $false }
+        if ([OperatingSystem]::IsWindows()) {
+            $acl = Get-Acl -LiteralPath $Path -ErrorAction Stop
+            if (-not $acl.AreAccessRulesProtected) { return $false }
+            $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+            $ownerSid = $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
+            if ($ownerSid -ne $currentSid) { return $false }
+            $allowed = @($acl.Access | Where-Object AccessControlType -EQ Allow)
+            foreach ($rule in $allowed) {
+                $sid = $rule.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value
+                if ($sid -ne $currentSid -and $sid -notin @('S-1-5-18', 'S-1-5-32-544')) { return $false }
+            }
+            return $allowed.Count -gt 0
+        }
+        return ([IO.File]::GetUnixFileMode($Path) -band ([IO.UnixFileMode]::GroupRead -bor [IO.UnixFileMode]::GroupWrite -bor [IO.UnixFileMode]::GroupExecute -bor [IO.UnixFileMode]::OtherRead -bor [IO.UnixFileMode]::OtherWrite -bor [IO.UnixFileMode]::OtherExecute)) -eq 0
     }
-    else {
-        & chmod 700 -- $Path
-        if ($LASTEXITCODE -ne 0) { throw "Unable to secure deployment metadata for the current user: $Path" }
-    }
+    catch { return $false }
 }
 
-function Write-AITeamJsonFile {
-    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][object]$Value)
+function Test-AITeamMetadataLeafSecurity {
+    param([Parameter(Mandatory)][string]$Path)
+    try {
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf) -or (Test-AITeamReparsePoint -Path $Path) -or (Test-AITeamHardLink -Path $Path)) { return $false }
+        if ([OperatingSystem]::IsWindows()) {
+            $acl = Get-Acl -LiteralPath $Path -ErrorAction Stop
+            $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+            if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $currentSid) { return $false }
+            foreach ($rule in @($acl.Access | Where-Object AccessControlType -EQ Allow)) {
+                $sid = $rule.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value
+                if ($sid -ne $currentSid -and $sid -notin @('S-1-5-18', 'S-1-5-32-544')) { return $false }
+            }
+            return $true
+        }
+        return ([IO.File]::GetUnixFileMode($Path) -band ([IO.UnixFileMode]::GroupRead -bor [IO.UnixFileMode]::GroupWrite -bor [IO.UnixFileMode]::GroupExecute -bor [IO.UnixFileMode]::OtherRead -bor [IO.UnixFileMode]::OtherWrite -bor [IO.UnixFileMode]::OtherExecute)) -eq 0
+    }
+    catch { return $false }
+}
 
-    $json = $Value | ConvertTo-Json -Depth 64
-    [System.IO.File]::WriteAllText($Path, $json, [System.Text.UTF8Encoding]::new($false))
+function Initialize-AITeamSecureDirectory {
+    param([Parameter(Mandatory)][string]$Path)
+    $full = [IO.Path]::GetFullPath($Path)
+    if (-not (Test-AITeamSafeDestinationAncestors -Path $full)) { throw "CONFLICT: Deployment metadata traverses a reparse point: $full" }
+    if (Test-Path -LiteralPath $full) {
+        if (-not (Test-AITeamMetadataSecurity -Path $full)) { throw "CONFLICT: Deployment metadata is linked, unowned, or not user-only: $full" }
+        return
+    }
+    New-Item -ItemType Directory -Path $full -ErrorAction Stop | Out-Null
+    if ([OperatingSystem]::IsWindows()) {
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+        $output = & icacls.exe $full /inheritance:r /grant:r "${identity}:(OI)(CI)F" 2>&1
+        if ($LASTEXITCODE -ne 0) { throw "Unable to secure deployment metadata: $($output | Out-String)" }
+    }
+    else { [IO.File]::SetUnixFileMode($full, [IO.UnixFileMode]'UserRead, UserWrite, UserExecute') }
+    if (-not (Test-AITeamMetadataSecurity -Path $full)) { throw "CONFLICT: Deployment metadata could not be verified as user-only: $full" }
+}
+
+function Assert-AITeamSafeMetadataLeaf {
+    param([Parameter(Mandatory)][object]$Paths, [Parameter(Mandatory)][string]$Path, [switch]$MayBeAbsent)
+    if (-not (Test-AITeamMetadataSecurity -Path $Paths.metadata_root)) { throw 'CONFLICT: Deployment metadata security changed.' }
+    if (-not (Test-AITeamContainedPath -RootPath $Paths.metadata_root -CandidatePath $Path)) { throw 'CONFLICT: Deployment metadata leaf escaped its root.' }
+    if (Test-Path -LiteralPath $Path) {
+        if (-not (Test-AITeamMetadataLeafSecurity -Path $Path)) { throw "CONFLICT: Deployment metadata leaf is linked, unowned, or not user-only: $Path" }
+    }
+    elseif (-not $MayBeAbsent) { throw "CONFLICT: Deployment metadata leaf is missing: $Path" }
+}
+
+function Write-AITeamAtomicJson {
+    param([Parameter(Mandatory)][object]$Paths, [Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][object]$Value)
+    Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $Path -MayBeAbsent
+    $bytes = [Text.UTF8Encoding]::new($false).GetBytes(($Value | ConvertTo-Json -Depth 64))
+    $temp = Join-Path $Paths.metadata_root ".$([IO.Path]::GetFileName($Path)).$([Guid]::NewGuid().ToString('N')).tmp"
+    $stream = [IO.File]::Open($temp, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+    try { $stream.Write($bytes); $stream.Flush($true) } finally { $stream.Dispose() }
+    if (-not [OperatingSystem]::IsWindows()) { [IO.File]::SetUnixFileMode($temp, [IO.UnixFileMode]'UserRead, UserWrite') }
+    Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $temp
+    Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $Path -MayBeAbsent
+    [IO.File]::Move($temp, $Path, $true)
 }
 
 function Test-AITeamProcessAlive {
     param([int]$ProcessId)
-    if ($ProcessId -le 0) { return $false }
-    return $null -ne (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)
+    return $ProcessId -gt 0 -and $null -ne (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)
+}
+
+function Get-AITeamAuthorizedBaseline {
+    param([Parameter(Mandatory)][object]$Paths)
+    if (-not (Test-Path -LiteralPath $Paths.metadata_root)) { return $null }
+    if (-not (Test-AITeamMetadataSecurity -Path $Paths.metadata_root)) { throw 'CONFLICT: Trusted deployment baseline metadata is not user-only.' }
+    if (-not (Test-Path -LiteralPath $Paths.baseline_path -PathType Leaf)) { return $null }
+    Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $Paths.baseline_path
+    try { $baseline = Get-Content -LiteralPath $Paths.baseline_path -Raw -ErrorAction Stop | ConvertFrom-Json -Depth 64 -ErrorAction Stop }
+    catch { throw 'CONFLICT: Trusted deployment baseline is malformed.' }
+    if ($baseline.schema_version -ne 1 -or -not [string]::Equals([IO.Path]::GetFullPath([string]$baseline.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Trusted deployment baseline identity is invalid.' }
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($item in @($baseline.inventory)) {
+        if (-not $item.path -or -not $seen.Add([string]$item.path) -or $item.kind -notin @('managed','hook','seed','block','manifest','record') -or ($item.hash -and $item.hash -notmatch '^[A-F0-9]{64}$')) { throw 'CONFLICT: Trusted deployment baseline inventory is invalid.' }
+    }
+    return $baseline
+}
+
+function Get-AITeamBaselineItem {
+    param([object]$Baseline, [string]$RelativePath)
+    if (-not $Baseline) { return $null }
+    return @($Baseline.inventory | Where-Object { $_.path -eq $RelativePath } | Select-Object -First 1)[0]
+}
+
+function ConvertFrom-AITeamUtf8Document {
+    param([Parameter(Mandatory)][AllowEmptyCollection()][byte[]]$Bytes, [Parameter(Mandatory)][string]$RelativePath)
+    $hasBom = $Bytes.Length -ge 3 -and $Bytes[0] -eq 0xEF -and $Bytes[1] -eq 0xBB -and $Bytes[2] -eq 0xBF
+    if ($hasBom) { [byte[]]$body = $Bytes[3..($Bytes.Length - 1)] } else { [byte[]]$body = $Bytes }
+    try { $text = if($body.Length){[Text.UTF8Encoding]::new($false, $true).GetString($body)}else{''} } catch { throw "CONFLICT: Managed text file is not valid UTF-8: $RelativePath" }
+    return [PSCustomObject]@{ text=$text; bom=$hasBom }
+}
+
+function Get-AITeamStrictManagedBlock {
+    param([Parameter(Mandatory)][string]$Text, [Parameter(Mandatory)][string]$BeginMarker, [Parameter(Mandatory)][string]$EndMarker, [Parameter(Mandatory)][string]$RelativePath)
+    $beginMatches = [regex]::Matches($Text, [regex]::Escape($BeginMarker))
+    $endMatches = [regex]::Matches($Text, [regex]::Escape($EndMarker))
+    if ($beginMatches.Count -ne 1 -or $endMatches.Count -ne 1 -or $beginMatches[0].Index -ge $endMatches[0].Index) { throw "CONFLICT: Malformed managed block: $RelativePath" }
+    foreach ($match in @($beginMatches[0], $endMatches[0])) {
+        $beforeOk = $match.Index -eq 0 -or $Text[$match.Index - 1] -eq "`n"
+        $after = $match.Index + $match.Length
+        $afterOk = $after -eq $Text.Length -or $Text[$after] -eq "`n" -or ($Text[$after] -eq "`r" -and $after + 1 -lt $Text.Length -and $Text[$after + 1] -eq "`n")
+        if (-not $beforeOk -or -not $afterOk) { throw "CONFLICT: Malformed managed block: $RelativePath" }
+    }
+    $end = $endMatches[0].Index + $endMatches[0].Length
+    return [PSCustomObject]@{ start=$beginMatches[0].Index; end=$end; text=$Text.Substring($beginMatches[0].Index, $end-$beginMatches[0].Index) }
+}
+
+function Merge-AITeamManagedBlockBytes {
+    param([AllowEmptyCollection()][byte[]]$ExistingBytes, [string]$ManagedBlock, [string]$BeginMarker, [string]$EndMarker, [string]$RelativePath)
+    if ($null -eq $ExistingBytes) { $ExistingBytes = [byte[]]@() }
+    $doc = ConvertFrom-AITeamUtf8Document -Bytes $ExistingBytes -RelativePath $RelativePath
+    $newline = if ($doc.text.Contains("`r`n", [StringComparison]::Ordinal)) { "`r`n" } else { "`n" }
+    $replacement = ($ManagedBlock -replace "`r`n", "`n" -replace "`r", "`n") -replace "`n", $newline
+    $hasBegin = $doc.text.Contains($BeginMarker, [StringComparison]::Ordinal)
+    $hasEnd = $doc.text.Contains($EndMarker, [StringComparison]::Ordinal)
+    if ($hasBegin -or $hasEnd) {
+        $block = Get-AITeamStrictManagedBlock -Text $doc.text -BeginMarker $BeginMarker -EndMarker $EndMarker -RelativePath $RelativePath
+        $merged = $doc.text.Substring(0,$block.start) + $replacement + $doc.text.Substring($block.end)
+    }
+    elseif ($doc.text.Length -eq 0) { $merged = $replacement + $newline }
+    else {
+        $separator = if ($doc.text.EndsWith($newline, [StringComparison]::Ordinal)) { $newline } else { $newline + $newline }
+        $merged = $doc.text + $separator + $replacement + $newline
+    }
+    $body = [Text.UTF8Encoding]::new($false).GetBytes($merged)
+    if ($doc.bom) { return [byte[]](0xEF,0xBB,0xBF) + $body }
+    return $body
+}
+
+function Get-AITeamManagedBlockHashFromBytes {
+    param([byte[]]$Bytes, [object]$Block)
+    $doc = ConvertFrom-AITeamUtf8Document -Bytes $Bytes -RelativePath $Block.path
+    $found = Get-AITeamStrictManagedBlock -Text $doc.text -BeginMarker $Block.begin_marker -EndMarker $Block.end_marker -RelativePath $Block.path
+    return Get-AITeamBytesHash -Bytes ([Text.UTF8Encoding]::new($false).GetBytes(($found.text -replace "`r`n","`n" -replace "`r","`n")))
+}
+
+function New-AITeamPlannedFile {
+    param([string]$Root, [string]$RelativePath, [byte[]]$Bytes, [string]$Kind, [object]$Baseline, [switch]$ApproveHooks)
+    $target = Resolve-AITeamPackagePath -RootPath $Root -RelativePath $RelativePath
+    Assert-AITeamSafeDeploymentPath -RootPath $Root -Path $target | Out-Null
+    $exists = Test-Path -LiteralPath $target -PathType Leaf
+    $priorHash = if ($exists) { Get-AITeamRawHash $target } else { $null }
+    $intendedHash = Get-AITeamBytesHash $Bytes
+    $old = Get-AITeamBaselineItem -Baseline $Baseline -RelativePath $RelativePath
+    $conflict = $null
+    if ($exists -and $priorHash -ne $intendedHash) {
+        if ($Kind -eq 'seed') { return [PSCustomObject]@{ skip=$true; relative_path=$RelativePath; kind=$Kind; conflict=$null } }
+        if ($old -and $old.hash -and $priorHash -ne [string]$old.hash) { $conflict = "User-modified managed file conflicts with deployment: $RelativePath" }
+        elseif (-not $old -and $Kind -ne 'hook') { $conflict = "Existing unmanaged file conflicts with package path: $RelativePath" }
+        elseif ($Kind -eq 'hook' -and -not $ApproveHooks) { $conflict = "Hook changes require explicit consent: $RelativePath" }
+    }
+    elseif (-not $exists -and $Kind -eq 'hook' -and -not $ApproveHooks) { $conflict = "Hook changes require explicit consent: $RelativePath" }
+    return [PSCustomObject]@{ skip=($exists -and $priorHash -eq $intendedHash); relative_path=$RelativePath; kind=$Kind; target_path=$target; bytes=$Bytes; prior_hash=$priorHash; intended_hash=$intendedHash; existed=$exists; conflict=$conflict }
+}
+
+function New-AITeamDeploymentPlan {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$PackageRoot, [switch]$ApproveHooks)
+    $targetRoot = [IO.Path]::GetFullPath($Path)
+    $sourceRoot = [IO.Path]::GetFullPath($PackageRoot)
+    $validation = Test-AITeamPackageManifest -PackageRoot $sourceRoot -ManifestPath (Join-Path $sourceRoot 'ai-team/package-manifest.json')
+    if (-not $validation.healthy) { throw "Verified package contents are unhealthy: $($validation.errors -join '; ')" }
+    $paths = Get-AITeamDeploymentPaths $targetRoot
+    $baseline = Get-AITeamAuthorizedBaseline $paths
+    $entries = [Collections.Generic.List[object]]::new(); $conflicts = [Collections.Generic.List[string]]::new()
+    $blocks = @(Get-AITeamFixedManagedTextBlocks); $blockPaths = @($blocks.path)
+    $seeds = @($validation.manifest.seed_assets | Where-Object copy_if_absent | ForEach-Object path)
+    $hooks = @($validation.manifest.hooks)
+    foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $sourceRoot -IncludeSeedAssets | Where-Object { $blockPaths -notcontains $_ })) {
+        $kind = if ($seeds -contains $relative) {'seed'} elseif ($hooks -contains $relative) {'hook'} else {'managed'}
+        $entry = New-AITeamPlannedFile -Root $targetRoot -RelativePath $relative -Bytes ([IO.File]::ReadAllBytes((Resolve-AITeamPackagePath $sourceRoot $relative))) -Kind $kind -Baseline $baseline -ApproveHooks:$ApproveHooks
+        if ($entry.conflict) {$conflicts.Add($entry.conflict)} elseif (-not $entry.skip) {$entries.Add($entry)}
+    }
+    $sourceAgents = [Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes((Join-Path $sourceRoot 'AGENTS.md')))
+    $sourceBlock = Get-AITeamStrictManagedBlock -Text $sourceAgents -BeginMarker '<!-- BEGIN AI-TEAM MANAGED BLOCK -->' -EndMarker '<!-- END AI-TEAM MANAGED BLOCK -->' -RelativePath 'AGENTS.md'
+    foreach ($block in $blocks) {
+        $target = Resolve-AITeamPackagePath $targetRoot $block.path
+        Assert-AITeamSafeDeploymentPath $targetRoot $target | Out-Null
+        $existing = if (Test-Path -LiteralPath $target -PathType Leaf) {[IO.File]::ReadAllBytes($target)} else {[byte[]]@()}
+        $managed = if ($block.path -eq '.gitignore') {"# BEGIN AI-TEAM MANAGED BLOCK`nai-team/runtime/context/`nai-team/runtime/work/`nai-team/runtime/deployments/`n# END AI-TEAM MANAGED BLOCK"} else {$sourceBlock.text}
+        try {
+            $old = Get-AITeamBaselineItem $baseline $block.path
+            if ($old -and $existing.Length -gt 0 -and (Get-AITeamManagedBlockHashFromBytes $existing $block) -ne [string]$old.hash) { throw "CONFLICT: User-modified managed block conflicts with deployment: $($block.path)" }
+            $bytes = Merge-AITeamManagedBlockBytes -ExistingBytes $existing -ManagedBlock $managed -BeginMarker $block.begin_marker -EndMarker $block.end_marker -RelativePath $block.path
+            $entry = New-AITeamPlannedFile $targetRoot $block.path $bytes 'block' $baseline -ApproveHooks:$ApproveHooks
+            if (-not $entry.skip) {$entries.Add($entry)}
+        } catch {$conflicts.Add(($_.Exception.Message -replace '^CONFLICT:\s*',''))}
+    }
+    $manifestRel='ai-team/package-manifest.json'
+    $manifestEntry=New-AITeamPlannedFile $targetRoot $manifestRel ([IO.File]::ReadAllBytes((Join-Path $sourceRoot $manifestRel))) 'manifest' $baseline -ApproveHooks:$ApproveHooks
+    if ($manifestEntry.conflict){$conflicts.Add($manifestEntry.conflict)}elseif(-not $manifestEntry.skip){$entries.Add($manifestEntry)}
+    $record=[ordered]@{schema_version=1;installed_version=[string]$validation.manifest.package_version}
+    $recordBytes=[Text.UTF8Encoding]::new($false).GetBytes(($record|ConvertTo-Json))
+    $recordEntry=New-AITeamPlannedFile $targetRoot 'ai-team/runtime/deployments/install-state.json' $recordBytes 'record' $baseline -ApproveHooks:$ApproveHooks
+    if(-not $recordEntry.skip){$entries.Add($recordEntry)}
+    return [PSCustomObject]@{
+        path = $targetRoot
+        package_root = $sourceRoot
+        manifest = $validation.manifest
+        baseline = $baseline
+        entries = @($entries)
+        changed_files = @($entries | ForEach-Object { $_.relative_path })
+        conflicts = @($conflicts)
+        hook_changes = @($entries | Where-Object { $_.kind -eq 'hook' } | ForEach-Object { $_.relative_path })
+    }
+}
+
+function New-AITeamBaselineFromPlan {
+    param([object]$Plan)
+    $inventory=[Collections.Generic.List[object]]::new()
+    $entryMap=@{}; foreach($entry in $Plan.entries){$entryMap[$entry.relative_path]=$entry}
+    $blocks=@{}; foreach($block in Get-AITeamFixedManagedTextBlocks){$blocks[$block.path]=$block}
+    $blockPaths=@((Get-AITeamFixedManagedTextBlocks).path)
+    foreach($relative in @(Get-AITeamManagedFileInventory -PackageRoot $Plan.package_root -IncludeSeedAssets|Where-Object{$blockPaths-notcontains$_})){
+        $kind=if(@($Plan.manifest.seed_assets.path)-contains $relative){'seed'}elseif(@($Plan.manifest.hooks)-contains $relative){'hook'}else{'managed'}
+        $target=Join-Path $Plan.path $relative; $hash=if(Test-Path $target -PathType Leaf){Get-AITeamRawHash $target}else{Get-AITeamBytesHash ([IO.File]::ReadAllBytes((Join-Path $Plan.package_root $relative)))}
+        $inventory.Add([ordered]@{path=$relative;kind=$kind;hash=$hash})
+    }
+    foreach($block in Get-AITeamFixedManagedTextBlocks){$target=Join-Path $Plan.path $block.path;$inventory.Add([ordered]@{path=$block.path;kind='block';hash=(Get-AITeamManagedBlockHashFromBytes ([IO.File]::ReadAllBytes($target)) $block)})}
+    foreach($special in @(@{path='ai-team/package-manifest.json';kind='manifest'},@{path='ai-team/runtime/deployments/install-state.json';kind='record'})){$inventory.Add([ordered]@{path=$special.path;kind=$special.kind;hash=(Get-AITeamRawHash (Join-Path $Plan.path $special.path))})}
+    return [ordered]@{schema_version=1;target_path=$Plan.path;package_version=[string]$Plan.manifest.package_version;manifest_hash=(Get-AITeamRawHash (Join-Path $Plan.path 'ai-team/package-manifest.json'));inventory=@($inventory)}
+}
+
+function Get-AITeamJournalAuthorizedPaths {
+    param([object]$Paths)
+    $authorized = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($relative in @('AGENTS.md', '.github/copilot-instructions.md', '.gitignore', 'ai-team/package-manifest.json', 'ai-team/runtime/deployments/install-state.json')) {
+        [void]$authorized.Add($relative)
+    }
+    $baseline = Get-AITeamAuthorizedBaseline $Paths
+    foreach ($item in @($baseline.inventory)) { [void]$authorized.Add([string]$item.path) }
+    try {
+        $moduleRoot = Get-AITeamModuleRoot
+        $moduleManifest = Test-AITeamPackageManifest -PackageRoot $moduleRoot
+        if ($moduleManifest.healthy) {
+            foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $moduleRoot -IncludeSeedAssets)) { [void]$authorized.Add($relative) }
+        }
+    }
+    catch { }
+    return $authorized
+}
+
+function Test-AITeamJournalAuthorization {
+    param([object]$Paths,[object]$Lock,[object]$Journal)
+    if ($Journal.schema_version -ne 2 -or $Journal.transaction_id -notmatch '^[a-f0-9]{32}$' -or $Journal.state -ne 'applying') { throw 'CONFLICT: Stale deployment journal schema is invalid.' }
+    if (-not [string]::Equals([IO.Path]::GetFullPath([string]$Journal.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment journal target is invalid.' }
+    $expectedBackup = Join-Path $Paths.backup_root ([string]$Journal.transaction_id)
+    if (-not [string]::Equals([IO.Path]::GetFullPath([string]$Journal.backup_path), $expectedBackup, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment journal backup identity is invalid.' }
+    $authPath = Join-Path $Paths.metadata_root "transaction-$($Journal.transaction_id).authorization.json"
+    if ($Lock.schema_version -ne 2 -or $Lock.transaction_id -ne $Journal.transaction_id -or -not [string]::Equals([IO.Path]::GetFullPath([string]$Lock.authorization_path), $authPath, (Get-AITeamPathComparison)) -or $Lock.authorization_hash -notmatch '^[A-F0-9]{64}$') { throw 'CONFLICT: Stale deployment journal is not authenticated.' }
+    Assert-AITeamSafeMetadataLeaf $Paths $authPath
+    if ((Get-AITeamRawHash $authPath) -ne [string]$Lock.authorization_hash) { throw 'CONFLICT: Stale deployment authorization hash differs.' }
+    try { $auth = Get-Content $authPath -Raw | ConvertFrom-Json -Depth 64 -ErrorAction Stop }
+    catch { throw 'CONFLICT: Stale deployment authorization is malformed.' }
+    if ($auth.schema_version -ne 1 -or $auth.transaction_id -ne $Journal.transaction_id -or -not [string]::Equals([IO.Path]::GetFullPath([string]$auth.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment authorization identity is invalid.' }
+    if (@($auth.entries).Count -ne @($Journal.entries).Count) { throw 'CONFLICT: Stale deployment authorization entry count differs.' }
+
+    $allowedPaths = Get-AITeamJournalAuthorizedPaths $Paths
+    $authEntries = @{}
+    foreach ($entry in @($auth.entries)) {
+        $relative = [string]$entry.relative_path
+        if (-not $relative -or $authEntries.ContainsKey($relative) -or -not $allowedPaths.Contains($relative) -or $entry.prior_hash -and $entry.prior_hash -notmatch '^[A-F0-9]{64}$' -or $entry.intended_hash -notmatch '^[A-F0-9]{64}$') { throw 'CONFLICT: Stale deployment authorization entries are invalid.' }
+        [void](Resolve-AITeamPackagePath -RootPath $Paths.target -RelativePath $relative)
+        $authEntries[$relative] = $entry
+    }
+    $seenPaths = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $seenIndexes = [Collections.Generic.HashSet[int]]::new()
+    foreach ($entry in @($Journal.entries)) {
+        $relative = [string]$entry.relative_path
+        $index = [int]$entry.operation_index
+        if (-not $seenPaths.Add($relative) -or -not $seenIndexes.Add($index) -or $index -lt 0 -or $index -ge @($Journal.entries).Count -or $entry.state -notin @('pending','intent','applied') -or $entry.prior_hash -and $entry.prior_hash -notmatch '^[A-F0-9]{64}$' -or $entry.intended_hash -notmatch '^[A-F0-9]{64}$') { throw 'CONFLICT: Stale deployment journal entries are invalid.' }
+        $authorized = $authEntries[$relative]
+        if ($null -eq $authorized -or [bool]$authorized.existed -ne [bool]$entry.existed -or $authorized.prior_hash -ne $entry.prior_hash -or $authorized.intended_hash -ne $entry.intended_hash) { throw 'CONFLICT: Stale deployment journal entry is unauthorized.' }
+    }
+    return $auth
 }
 
 function Restore-AITeamDeploymentJournal {
-    param(
-        [Parameter(Mandatory)][object]$Paths,
-        [Parameter(Mandatory)][object]$Journal
-    )
-
-    foreach ($entry in @($Journal.entries) | Where-Object { $_.committed } | Sort-Object operation_index -Descending) {
-        $relative = [string]$entry.relative_path
-        if (-not $relative -or [System.IO.Path]::IsPathRooted($relative) -or $relative -match '(^|[\\/])\.\.([\\/]|$)') {
-            throw 'Deployment recovery journal contains an unsafe relative path.'
-        }
-        $target = [System.IO.Path]::GetFullPath((Join-Path $Paths.target $relative))
-        Assert-AITeamSafeDeploymentPath -RootPath $Paths.target -Path $target | Out-Null
-        if ($entry.existed) {
-            $backup = [System.IO.Path]::GetFullPath((Join-Path ([string]$Journal.backup_path) $relative))
-            if (-not (Test-AITeamContainedPath -RootPath $Paths.backup_root -CandidatePath $backup) -or -not (Test-Path -LiteralPath $backup -PathType Leaf)) {
-                throw "Deployment recovery backup is missing or unsafe: $relative"
-            }
-            $restore = "$target.$([Guid]::NewGuid()).restore"
-            New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
-            Copy-Item -LiteralPath $backup -Destination $restore -Force -ErrorAction Stop
-            if (Test-Path -LiteralPath $target -PathType Leaf) { [System.IO.File]::Move($restore, $target, $true) }
-            else { [System.IO.File]::Move($restore, $target) }
-        }
-        elseif (Test-Path -LiteralPath $target -PathType Leaf) {
-            Remove-Item -LiteralPath $target -Force -ErrorAction Stop
-        }
+    param([object]$Paths,[object]$Lock,[object]$Journal)
+    [void](Test-AITeamJournalAuthorization $Paths $Lock $Journal)
+    foreach($entry in @($Journal.entries)|Where-Object state -in @('intent','applied')|Sort-Object operation_index -Descending){
+        $target=Resolve-AITeamPackagePath $Paths.target ([string]$entry.relative_path);Assert-AITeamSafeDeploymentPath $Paths.target $target|Out-Null
+        if((Get-AITeamRawHash $target)-ne[string]$entry.intended_hash){continue}
+        if($entry.existed){
+            $backup=Join-Path ([string]$Journal.backup_path) ([string]$entry.relative_path)
+            if(-not(Test-AITeamContainedPath $Paths.backup_root $backup)-or(Get-AITeamRawHash $backup)-ne[string]$entry.prior_hash){throw 'CONFLICT: Stale deployment backup validation failed.'}
+            $restore="$target.$([Guid]::NewGuid().ToString('N')).restore";Copy-Item $backup $restore -Force
+            if((Get-AITeamRawHash $target)-eq[string]$entry.intended_hash){[IO.File]::Move($restore,$target,$true)}else{Remove-Item $restore -Force}
+        }elseif((Get-AITeamRawHash $target)-eq[string]$entry.intended_hash){Remove-Item $target -Force}
     }
 }
 
 function Enter-AITeamDeploymentLock {
-    param([Parameter(Mandatory)][object]$Paths)
-
-    Set-AITeamUserOnlyDirectory -Path $Paths.metadata_root
-    Set-AITeamUserOnlyDirectory -Path $Paths.backup_root
-    if (Test-Path -LiteralPath $Paths.lock_path -PathType Leaf) {
-        $stale = $true
-        try {
-            $lock = Get-Content -LiteralPath $Paths.lock_path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-            $stale = -not (Test-AITeamProcessAlive -ProcessId ([int]$lock.process_id))
+    param([object]$Paths)
+    if(Test-Path $Paths.metadata_root){if(-not(Test-AITeamMetadataSecurity $Paths.metadata_root)){throw 'CONFLICT: Deployment metadata root is unsafe.'}}
+    else{Initialize-AITeamSecureDirectory $Paths.metadata_root}
+    if(-not(Test-Path $Paths.backup_root)){Initialize-AITeamSecureDirectory $Paths.backup_root}elseif(-not(Test-AITeamMetadataSecurity $Paths.backup_root)){throw 'CONFLICT: Deployment backup root is unsafe.'}
+    if(Test-Path $Paths.lock_path){
+        Assert-AITeamSafeMetadataLeaf $Paths $Paths.lock_path
+        try{$lock=Get-Content $Paths.lock_path -Raw|ConvertFrom-Json -Depth 64}catch{throw 'CONFLICT: Stale deployment lock is malformed.'}
+        if((Test-AITeamProcessAlive ([int]$lock.process_id))-and-not$lock.simulated_crash){throw 'CONFLICT: Another AI Team deployment is active.'}
+        if(Test-Path $Paths.journal_path){
+            Assert-AITeamSafeMetadataLeaf $Paths $Paths.journal_path
+            try{$journal=Get-Content $Paths.journal_path -Raw|ConvertFrom-Json -Depth 64}catch{throw 'CONFLICT: Stale deployment journal is malformed.'}
+            Restore-AITeamDeploymentJournal $Paths $lock $journal
+            Remove-Item $Paths.journal_path -Force
+            if($lock.authorization_path-and(Test-Path $lock.authorization_path)){Remove-Item $lock.authorization_path -Force}
         }
-        catch { $stale = $true }
-        if (-not $stale) { throw 'CONFLICT: Another AI Team deployment is active.' }
+        Remove-Item $Paths.lock_path -Force
+    }
+    $lock=[ordered]@{schema_version=2;process_id=$PID;started_at_utc=[DateTime]::UtcNow.ToString('o');transaction_id=$null;authorization_path=$null;authorization_hash=$null;simulated_crash=$false}
+    $bytes=[Text.UTF8Encoding]::new($false).GetBytes(($lock|ConvertTo-Json -Compress))
+    $stream=[IO.File]::Open($Paths.lock_path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None);try{$stream.Write($bytes);$stream.Flush($true)}finally{$stream.Dispose()}
+    if(-not [OperatingSystem]::IsWindows()){[IO.File]::SetUnixFileMode($Paths.lock_path,[IO.UnixFileMode]'UserRead, UserWrite')}
+    Assert-AITeamSafeMetadataLeaf $Paths $Paths.lock_path
+    return $lock
+}
 
-        if (Test-Path -LiteralPath $Paths.journal_path -PathType Leaf) {
-            $journal = Get-Content -LiteralPath $Paths.journal_path -Raw -ErrorAction Stop | ConvertFrom-Json -Depth 64 -ErrorAction Stop
-            if ($journal.state -eq 'applying') { Restore-AITeamDeploymentJournal -Paths $Paths -Journal $journal }
-            Remove-Item -LiteralPath $Paths.journal_path -Force -ErrorAction Stop
+function Remove-AITeamOldDeploymentBackups {
+    param([object]$Paths)
+    if(-not(Test-Path $Paths.backup_root)){return}
+    foreach($item in @(Get-ChildItem $Paths.backup_root -Directory -Force|Sort-Object LastWriteTimeUtc -Descending|Select-Object -Skip $script:DeploymentMetadataRetention)){
+        if((Test-AITeamContainedPath $Paths.backup_root $item.FullName)-and-not(Test-AITeamReparsePoint $item.FullName)){Remove-Item $item.FullName -Recurse -Force}
+    }
+}
+
+function Invoke-AITeamDeploymentPlan {
+    param([object]$Plan,[switch]$ApproveHooks,[string]$FailurePoint,[scriptblock]$BeforeCommit)
+    if(@($Plan.conflicts).Count){throw "CONFLICT: $($Plan.conflicts -join '; ')"}
+    $paths=Get-AITeamDeploymentPaths $Plan.path;$lock=$null;$journal=$null;$simulatedCrash=$false
+    try{
+        $lock=Enter-AITeamDeploymentLock $paths
+        $fresh=New-AITeamDeploymentPlan $Plan.path $Plan.package_root -ApproveHooks:$ApproveHooks
+        if(@($fresh.conflicts).Count){throw "CONFLICT: $($fresh.conflicts -join '; ')"};$Plan=$fresh
+        if(@($Plan.entries).Count-eq0){return [PSCustomObject]@{version=[string]$Plan.manifest.package_version;changed_files=@();backup_path=$null}}
+        Initialize-AITeamSecureDirectory $paths.staging_path
+        foreach($entry in $Plan.entries){$stage=Resolve-AITeamPackagePath $paths.staging_path $entry.relative_path;New-Item -ItemType Directory (Split-Path -Parent $stage)-Force|Out-Null;[IO.File]::WriteAllBytes($stage,$entry.bytes);$entry|Add-Member staged_path $stage}
+        $id=[Guid]::NewGuid().ToString('N');$backup=Join-Path $paths.backup_root $id;Initialize-AITeamSecureDirectory $backup
+        foreach($entry in $Plan.entries|Where-Object existed){$dest=Join-Path $backup $entry.relative_path;New-Item -ItemType Directory (Split-Path -Parent $dest)-Force|Out-Null;Copy-Item $entry.target_path $dest;if(-not [OperatingSystem]::IsWindows()){[IO.File]::SetUnixFileMode($dest,[IO.UnixFileMode]'UserRead, UserWrite')};if((Get-AITeamRawHash $dest)-ne$entry.prior_hash){throw 'Backup verification failed.'};$entry|Add-Member backup_hash $entry.prior_hash}
+        $authPath=Join-Path $paths.metadata_root "transaction-$id.authorization.json"
+        $auth=[ordered]@{schema_version=1;transaction_id=$id;target_path=$Plan.path;entries=@($Plan.entries|Select-Object relative_path,existed,prior_hash,intended_hash)}
+        Write-AITeamAtomicJson $paths $authPath $auth
+        $lock.transaction_id=$id;$lock.authorization_path=$authPath;$lock.authorization_hash=Get-AITeamRawHash $authPath;Write-AITeamAtomicJson $paths $paths.lock_path $lock
+        $index=0;$journalEntries=@();foreach($entry in $Plan.entries){$journalEntries+=[PSCustomObject][ordered]@{relative_path=$entry.relative_path;existed=$entry.existed;prior_hash=$entry.prior_hash;intended_hash=$entry.intended_hash;backup_hash=if($entry.existed){$entry.prior_hash}else{$null};state='pending';operation_index=$index};$index++}
+        $journal=[ordered]@{schema_version=2;transaction_id=$id;target_path=$Plan.path;state='applying';backup_path=$backup;entries=$journalEntries};Write-AITeamAtomicJson $paths $paths.journal_path $journal
+        for($i=0;$i-lt$Plan.entries.Count;$i++){
+            $entry=$Plan.entries[$i];$journal.entries[$i].state='intent';Write-AITeamAtomicJson $paths $paths.journal_path $journal
+            if($FailurePoint-eq"after-intent:$i"){throw "Injected deployment failure at $FailurePoint"}
+            if($BeforeCommit){&$BeforeCommit $entry}
+            Assert-AITeamSafeDeploymentPath $Plan.path $entry.target_path|Out-Null;Assert-AITeamSafeDeploymentPath $paths.staging_path $entry.staged_path|Out-Null
+            if((Get-AITeamRawHash $entry.target_path)-ne$entry.prior_hash){throw "CONFLICT: Deployment destination changed before rename: $($entry.relative_path)"}
+            New-Item -ItemType Directory (Split-Path -Parent $entry.target_path)-Force|Out-Null;Assert-AITeamSafeDeploymentPath $Plan.path $entry.target_path|Out-Null
+            [IO.File]::Move($entry.staged_path,$entry.target_path,$true)
+            if($FailurePoint-eq"after-rename:$i"){$lock.simulated_crash=$true;Write-AITeamAtomicJson $paths $paths.lock_path $lock;$simulatedCrash=$true;throw "Injected deployment crash at $FailurePoint"}
+            $journal.entries[$i].state='applied';Write-AITeamAtomicJson $paths $paths.journal_path $journal
         }
-        Remove-Item -LiteralPath $Paths.lock_path -Force -ErrorAction Stop
+        Write-AITeamAtomicJson $paths $paths.baseline_path (New-AITeamBaselineFromPlan $Plan)
+        Remove-Item $paths.journal_path,$authPath -Force
+        return [PSCustomObject]@{version=[string]$Plan.manifest.package_version;changed_files=@($Plan.changed_files);backup_path=$backup}
+    }catch{
+        if(-not$simulatedCrash-and$journal){try{Restore-AITeamDeploymentJournal $paths $lock ([PSCustomObject]$journal);Remove-Item $paths.journal_path -Force -ErrorAction SilentlyContinue;if($lock.authorization_path){Remove-Item $lock.authorization_path -Force -ErrorAction SilentlyContinue}}catch{throw "Deployment failed and rollback could not complete: $($_.Exception.Message)"}}
+        throw
+    }finally{
+        if(-not$simulatedCrash){Remove-Item $paths.lock_path -Force -ErrorAction SilentlyContinue;if(Test-Path $paths.staging_path){Remove-Item $paths.staging_path -Recurse -Force -ErrorAction SilentlyContinue}}
+        Remove-AITeamOldDeploymentBackups $paths
     }
-
-    $payload = [ordered]@{ process_id = $PID; started_at_utc = [DateTime]::UtcNow.ToString('o') }
-    $bytes = [System.Text.UTF8Encoding]::new($false).GetBytes(($payload | ConvertTo-Json -Compress))
-    try {
-        $stream = [System.IO.File]::Open($Paths.lock_path, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
-        try { $stream.Write($bytes, 0, $bytes.Length); $stream.Flush($true) } finally { $stream.Dispose() }
-    }
-    catch { throw "CONFLICT: Unable to acquire the AI Team deployment lock: $($_.Exception.Message)" }
 }
 
-function Exit-AITeamDeploymentLock {
-    param([Parameter(Mandatory)][object]$Paths)
-    Remove-Item -LiteralPath $Paths.lock_path -Force -ErrorAction SilentlyContinue
+function Invoke-AITeamTrustedTestInstall {
+    param([string]$Path,[string]$PackageRoot,[switch]$ApproveHooks,[string]$FailurePoint,[scriptblock]$BeforeCommit)
+    try{$plan=New-AITeamDeploymentPlan $Path $PackageRoot -ApproveHooks:$ApproveHooks;$result=Invoke-AITeamDeploymentPlan $plan -ApproveHooks:$ApproveHooks -FailurePoint $FailurePoint -BeforeCommit $BeforeCommit;return New-AITeamLifecycleResult -Operation 'install' -Properties @{path=[IO.Path]::GetFullPath($Path);installed_version=$result.version;changed_files=@($result.changed_files);backup_path=$result.backup_path}}
+    catch{$message=$_.Exception.Message;$code=if($message-match'CONFLICT:|reparse|hard link|metadata|Malformed managed'){3}else{1};return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode $code -Errors @($message-replace'^CONFLICT:\s*','')}
 }
 
-function Get-AITeamManagedBlockText {
+function Assert-AITeamReleaseIdentity {
     param(
-        [Parameter(Mandatory)][string]$Content,
-        [Parameter(Mandatory)][string]$BeginMarker,
-        [Parameter(Mandatory)][string]$EndMarker
+        [string]$PackageRoot,
+        [string]$RequestedVersion,
+        [string]$ResolvedVersion,
+        [object]$Attestation,
+        [string]$InstalledVersion
     )
-
-    $begins = [regex]::Matches($Content, [regex]::Escape($BeginMarker)).Count
-    $ends = [regex]::Matches($Content, [regex]::Escape($EndMarker)).Count
-    if ($begins -ne 1 -or $ends -ne 1) { throw 'The package managed-text source is malformed.' }
-    $start = $Content.IndexOf($BeginMarker, [System.StringComparison]::Ordinal)
-    $finish = $Content.IndexOf($EndMarker, $start, [System.StringComparison]::Ordinal)
-    if ($finish -lt $start) { throw 'The package managed-text source is malformed.' }
-    return $Content.Substring($start, ($finish + $EndMarker.Length) - $start)
+    $requested = if($RequestedVersion){$RequestedVersion.TrimStart('v')}else{$ResolvedVersion}
+    if($requested-ne$ResolvedVersion){throw "Release identity mismatch: requested version $requested differs from resolved tag $ResolvedVersion."}
+    if($InstalledVersion-and[version]$ResolvedVersion-lt[version]$InstalledVersion){throw "Semantic downgrade from $InstalledVersion to $ResolvedVersion is not allowed."}
+    $expectedRef="refs/tags/v$ResolvedVersion"
+    if(-not$Attestation.verified-or-not$Attestation.command-or$Attestation.command.SourceRef-ne$expectedRef){throw "Release identity mismatch: attestation source ref must be $expectedRef."}
+    $validation=Test-AITeamPackageManifest -PackageRoot $PackageRoot
+    if(-not$validation.healthy){throw "Verified package contents are unhealthy: $($validation.errors -join '; ')"}
+    if([string]$validation.manifest.package_version-ne$ResolvedVersion){throw 'Release identity mismatch: manifest package version differs from the resolved tag.'}
+    $modulePath=Join-Path $PackageRoot 'powershell/AITeam/AITeam.psd1'
+    $module=Test-ModuleManifest -Path $modulePath -ErrorAction Stop
+    if($module.Version.ToString()-ne$ResolvedVersion){throw 'Release identity mismatch: module version differs from the resolved tag.'}
+    return $validation
 }
 
-function Merge-AITeamManagedBlock {
-    param(
-        [string]$ExistingContent,
-        [Parameter(Mandatory)][string]$ManagedBlock,
-        [Parameter(Mandatory)][string]$BeginMarker,
-        [Parameter(Mandatory)][string]$EndMarker,
-        [Parameter(Mandatory)][string]$RelativePath
-    )
-
-    if ($null -eq $ExistingContent) { $ExistingContent = '' }
-    $begins = [regex]::Matches($ExistingContent, [regex]::Escape($BeginMarker)).Count
-    $ends = [regex]::Matches($ExistingContent, [regex]::Escape($EndMarker)).Count
-    if ($begins -ne $ends -or $begins -gt 1) { throw "CONFLICT: Malformed managed block: $RelativePath" }
-    if ($begins -eq 1) {
-        $pattern = '(?s)' + [regex]::Escape($BeginMarker) + '.*?' + [regex]::Escape($EndMarker)
-        return [regex]::Replace($ExistingContent, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $ManagedBlock }, 1)
-    }
-    if ([string]::IsNullOrWhiteSpace($ExistingContent)) { return "$ManagedBlock`n" }
-    return "$($ExistingContent.TrimEnd())`n`n$ManagedBlock`n"
-}
-
-function Get-AITeamCanonicalStringHash {
-    param([Parameter(Mandatory)][string]$Content)
-    $normalized = $Content -replace "`r`n", "`n" -replace "`r", "`n"
-    $bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($normalized)
-    return [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($bytes))
-}
-
-function Get-AITeamInstallRecordData {
-    param([Parameter(Mandatory)][string]$Path)
-    $statePath = Join-Path $Path 'ai-team/runtime/deployments/install-state.json'
-    $state = Read-AITeamInstallState -Path $statePath
-    if ($state.read_error -or -not $state.data -or $state.data.schema_version -ne 1) { return $null }
-    return $state.data
+function Resolve-AITeamVerifiedReleasePackage {
+    param([string]$Version,[string]$InstalledVersion)
+    $tools=Test-AITeamRemoteToolFloor
+    if(-not$tools.healthy){throw ($tools.errors -join '; ')}
+    $release=Resolve-AITeamStableRelease -Version $Version
+    $attestation=Test-AITeamReleaseAttestation -ArtifactPath $release.artifact_path -ReleaseTag $release.version -BundlePath $release.bundle_path
+    $root=$release.package_root
+    if(-not$root){$root=Join-Path ([IO.Path]::GetTempPath()) "ai-team-verified-$([Guid]::NewGuid().ToString('N'))";Expand-Archive -LiteralPath $release.artifact_path -DestinationPath $root}
+    $validation=Assert-AITeamReleaseIdentity -PackageRoot $root -RequestedVersion $Version -ResolvedVersion $release.version -Attestation $attestation -InstalledVersion $InstalledVersion
+    return [PSCustomObject]@{version=$release.version;package_root=$root;manifest=$validation.manifest;release=$release;attestation=$attestation}
 }
 
 function Test-AITeamInstalledStateHealth {
     param([Parameter(Mandatory)][string]$Path)
-
-    $errors = [System.Collections.Generic.List[string]]::new()
-    $state = Get-AITeamInstallRecordData -Path $Path
-    if (-not $state) { return [PSCustomObject]@{ healthy = $false; state = $null; errors = @('The exact installation record is missing or malformed.') } }
-    $manifest = Get-AITeamInstalledManifest -Path $Path
-    if (-not $manifest -or [string]$manifest.package_version -ne [string]$state.installed_version) { $errors.Add('The installed package manifest does not match the installation record.') }
-
-    foreach ($property in @($state.last_verified_managed_hashes.PSObject.Properties)) {
-        $relative = [string]$property.Name
-        if ([System.IO.Path]::IsPathRooted($relative) -or $relative -match '(^|[\\/])\.\.([\\/]|$)') { $errors.Add("Unsafe path in untrusted installation record: $relative"); continue }
-        try {
-            $target = Resolve-AITeamPackagePath -RootPath $Path -RelativePath $relative
-            Assert-AITeamSafeDeploymentPath -RootPath $Path -Path $target | Out-Null
-            if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { $errors.Add("Managed file is missing: $relative") }
-            elseif ((Get-AITeamCanonicalHash -Path $target) -ne [string]$property.Value) { $errors.Add("Managed file drift: $relative") }
-        }
-        catch { $errors.Add(($_.Exception.Message -replace '^CONFLICT:\s*', '')) }
+    $errors=[Collections.Generic.List[string]]::new();$paths=Get-AITeamDeploymentPaths $Path
+    try{$baseline=Get-AITeamAuthorizedBaseline $paths}catch{$errors.Add($_.Exception.Message);$baseline=$null}
+    if(-not$baseline){if(-not$errors.Count){$errors.Add('Cryptographically trusted prior-package metadata is unavailable.')}return [PSCustomObject]@{healthy=$false;state=$null;baseline=$null;errors=@($errors)}}
+    foreach($item in @($baseline.inventory)){
+        if($item.kind -eq 'seed'){continue};$target=Resolve-AITeamPackagePath $Path ([string]$item.path)
+        try{Assert-AITeamSafeDeploymentPath $Path $target|Out-Null;if($item.kind -eq 'block'){$block=@(Get-AITeamFixedManagedTextBlocks | Where-Object { $_.path -eq $item.path })[0];$hash=Get-AITeamManagedBlockHashFromBytes ([IO.File]::ReadAllBytes($target)) $block}else{$hash=Get-AITeamRawHash $target};if($hash -ne [string]$item.hash){$errors.Add("Managed drift: $($item.path)")}}catch{$errors.Add($_.Exception.Message)}
     }
-    foreach ($block in Get-AITeamFixedManagedTextBlocks) {
-        $property = $state.managed_block_hashes.PSObject.Properties[$block.path]
-        $target = Join-Path $Path $block.path
-        if (-not $property -or -not (Test-Path -LiteralPath $target -PathType Leaf)) { $errors.Add("Managed block is missing: $($block.path)"); continue }
-        try {
-            $content = [System.IO.File]::ReadAllText($target, [System.Text.UTF8Encoding]::new($false, $true))
-            $managed = Get-AITeamManagedBlockText -Content $content -BeginMarker $block.begin_marker -EndMarker $block.end_marker
-            if ((Get-AITeamCanonicalStringHash -Content $managed) -ne [string]$property.Value) { $errors.Add("Managed block drift: $($block.path)") }
-        }
-        catch { $errors.Add("Malformed managed block: $($block.path)") }
-    }
-    return [PSCustomObject]@{ healthy = ($errors.Count -eq 0); state = $state; errors = @($errors) }
-}
-
-function New-AITeamDeploymentEntry {
-    param(
-        [Parameter(Mandatory)][string]$Root,
-        [Parameter(Mandatory)][string]$StagingRoot,
-        [Parameter(Mandatory)][string]$RelativePath,
-        [Parameter(Mandatory)][byte[]]$Bytes
-    )
-
-    $target = Resolve-AITeamPackagePath -RootPath $Root -RelativePath $RelativePath
-    Assert-AITeamSafeDeploymentPath -RootPath $Root -Path $target | Out-Null
-    $intendedHash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($Bytes))
-    if ((Test-Path -LiteralPath $target -PathType Leaf) -and (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $intendedHash) { return $null }
-    $staged = Resolve-AITeamPackagePath -RootPath $StagingRoot -RelativePath $RelativePath
-    New-Item -ItemType Directory -Path (Split-Path -Parent $staged) -Force | Out-Null
-    [System.IO.File]::WriteAllBytes($staged, $Bytes)
-    return [PSCustomObject]@{
-        relative_path = $RelativePath
-        target_path = $target
-        staged_path = $staged
-        intended_hash = $intendedHash
-        existed = (Test-Path -LiteralPath $target -PathType Leaf)
-        prior_hash = if (Test-Path -LiteralPath $target -PathType Leaf) { (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash } else { $null }
-        committed = $false
-        operation_index = 0
-    }
-}
-
-function Invoke-AITeamAtomicFileCommit {
-    param(
-        [Parameter(Mandatory)][object]$Entry,
-        [Parameter(Mandatory)][string]$RootPath,
-        [Parameter(Mandatory)][string]$StagingRoot
-    )
-
-    $parent = Split-Path -Parent $Entry.target_path
-    New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop | Out-Null
-    Assert-AITeamSafeDeploymentPath -RootPath $RootPath -Path $Entry.target_path | Out-Null
-    Assert-AITeamSafeDeploymentPath -RootPath $StagingRoot -Path $Entry.staged_path | Out-Null
-    if ($Entry.existed) { [System.IO.File]::Move($Entry.staged_path, $Entry.target_path, $true) }
-    else { [System.IO.File]::Move($Entry.staged_path, $Entry.target_path) }
-}
-
-function Remove-AITeamOldDeploymentBackups {
-    param([Parameter(Mandatory)][object]$Paths)
-    $old = @(Get-ChildItem -LiteralPath $Paths.backup_root -Directory -Force -ErrorAction SilentlyContinue | Sort-Object LastWriteTimeUtc -Descending | Select-Object -Skip $script:DeploymentMetadataRetention)
-    foreach ($item in $old) {
-        if ((Test-AITeamContainedPath -RootPath $Paths.backup_root -CandidatePath $item.FullName) -and -not (Test-AITeamReparsePoint -Path $item.FullName)) {
-            Remove-Item -LiteralPath $item.FullName -Recurse -Force -ErrorAction SilentlyContinue
-        }
-    }
-}
-
-function Invoke-AITeamPackageDeployment {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)][string]$Path,
-        [Parameter(Mandatory)][string]$PackageRoot,
-        [switch]$ApproveHooks,
-        [ValidateRange(0, 2147483647)][int]$FailureAfterOperations = 0
-    )
-
-    $targetRoot = [System.IO.Path]::GetFullPath($Path)
-    $sourceRoot = [System.IO.Path]::GetFullPath($PackageRoot)
-    if (-not (Test-AITeamGitWorkspace -Path $targetRoot)) { throw 'Install requires an existing Git workspace.' }
-    Assert-AITeamSafeDeploymentPath -RootPath $targetRoot -Path $targetRoot -AllowHardLink | Out-Null
-    $validation = Test-AITeamPackageManifest -PackageRoot $sourceRoot -ManifestPath (Join-Path $sourceRoot 'ai-team/package-manifest.json')
-    if (-not $validation.healthy) { throw "Verified package contents are unhealthy: $($validation.errors -join '; ')" }
-
-    $paths = Get-AITeamDeploymentPaths -Path $targetRoot
-    Enter-AITeamDeploymentLock -Paths $paths
-    $backupPath = $null
-    $journal = $null
-    try {
-        $managedBlocks = @(Get-AITeamFixedManagedTextBlocks)
-        $blockPaths = @($managedBlocks.path)
-        $seedPaths = @($validation.manifest.seed_assets | Where-Object copy_if_absent | ForEach-Object path)
-        $managedFiles = @(Get-AITeamManagedFileInventory -PackageRoot $sourceRoot -IncludeSeedAssets | Where-Object { $blockPaths -notcontains $_ })
-        $state = Get-AITeamInstallRecordData -Path $targetRoot
-        $conflicts = [System.Collections.Generic.List[string]]::new()
-
-        foreach ($relative in $managedFiles) {
-            if ($seedPaths -contains $relative) { continue }
-            $target = Resolve-AITeamPackagePath -RootPath $targetRoot -RelativePath $relative
-            Assert-AITeamSafeDeploymentPath -RootPath $targetRoot -Path $target | Out-Null
-            if (Test-Path -LiteralPath $target -PathType Leaf) {
-                $oldProperty = if ($state) { $state.last_verified_managed_hashes.PSObject.Properties[$relative] } else { $null }
-                if (-not $oldProperty) {
-                    if (@($validation.manifest.hooks) -notcontains $relative) { $conflicts.Add("Existing unmanaged file conflicts with package path: $relative") }
-                }
-                elseif ((Get-AITeamCanonicalHash -Path $target) -ne [string]$oldProperty.Value) {
-                    $conflicts.Add("User-modified managed file conflicts with deployment: $relative")
-                }
-            }
-        }
-
-        $blockOutputs = [ordered]@{}
-        $blockHashes = [ordered]@{}
-        $sourceAgents = [System.IO.File]::ReadAllText((Join-Path $sourceRoot 'AGENTS.md'), [System.Text.UTF8Encoding]::new($false, $true))
-        $agentsBlock = Get-AITeamManagedBlockText -Content $sourceAgents -BeginMarker '<!-- BEGIN AI-TEAM MANAGED BLOCK -->' -EndMarker '<!-- END AI-TEAM MANAGED BLOCK -->'
-        foreach ($block in $managedBlocks) {
-            $target = Resolve-AITeamPackagePath -RootPath $targetRoot -RelativePath $block.path
-            Assert-AITeamSafeDeploymentPath -RootPath $targetRoot -Path $target | Out-Null
-            $existing = if (Test-Path -LiteralPath $target -PathType Leaf) { [System.IO.File]::ReadAllText($target, [System.Text.UTF8Encoding]::new($false, $true)) } else { '' }
-            $managedBlock = switch ($block.path) {
-                '.gitignore' { "# BEGIN AI-TEAM MANAGED BLOCK`nai-team/runtime/context/`nai-team/runtime/work/`nai-team/runtime/deployments/`n# END AI-TEAM MANAGED BLOCK" }
-                default { $agentsBlock }
-            }
-            try {
-                if ($state -and $state.managed_block_hashes.PSObject.Properties[$block.path] -and $existing) {
-                    try { $existingBlock = Get-AITeamManagedBlockText -Content $existing -BeginMarker $block.begin_marker -EndMarker $block.end_marker }
-                    catch { throw "CONFLICT: Malformed managed block: $($block.path)" }
-                    if ((Get-AITeamCanonicalStringHash -Content $existingBlock) -ne [string]$state.managed_block_hashes.PSObject.Properties[$block.path].Value) {
-                        $conflicts.Add("User-modified managed block conflicts with deployment: $($block.path)")
-                    }
-                }
-                $blockOutputs[$block.path] = Merge-AITeamManagedBlock -ExistingContent $existing -ManagedBlock $managedBlock -BeginMarker $block.begin_marker -EndMarker $block.end_marker -RelativePath $block.path
-                $blockHashes[$block.path] = Get-AITeamCanonicalStringHash -Content $managedBlock
-            }
-            catch { $conflicts.Add(($_.Exception.Message -replace '^CONFLICT:\s*', '')) }
-        }
-
-        $hookChanges = foreach ($hook in @($validation.manifest.hooks)) {
-            $target = Resolve-AITeamPackagePath -RootPath $targetRoot -RelativePath $hook
-            $source = Resolve-AITeamPackagePath -RootPath $sourceRoot -RelativePath $hook
-            if (-not (Test-Path -LiteralPath $target -PathType Leaf) -or (Get-AITeamCanonicalHash -Path $target) -ne (Get-AITeamCanonicalHash -Path $source)) { $hook }
-        }
-        if (@($hookChanges).Count -gt 0 -and -not $ApproveHooks) { $conflicts.Add("Hook changes require explicit consent: $($hookChanges -join ', ')") }
-        if ($conflicts.Count -gt 0) { throw "CONFLICT: $($conflicts -join '; ')" }
-
-        Set-AITeamUserOnlyDirectory -Path $paths.staging_path
-        $entries = [System.Collections.Generic.List[object]]::new()
-        $utf8 = [System.Text.UTF8Encoding]::new($false)
-        foreach ($relative in $managedFiles) {
-            if ($seedPaths -contains $relative -and (Test-Path -LiteralPath (Join-Path $targetRoot $relative) -PathType Leaf)) { continue }
-            $source = Resolve-AITeamPackagePath -RootPath $sourceRoot -RelativePath $relative
-            $entry = New-AITeamDeploymentEntry -Root $targetRoot -StagingRoot $paths.staging_path -RelativePath $relative -Bytes ([System.IO.File]::ReadAllBytes($source))
-            if ($entry) { $entries.Add($entry) }
-        }
-        foreach ($block in $managedBlocks) {
-            $entry = New-AITeamDeploymentEntry -Root $targetRoot -StagingRoot $paths.staging_path -RelativePath $block.path -Bytes $utf8.GetBytes([string]$blockOutputs[$block.path])
-            if ($entry) { $entries.Add($entry) }
-        }
-        $manifestRelative = 'ai-team/package-manifest.json'
-        $entry = New-AITeamDeploymentEntry -Root $targetRoot -StagingRoot $paths.staging_path -RelativePath $manifestRelative -Bytes ([System.IO.File]::ReadAllBytes((Join-Path $sourceRoot $manifestRelative)))
-        if ($entry) { $entries.Add($entry) }
-
-        $managedHashes = [ordered]@{}
-        foreach ($relative in $managedFiles) {
-            if ($seedPaths -contains $relative) { continue }
-            $managedHashes[$relative] = [string]$validation.manifest.hashes.files.PSObject.Properties[$relative].Value
-        }
-        $record = [ordered]@{
-            schema_version = 1
-            installed_version = [string]$validation.manifest.package_version
-            last_verified_managed_hashes = $managedHashes
-            managed_block_hashes = $blockHashes
-        }
-        $recordBytes = $utf8.GetBytes(($record | ConvertTo-Json -Depth 64))
-        $entry = New-AITeamDeploymentEntry -Root $targetRoot -StagingRoot $paths.staging_path -RelativePath 'ai-team/runtime/deployments/install-state.json' -Bytes $recordBytes
-        if ($entry) { $entries.Add($entry) }
-
-        $secondValidation = Test-AITeamPackageManifest -PackageRoot $sourceRoot -ManifestPath (Join-Path $sourceRoot 'ai-team/package-manifest.json')
-        if (-not $secondValidation.healthy) { throw 'Verified package contents changed during deployment staging.' }
-        foreach ($entry in $entries) {
-            Assert-AITeamSafeDeploymentPath -RootPath $targetRoot -Path $entry.target_path | Out-Null
-            Assert-AITeamSafeDeploymentPath -RootPath $paths.staging_path -Path $entry.staged_path | Out-Null
-            if ((Get-FileHash -LiteralPath $entry.staged_path -Algorithm SHA256).Hash -ne $entry.intended_hash) { throw "Staged file integrity check failed: $($entry.relative_path)" }
-        }
-
-        if ($entries.Count -eq 0) {
-            Remove-AITeamOldDeploymentBackups -Paths $paths
-            return [PSCustomObject]@{ version = [string]$validation.manifest.package_version; changed_files = @(); backup_path = $null }
-        }
-
-        $transactionId = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffffZ') + '-' + [Guid]::NewGuid().ToString('N')
-        $backupPath = Join-Path $paths.backup_root $transactionId
-        Set-AITeamUserOnlyDirectory -Path $backupPath
-        foreach ($entry in $entries | Where-Object existed) {
-            Assert-AITeamSafeDeploymentPath -RootPath $targetRoot -Path $entry.target_path | Out-Null
-            if ((Get-FileHash -LiteralPath $entry.target_path -Algorithm SHA256).Hash -ne $entry.prior_hash) { throw "CONFLICT: Deployment target changed before backup: $($entry.relative_path)" }
-            $backup = Join-Path $backupPath $entry.relative_path
-            New-Item -ItemType Directory -Path (Split-Path -Parent $backup) -Force | Out-Null
-            Assert-AITeamSafeDeploymentPath -RootPath $backupPath -Path $backup | Out-Null
-            Copy-Item -LiteralPath $entry.target_path -Destination $backup -Force -ErrorAction Stop
-        }
-        $index = 0
-        foreach ($entry in $entries) { $entry.operation_index = $index; $index++ }
-        $journal = [ordered]@{ schema_version = 1; state = 'applying'; target_path = $targetRoot; backup_path = $backupPath; entries = @($entries | Select-Object relative_path, existed, committed, operation_index) }
-        Write-AITeamJsonFile -Path $paths.journal_path -Value $journal
-
-        $completed = 0
-        foreach ($entry in $entries) {
-            Assert-AITeamSafeDeploymentPath -RootPath $targetRoot -Path $entry.target_path | Out-Null
-            Assert-AITeamSafeDeploymentPath -RootPath $paths.staging_path -Path $entry.staged_path | Out-Null
-            $existsNow = Test-Path -LiteralPath $entry.target_path -PathType Leaf
-            if ($existsNow -ne $entry.existed) { throw "CONFLICT: Deployment target changed before commit: $($entry.relative_path)" }
-            if ($entry.existed -and (Get-FileHash -LiteralPath $entry.target_path -Algorithm SHA256).Hash -ne $entry.prior_hash) { throw "CONFLICT: Deployment target changed before commit: $($entry.relative_path)" }
-            if ((Get-FileHash -LiteralPath $entry.staged_path -Algorithm SHA256).Hash -ne $entry.intended_hash) { throw "Staged file changed before commit: $($entry.relative_path)" }
-            Invoke-AITeamAtomicFileCommit -Entry $entry -RootPath $targetRoot -StagingRoot $paths.staging_path
-            $entry.committed = $true
-            $journal.entries[$entry.operation_index].committed = $true
-            Write-AITeamJsonFile -Path $paths.journal_path -Value $journal
-            $completed++
-            if ($FailureAfterOperations -gt 0 -and $completed -ge $FailureAfterOperations) { throw "Injected deployment failure after $completed operations." }
-        }
-        $journal.state = 'complete'
-        Write-AITeamJsonFile -Path $paths.journal_path -Value $journal
-        Remove-Item -LiteralPath $paths.journal_path -Force -ErrorAction Stop
-        Remove-AITeamOldDeploymentBackups -Paths $paths
-        return [PSCustomObject]@{ version = [string]$validation.manifest.package_version; changed_files = @($entries.relative_path); backup_path = $backupPath }
-    }
-    catch {
-        if ($journal -and $journal.state -eq 'applying') {
-            try { Restore-AITeamDeploymentJournal -Paths $paths -Journal ([PSCustomObject]$journal); Remove-Item -LiteralPath $paths.journal_path -Force -ErrorAction SilentlyContinue }
-            catch { throw "Deployment failed and rollback could not complete: $($_.Exception.Message)" }
-        }
-        throw
-    }
-    finally {
-        if (Test-Path -LiteralPath $paths.staging_path) { Remove-Item -LiteralPath $paths.staging_path -Recurse -Force -ErrorAction SilentlyContinue }
-        Exit-AITeamDeploymentLock -Paths $paths
-    }
+    return [PSCustomObject]@{healthy=($errors.Count-eq0);state=[PSCustomObject]@{installed_version=$baseline.package_version};baseline=$baseline;errors=@($errors)}
 }

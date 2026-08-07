@@ -10,6 +10,17 @@ Describe "Hybrid runtime scaffolding" {
         $advisorAgents = @("security-advisor", "architect-advisor", "principal-advisor",
                            "performance-advisor", "infrastructure-advisor", "uiux-advisor")
         $allAgents     = $coreAgents + $advisorAgents
+
+        Get-Module AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
+        Import-Module (Join-Path $repoRoot "powershell" "AITeam" "AITeam.psd1") -Force
+        function Install-HybridTestPackage {
+            param([Parameter(Mandatory)][string]$Path)
+            $global:AITeamHybridTarget = $Path
+            $global:AITeamHybridPackage = $repoRoot
+            InModuleScope AITeam {
+                Invoke-AITeamTrustedTestInstall -Path $global:AITeamHybridTarget -PackageRoot $global:AITeamHybridPackage -ApproveHooks
+            }
+        }
     }
 
     Context "Agent files exist" {
@@ -187,14 +198,13 @@ Describe "Hybrid runtime scaffolding" {
         }
     }
 
-    Context "Setup script deploys hybrid runtime" {
-        It "setup-ai-team.ps1 scaffolds .github/agents and .github/hooks into target project" {
+    Context "Trusted package deploys hybrid runtime" {
+        It "scaffolds .github/agents and .github/hooks into target project" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             & git -C $tmpTarget init --quiet
             try {
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "agents") | Should -BeTrue -Because "agents dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks")  | Should -BeTrue -Because "hooks dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
@@ -208,13 +218,12 @@ Describe "Hybrid runtime scaffolding" {
             }
         }
 
-        It "setup-ai-team.ps1 keeps the minimal install visually focused on ai-team" {
+        It "keeps the minimal install visually focused on ai-team" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-minimal-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             & git -C $tmpTarget init --quiet
             try {
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 Test-Path -LiteralPath (Join-Path $tmpTarget "artifacts") | Should -BeFalse -Because "minimal installs should not create root artifacts/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "scripts") | Should -BeFalse -Because "minimal installs should not create root scripts/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team") | Should -BeFalse -Because "minimal installs should not create root .ai-team/"
@@ -226,13 +235,12 @@ Describe "Hybrid runtime scaffolding" {
             }
         }
 
-        It "setup-ai-team.ps1 deploys orchestrator and backbone agents into .github/agents/" {
+        It "deploys orchestrator and backbone agents into .github/agents/" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             & git -C $tmpTarget init --quiet
             try {
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 foreach ($agent in @("orchestrator", "planner", "coder", "reviewer", "tester")) {
                     $agentPath = Join-Path $tmpTarget ".github" "agents" "$agent.agent.md"
                     Test-Path -LiteralPath $agentPath | Should -BeTrue -Because "$agent.agent.md must be deployed"
@@ -243,13 +251,12 @@ Describe "Hybrid runtime scaffolding" {
             }
         }
 
-        It "setup-ai-team.ps1 deploys plan-gate hook into .github/hooks/" {
+        It "deploys plan-gate hook into .github/hooks/" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-hooks-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             & git -C $tmpTarget init --quiet
             try {
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks" "plan-gate.json") | Should -BeTrue -Because "plan-gate.json must be deployed"
             }
             finally {
@@ -257,15 +264,14 @@ Describe "Hybrid runtime scaffolding" {
             }
         }
 
-        It "setup-ai-team.ps1 preserves existing user-authored AGENTS.md instructions" {
+        It "preserves existing user-authored AGENTS.md instructions" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-preserve-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             & git -C $tmpTarget init --quiet
             try {
                 $agentsPath = Join-Path $tmpTarget "AGENTS.md"
                 Set-Content -LiteralPath $agentsPath -Value "# User instructions`nKeep this custom rule." -Encoding UTF8
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 $agents = Get-Content -LiteralPath $agentsPath -Raw
                 $agents | Should -Match "Keep this custom rule\."
                 $agents | Should -Match "BEGIN AI-TEAM MANAGED BLOCK"
@@ -276,7 +282,7 @@ Describe "Hybrid runtime scaffolding" {
             }
         }
 
-        It "setup-ai-team.ps1 idempotently replaces an older managed AGENTS.md block" {
+        It "idempotently replaces an older managed AGENTS.md block" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-refresh-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
             & git -C $tmpTarget init --quiet
@@ -291,9 +297,8 @@ STALE AI TEAM INSTRUCTIONS
 <!-- END AI-TEAM MANAGED BLOCK -->
 "@
                 Set-Content -LiteralPath $agentsPath -Value $oldBlock -Encoding UTF8
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 $agents = Get-Content -LiteralPath $agentsPath -Raw
                 ([regex]::Matches($agents, '<!-- BEGIN AI-TEAM MANAGED BLOCK -->')).Count | Should -Be 1
                 ([regex]::Matches($agents, '<!-- END AI-TEAM MANAGED BLOCK -->')).Count | Should -Be 1

@@ -30,7 +30,7 @@ if ($CreateMcpTemplate) { $warnings += '-CreateMcpTemplate is retired; existing 
 if ($Force) { $warnings += '-Force is retired and does not imply hook consent.' }
 if ($SkipArchitectureScaffold) { $warnings += '-SkipArchitectureScaffold is retired; protected architecture content is always preserved.' }
 
-$result = Install-AITeamProject -Path $TargetProjectPath -SourcePath $packageRoot -ApproveHooks:$ApproveHooks
+$result = Install-AITeamProject -Path $TargetProjectPath -Version $RequiredModuleVersion -ApproveHooks:$ApproveHooks
 if ($warnings.Count -gt 0) { $result.warnings = @($result.warnings) + $warnings }
 $result | ConvertTo-Json -Depth 16 -Compress | Write-Output
 exit $result.exit_code

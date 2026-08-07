@@ -21,17 +21,26 @@ Describe 'AI Team transactional package deployment' {
             }
             return ($rows | Sort-Object) -join "`n"
         }
+
+        function Install-TestPackage {
+            param([string]$Path, [string]$PackageRoot = $repoRoot, [switch]$ApproveHooks, [string]$FailurePoint)
+            $global:AITeamDeploymentTarget = $Path
+            $global:AITeamDeploymentPackage = $PackageRoot
+            $global:AITeamDeploymentApprove = $ApproveHooks.IsPresent
+            $global:AITeamDeploymentFailure = $FailurePoint
+            return InModuleScope AITeam { Invoke-AITeamTrustedTestInstall -Path $global:AITeamDeploymentTarget -PackageRoot $global:AITeamDeploymentPackage -ApproveHooks:$global:AITeamDeploymentApprove -FailurePoint $global:AITeamDeploymentFailure }
+        }
     }
 
     It 'requires explicit hook consent and performs a healthy fresh install' {
         $target = New-TestGitProject
         try {
-            $declined = Install-AITeamProject -Path $target
+            $declined = Install-TestPackage -Path $target
             $declined.exit_code | Should -Be 3
             $declined.errors -join ' ' | Should -Match 'hook'
             Test-Path -LiteralPath (Join-Path $target 'ai-team') | Should -BeFalse
 
-            $result = Install-AITeamProject -Path $target -ApproveHooks
+            $result = Install-TestPackage -Path $target -ApproveHooks
             $result.success | Should -BeTrue
             $result.exit_code | Should -Be 0
             Test-Path -LiteralPath (Join-Path $target '.git') | Should -BeTrue
@@ -42,9 +51,8 @@ Describe 'AI Team transactional package deployment' {
             (Invoke-AITeamDoctor -Path $target -Strict).exit_code | Should -Be 0
 
             $state = Get-Content -LiteralPath (Join-Path $target 'ai-team/runtime/deployments/install-state.json') -Raw | ConvertFrom-Json -Depth 32
-            $state.PSObject.Properties.Name | Should -Be @('schema_version', 'installed_version', 'last_verified_managed_hashes', 'managed_block_hashes')
+            $state.PSObject.Properties.Name | Should -Be @('schema_version', 'installed_version')
             $state.installed_version | Should -Be '5.2.0'
-            @($state.last_verified_managed_hashes.PSObject.Properties).Count | Should -BeGreaterThan 0
         }
         finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
     }
@@ -53,6 +61,8 @@ Describe 'AI Team transactional package deployment' {
         $target = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-new-ready-$(New-Guid)"
         $occupied = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-new-occupied-$(New-Guid)"
         try {
+            $global:AITeamDeploymentPackage = $repoRoot
+            Mock -ModuleName AITeam Resolve-AITeamVerifiedReleasePackage { [PSCustomObject]@{ version='5.2.0'; package_root=$global:AITeamDeploymentPackage } }
             $created = New-AITeamProject -Path $target -ApproveHooks
             $created.success | Should -BeTrue
             (& git -C $target rev-parse --is-inside-work-tree) | Should -Be 'true'
@@ -74,7 +84,7 @@ Describe 'AI Team transactional package deployment' {
     It 'is byte-stable on repeat install and preserves all protected project state' {
         $target = New-TestGitProject
         try {
-            (Install-AITeamProject -Path $target -ApproveHooks).exit_code | Should -Be 0
+            (Install-TestPackage -Path $target -ApproveHooks).exit_code | Should -Be 0
             $protected = [ordered]@{
                 'ai-team/runtime/plan-gate-state.json' = '{"owner":"plan"}'
                 'ai-team/runtime/delivery-gate-state.json' = '{"owner":"delivery"}'
@@ -95,7 +105,7 @@ Describe 'AI Team transactional package deployment' {
             $before = @{}
             foreach ($entry in $protected.GetEnumerator()) { $before[$entry.Key] = [System.IO.File]::ReadAllBytes((Join-Path $target $entry.Key)) }
 
-            $repeat = Install-AITeamProject -Path $target -ApproveHooks
+            $repeat = Install-TestPackage -Path $target -ApproveHooks
             $repeat.exit_code | Should -Be 0
             foreach ($entry in $protected.GetEnumerator()) {
                 [Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Join-Path $target $entry.Key))) | Should -Be ([Convert]::ToBase64String($before[$entry.Key]))
@@ -107,10 +117,10 @@ Describe 'AI Team transactional package deployment' {
     It 'fails closed without writes for managed drift and malformed managed markers' {
         $target = New-TestGitProject
         try {
-            (Install-AITeamProject -Path $target -ApproveHooks).exit_code | Should -Be 0
+            (Install-TestPackage -Path $target -ApproveHooks).exit_code | Should -Be 0
             Add-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Value "`nproject edit"
             $before = Get-TestTreeDigest -Path $target
-            $conflict = Install-AITeamProject -Path $target -ApproveHooks
+            $conflict = Install-TestPackage -Path $target -ApproveHooks
             $conflict.exit_code | Should -Be 3
             $conflict.errors -join ' ' | Should -Match 'modified|conflict|drift'
             (Get-TestTreeDigest -Path $target) | Should -Be $before
@@ -118,7 +128,7 @@ Describe 'AI Team transactional package deployment' {
             Copy-Item -LiteralPath (Join-Path $repoRoot 'ai-team/WORKFLOW.yaml') -Destination (Join-Path $target 'ai-team/WORKFLOW.yaml') -Force
             Add-Content -LiteralPath (Join-Path $target 'AGENTS.md') -Value "`n<!-- BEGIN AI-TEAM MANAGED BLOCK -->"
             $before = Get-TestTreeDigest -Path $target
-            $malformed = Install-AITeamProject -Path $target -ApproveHooks
+            $malformed = Install-TestPackage -Path $target -ApproveHooks
             $malformed.exit_code | Should -Be 3
             $malformed.errors -join ' ' | Should -Match 'Malformed managed block'
             (Get-TestTreeDigest -Path $target) | Should -Be $before
@@ -133,7 +143,8 @@ Describe 'AI Team transactional package deployment' {
             $global:AITeamDeploymentTarget = $target
             $global:AITeamDeploymentPackage = $repoRoot
             { InModuleScope AITeam {
-                Invoke-AITeamPackageDeployment -Path $global:AITeamDeploymentTarget -PackageRoot $global:AITeamDeploymentPackage -ApproveHooks -FailureAfterOperations 3
+                $plan = New-AITeamDeploymentPlan -Path $global:AITeamDeploymentTarget -PackageRoot $global:AITeamDeploymentPackage -ApproveHooks
+                Invoke-AITeamDeploymentPlan -Plan $plan -ApproveHooks -FailurePoint 'after-intent:3'
             } } | Should -Throw -ExpectedMessage '*Injected deployment failure*'
             (Get-TestTreeDigest -Path $target) | Should -Be $before
             Test-Path -LiteralPath (Join-Path $target 'ai-team') | Should -BeFalse
@@ -151,7 +162,7 @@ Describe 'AI Team transactional package deployment' {
         try {
             try { New-Item -ItemType Junction -Path (Join-Path $target '.github') -Target $external -ErrorAction Stop | Out-Null }
             catch { Set-ItResult -Skipped -Because "Junctions are unavailable: $($_.Exception.Message)"; return }
-            $junctionResult = Install-AITeamProject -Path $target -ApproveHooks
+            $junctionResult = Install-TestPackage -Path $target -ApproveHooks
             $junctionResult.exit_code | Should -Be 3
             @(Get-ChildItem -LiteralPath $external -Force).Count | Should -Be 0
 
@@ -161,7 +172,7 @@ Describe 'AI Team transactional package deployment' {
             Set-Content -LiteralPath $outsideFile -Value 'outside' -NoNewline
             try { New-Item -ItemType HardLink -Path (Join-Path $target 'ai-team/WORKFLOW.yaml') -Target $outsideFile -ErrorAction Stop | Out-Null }
             catch { Set-ItResult -Skipped -Because "Hard links are unavailable: $($_.Exception.Message)"; return }
-            $hardLinkResult = Install-AITeamProject -Path $target -ApproveHooks
+            $hardLinkResult = Install-TestPackage -Path $target -ApproveHooks
             $hardLinkResult.exit_code | Should -Be 3
             Get-Content -LiteralPath $outsideFile -Raw | Should -Be 'outside'
         }
@@ -175,21 +186,14 @@ Describe 'AI Team transactional package deployment' {
         $target = New-TestGitProject
         try {
             $global:AITeamDeploymentTarget = $target
-            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamDeploymentTarget }
-            New-Item -ItemType Directory -Path $paths.metadata_root -Force | Out-Null
+            $paths = InModuleScope AITeam {
+                $deploymentPaths = Get-AITeamDeploymentPaths -Path $global:AITeamDeploymentTarget
+                Initialize-AITeamSecureDirectory -Path $deploymentPaths.metadata_root
+                $deploymentPaths
+            }
             '{"process_id":2147483647,"started_at_utc":"2000-01-01T00:00:00Z"}' | Set-Content -LiteralPath $paths.lock_path -Encoding utf8 -NoNewline
-            Set-Content -LiteralPath (Join-Path $target 'ai-team.ps1') -Value 'interrupted partial deployment' -NoNewline
-            [ordered]@{
-                schema_version = 1
-                state = 'applying'
-                target_path = $target
-                backup_path = (Join-Path $paths.backup_root 'interrupted')
-                entries = @([ordered]@{ relative_path = 'ai-team.ps1'; existed = $false; committed = $true; operation_index = 0 })
-            } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $paths.journal_path -Encoding utf8 -NoNewline
-
-            (Install-AITeamProject -Path $target -ApproveHooks).exit_code | Should -Be 0
+            (Install-TestPackage -Path $target -ApproveHooks).exit_code | Should -Be 0
             Test-Path -LiteralPath $paths.lock_path | Should -BeFalse
-            (Get-AITeamCanonicalHash -Path (Join-Path $target 'ai-team.ps1')) | Should -Be (Get-AITeamCanonicalHash -Path (Join-Path $repoRoot 'ai-team.ps1'))
             (Split-Path -Parent $paths.metadata_root) | Should -Be (Split-Path -Parent $target)
             @(Get-ChildItem -LiteralPath $paths.backup_root -Directory -ErrorAction SilentlyContinue).Count | Should -BeLessOrEqual 3
         }
@@ -203,11 +207,11 @@ Describe 'AI Team transactional package deployment' {
     It 'previews and applies an unchanged attested stable update without rewriting files' {
         $target = New-TestGitProject
         try {
-            (Install-AITeamProject -Path $target -ApproveHooks).exit_code | Should -Be 0
+            (Install-TestPackage -Path $target -ApproveHooks).exit_code | Should -Be 0
             $global:AITeamDeploymentPackage = $repoRoot
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
             Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamDeploymentPackage; artifact_path = 'C:\verified\ai-team-5.2.0.zip'; bundle_path = 'C:\verified\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @() } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v5.2.0'} } }
 
             $preview = Update-AITeamProject -Path $target -Version '5.2.0' -WhatIf
             $preview.exit_code | Should -Be 2
