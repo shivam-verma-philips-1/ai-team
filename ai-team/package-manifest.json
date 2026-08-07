@@ -3,7 +3,7 @@
   "package_version": "5.2.0",
   "source": {
     "repository": "shivam-verma-philips-1/ai-team",
-    "signer_workflow": ".github/workflows/ai-team-release.yml",
+    "signer_workflow": "shivam-verma-philips-1/ai-team/.github/workflows/ai-team-release.yml",
     "stable_tag_prefix": "v"
   },
   "minimum_tools": {
@@ -24,6 +24,8 @@
     "ai-team/runtime/deployments/**"
   ],
   "protected_paths": [
+    "ai-team/runtime/plan-gate-state.json",
+    "ai-team/runtime/delivery-gate-state.json",
     "ai-team/architecture/**",
     "ai-team/runbooks/**",
     "ai-team/runtime/overrides/**",
@@ -76,10 +78,8 @@
       "ai-team/PRINCIPAL_ENGINEER.prompt.md": "0FC4BA5E4D33F63DF869A9D38B3EB5436F36FB73CD1DB3EE61051599EA82D8A3",
       "ai-team/README.md": "EA57142655935D348F65771F7E591182C7696CB8AE10758DAFCB206D6C38FD76",
       "ai-team/REPO_ANALYST.prompt.md": "49BE8ABF9AB79FFA78E7CFACD3D913F90919F3A8AF7DE47D522A122425C88E1D",
-      "ai-team/runtime/delivery-gate-state.json": "F01328110E478CF20D6EF312BD8D0067215DB7DD675AEB7675EA7CB1676D58D0",
-      "ai-team/runtime/harness-manifest.json": "2D35CED6D7F7B8C5BAD25CCF3C1A5D6B16E38CB3DBF03F80FE5341EE9DA4CA28",
+      "ai-team/runtime/harness-manifest.json": "C2ECB9CD3BDFA8B7C86586F44351C296AAB0E8C5FE76CACFDF0E0F961573D5B5",
       "ai-team/runtime/mcp-policy.json": "358ADE30F31A32BE68A927E725A2F25B4072CCFEC875F20C7C826E607C1C05CB",
-      "ai-team/runtime/plan-gate-state.json": "7AF324F75B845D0D7833598CCA51BB8686D61B06842501160B69115E769C9782",
       "ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1": "1023BD566875CD06479B3C3922F77024D2176DF7B2A439CC06EAC6091D7C5DD9",
       "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1": "FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB",
       "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1": "E810CDFD96109DA833F04DB38720997BA9FAEAB6C1B205B8F51494E823235113",
@@ -116,7 +116,7 @@
       "ai-team/WORKFLOW.github-copilot.yaml": "70F798B4206B687B9BA8886CC0A19CF680A08B9B38BBA4DD1C67D9D9ADD2E142",
       "ai-team/WORKFLOW.yaml": "67B8035DE86EE78EC9A13CED3292D04FE97D822A83A24B30DD095FC028A27B3B",
       "powershell/AITeam/AITeam.psd1": "2C68CAEA76192438C5FDE3A64F4BAD02686E5FE58884335F6B9DB831D2E2DFFC",
-      "powershell/AITeam/AITeam.psm1": "B54A578A4EAAB4CA8E1D2C50746A60BA4AE6AA7AC2827EAD1DFC70A4748C4D2A"
+      "powershell/AITeam/AITeam.psm1": "672F739CBE6B8E207674A96CA7FB69166CC0C4D6888B9ADCCA734CF3A3B206F0"
     }
   }
 }

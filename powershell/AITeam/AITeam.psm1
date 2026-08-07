@@ -2,7 +2,7 @@ Set-StrictMode -Version Latest
 
 $script:PackageVersion = '5.2.0'
 $script:SourceRepository = 'shivam-verma-philips-1/ai-team'
-$script:SignerWorkflow = '.github/workflows/ai-team-release.yml'
+$script:SignerWorkflow = 'shivam-verma-philips-1/ai-team/.github/workflows/ai-team-release.yml'
 
 function Test-AITeamSemanticVersion {
     [CmdletBinding()]
@@ -78,6 +78,9 @@ function Resolve-AITeamPackagePath {
     if (-not $candidate.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
         throw "Package path escapes the allowed root: $RelativePath"
     }
+    if (Test-AITeamReparsePoint -Path $candidate) {
+        throw "Package path traverses a reparse point: $candidate"
+    }
 
     $current = Split-Path -Parent $candidate
     while ($current -and $current.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -99,6 +102,8 @@ function Get-AITeamManagedFileInventory {
     $managedRoots = @('AGENTS.md', 'ai-team', '.github/agents', '.github/hooks', 'powershell/AITeam')
     $excludedPrefixes = @(
         'ai-team/package-manifest.json',
+        'ai-team/runtime/plan-gate-state.json',
+        'ai-team/runtime/delivery-gate-state.json',
         'ai-team/runtime/context/',
         'ai-team/runtime/work/',
         'ai-team/runtime/deployments/',
@@ -169,7 +174,21 @@ function Test-AITeamPackageManifest {
     if ($manifest.source.signer_workflow -ne $script:SignerWorkflow) { $errors.Add('Package signer workflow is not trusted.') }
     if ($manifest.hashes.algorithm -ne 'SHA256') { $errors.Add('Package hash algorithm must be SHA256.') }
 
-    foreach ($property in @($manifest.hashes.files.PSObject.Properties)) {
+    $expectedFiles = @(Get-AITeamManagedFileInventory -PackageRoot $PackageRoot | Sort-Object)
+    $hashProperties = @($manifest.hashes.files.PSObject.Properties)
+    $actualFiles = @($hashProperties | ForEach-Object { $_.Name } | Sort-Object)
+    if (Compare-Object -ReferenceObject $expectedFiles -DifferenceObject $actualFiles) {
+        $errors.Add('Package hash inventory is incomplete or contains undeclared files.')
+    }
+
+    foreach ($rule in @($manifest.mutable_paths) + @($manifest.protected_paths)) {
+        $prefix = $rule -replace '\*\*$', ''
+        if ($expectedFiles | Where-Object { $_ -eq $prefix -or $_.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase) }) {
+            $errors.Add("Managed hash inventory overlaps protected or mutable path: $rule")
+        }
+    }
+
+    foreach ($property in $hashProperties) {
         try {
             $filePath = Resolve-AITeamPackagePath -RootPath $PackageRoot -RelativePath $property.Name
             if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
@@ -216,7 +235,7 @@ function New-AITeamPackageManifest {
         minimum_tools = [ordered]@{ powershell = '7.4.0'; git = '2.40.0'; gh = '2.96.0' }
         managed_files = @('AGENTS.md', 'ai-team/**', '.github/agents/**', '.github/hooks/**', 'powershell/AITeam/**')
         mutable_paths = @('ai-team/runtime/context/**', 'ai-team/runtime/work/**', 'ai-team/runtime/deployments/**')
-        protected_paths = @('ai-team/architecture/**', 'ai-team/runbooks/**', 'ai-team/runtime/overrides/**', 'ai-team/runtime/policies/**', 'ai-team/runtime/templates/**', '.vscode/mcp.json')
+        protected_paths = @('ai-team/runtime/plan-gate-state.json', 'ai-team/runtime/delivery-gate-state.json', 'ai-team/architecture/**', 'ai-team/runbooks/**', 'ai-team/runtime/overrides/**', 'ai-team/runtime/policies/**', 'ai-team/runtime/templates/**', '.vscode/mcp.json')
         managed_text_blocks = @(
             [ordered]@{ path = 'AGENTS.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->' },
             [ordered]@{ path = '.github/copilot-instructions.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->' },

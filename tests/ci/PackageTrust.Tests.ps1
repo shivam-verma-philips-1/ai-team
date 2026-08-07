@@ -3,6 +3,7 @@ Describe "AI Team package trust foundation" {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
         $moduleManifest = Join-Path $repoRoot "powershell" "AITeam" "AITeam.psd1"
         $packageManifest = Join-Path $repoRoot "ai-team" "package-manifest.json"
+        $releaseWorkflow = Join-Path $repoRoot ".github" "workflows" "ai-team-release.yml"
     }
 
     It "ships versioned package metadata with the required trust contract" {
@@ -15,7 +16,7 @@ Describe "AI Team package trust foundation" {
         $manifest = Get-Content -LiteralPath $packageManifest -Raw | ConvertFrom-Json -Depth 16
         $manifest.package_version | Should -Be "5.2.0"
         $manifest.source.repository | Should -Be "shivam-verma-philips-1/ai-team"
-        $manifest.source.signer_workflow | Should -Be ".github/workflows/ai-team-release.yml"
+        $manifest.source.signer_workflow | Should -Be "shivam-verma-philips-1/ai-team/.github/workflows/ai-team-release.yml"
         $manifest.minimum_tools.powershell | Should -Be "7.4.0"
         $manifest.minimum_tools.git | Should -Be "2.40.0"
         $manifest.minimum_tools.gh | Should -Be "2.96.0"
@@ -26,6 +27,10 @@ Describe "AI Team package trust foundation" {
         @($manifest.hooks).Count | Should -BeGreaterThan 0
         $manifest.hashes.algorithm | Should -Be "SHA256"
         @($manifest.hashes.files.PSObject.Properties).Count | Should -BeGreaterThan 0
+        $manifest.hashes.files.PSObject.Properties.Name | Should -Not -Contain "ai-team/runtime/plan-gate-state.json"
+        $manifest.hashes.files.PSObject.Properties.Name | Should -Not -Contain "ai-team/runtime/delivery-gate-state.json"
+        @($manifest.protected_paths) | Should -Contain "ai-team/runtime/plan-gate-state.json"
+        @($manifest.protected_paths) | Should -Contain "ai-team/runtime/delivery-gate-state.json"
     }
 
     It "uses the same canonical hash for LF and CRLF text" {
@@ -55,6 +60,41 @@ Describe "AI Team package trust foundation" {
         @($result.errors).Count | Should -Be 0
     }
 
+    It "rejects incomplete hashes and mutable or protected managed-file overlap" {
+        Import-Module -Name $moduleManifest -Force
+        $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-manifest-validation-$(New-Guid)"
+        New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
+        try {
+            $manifest = Get-Content -LiteralPath $packageManifest -Raw | ConvertFrom-Json -Depth 32
+            $firstHash = @($manifest.hashes.files.PSObject.Properties)[0].Name
+            $manifest.hashes.files.PSObject.Properties.Remove($firstHash)
+            $truncatedPath = Join-Path $tmpDir "truncated.json"
+            $manifest | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $truncatedPath -Encoding utf8 -NoNewline
+            (Test-AITeamPackageManifest -PackageRoot $repoRoot -ManifestPath $truncatedPath).healthy | Should -BeFalse
+
+            $manifest = Get-Content -LiteralPath $packageManifest -Raw | ConvertFrom-Json -Depth 32
+            $manifest.hashes.files = [PSCustomObject]@{}
+            $emptyPath = Join-Path $tmpDir "empty.json"
+            $manifest | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $emptyPath -Encoding utf8 -NoNewline
+            (Test-AITeamPackageManifest -PackageRoot $repoRoot -ManifestPath $emptyPath).healthy | Should -BeFalse
+
+            $manifest = Get-Content -LiteralPath $packageManifest -Raw | ConvertFrom-Json -Depth 32
+            $manifest.mutable_paths = @("AGENTS.md")
+            $overlapPath = Join-Path $tmpDir "overlap.json"
+            $manifest | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $overlapPath -Encoding utf8 -NoNewline
+            (Test-AITeamPackageManifest -PackageRoot $repoRoot -ManifestPath $overlapPath).healthy | Should -BeFalse
+
+            $manifest = Get-Content -LiteralPath $packageManifest -Raw | ConvertFrom-Json -Depth 32
+            $manifest.protected_paths = @("AGENTS.md")
+            $protectedOverlapPath = Join-Path $tmpDir "protected-overlap.json"
+            $manifest | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $protectedOverlapPath -Encoding utf8 -NoNewline
+            (Test-AITeamPackageManifest -PackageRoot $repoRoot -ManifestPath $protectedOverlapPath).healthy | Should -BeFalse
+        }
+        finally {
+            Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     It "treats install state as untrusted input" {
         Import-Module -Name $moduleManifest -Force
         $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-install-state-$(New-Guid)"
@@ -81,6 +121,7 @@ Describe "AI Team package trust foundation" {
 
             $linkPath = Join-Path $tmpDir "linked"
             New-Item -ItemType Junction -Path $linkPath -Target $tmpDir | Out-Null
+            { Resolve-AITeamPackagePath -RootPath $tmpDir -RelativePath "linked" } | Should -Throw -ExpectedMessage "*reparse point*"
             { Resolve-AITeamPackagePath -RootPath $tmpDir -RelativePath "linked\child.txt" } | Should -Throw -ExpectedMessage "*reparse point*"
         }
         finally {
@@ -99,9 +140,24 @@ Describe "AI Team package trust foundation" {
         $command.ArgumentList | Should -Contain "--repo"
         $command.ArgumentList | Should -Contain "shivam-verma-philips-1/ai-team"
         $command.ArgumentList | Should -Contain "--signer-workflow"
-        $command.ArgumentList | Should -Contain ".github/workflows/ai-team-release.yml"
+        $command.ArgumentList | Should -Contain "shivam-verma-philips-1/ai-team/.github/workflows/ai-team-release.yml"
         $command.ArgumentList | Should -Contain "--source-ref"
         $command.ArgumentList | Should -Contain "refs/tags/v5.2.0"
         $command.ArgumentList | Should -Contain "--bundle"
+    }
+
+    It "keeps the release workflow tag-bound, environment-safe, and compatible with gh attestation download" {
+        $content = Get-Content -LiteralPath $releaseWorkflow -Raw
+
+        $content | Should -Match 'RELEASE_REF_NAME:\s*\$\{\{ github\.ref_name \}\}'
+        $content | Should -Match 'RELEASE_REF_TYPE:\s*\$\{\{ github\.ref_type \}\}'
+        $content | Should -Match 'RELEASE_REF:\s*\$\{\{ github\.ref \}\}'
+        $content | Should -Match '\$env:RELEASE_REF_TYPE\s+-ne\s+["'']tag["'']'
+        $content | Should -Match 'refs/tags/\$tag'
+        $content | Should -Match 'Test-ModuleManifest'
+        $content | Should -Match 'gh attestation download .*--repo'
+        $content | Should -Not -Match 'attestation download .*--bundle'
+        $content | Should -Match 'Move-Item .*\.jsonl'
+        $content | Should -Not -Match "run: gh release create '\$\{\{ github\.ref_name \}\}'"
     }
 }

@@ -14,6 +14,11 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_REF_NAME: ${{ github.ref_name }}
+      RELEASE_REF_TYPE: ${{ github.ref_type }}
+      RELEASE_REF: ${{ github.ref }}
+      RELEASE_REPOSITORY: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,10 +28,13 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $tag = '${{ github.ref_name }}'
+          $tag = $env:RELEASE_REF_NAME
+          if ($env:RELEASE_REF_TYPE -ne 'tag' -or $env:RELEASE_REF -cne "refs/tags/$tag") { throw 'Stable releases must run from an exact tag ref.' }
           if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "Stable releases require a vMAJOR.MINOR.PATCH tag; received $tag" }
           Import-Module "$PWD/powershell/AITeam/AITeam.psd1" -Force
           $version = $tag.TrimStart('v')
+          $module = Test-ModuleManifest "$PWD/powershell/AITeam/AITeam.psd1"
+          if ($module.Version.ToString() -ne $version) { throw 'Module version does not match the release tag.' }
           $manifest = New-AITeamPackageManifest -PackageRoot $PWD -PackageVersion $version
           if ($manifest.package_version -ne $version) { throw 'Package version does not match the release tag.' }
 
@@ -73,12 +81,22 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = '${{ github.ref_name }}'.TrimStart('v')
-          gh attestation download "dist/ai-team-$version.zip" --repo '${{ github.repository }}' --bundle "dist/ai-team-$version.intoto.jsonl"
+          $version = $env:RELEASE_REF_NAME.TrimStart('v')
+          $dist = Join-Path $PWD 'dist'
+          $artifact = Join-Path $dist "ai-team-$version.zip"
+          $digest = (Get-FileHash -LiteralPath $artifact -Algorithm SHA256).Hash.ToLowerInvariant()
+          Push-Location $dist
+          try {
+            gh attestation download "ai-team-$version.zip" --repo $env:RELEASE_REPOSITORY
+            $bundles = @("sha256:$digest.jsonl", "sha256-$digest.jsonl") | ForEach-Object { Join-Path $dist $_ } | Where-Object { Test-Path -LiteralPath $_ }
+            if (@($bundles).Count -ne 1) { throw 'Expected exactly one digest-named attestation bundle.' }
+            Move-Item -LiteralPath $bundles[0] -Destination (Join-Path $dist "ai-team-$version.intoto.jsonl") -Force
+          }
+          finally { Pop-Location }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ai-team-${{ github.ref_name }}
+          name: ai-team-release
           path: dist/
           if-no-files-found: error
 
@@ -86,4 +104,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
-        run: gh release create '${{ github.ref_name }}' dist/ai-team-*.zip dist/ai-team-*.manifest.json dist/ai-team-*.intoto.jsonl --title 'AI Team ${{ github.ref_name }}' --generate-notes
+        run: gh release create $env:RELEASE_REF_NAME dist/ai-team-*.zip dist/ai-team-*.manifest.json dist/ai-team-*.intoto.jsonl --title "AI Team $env:RELEASE_REF_NAME" --generate-notes
