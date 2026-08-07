@@ -11,7 +11,7 @@
       "id": "HC001",
       "description": "Workflow includes confidence score and loop controls",
       "passed": true,
-      "evidence": "WORKFLOW.github-copilot.yaml"
+      "evidence": "WORKFLOW.yaml"
     },
     {
       "id": "HC002",

@@ -1,0 +1,791 @@
+{
+  "suite": "skill-library",
+  "total": 130,
+  "passed": 130,
+  "failed": 0,
+  "coverage_percent": 100.0,
+  "threshold_percent": 100,
+  "threshold_passed": true,
+  "results": [
+    {
+      "id": "SKILL-brainstorming-FILE",
+      "description": "brainstorming has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\brainstorming\\SKILL.md"
+    },
+    {
+      "id": "SKILL-brainstorming-FRONTMATTER",
+      "description": "brainstorming has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-brainstorming-FM-LENGTH",
+      "description": "brainstorming frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 160"
+    },
+    {
+      "id": "SKILL-brainstorming-NAME",
+      "description": "brainstorming frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: brainstorming"
+    },
+    {
+      "id": "SKILL-brainstorming-DESC-PRESENT",
+      "description": "brainstorming has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-brainstorming-DESC-TRIGGER",
+      "description": "brainstorming description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when a request involves new features, unclear scope, or a rough idea that needs a validated design before planning starts."
+    },
+    {
+      "id": "SKILL-brainstorming-DESC-LENGTH",
+      "description": "brainstorming description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 126"
+    },
+    {
+      "id": "SKILL-brainstorming-DESC-SDO",
+      "description": "brainstorming description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-brainstorming-REGISTERED",
+      "description": "brainstorming is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-FILE",
+      "description": "dispatching-parallel-agents has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-FRONTMATTER",
+      "description": "dispatching-parallel-agents has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-FM-LENGTH",
+      "description": "dispatching-parallel-agents frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 198"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-NAME",
+      "description": "dispatching-parallel-agents frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: dispatching-parallel-agents"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-DESC-PRESENT",
+      "description": "dispatching-parallel-agents has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-DESC-TRIGGER",
+      "description": "dispatching-parallel-agents description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when facing 2+ independent problems that share no state or sequential dependency — dispatch one focused subagent per problem domain, concurrently."
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-DESC-LENGTH",
+      "description": "dispatching-parallel-agents description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 150"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-DESC-SDO",
+      "description": "dispatching-parallel-agents description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-REGISTERED",
+      "description": "dispatching-parallel-agents is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-FILE",
+      "description": "finishing-a-development-branch has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-FRONTMATTER",
+      "description": "finishing-a-development-branch has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-FM-LENGTH",
+      "description": "finishing-a-development-branch frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 192"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-NAME",
+      "description": "finishing-a-development-branch frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: finishing-a-development-branch"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-DESC-PRESENT",
+      "description": "finishing-a-development-branch has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-DESC-TRIGGER",
+      "description": "finishing-a-development-branch description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when all tasks in a plan are complete and reviewed — verifies tests, then presents merge/PR/keep/discard options before closing the work."
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-DESC-LENGTH",
+      "description": "finishing-a-development-branch description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 141"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-DESC-SDO",
+      "description": "finishing-a-development-branch description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-REGISTERED",
+      "description": "finishing-a-development-branch is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-receiving-code-review-FILE",
+      "description": "receiving-code-review has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\receiving-code-review\\SKILL.md"
+    },
+    {
+      "id": "SKILL-receiving-code-review-FRONTMATTER",
+      "description": "receiving-code-review has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-receiving-code-review-FM-LENGTH",
+      "description": "receiving-code-review frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 191"
+    },
+    {
+      "id": "SKILL-receiving-code-review-NAME",
+      "description": "receiving-code-review frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: receiving-code-review"
+    },
+    {
+      "id": "SKILL-receiving-code-review-DESC-PRESENT",
+      "description": "receiving-code-review has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-receiving-code-review-DESC-TRIGGER",
+      "description": "receiving-code-review description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when receiving code review feedback, before implementing any suggestion — requires verification against the codebase, not performative agreement."
+    },
+    {
+      "id": "SKILL-receiving-code-review-DESC-LENGTH",
+      "description": "receiving-code-review description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 149"
+    },
+    {
+      "id": "SKILL-receiving-code-review-DESC-SDO",
+      "description": "receiving-code-review description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-receiving-code-review-REGISTERED",
+      "description": "receiving-code-review is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-requesting-code-review-FILE",
+      "description": "requesting-code-review has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\requesting-code-review\\SKILL.md"
+    },
+    {
+      "id": "SKILL-requesting-code-review-FRONTMATTER",
+      "description": "requesting-code-review has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-requesting-code-review-FM-LENGTH",
+      "description": "requesting-code-review frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 213"
+    },
+    {
+      "id": "SKILL-requesting-code-review-NAME",
+      "description": "requesting-code-review frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: requesting-code-review"
+    },
+    {
+      "id": "SKILL-requesting-code-review-DESC-PRESENT",
+      "description": "requesting-code-review has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-requesting-code-review-DESC-TRIGGER",
+      "description": "requesting-code-review description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when completing an implementation task, finishing a major feature, or before merging — dispatch a reviewer with a self-contained package rather than reviewing inline."
+    },
+    {
+      "id": "SKILL-requesting-code-review-DESC-LENGTH",
+      "description": "requesting-code-review description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 170"
+    },
+    {
+      "id": "SKILL-requesting-code-review-DESC-SDO",
+      "description": "requesting-code-review description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-requesting-code-review-REGISTERED",
+      "description": "requesting-code-review is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-FILE",
+      "description": "subagent-driven-development has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\subagent-driven-development\\SKILL.md"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-FRONTMATTER",
+      "description": "subagent-driven-development has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-FM-LENGTH",
+      "description": "subagent-driven-development frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 183"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-NAME",
+      "description": "subagent-driven-development frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: subagent-driven-development"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-DESC-PRESENT",
+      "description": "subagent-driven-development has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-DESC-TRIGGER",
+      "description": "subagent-driven-development description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when executing an approved plan with independent tasks — dispatches a fresh implementer per task with a bounded, ledgered fix loop."
+    },
+    {
+      "id": "SKILL-subagent-driven-development-DESC-LENGTH",
+      "description": "subagent-driven-development description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 135"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-DESC-SDO",
+      "description": "subagent-driven-development description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-REGISTERED",
+      "description": "subagent-driven-development is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-systematic-debugging-FILE",
+      "description": "systematic-debugging has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\systematic-debugging\\SKILL.md"
+    },
+    {
+      "id": "SKILL-systematic-debugging-FRONTMATTER",
+      "description": "systematic-debugging has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-systematic-debugging-FM-LENGTH",
+      "description": "systematic-debugging frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 175"
+    },
+    {
+      "id": "SKILL-systematic-debugging-NAME",
+      "description": "systematic-debugging frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: systematic-debugging"
+    },
+    {
+      "id": "SKILL-systematic-debugging-DESC-PRESENT",
+      "description": "systematic-debugging has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-systematic-debugging-DESC-TRIGGER",
+      "description": "systematic-debugging description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when encountering any bug, test failure, or unexpected behavior, before proposing a fix — requires root-cause investigation first."
+    },
+    {
+      "id": "SKILL-systematic-debugging-DESC-LENGTH",
+      "description": "systematic-debugging description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 134"
+    },
+    {
+      "id": "SKILL-systematic-debugging-DESC-SDO",
+      "description": "systematic-debugging description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-systematic-debugging-REGISTERED",
+      "description": "systematic-debugging is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-test-driven-development-FILE",
+      "description": "test-driven-development has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\test-driven-development\\SKILL.md"
+    },
+    {
+      "id": "SKILL-test-driven-development-FRONTMATTER",
+      "description": "test-driven-development has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-test-driven-development-FM-LENGTH",
+      "description": "test-driven-development frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 166"
+    },
+    {
+      "id": "SKILL-test-driven-development-NAME",
+      "description": "test-driven-development frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: test-driven-development"
+    },
+    {
+      "id": "SKILL-test-driven-development-DESC-PRESENT",
+      "description": "test-driven-development has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-test-driven-development-DESC-TRIGGER",
+      "description": "test-driven-development description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when implementing any feature or bug fix, before writing implementation code — enforces RED-GREEN-REFACTOR discipline."
+    },
+    {
+      "id": "SKILL-test-driven-development-DESC-LENGTH",
+      "description": "test-driven-development description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 122"
+    },
+    {
+      "id": "SKILL-test-driven-development-DESC-SDO",
+      "description": "test-driven-development description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-test-driven-development-REGISTERED",
+      "description": "test-driven-development is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-using-ai-team-FILE",
+      "description": "using-ai-team has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+    },
+    {
+      "id": "SKILL-using-ai-team-FRONTMATTER",
+      "description": "using-ai-team has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-using-ai-team-FM-LENGTH",
+      "description": "using-ai-team frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 211"
+    },
+    {
+      "id": "SKILL-using-ai-team-NAME",
+      "description": "using-ai-team frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: using-ai-team"
+    },
+    {
+      "id": "SKILL-using-ai-team-DESC-PRESENT",
+      "description": "using-ai-team has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-using-ai-team-DESC-TRIGGER",
+      "description": "using-ai-team description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when a session starts, and again after context compaction — establishes that relevant skills must be checked and invoked before any response, including clarifying questions."
+    },
+    {
+      "id": "SKILL-using-ai-team-DESC-LENGTH",
+      "description": "using-ai-team description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 177"
+    },
+    {
+      "id": "SKILL-using-ai-team-DESC-SDO",
+      "description": "using-ai-team description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-using-ai-team-REGISTERED",
+      "description": "using-ai-team is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-FILE",
+      "description": "using-git-worktrees has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-git-worktrees\\SKILL.md"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-FRONTMATTER",
+      "description": "using-git-worktrees has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-FM-LENGTH",
+      "description": "using-git-worktrees frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 193"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-NAME",
+      "description": "using-git-worktrees frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: using-git-worktrees"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-DESC-PRESENT",
+      "description": "using-git-worktrees has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-DESC-TRIGGER",
+      "description": "using-git-worktrees description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when implementation is about to start on an approved plan — creates an isolated workspace and verifies a clean test baseline before any code changes."
+    },
+    {
+      "id": "SKILL-using-git-worktrees-DESC-LENGTH",
+      "description": "using-git-worktrees description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 153"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-DESC-SDO",
+      "description": "using-git-worktrees description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-REGISTERED",
+      "description": "using-git-worktrees is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-verification-before-completion-FILE",
+      "description": "verification-before-completion has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\verification-before-completion\\SKILL.md"
+    },
+    {
+      "id": "SKILL-verification-before-completion-FRONTMATTER",
+      "description": "verification-before-completion has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-verification-before-completion-FM-LENGTH",
+      "description": "verification-before-completion frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 271"
+    },
+    {
+      "id": "SKILL-verification-before-completion-NAME",
+      "description": "verification-before-completion frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: verification-before-completion"
+    },
+    {
+      "id": "SKILL-verification-before-completion-DESC-PRESENT",
+      "description": "verification-before-completion has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-verification-before-completion-DESC-TRIGGER",
+      "description": "verification-before-completion description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when about to claim work is complete, fixed, or passing, before committing, creating a PR, or moving to the next task — requires running verification commands and reading their output before making any success claim."
+    },
+    {
+      "id": "SKILL-verification-before-completion-DESC-LENGTH",
+      "description": "verification-before-completion description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 220"
+    },
+    {
+      "id": "SKILL-verification-before-completion-DESC-SDO",
+      "description": "verification-before-completion description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-verification-before-completion-REGISTERED",
+      "description": "verification-before-completion is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-writing-plans-FILE",
+      "description": "writing-plans has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-plans\\SKILL.md"
+    },
+    {
+      "id": "SKILL-writing-plans-FRONTMATTER",
+      "description": "writing-plans has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-writing-plans-FM-LENGTH",
+      "description": "writing-plans frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 182"
+    },
+    {
+      "id": "SKILL-writing-plans-NAME",
+      "description": "writing-plans frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: writing-plans"
+    },
+    {
+      "id": "SKILL-writing-plans-DESC-PRESENT",
+      "description": "writing-plans has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-writing-plans-DESC-TRIGGER",
+      "description": "writing-plans description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when you have an approved design or requirements for a multi-step task, before touching code — produces the PLAN GATE-ready implementation plan."
+    },
+    {
+      "id": "SKILL-writing-plans-DESC-LENGTH",
+      "description": "writing-plans description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 148"
+    },
+    {
+      "id": "SKILL-writing-plans-DESC-SDO",
+      "description": "writing-plans description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-writing-plans-REGISTERED",
+      "description": "writing-plans is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-writing-skills-FILE",
+      "description": "writing-skills has a SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-skills\\SKILL.md"
+    },
+    {
+      "id": "SKILL-writing-skills-FRONTMATTER",
+      "description": "writing-skills has valid YAML frontmatter block",
+      "passed": true,
+      "evidence": "Frontmatter present"
+    },
+    {
+      "id": "SKILL-writing-skills-FM-LENGTH",
+      "description": "writing-skills frontmatter is <= 1024 chars",
+      "passed": true,
+      "evidence": "Length: 166"
+    },
+    {
+      "id": "SKILL-writing-skills-NAME",
+      "description": "writing-skills frontmatter 'name' matches folder name",
+      "passed": true,
+      "evidence": "name: writing-skills"
+    },
+    {
+      "id": "SKILL-writing-skills-DESC-PRESENT",
+      "description": "writing-skills has a 'description' field",
+      "passed": true,
+      "evidence": "description present"
+    },
+    {
+      "id": "SKILL-writing-skills-DESC-TRIGGER",
+      "description": "writing-skills description starts with 'Use when'",
+      "passed": true,
+      "evidence": "Use when creating a new ai-team skill, editing an existing one, or verifying a skill works before it's referenced by a role prompt."
+    },
+    {
+      "id": "SKILL-writing-skills-DESC-LENGTH",
+      "description": "writing-skills description is <= 500 chars",
+      "passed": true,
+      "evidence": "Length: 131"
+    },
+    {
+      "id": "SKILL-writing-skills-DESC-SDO",
+      "description": "writing-skills description states triggers only (no workflow summary)",
+      "passed": true,
+      "evidence": "No workflow-summary markers found"
+    },
+    {
+      "id": "SKILL-writing-skills-REGISTERED",
+      "description": "writing-skills is registered in WORKFLOW.yaml skill_library map",
+      "passed": true,
+      "evidence": "Found in skill_library map"
+    },
+    {
+      "id": "SKILL-verification-before-completion-RESOLVES",
+      "description": "WORKFLOW.yaml reference to verification-before-completion resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\verification-before-completion\\SKILL.md"
+    },
+    {
+      "id": "SKILL-requesting-code-review-RESOLVES",
+      "description": "WORKFLOW.yaml reference to requesting-code-review resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\requesting-code-review\\SKILL.md"
+    },
+    {
+      "id": "SKILL-receiving-code-review-RESOLVES",
+      "description": "WORKFLOW.yaml reference to receiving-code-review resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\receiving-code-review\\SKILL.md"
+    },
+    {
+      "id": "SKILL-writing-plans-RESOLVES",
+      "description": "WORKFLOW.yaml reference to writing-plans resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-plans\\SKILL.md"
+    },
+    {
+      "id": "SKILL-subagent-driven-development-RESOLVES",
+      "description": "WORKFLOW.yaml reference to subagent-driven-development resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\subagent-driven-development\\SKILL.md"
+    },
+    {
+      "id": "SKILL-dispatching-parallel-agents-RESOLVES",
+      "description": "WORKFLOW.yaml reference to dispatching-parallel-agents resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
+    },
+    {
+      "id": "SKILL-using-git-worktrees-RESOLVES",
+      "description": "WORKFLOW.yaml reference to using-git-worktrees resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-git-worktrees\\SKILL.md"
+    },
+    {
+      "id": "SKILL-finishing-a-development-branch-RESOLVES",
+      "description": "WORKFLOW.yaml reference to finishing-a-development-branch resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
+    },
+    {
+      "id": "SKILL-writing-skills-RESOLVES",
+      "description": "WORKFLOW.yaml reference to writing-skills resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-skills\\SKILL.md"
+    },
+    {
+      "id": "SKILL-using-ai-team-RESOLVES",
+      "description": "WORKFLOW.yaml reference to using-ai-team resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+    },
+    {
+      "id": "SKILL-test-driven-development-RESOLVES",
+      "description": "WORKFLOW.yaml reference to test-driven-development resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\test-driven-development\\SKILL.md"
+    },
+    {
+      "id": "SKILL-systematic-debugging-RESOLVES",
+      "description": "WORKFLOW.yaml reference to systematic-debugging resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\systematic-debugging\\SKILL.md"
+    },
+    {
+      "id": "SKILL-brainstorming-RESOLVES",
+      "description": "WORKFLOW.yaml reference to brainstorming resolves to an existing SKILL.md",
+      "passed": true,
+      "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\brainstorming\\SKILL.md"
+    }
+  ]
+}

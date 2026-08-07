@@ -41,8 +41,27 @@ $trackedFiles = @(
     "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
     ".github/hooks/plan-gate.json",
     ".github/hooks/delivery-gate.json",
+    ".github/hooks/session-start.json",
     "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
-    "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
+    "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+    "ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+    "ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+    "ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+    "ai-team/runtime/scripts/New-TaskBrief.ps1",
+    "ai-team/runtime/scripts/New-ReviewPackage.ps1",
+    "ai-team/skills/verification-before-completion/SKILL.md",
+    "ai-team/skills/test-driven-development/SKILL.md",
+    "ai-team/skills/systematic-debugging/SKILL.md",
+    "ai-team/skills/brainstorming/SKILL.md",
+    "ai-team/skills/requesting-code-review/SKILL.md",
+    "ai-team/skills/receiving-code-review/SKILL.md",
+    "ai-team/skills/writing-plans/SKILL.md",
+    "ai-team/skills/subagent-driven-development/SKILL.md",
+    "ai-team/skills/dispatching-parallel-agents/SKILL.md",
+    "ai-team/skills/using-git-worktrees/SKILL.md",
+    "ai-team/skills/finishing-a-development-branch/SKILL.md",
+    "ai-team/skills/writing-skills/SKILL.md",
+    "ai-team/skills/using-ai-team/SKILL.md"
 )
 
 $fileHashes = [ordered]@{}

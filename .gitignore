@@ -32,3 +32,11 @@ build/
 
 # Context cache (project-specific, not shared)
 # Note: artifacts/context/ should be in each project's root, not in ai-team/
+
+# Per-plan execution workspace (ledgers, task briefs, review packages)
+ai-team/runtime/work/
+
+# Local ai-team sandbox projects
+TrainManager/
+TrainManager-copilot/
+TrainManager-codex/

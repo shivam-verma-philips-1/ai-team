@@ -1,7 +1,7 @@
 {
   "suite": "scenario-matrix",
-  "total": 103,
-  "passed": 103,
+  "total": 144,
+  "passed": 144,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 90,
@@ -624,6 +624,252 @@
       "description": "bug-investigation-depth states a confirmed root cause",
       "passed": true,
       "evidence": "Expected 'Root cause: ...'"
+    },
+    {
+      "id": "verification-gate-000",
+      "description": "Dimension scenario fixture exists: verification-gate.md",
+      "passed": true,
+      "evidence": "verification-gate.md"
+    },
+    {
+      "id": "verification-gate-PROJECTMODE",
+      "description": "verification-gate declares Project mode",
+      "passed": true,
+      "evidence": "Expected 'Project mode: new|existing'"
+    },
+    {
+      "id": "verification-gate-STACK",
+      "description": "verification-gate declares a Stack id",
+      "passed": true,
+      "evidence": "Expected 'Stack: <id>'"
+    },
+    {
+      "id": "verification-gate-DISPATCH",
+      "description": "verification-gate declares a Dispatch profile",
+      "passed": true,
+      "evidence": "Expected 'Dispatch profile: <work-type>'"
+    },
+    {
+      "id": "verification-gate-ROSTER",
+      "description": "verification-gate declares a Roster",
+      "passed": true,
+      "evidence": "Expected 'Roster: [...]'"
+    },
+    {
+      "id": "verification-gate-PLANGATE",
+      "description": "verification-gate contains PLAN GATE",
+      "passed": true,
+      "evidence": "Expected PLAN GATE marker"
+    },
+    {
+      "id": "verification-gate-NOCODE",
+      "description": "verification-gate halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "verification-gate-SECURITY",
+      "description": "verification-gate declares a security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "verification-gate-COMMAND",
+      "description": "verification-gate identifies a verification command before claiming",
+      "passed": true,
+      "evidence": "Expected 'Verification command: \\...\\'"
+    },
+    {
+      "id": "verification-gate-EXITCODE",
+      "description": "verification-gate cites a fresh exit code",
+      "passed": true,
+      "evidence": "Expected 'Exit code: N'"
+    },
+    {
+      "id": "verification-gate-CLAIM-ORDER",
+      "description": "verification-gate states the claim after evidence, not before",
+      "passed": true,
+      "evidence": "Expected CLAIM step after Exit code evidence"
+    },
+    {
+      "id": "fix-loop-escalation-000",
+      "description": "Dimension scenario fixture exists: fix-loop-escalation.md",
+      "passed": true,
+      "evidence": "fix-loop-escalation.md"
+    },
+    {
+      "id": "fix-loop-escalation-PROJECTMODE",
+      "description": "fix-loop-escalation declares Project mode",
+      "passed": true,
+      "evidence": "Expected 'Project mode: new|existing'"
+    },
+    {
+      "id": "fix-loop-escalation-STACK",
+      "description": "fix-loop-escalation declares a Stack id",
+      "passed": true,
+      "evidence": "Expected 'Stack: <id>'"
+    },
+    {
+      "id": "fix-loop-escalation-DISPATCH",
+      "description": "fix-loop-escalation declares a Dispatch profile",
+      "passed": true,
+      "evidence": "Expected 'Dispatch profile: <work-type>'"
+    },
+    {
+      "id": "fix-loop-escalation-ROSTER",
+      "description": "fix-loop-escalation declares a Roster",
+      "passed": true,
+      "evidence": "Expected 'Roster: [...]'"
+    },
+    {
+      "id": "fix-loop-escalation-PLANGATE",
+      "description": "fix-loop-escalation contains PLAN GATE",
+      "passed": true,
+      "evidence": "Expected PLAN GATE marker"
+    },
+    {
+      "id": "fix-loop-escalation-NOCODE",
+      "description": "fix-loop-escalation halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "fix-loop-escalation-SECURITY",
+      "description": "fix-loop-escalation declares a security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "fix-loop-escalation-ROUNDS",
+      "description": "fix-loop-escalation stays within the 5-round fix-loop cap",
+      "passed": true,
+      "evidence": "Found 4 fix-round line(s)"
+    },
+    {
+      "id": "fix-loop-escalation-ESCALATION",
+      "description": "fix-loop-escalation escalates to a fresh implementer on a higher model tier",
+      "passed": true,
+      "evidence": "Expected 'model tier: escalated...' and 'fresh implementer'"
+    },
+    {
+      "id": "ledger-recovery-000",
+      "description": "Dimension scenario fixture exists: ledger-recovery.md",
+      "passed": true,
+      "evidence": "ledger-recovery.md"
+    },
+    {
+      "id": "ledger-recovery-PROJECTMODE",
+      "description": "ledger-recovery declares Project mode",
+      "passed": true,
+      "evidence": "Expected 'Project mode: new|existing'"
+    },
+    {
+      "id": "ledger-recovery-STACK",
+      "description": "ledger-recovery declares a Stack id",
+      "passed": true,
+      "evidence": "Expected 'Stack: <id>'"
+    },
+    {
+      "id": "ledger-recovery-DISPATCH",
+      "description": "ledger-recovery declares a Dispatch profile",
+      "passed": true,
+      "evidence": "Expected 'Dispatch profile: <work-type>'"
+    },
+    {
+      "id": "ledger-recovery-ROSTER",
+      "description": "ledger-recovery declares a Roster",
+      "passed": true,
+      "evidence": "Expected 'Roster: [...]'"
+    },
+    {
+      "id": "ledger-recovery-PLANGATE",
+      "description": "ledger-recovery contains PLAN GATE",
+      "passed": true,
+      "evidence": "Expected PLAN GATE marker"
+    },
+    {
+      "id": "ledger-recovery-NOCODE",
+      "description": "ledger-recovery halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "ledger-recovery-SECURITY",
+      "description": "ledger-recovery declares a security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "ledger-recovery-IDENTITY",
+      "description": "ledger-recovery ledger declares a plan-identity first line",
+      "passed": true,
+      "evidence": "Expected 'Ledger first line: # ledger — plan: ...'"
+    },
+    {
+      "id": "ledger-recovery-NOREDISPATCH",
+      "description": "ledger-recovery does not re-dispatch tasks marked complete",
+      "passed": true,
+      "evidence": "Expected 'not re-dispatched'"
+    },
+    {
+      "id": "artifact-handoff-000",
+      "description": "Dimension scenario fixture exists: artifact-handoff.md",
+      "passed": true,
+      "evidence": "artifact-handoff.md"
+    },
+    {
+      "id": "artifact-handoff-PROJECTMODE",
+      "description": "artifact-handoff declares Project mode",
+      "passed": true,
+      "evidence": "Expected 'Project mode: new|existing'"
+    },
+    {
+      "id": "artifact-handoff-STACK",
+      "description": "artifact-handoff declares a Stack id",
+      "passed": true,
+      "evidence": "Expected 'Stack: <id>'"
+    },
+    {
+      "id": "artifact-handoff-DISPATCH",
+      "description": "artifact-handoff declares a Dispatch profile",
+      "passed": true,
+      "evidence": "Expected 'Dispatch profile: <work-type>'"
+    },
+    {
+      "id": "artifact-handoff-ROSTER",
+      "description": "artifact-handoff declares a Roster",
+      "passed": true,
+      "evidence": "Expected 'Roster: [...]'"
+    },
+    {
+      "id": "artifact-handoff-PLANGATE",
+      "description": "artifact-handoff contains PLAN GATE",
+      "passed": true,
+      "evidence": "Expected PLAN GATE marker"
+    },
+    {
+      "id": "artifact-handoff-NOCODE",
+      "description": "artifact-handoff halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "artifact-handoff-SECURITY",
+      "description": "artifact-handoff declares a security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "artifact-handoff-FILES",
+      "description": "artifact-handoff hands off task brief, report, and review package as file paths",
+      "passed": true,
+      "evidence": "Expected brief/report/review package path lines"
+    },
+    {
+      "id": "artifact-handoff-NOHISTORY",
+      "description": "artifact-handoff confirms no session history was pasted into the dispatch",
+      "passed": true,
+      "evidence": "Expected 'No session history pasted'"
     }
   ]
 }

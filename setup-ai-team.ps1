@@ -94,6 +94,11 @@ foreach ($file in $requiredSourceFiles) {
     }
 }
 
+$sourceSkillsPath = Join-Path $sourceCorePath "skills"
+if (-not (Test-Path -LiteralPath $sourceSkillsPath)) {
+    throw "Required ai-team skills library missing in source: skills/"
+}
+
 $targetProjectFull = [System.IO.Path]::GetFullPath($TargetProjectPath)
 $targetAiTeamPath = Join-Path $targetProjectFull "ai-team"
 $targetDocsPath = Join-Path $targetAiTeamPath "docs"
@@ -399,6 +404,22 @@ if (Test-Path -LiteralPath $sourceDocsPath) {
     }
 }
 
+$targetSkillsPath = Join-Path $targetAiTeamPath "skills"
+Ensure-Directory -Path $targetSkillsPath
+if (Test-Path -LiteralPath $sourceSkillsPath) {
+    if ($Force) {
+        Copy-Item -Path (Join-Path $sourceSkillsPath "*") -Destination $targetSkillsPath -Recurse -Force
+    }
+    else {
+        Get-ChildItem -Path $sourceSkillsPath -Directory | ForEach-Object {
+            $destinationSkillDir = Join-Path $targetSkillsPath $_.Name
+            if (-not (Test-Path -LiteralPath $destinationSkillDir)) {
+                Copy-Item -Path $_.FullName -Destination $destinationSkillDir -Recurse
+            }
+        }
+    }
+}
+
 $copilotInstructionsPath = Join-Path $targetGithubPath "copilot-instructions.md"
 if ($Force -or -not (Test-Path -LiteralPath $copilotInstructionsPath)) {
     $copilotTemplate = @'
@@ -410,6 +431,7 @@ if ($Force -or -not (Test-Path -LiteralPath $copilotInstructionsPath)) {
 ## AI Team Activation
 For every engineering request in this workspace, use ai-team as the default orchestration contract.
 Load the GitHub Copilot adapter from `ai-team/WORKFLOW.github-copilot.yaml`, then follow the single canonical workflow in `ai-team/WORKFLOW.yaml`.
+At session start, and after any context compaction, apply `ai-team/skills/using-ai-team/SKILL.md` — check `ai-team/skills/` for a relevant skill before any response.
 Always consult the project-local context under `ai-team/runtime/context/` before planning or implementation.
 When ai-team context is stale or missing, run the refresh flow before proceeding.
 
@@ -455,6 +477,11 @@ Do not copy, reconstruct, or independently reinterpret the canonical workflow in
 - Give every subagent a concrete bounded task, wait for all dispatched agents, and synthesize their findings in the primary chat.
 - Keep write ownership explicit and avoid parallel edits to overlapping files.
 - Security sign-off is mandatory before implementation.
+
+## Session Bootstrap
+
+- At the start of every session, and again after any context compaction, apply `ai-team/skills/using-ai-team/SKILL.md`: check `ai-team/skills/` for a relevant skill before any response, including clarifying questions.
+- Process skills (`brainstorming`, `systematic-debugging`, `writing-plans`) take priority over implementation-detail skills when both apply.
 
 ## Mandatory PLAN GATE
 

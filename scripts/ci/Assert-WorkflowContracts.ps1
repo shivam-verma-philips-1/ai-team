@@ -84,7 +84,7 @@ $security = Get-Content -LiteralPath $securityPath -Raw
 $agents = Get-Content -LiteralPath $agentsPath -Raw
 
 $results = @()
-$results += Assert-Contains -Text $workflow -Pattern '(?m)^version:\s*"5\.0"' -Id "WF001" -Description "Workflow version is 5.0"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^version:\s*"5\.1"' -Id "WF001" -Description "Workflow version is 5.1"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^workflow_self_test:' -Id "WF002" -Description "Workflow self-test block exists"
 $results += Assert-Contains -Text $workflow -Pattern 'trigger_phrase:\s*"test ai-team workflow"' -Id "WF003" -Description "Self-test trigger phrase exists"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^\s*action:\s*workflow_self_test_dry_run\s*$' -Id "WF004" -Description "Self-test hook action exists"
@@ -118,6 +118,24 @@ $results += New-Result -Id "WF029" -Description "Platform adapters do not duplic
 $results += Assert-Contains -Text $codexAdapter -Pattern 'runtime:\s*codex_subagents' -Id "WF030" -Description "Codex adapter maps execution to Codex subagents"
 $results += Assert-Contains -Text $copilotAdapter -Pattern 'runtime:\s*vscode_custom_agents' -Id "WF031" -Description "Copilot adapter maps execution to VS Code custom agents"
 $results += Assert-Contains -Text $agents -Pattern 'automatically use AI Team for engineering work' -Id "WF032" -Description "AGENTS.md activates AI Team for ordinary engineering prompts"
+
+# ── v5.1 execution-discipline / skill-library checks ──────────────────────
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^skill_library:' -Id "WF033" -Description "skill_library map section exists"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^execution_discipline:' -Id "WF034" -Description "execution_discipline section exists"
+$results += Assert-Contains -Text $workflow -Pattern 'max_rounds:\s*5' -Id "WF035" -Description "fix_loop max_rounds is capped at 5"
+$results += Assert-Contains -Text $workflow -Pattern 'path_pattern:\s*ai-team/runtime/work/\{plan-slug\}/progress\.md' -Id "WF036" -Description "progress_ledger path pattern is wired"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^\s*model_selection:' -Id "WF037" -Description "model_selection block exists"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^\s*review_severity:' -Id "WF038" -Description "review_severity block exists"
+$results += Assert-Contains -Text $workflow -Pattern 'silent_discard_forbidden:\s*true' -Id "WF039" -Description "fix_loop forbids silent discard of findings"
+$results += Assert-Contains -Text $workflow -Pattern '(?m)^\s*session_start_hook:' -Id "WF040" -Description "session_start_hook is documented in hooks section"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/skills/using-ai-team/SKILL.md') -Id "WF041" -Description "using-ai-team bootstrap skill file exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.github/hooks/session-start.json') -Id "WF042" -Description "Session-start hook file exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Invoke-SessionStartHook.ps1') -Id "WF043" -Description "Session-start hook script exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1') -Id "WF044" -Description "Initialize-PlanWorkspace.ps1 exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Write-ProgressLedger.ps1') -Id "WF045" -Description "Write-ProgressLedger.ps1 exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/New-TaskBrief.ps1') -Id "WF046" -Description "New-TaskBrief.ps1 exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/New-ReviewPackage.ps1') -Id "WF047" -Description "New-ReviewPackage.ps1 exists"
+$results += Assert-Contains -Text $agents -Pattern '## Session Bootstrap' -Id "WF048" -Description "AGENTS.md documents the Session Bootstrap fallback"
 $results += Assert-Contains -Text $agents -Pattern 'Do not create, edit, delete, move, format, generate, stage, commit' -Id "WF033" -Description "AGENTS.md blocks mutation before PLAN GATE approval"
 $hotfixDirectImplementation = [regex]::IsMatch($workflow, 'hotfix_plan[\s\S]{0,2500}hotfix_implementation[\s\S]{0,500}condition:\s*"[^\"]*user_choice\s*==\s*EXPEDITED')
 $results += New-Result -Id "WF034" -Description "Expedited hotfixes still require PLAN GATE approval" -Passed (-not $hotfixDirectImplementation) -Evidence $(if ($hotfixDirectImplementation) { "Expedited route bypasses approval" } else { "All hotfix implementations depend on approval" })

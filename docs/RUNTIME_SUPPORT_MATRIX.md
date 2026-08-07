@@ -8,10 +8,14 @@ This repository ships one platform-neutral AI Team contract in `ai-team/WORKFLOW
 
 | Client | Support Level | Runtime Behavior | Required Files |
 |---|---|---|---|
-| Codex app, CLI, or IDE | Full | Discovers project `AGENTS.md`, automatically routes engineering prompts, and delegates applicable analysis to Codex subagents | `AGENTS.md`, `ai-team/WORKFLOW.codex.yaml`, `ai-team/WORKFLOW.yaml`, `ai-team/*.prompt.md`, `ai-team/runtime/` |
-| VS Code Copilot Chat | Full | Executes `.github/agents/*.agent.md` subagents and `.github/hooks/*.json` governance hooks through the Copilot adapter | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/WORKFLOW.yaml`, `ai-team/*.prompt.md`, `.github/agents/`, `.github/hooks/`, `ai-team/runtime/` |
+| Codex app, CLI, or IDE | Full | Discovers project `AGENTS.md`, automatically routes engineering prompts, and delegates applicable analysis to Codex subagents | `AGENTS.md`, `ai-team/WORKFLOW.codex.yaml`, `ai-team/WORKFLOW.yaml`, `ai-team/*.prompt.md`, `ai-team/skills/`, `ai-team/runtime/` |
+| VS Code Copilot Chat | Full | Executes `.github/agents/*.agent.md` subagents and `.github/hooks/*.json` governance hooks through the Copilot adapter | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/WORKFLOW.yaml`, `ai-team/*.prompt.md`, `ai-team/skills/`, `.github/agents/`, `.github/hooks/`, `ai-team/runtime/` |
 | GitHub CLI (`gh`) | Companion | Does not execute custom agents or hooks; used for branch, PR, review, and CI operations around the same canonical workflow | `ai-team/WORKFLOW.yaml`, `scripts/ci/` |
 | GitHub Copilot on github.com | Fallback | Uses the Copilot adapter, canonical workflow, and prompts as a manual contract; PLAN GATE is conversational | `ai-team/WORKFLOW.github-copilot.yaml`, `ai-team/WORKFLOW.yaml`, `ai-team/*.prompt.md` |
+
+## Session-Start Bootstrap (v5.1)
+
+`.github/hooks/session-start.json` and `ai-team/runtime/scripts/Invoke-SessionStartHook.ps1` are **best-effort**: the `SessionStart` hook event is unverified across the Codex and VS Code Copilot harnesses as of this version. The guaranteed activation path is the "Session Bootstrap" section in `AGENTS.md` (and `copilot-instructions.md` in scaffolded target projects), which references `ai-team/skills/using-ai-team/SKILL.md` directly. If a harness does dispatch `SessionStart`, the hook is a no-op reinforcement of the same bootstrap; if it doesn't, nothing is lost.
 
 ## Operating Plan
 

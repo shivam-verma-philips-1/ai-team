@@ -171,6 +171,15 @@ Current Must-have integrations:
 - systematic-debugging (4-phase root-cause process — [obra/superpowers](https://github.com/obra/superpowers))
 - llm-council (5-advisor multi-perspective analysis — [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council) / [agent-council](https://mcpmarket.com/tools/skills/agent-council))
 - playwright (browser automation & E2E testing — [lackeyjb/playwright-skill](https://github.com/lackeyjb/playwright-skill))
+- verification-before-completion (evidence-before-claims gate — [obra/superpowers](https://github.com/obra/superpowers))
+- requesting-code-review / receiving-code-review (severity-taxonomy review loop — [obra/superpowers](https://github.com/obra/superpowers))
+- writing-plans (Global Constraints, per-task Interfaces, no-placeholder plans — [obra/superpowers](https://github.com/obra/superpowers))
+- subagent-driven-development (progress ledger + capped 5-round fix loop — [obra/superpowers](https://github.com/obra/superpowers))
+- dispatching-parallel-agents (independent-domain fan-out — [obra/superpowers](https://github.com/obra/superpowers))
+- using-git-worktrees / finishing-a-development-branch (branch lifecycle — [obra/superpowers](https://github.com/obra/superpowers))
+- writing-skills / using-ai-team (skill-TDD authoring + session bootstrap — [obra/superpowers](https://github.com/obra/superpowers))
+
+All `obra/superpowers`-derived skills live in discoverable `ai-team/skills/<name>/SKILL.md` files (see the `skill_library` map in `ai-team/WORKFLOW.yaml`); role prompts reference them rather than embedding their process.
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
 In GitHub Copilot, trigger feature-dev by starting the prompt with `feature-dev:` or by asking ai-team to run the feature-dev planning cycle for a new feature before implementation.

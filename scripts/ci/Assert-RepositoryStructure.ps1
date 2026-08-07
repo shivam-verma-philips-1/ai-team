@@ -44,7 +44,8 @@ $requiredDirs = @(
     "docs",
     "scripts/ci",
     "tests/ci",
-    "tests/fixtures/transcripts"
+    "tests/fixtures/transcripts",
+    "ai-team/skills"
 )
 
 $requiredWorkflowFiles = @(
@@ -60,6 +61,7 @@ $requiredCiScripts = @(
     "scripts/ci/Assert-HallucinationAndCost.ps1",
     "scripts/ci/Assert-HarnessIntegrity.ps1",
     "scripts/ci/Assert-ScenarioMatrix.ps1",
+    "scripts/ci/Assert-SkillLibrary.ps1",
     "scripts/ci/Assert-RepositoryStructure.ps1",
     "scripts/ci/Merge-CiReports.ps1"
 )
@@ -85,6 +87,12 @@ $requiredHybridRuntimeFiles = @(
     "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
     "ai-team/runtime/scripts/Write-SessionMemory.ps1",
     "ai-team/runtime/scripts/Search-SessionMemory.ps1",
+    "ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+    "ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+    "ai-team/runtime/scripts/New-TaskBrief.ps1",
+    "ai-team/runtime/scripts/New-ReviewPackage.ps1",
+    "ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+    ".github/hooks/session-start.json",
     "tests/fixtures/transcripts/hybrid-parallel.md",
     "tests/fixtures/transcripts/scenarios/python-bug.md",
     "tests/fixtures/transcripts/scenarios/java-spring-boot-story.md",
@@ -96,7 +104,11 @@ $requiredHybridRuntimeFiles = @(
     "tests/fixtures/transcripts/scenarios/coordination-fanout.md",
     "tests/fixtures/transcripts/scenarios/parallel-ownership.md",
     "tests/fixtures/transcripts/scenarios/verification-evidence.md",
-    "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md"
+    "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md",
+    "tests/fixtures/transcripts/scenarios/verification-gate.md",
+    "tests/fixtures/transcripts/scenarios/fix-loop-escalation.md",
+    "tests/fixtures/transcripts/scenarios/ledger-recovery.md",
+    "tests/fixtures/transcripts/scenarios/artifact-handoff.md"
 )
 
 $results = @()

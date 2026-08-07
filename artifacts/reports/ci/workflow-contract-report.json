@@ -1,7 +1,7 @@
 {
   "suite": "workflow-contracts",
-  "total": 25,
-  "passed": 25,
+  "total": 50,
+  "passed": 50,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 90,
@@ -9,9 +9,9 @@
   "results": [
     {
       "id": "WF001",
-      "description": "Workflow version is 5.0",
+      "description": "Workflow version is 5.1",
       "passed": true,
-      "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.0\""
+      "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.1\""
     },
     {
       "id": "WF002",
@@ -129,9 +129,9 @@
     },
     {
       "id": "WF021",
-      "description": "Plan-gate hook is wired in workflow",
+      "description": "Copilot adapter wires the plan-gate hook",
       "passed": true,
-      "evidence": "Pattern matched: hook_file:\\s*\\.github/hooks/plan-gate\\.json"
+      "evidence": "Pattern matched: plan_gate_hook_file:\\s*\\.github/hooks/plan-gate\\.json"
     },
     {
       "id": "WF022",
@@ -143,19 +143,169 @@
       "id": "WF023",
       "description": "Orchestrator agent file exists",
       "passed": true,
-      "evidence": "Path exists: .\\.github\\agents\\orchestrator.agent.md"
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\agents\\orchestrator.agent.md"
     },
     {
       "id": "WF024",
       "description": "Plan-gate hook file exists",
       "passed": true,
-      "evidence": "Path exists: .\\.github\\hooks\\plan-gate.json"
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\plan-gate.json"
     },
     {
       "id": "WF025",
       "description": "Plan-gate hook script exists",
       "passed": true,
-      "evidence": "Path exists: .\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
+    },
+    {
+      "id": "WF026",
+      "description": "Canonical workflow is platform-neutral",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^platform:\\s*platform-neutral\\s*$"
+    },
+    {
+      "id": "WF027",
+      "description": "Codex adapter references canonical workflow",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*ai-team/WORKFLOW\\.yaml\\s*$"
+    },
+    {
+      "id": "WF028",
+      "description": "Copilot adapter references canonical workflow",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*ai-team/WORKFLOW\\.yaml\\s*$"
+    },
+    {
+      "id": "WF029",
+      "description": "Platform adapters do not duplicate canonical workflow definitions",
+      "passed": true,
+      "evidence": "Adapters contain bindings only"
+    },
+    {
+      "id": "WF030",
+      "description": "Codex adapter maps execution to Codex subagents",
+      "passed": true,
+      "evidence": "Pattern matched: runtime:\\s*codex_subagents"
+    },
+    {
+      "id": "WF031",
+      "description": "Copilot adapter maps execution to VS Code custom agents",
+      "passed": true,
+      "evidence": "Pattern matched: runtime:\\s*vscode_custom_agents"
+    },
+    {
+      "id": "WF032",
+      "description": "AGENTS.md activates AI Team for ordinary engineering prompts",
+      "passed": true,
+      "evidence": "Pattern matched: automatically use AI Team for engineering work"
+    },
+    {
+      "id": "WF033",
+      "description": "skill_library map section exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^skill_library:"
+    },
+    {
+      "id": "WF034",
+      "description": "execution_discipline section exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^execution_discipline:"
+    },
+    {
+      "id": "WF035",
+      "description": "fix_loop max_rounds is capped at 5",
+      "passed": true,
+      "evidence": "Pattern matched: max_rounds:\\s*5"
+    },
+    {
+      "id": "WF036",
+      "description": "progress_ledger path pattern is wired",
+      "passed": true,
+      "evidence": "Pattern matched: path_pattern:\\s*ai-team/runtime/work/\\{plan-slug\\}/progress\\.md"
+    },
+    {
+      "id": "WF037",
+      "description": "model_selection block exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^\\s*model_selection:"
+    },
+    {
+      "id": "WF038",
+      "description": "review_severity block exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^\\s*review_severity:"
+    },
+    {
+      "id": "WF039",
+      "description": "fix_loop forbids silent discard of findings",
+      "passed": true,
+      "evidence": "Pattern matched: silent_discard_forbidden:\\s*true"
+    },
+    {
+      "id": "WF040",
+      "description": "session_start_hook is documented in hooks section",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^\\s*session_start_hook:"
+    },
+    {
+      "id": "WF041",
+      "description": "using-ai-team bootstrap skill file exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+    },
+    {
+      "id": "WF042",
+      "description": "Session-start hook file exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\session-start.json"
+    },
+    {
+      "id": "WF043",
+      "description": "Session-start hook script exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-SessionStartHook.ps1"
+    },
+    {
+      "id": "WF044",
+      "description": "Initialize-PlanWorkspace.ps1 exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Initialize-PlanWorkspace.ps1"
+    },
+    {
+      "id": "WF045",
+      "description": "Write-ProgressLedger.ps1 exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Write-ProgressLedger.ps1"
+    },
+    {
+      "id": "WF046",
+      "description": "New-TaskBrief.ps1 exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\New-TaskBrief.ps1"
+    },
+    {
+      "id": "WF047",
+      "description": "New-ReviewPackage.ps1 exists",
+      "passed": true,
+      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\New-ReviewPackage.ps1"
+    },
+    {
+      "id": "WF048",
+      "description": "AGENTS.md documents the Session Bootstrap fallback",
+      "passed": true,
+      "evidence": "Pattern matched: ## Session Bootstrap"
+    },
+    {
+      "id": "WF033",
+      "description": "AGENTS.md blocks mutation before PLAN GATE approval",
+      "passed": true,
+      "evidence": "Pattern matched: Do not create, edit, delete, move, format, generate, stage, commit"
+    },
+    {
+      "id": "WF034",
+      "description": "Expedited hotfixes still require PLAN GATE approval",
+      "passed": true,
+      "evidence": "All hotfix implementations depend on approval"
     }
   ]
 }

@@ -13,9 +13,10 @@ You own verification and regression control.
 
 ## Approach
 1. Read ai-team/SENIOR_QA_ARCHITECT.prompt.md.
-2. Choose the narrowest tests or checks that can falsify the implementation.
-3. Record pass or fail evidence for each checklist item.
-4. Return release readiness and remaining gaps.
+2. Apply **REQUIRED SUB-SKILL:** `ai-team/skills/verification-before-completion/SKILL.md` — identify the command that proves each claim, run it fresh, read the full output before recording a result.
+3. Choose the narrowest tests or checks that can falsify the implementation.
+4. Record pass or fail evidence for each checklist item, citing the command and exit code.
+5. Return release readiness and remaining gaps.
 
 ## Output Format
 - verification scope

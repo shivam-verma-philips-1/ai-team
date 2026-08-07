@@ -59,16 +59,9 @@ When the work type is a story, after parallel analysis produce a **Task Sequenci
 
 ## Brainstorming Skill Integration
 
-When a request involves design ambiguity, a rough idea, or the user asks to think through a problem before coding, apply the brainstorming skill (obra/superpowers) before the PLAN GATE fires.
+**REQUIRED SUB-SKILL:** `ai-team/skills/brainstorming/SKILL.md` — apply before the PLAN GATE fires whenever a request involves design ambiguity, a rough idea, or the user wants to think through a problem before coding.
 
-1. **Clarifying questions** — Ask targeted questions to surface unstated assumptions, constraints, and success criteria. Do not proceed until answers are received.
-2. **Design document** — Produce a structured design document covering the problem space, solution options, trade-offs, and architectural risks.
-3. **Section-by-section validation** — Walk the user through each section of the design document and capture explicit approval before planning proceeds.
-
-Expected brainstorming artifacts:
-- clarifying questions with user answers
-- design document with options and trade-offs
-- validated sections before entering PLAN GATE
+Required signals before PLAN GATE: clarifying questions answered, design document written with options/trade-offs, each section validated by the user.
 
 ## LLM Council Skill Integration
 

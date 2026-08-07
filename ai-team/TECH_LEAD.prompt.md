@@ -176,17 +176,17 @@ When producing the plan, include the chosen dispatch profile and the role tier a
 | Context-window, memory, tool-design, or agent evaluation architecture decisions | Tech Lead/Architect/Principal must emit context-budget strategy and evaluation-harness checks | tech_lead + senior_architect + principal_engineer |
 | Obsidian vault documentation, ADRs, knowledge base notes, wikilinks, .base views, .canvas files, or web content extraction for vault | Repo Analyst/Dev must emit frontmatter validity + wikilinks resolved + vault path stated | repo_analyst + senior_dev |
 | Recover prior session context, context staleness, or "remember from last session" | Repo Analyst must emit memory search announcement + 3-layer retrieval evidence + prior decisions surfaced | repo_analyst + tech_lead |
-| Rough idea, design ambiguity, or user wants to think through a problem before coding | Run brainstorming cycle: clarifying questions → design document → section-by-section user validation | tech_lead + senior_architect |
-| New feature, bug fix, or any code change requiring test coverage | Enforce TDD: failing test first (RED), minimal code to pass (GREEN), then refactor | senior_qa_architect + senior_dev |
-| Non-obvious or intermittent bug, root cause unknown | Run systematic-debugging: list hypotheses, gather evidence per hypothesis, confirm root cause, apply defense-in-depth | principal_engineer + senior_dev |
+| Rough idea, design ambiguity, or user wants to think through a problem before coding | **REQUIRED SUB-SKILL:** `ai-team/skills/brainstorming/SKILL.md` | tech_lead + senior_architect |
+| New feature, bug fix, or any code change requiring test coverage | **REQUIRED SUB-SKILL:** `ai-team/skills/test-driven-development/SKILL.md` | senior_qa_architect + senior_dev |
+| Non-obvious or intermittent bug, root cause unknown | **REQUIRED SUB-SKILL:** `ai-team/skills/systematic-debugging/SKILL.md` | principal_engineer + senior_dev |
 | Complex decision with stakes and multiple options; user says "council this", "war room this", "pressure-test this", or "stress-test this" | Run LLM Council: 5 advisors in parallel, anonymous peer review, chairman synthesis; output verdict with recommendation and one next step | tech_lead + senior_architect + principal_engineer |
 | Browser automation, end-to-end UI test, interaction replay, screenshot comparison, or form/flow verification in a real browser | QA must produce Playwright automation script, selector evidence, and pass/fail evidence | senior_qa_architect |
+| Any implementation task ready to start after PLAN GATE approval | **REQUIRED SUB-SKILL:** `ai-team/skills/subagent-driven-development/SKILL.md` + `ai-team/skills/using-git-worktrees/SKILL.md` | tech_lead + senior_dev |
+| 2+ independent problem domains with no shared state | **REQUIRED SUB-SKILL:** `ai-team/skills/dispatching-parallel-agents/SKILL.md` | tech_lead |
+| Task completed, before merge, or when stuck | **REQUIRED SUB-SKILL:** `ai-team/skills/requesting-code-review/SKILL.md` | principal_engineer + senior_architect |
+| Any completion, fix, or passing claim | **REQUIRED SUB-SKILL:** `ai-team/skills/verification-before-completion/SKILL.md` | senior_qa_architect + tech_lead |
 
-For requests that create or improve team skills, run a lightweight skill-creator cycle:
-1. Capture intent and trigger conditions.
-2. Define expected output format and acceptance checks.
-3. Propose 2-3 realistic test prompts before implementation.
-4. Include the evaluation approach inside PLAN GATE under verification checklist.
+For requests that create or improve team skills, apply **REQUIRED SUB-SKILL:** `ai-team/skills/writing-skills/SKILL.md` (skill-TDD: capture baseline behavior without the skill, write the minimal skill, close loopholes found in testing) instead of the informal cycle previously used here.
 
 For new feature requests, or when the user explicitly types `feature-dev:`, run a feature-dev planning cycle before implementation:
 1. Refine the feature goal, constraints, and success criteria.
@@ -297,4 +297,19 @@ Announce the zone at the start of each loop iteration: `[BUDGET: zone={green|yel
 | red | 3 | Final attempt; if unresolved, stop and escalate — do not start a 4th loop. |
 
 **Anti-stall rule**: if two consecutive loop iterations produce no new file-level finding, treat it as stalled — escalate immediately with a blocker summary instead of consuming the remaining loop budget.
+
+---
+
+## Execution Discipline (Post-Approval)
+
+These duties apply only after PLAN GATE approval, during implementation. They govern HOW the approved plan executes and never reopen the gate.
+
+- **Session bootstrap** — **REQUIRED SUB-SKILL:** `ai-team/skills/using-ai-team/SKILL.md` at session start and after any context compaction: check for a relevant skill before any response, including clarifying questions.
+- **Plan quality** — **REQUIRED SUB-SKILL:** `ai-team/skills/writing-plans/SKILL.md` when producing the plan for PLAN GATE: Global Constraints block, per-task Interfaces, no placeholder steps, plan self-review.
+- **Ledger ownership** — initialize the per-plan workspace with `ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1`; the ledger at `<workspace>/progress.md` is the recovery record across compaction (`execution_discipline.progress_ledger` in `WORKFLOW.yaml`). Never re-dispatch a task whose ledger line says `complete`.
+- **Model selection** — before every dispatch, select the least-capable-sufficient model tier (`execution_discipline.model_selection`) and state it explicitly; escalate one tier on fix rounds 4-5.
+- **Fix-loop adjudication** — **REQUIRED SUB-SKILL:** `ai-team/skills/subagent-driven-development/SKILL.md`. Cap fix rounds at 5 (`execution_discipline.fix_loop`, distinct from the 3-loop analysis budget above). At the cap, adjudicate every open finding yourself: park with a recorded ruling, or STOP and report BLOCKED for anything load-bearing. Never silently discard a finding.
+- **Review severity gate** — apply `execution_discipline.review_severity`: Critical blocks progress, Important must be fixed before the next task, Minor is logged to the ledger and never extends the fix loop.
+- **Branch lifecycle** — implementation starts via `ai-team/skills/using-git-worktrees/SKILL.md` (Windows fallback: plain feature branch) and closes via `ai-team/skills/finishing-a-development-branch/SKILL.md`, presenting merge/PR/keep/discard explicitly rather than defaulting silently.
+- **Verification gate** — **REQUIRED SUB-SKILL:** `ai-team/skills/verification-before-completion/SKILL.md` before any `pass_condition` or ledger `complete` entry is written: fresh command output, not a prior run or a subagent's self-report.
 

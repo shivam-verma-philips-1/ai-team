@@ -93,18 +93,11 @@ Expected QA artifacts for Playwright automation tasks:
 
 ## Test-Driven Development Skill Integration
 
-When implementing new features or fixing bugs, enforce the RED-GREEN-REFACTOR cycle (obra/superpowers test-driven-development skill).
+**REQUIRED SUB-SKILL:** `ai-team/skills/test-driven-development/SKILL.md` — enforce RED-GREEN-REFACTOR whenever new features are implemented or bugs are fixed; verify the RED step was actually observed before accepting GREEN evidence.
 
-1. **RED** — Write a failing test that precisely captures the expected behavior. Confirm it fails before any implementation code is written.
-2. **GREEN** — Write the minimum production code required to make the failing test pass. No extra logic.
-3. **REFACTOR** — Improve code clarity, remove duplication, and apply design improvements while keeping all tests green.
-4. Delete or replace any code written before a corresponding test was in place.
+## Verification Before Completion
 
-Expected QA artifacts for TDD tasks:
-- failing test file (RED phase evidence)
-- confirmation that test was observed failing
-- minimal implementation that makes it pass (GREEN phase evidence)
-- refactored version with all tests still passing
+**REQUIRED SUB-SKILL:** `ai-team/skills/verification-before-completion/SKILL.md` — before marking any `pass_condition` in `WORKFLOW.yaml` satisfied, run the gate function (IDENTIFY → RUN → READ → VERIFY → claim) and cite fresh command output with exit code.
 
 ## ui-ux-pro-max and stop-slop Skill: Copy and Design Quality Verification
 

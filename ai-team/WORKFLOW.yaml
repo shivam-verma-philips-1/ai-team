@@ -1,6 +1,6 @@
 name: ai-team-multi-agent-workflow
 platform: platform-neutral
-version: "5.0"
+version: "5.1"
 
 description: >
   Hybrid multi-agent workflow for bug investigation, story implementation planning,
@@ -84,6 +84,16 @@ skill_activation_routing:
     - systematic-debugging
     - llm-council
     - playwright
+    - verification-before-completion
+    - requesting-code-review
+    - receiving-code-review
+    - writing-plans
+    - subagent-driven-development
+    - dispatching-parallel-agents
+    - using-git-worktrees
+    - finishing-a-development-branch
+    - writing-skills
+    - using-ai-team
   triggers:
     feature-dev:
       when: "new feature/story request with unclear scope, architecture trade-offs, or explicit feature-dev trigger"
@@ -171,7 +181,7 @@ skill_activation_routing:
         - sections_validated_by_user
     test-driven-development:
       source: "https://github.com/obra/superpowers"
-      when: "new feature implementation, bug fix, or any code change requiring test coverage; enforce RED-GREEN-REFACTOR cycle"
+      when: "new feature implementation, bug fix, or any code change requiring test coverage, before writing implementation code"
       dispatch: [senior_qa_architect, senior_dev]
       required_signals:
         - failing_test_written_first
@@ -205,6 +215,85 @@ skill_activation_routing:
         - selector_evidence_captured
         - automation_script_produced
         - pass_fail_evidence_recorded
+    # ── Skill-library mechanics (v5.1) ──────────────────────────────────────
+    verification-before-completion:
+      source: "https://github.com/obra/superpowers"
+      when: "before any completion, fix, or passing claim; before committing, opening a PR, or moving to the next task"
+      dispatch: [senior_qa_architect, tech_lead]
+      skill_ref: ai-team/skills/verification-before-completion/SKILL.md
+      required_signals:
+        - fresh_command_output_cited
+        - exit_code_or_failure_count_stated
+    requesting-code-review:
+      source: "https://github.com/obra/superpowers"
+      when: "after completing an implementation task, before merge, or when stuck"
+      dispatch: [principal_engineer, senior_architect]
+      skill_ref: ai-team/skills/requesting-code-review/SKILL.md
+      required_signals:
+        - review_package_file_generated
+        - severity_assigned_per_finding
+    receiving-code-review:
+      source: "https://github.com/obra/superpowers"
+      when: "immediately after code review feedback is received, before implementing any suggestion"
+      dispatch: [senior_dev]
+      skill_ref: ai-team/skills/receiving-code-review/SKILL.md
+      required_signals:
+        - all_unclear_items_clarified_first
+        - technical_verification_before_implementation
+    writing-plans:
+      source: "https://github.com/obra/superpowers"
+      when: "an approved design or requirements exist for a multi-step task, before the PLAN GATE is presented"
+      dispatch: [tech_lead, senior_architect]
+      skill_ref: ai-team/skills/writing-plans/SKILL.md
+      required_signals:
+        - global_constraints_present
+        - no_placeholder_patterns
+        - plan_self_review_completed
+    subagent-driven-development:
+      source: "https://github.com/obra/superpowers"
+      when: "an approved plan with independent tasks is ready for implementation"
+      dispatch: [tech_lead, senior_dev]
+      skill_ref: ai-team/skills/subagent-driven-development/SKILL.md
+      required_signals:
+        - progress_ledger_initialized
+        - fix_loop_capped_at_5_rounds
+    dispatching-parallel-agents:
+      source: "https://github.com/obra/superpowers"
+      when: "2 or more independent problem domains exist with no shared state"
+      dispatch: [tech_lead]
+      skill_ref: ai-team/skills/dispatching-parallel-agents/SKILL.md
+      required_signals:
+        - domain_independence_confirmed
+    using-git-worktrees:
+      source: "https://github.com/obra/superpowers"
+      when: "implementation is about to start on an approved plan"
+      dispatch: [senior_dev]
+      skill_ref: ai-team/skills/using-git-worktrees/SKILL.md
+      required_signals:
+        - workspace_or_branch_path_stated
+        - clean_baseline_verified
+    finishing-a-development-branch:
+      source: "https://github.com/obra/superpowers"
+      when: "all tasks in a plan are implemented and reviewed clean"
+      dispatch: [senior_dev, tech_lead]
+      skill_ref: ai-team/skills/finishing-a-development-branch/SKILL.md
+      required_signals:
+        - merge_pr_keep_discard_decision_recorded
+    writing-skills:
+      source: "https://github.com/obra/superpowers"
+      when: "creating or editing any ai-team/skills/<name>/SKILL.md file"
+      dispatch: [tech_lead]
+      skill_ref: ai-team/skills/writing-skills/SKILL.md
+      required_signals:
+        - baseline_rationalizations_captured
+        - frontmatter_passes_sdo_checks
+    using-ai-team:
+      source: "https://github.com/obra/superpowers"
+      when: "session start, or immediately after context compaction"
+      dispatch: [tech_lead]
+      skill_ref: ai-team/skills/using-ai-team/SKILL.md
+      required_signals:
+        - skill_check_before_first_response
   deferred:
     - docx
     - pdf
@@ -217,6 +306,30 @@ skill_activation_routing:
     - algorithmic-art
     - slack-gif-creator
     - internal-comms
+
+# ─────────────────────────────────────────────────────────
+# SKILL LIBRARY  (v5.1 — discoverable ai-team/skills/<name>/SKILL.md files)
+# Role prompts reference these by path instead of embedding skill prose.
+# Frontmatter `description` states triggering conditions only (no workflow
+# summary) so agents read the skill body instead of a shortcut description.
+# ─────────────────────────────────────────────────────────
+skill_library:
+  root: ai-team/skills
+  activation_rule: description_states_triggers_only
+  skills:
+    verification-before-completion: ai-team/skills/verification-before-completion/SKILL.md
+    test-driven-development: ai-team/skills/test-driven-development/SKILL.md
+    systematic-debugging: ai-team/skills/systematic-debugging/SKILL.md
+    brainstorming: ai-team/skills/brainstorming/SKILL.md
+    requesting-code-review: ai-team/skills/requesting-code-review/SKILL.md
+    receiving-code-review: ai-team/skills/receiving-code-review/SKILL.md
+    writing-plans: ai-team/skills/writing-plans/SKILL.md
+    subagent-driven-development: ai-team/skills/subagent-driven-development/SKILL.md
+    dispatching-parallel-agents: ai-team/skills/dispatching-parallel-agents/SKILL.md
+    using-git-worktrees: ai-team/skills/using-git-worktrees/SKILL.md
+    finishing-a-development-branch: ai-team/skills/finishing-a-development-branch/SKILL.md
+    writing-skills: ai-team/skills/writing-skills/SKILL.md
+    using-ai-team: ai-team/skills/using-ai-team/SKILL.md
 
 hybrid_topology:
   backbone: [planner, coder, reviewer, tester]
@@ -320,6 +433,66 @@ parallel_execution_contract:
     delivery_gate_state_file: ai-team/runtime/delivery-gate-state.json
     security_sign_off: mandatory
   evidence_location: inline_in_synthesis_step
+
+# ─────────────────────────────────────────────────────────
+# EXECUTION DISCIPLINE  (v5.1 — superpowers-derived execution mechanics)
+# Governs HOW an approved plan is executed. Never alters PLAN GATE ordering,
+# approval requirements, or the analysis/confidence loop in `defaults` and
+# `loop_control` — this is a distinct, post-approval loop layer.
+# ─────────────────────────────────────────────────────────
+execution_discipline:
+  progress_ledger:
+    skill_ref: ai-team/skills/subagent-driven-development/SKILL.md
+    path_pattern: ai-team/runtime/work/{plan-slug}/progress.md
+    first_line_contract: "# ledger — plan: {plan file path}"
+    entry_types: [complete, "fix round R/5", parked, minor_deferred, BLOCKED]
+    survives_compaction: true
+    owner: tech_lead
+  fix_loop:
+    skill_ref: ai-team/skills/subagent-driven-development/SKILL.md
+    scope: post_implementation_task_review   # distinct from defaults.max_loops (analysis/confidence loop)
+    max_rounds: 5
+    rounds_1_to_3: resume_original_implementer
+    rounds_4_to_5: fresh_implementer_on_more_capable_model
+    at_cap: "adjudicate_each_finding -> park_with_ruling | STOP_BLOCKED"
+    silent_discard_forbidden: true
+    final_review_fix_dispatch: single_batched_fix_not_per_finding
+  artifact_handoff:
+    skill_ref: ai-team/skills/dispatching-parallel-agents/SKILL.md
+    principle: hand_off_files_not_pasted_session_history
+    artifacts:
+      task_brief: ai-team/runtime/work/{plan-slug}/task-{N}-brief.md
+      implementer_report: ai-team/runtime/work/{plan-slug}/task-{N}-report.md
+      review_package: ai-team/runtime/work/{plan-slug}/review-{base}-{head}.diff.md
+    dispatch_return_contract: [status, commits, one_line_test_summary, concerns]
+    audit_table_stays_inline: true   # small parallel_agent_audit_table remains inline_in_synthesis_step
+  model_selection:
+    skill_ref: ai-team/skills/subagent-driven-development/SKILL.md
+    principle: least_capable_sufficient_tier
+    always_specify_model_on_dispatch: true
+    tiers:
+      mechanical_1_2_files: cheapest
+      integration_or_debugging: standard
+      architecture_or_final_review: most_capable
+    fix_round_escalation: "rounds 4-5 use at least one tier above the stuck implementer"
+  review_severity:
+    skill_ref: ai-team/skills/requesting-code-review/SKILL.md
+    levels:
+      Critical: blocks_progress_must_fix_before_proceeding
+      Important: fix_before_next_task
+      Minor: log_to_ledger_never_enters_fix_loop
+  branch_lifecycle:
+    skill_ref: ai-team/skills/using-git-worktrees/SKILL.md
+    finish_skill_ref: ai-team/skills/finishing-a-development-branch/SKILL.md
+    preferred_mode: git_worktree
+    windows_fallback: plain_feature_branch
+    never_start_on_main_without_consent: true
+    clean_baseline_test_required: true
+    finish_options: [merge, open_pr, keep, discard]
+  verification_gate:
+    skill_ref: ai-team/skills/verification-before-completion/SKILL.md
+    rule: no_completion_claim_without_fresh_verification_evidence
+    applies_to: [tester_pass_condition, deliverable_contract, ledger_completion_entries]
 
 # ─────────────────────────────────────────────────────────
 # LEGACY PARALLEL AUDIT CONTRACT
@@ -1054,6 +1227,13 @@ hooks:
   state_files:
     - ai-team/runtime/plan-gate-state.json
     - ai-team/runtime/delivery-gate-state.json
+
+  # A0. Session-start bootstrap (v5.1 — best-effort; unverified event support, see using-ai-team skill)
+  session_start_hook:
+    skill_ref: ai-team/skills/using-ai-team/SKILL.md
+    hook_file: .github/hooks/session-start.json
+    script: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1
+    guaranteed_fallback: managed_block_in_AGENTS.md_and_copilot-instructions.md
 
   # A. User prompt commands shared by all platform adapters
   user_prompt_commands:

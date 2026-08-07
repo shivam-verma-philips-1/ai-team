@@ -24,7 +24,11 @@ Describe "Scenario matrix fixtures" {
             "coordination-fanout.md",
             "parallel-ownership.md",
             "verification-evidence.md",
-            "bug-investigation-depth.md"
+            "bug-investigation-depth.md",
+            "verification-gate.md",
+            "fix-loop-escalation.md",
+            "ledger-recovery.md",
+            "artifact-handoff.md"
         )
         foreach ($f in $required) {
             Test-Path -LiteralPath (Join-Path $fixtureDir $f) | Should -BeTrue -Because "$f must exist"

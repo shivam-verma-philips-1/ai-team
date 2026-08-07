@@ -1,7 +1,7 @@
 {
   "suite": "mocked-transcripts",
-  "total": 32,
-  "passed": 32,
+  "total": 43,
+  "passed": 43,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 90,
@@ -198,6 +198,72 @@
       "description": "hybrid-parallel transcript shows hook-backed plan gate runtime",
       "passed": true,
       "evidence": "Expected hook-backed plan gate markers"
+    },
+    {
+      "id": "platform-codex-000",
+      "description": "Fixture exists for platform-codex",
+      "passed": true,
+      "evidence": "platform-codex.md"
+    },
+    {
+      "id": "platform-codex-001",
+      "description": "platform-codex transcript has active agent headers",
+      "passed": true,
+      "evidence": "Expected participation headers"
+    },
+    {
+      "id": "platform-codex-002",
+      "description": "platform-codex transcript has PLAN GATE",
+      "passed": true,
+      "evidence": "Expected plan gate"
+    },
+    {
+      "id": "platform-codex-003",
+      "description": "platform-codex transcript has security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "platform-codex-004",
+      "description": "platform-codex transcript halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "platform-copilot-000",
+      "description": "Fixture exists for platform-copilot",
+      "passed": true,
+      "evidence": "platform-copilot.md"
+    },
+    {
+      "id": "platform-copilot-001",
+      "description": "platform-copilot transcript has active agent headers",
+      "passed": true,
+      "evidence": "Expected participation headers"
+    },
+    {
+      "id": "platform-copilot-002",
+      "description": "platform-copilot transcript has PLAN GATE",
+      "passed": true,
+      "evidence": "Expected plan gate"
+    },
+    {
+      "id": "platform-copilot-003",
+      "description": "platform-copilot transcript has security sign-off state",
+      "passed": true,
+      "evidence": "Expected security sign-off"
+    },
+    {
+      "id": "platform-copilot-004",
+      "description": "platform-copilot transcript halts before implementation",
+      "passed": true,
+      "evidence": "Expected no implementation before approval"
+    },
+    {
+      "id": "platform-equivalence-001",
+      "description": "Codex and Copilot produce the same canonical classification, roster, gate, and outcome",
+      "passed": true,
+      "evidence": "Compared transcript content after platform adapter headers"
     }
   ]
 }

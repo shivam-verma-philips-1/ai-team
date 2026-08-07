@@ -24,6 +24,11 @@ Do not copy, reconstruct, or independently reinterpret the canonical workflow in
 - Keep write ownership explicit and avoid parallel edits to overlapping files.
 - Security sign-off is mandatory before implementation.
 
+## Session Bootstrap
+
+- At the start of every session, and again after any context compaction, apply `ai-team/skills/using-ai-team/SKILL.md`: check `ai-team/skills/` for a relevant skill before any response, including clarifying questions.
+- Process skills (`brainstorming`, `systematic-debugging`, `writing-plans`) take priority over implementation-detail skills when both apply.
+
 ## Mandatory PLAN GATE
 
 - Before approval, perform read-only discovery and produce the complete plan required by `ai-team/WORKFLOW.yaml`.
