@@ -106,6 +106,48 @@ Describe 'AI Team deployment security review regressions' {
         finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
     }
 
+    It 'builds the fixed first-install rollback allowlist without a prior baseline' {
+        $target = New-SecurityTestProject
+        try {
+            $global:AITeamSecurityPath = $target
+            $allowed = InModuleScope AITeam {
+                $paths = Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath
+                Initialize-AITeamSecureDirectory -Path $paths.metadata_root
+                Get-AITeamJournalAuthorizedPaths -Paths $paths
+            }
+
+            $allowed.Contains('AGENTS.md') | Should -BeTrue
+            $allowed.Contains('ai-team/WORKFLOW.yaml') | Should -BeTrue
+            $allowed.Contains('owner.txt') | Should -BeFalse
+        }
+        finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'rejects a structurally incomplete trusted baseline before using its inventory' {
+        $target = New-SecurityTestProject
+        try {
+            $global:AITeamSecurityPath = $target
+            InModuleScope AITeam {
+                $paths = Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath
+                Initialize-AITeamSecureDirectory -Path $paths.metadata_root
+                Write-AITeamAtomicJson -Paths $paths -Path $paths.baseline_path -Value ([ordered]@{
+                    schema_version = 1
+                    target_path = $paths.target
+                    package_version = '5.2.0'
+                    manifest_hash = 'A' * 64
+                })
+            }
+
+            {
+                InModuleScope AITeam {
+                    $paths = Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath
+                    Get-AITeamAuthorizedBaseline -Paths $paths
+                }
+            } | Should -Throw -ExpectedMessage '*Trusted deployment baseline inventory is invalid*'
+        }
+        finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
     It 'exposes no public offline SourcePath bypass' {
         (Get-Command Install-AITeamProject -Module AITeam).Parameters.Keys | Should -Not -Contain 'SourcePath'
         { Install-AITeamProject -Path . -SourcePath $repoRoot } | Should -Throw

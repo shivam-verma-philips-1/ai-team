@@ -158,11 +158,21 @@ function Get-AITeamAuthorizedBaseline {
     Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $Paths.baseline_path
     try { $baseline = Get-Content -LiteralPath $Paths.baseline_path -Raw -ErrorAction Stop | ConvertFrom-Json -Depth 64 -ErrorAction Stop }
     catch { throw 'CONFLICT: Trusted deployment baseline is malformed.' }
+    $required = @('schema_version','target_path','package_version','manifest_hash','inventory')
+    if (@($required | Where-Object { $_ -notin $baseline.PSObject.Properties.Name }).Count -gt 0) { throw 'CONFLICT: Trusted deployment baseline inventory is invalid.' }
     if ($baseline.schema_version -ne 1 -or -not [string]::Equals([IO.Path]::GetFullPath([string]$baseline.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Trusted deployment baseline identity is invalid.' }
+    if ([string]$baseline.package_version -notmatch '^\d+\.\d+\.\d+$' -or [string]$baseline.manifest_hash -notmatch '^[A-F0-9]{64}$' -or @($baseline.inventory).Count -eq 0) { throw 'CONFLICT: Trusted deployment baseline inventory is invalid.' }
     $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($item in @($baseline.inventory)) {
-        if (-not $item.path -or -not $seen.Add([string]$item.path) -or $item.kind -notin @('managed','hook','seed','block','manifest','record') -or ($item.hash -and $item.hash -notmatch '^[A-F0-9]{64}$')) { throw 'CONFLICT: Trusted deployment baseline inventory is invalid.' }
+        if (@('path','kind','hash') | Where-Object { $_ -notin $item.PSObject.Properties.Name }) { throw 'CONFLICT: Trusted deployment baseline inventory is invalid.' }
+        if (-not $item.path -or -not $seen.Add([string]$item.path) -or $item.kind -notin @('managed','hook','seed','block','manifest','record') -or [string]$item.hash -notmatch '^[A-F0-9]{64}$') { throw 'CONFLICT: Trusted deployment baseline inventory is invalid.' }
+        try { [void](Resolve-AITeamPackagePath -RootPath $Paths.target -RelativePath ([string]$item.path)) }
+        catch { throw 'CONFLICT: Trusted deployment baseline inventory is invalid.' }
     }
+    $manifestItem = @($baseline.inventory | Where-Object { $_.path -eq 'ai-team/package-manifest.json' -and $_.kind -eq 'manifest' })
+    $recordItem = @($baseline.inventory | Where-Object { $_.path -eq 'ai-team/runtime/deployments/install-state.json' -and $_.kind -eq 'record' })
+    $missingBlock = @(Get-AITeamFixedManagedTextBlocks | Where-Object { $block = $_; -not ($baseline.inventory | Where-Object { $_.path -eq $block.path -and $_.kind -eq 'block' }) }).Count -gt 0
+    if ($manifestItem.Count -ne 1 -or $manifestItem[0].hash -ne $baseline.manifest_hash -or $recordItem.Count -ne 1 -or $missingBlock) { throw 'CONFLICT: Trusted deployment baseline inventory is invalid.' }
     return $baseline
 }
 
@@ -312,13 +322,14 @@ function New-AITeamBaselineFromPlan {
 }
 
 function Get-AITeamJournalAuthorizedPaths {
-    param([object]$Paths)
+    param([object]$Paths,[string[]]$TrustedAllowedPaths=@())
     $authorized = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($relative in @('AGENTS.md', '.github/copilot-instructions.md', '.gitignore', 'ai-team/package-manifest.json', 'ai-team/runtime/deployments/install-state.json')) {
         [void]$authorized.Add($relative)
     }
     $baseline = Get-AITeamAuthorizedBaseline $Paths
-    foreach ($item in @($baseline.inventory)) { [void]$authorized.Add([string]$item.path) }
+    if ($null -ne $baseline) { foreach ($item in @($baseline.inventory)) { [void]$authorized.Add([string]$item.path) } }
+    foreach ($relative in @($TrustedAllowedPaths)) { [void]$authorized.Add($relative) }
     try {
         $moduleRoot = Get-AITeamModuleRoot
         $moduleManifest = Test-AITeamPackageManifest -PackageRoot $moduleRoot
@@ -331,7 +342,7 @@ function Get-AITeamJournalAuthorizedPaths {
 }
 
 function Test-AITeamJournalAuthorization {
-    param([object]$Paths,[object]$Lock,[object]$Journal)
+    param([object]$Paths,[object]$Lock,[object]$Journal,[string[]]$TrustedAllowedPaths=@())
     if ($Journal.schema_version -ne 2 -or $Journal.transaction_id -notmatch '^[a-f0-9]{32}$' -or $Journal.state -ne 'applying') { throw 'CONFLICT: Stale deployment journal schema is invalid.' }
     if (-not [string]::Equals([IO.Path]::GetFullPath([string]$Journal.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment journal target is invalid.' }
     $expectedBackup = Join-Path $Paths.backup_root ([string]$Journal.transaction_id)
@@ -345,7 +356,7 @@ function Test-AITeamJournalAuthorization {
     if ($auth.schema_version -ne 1 -or $auth.transaction_id -ne $Journal.transaction_id -or -not [string]::Equals([IO.Path]::GetFullPath([string]$auth.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment authorization identity is invalid.' }
     if (@($auth.entries).Count -ne @($Journal.entries).Count) { throw 'CONFLICT: Stale deployment authorization entry count differs.' }
 
-    $allowedPaths = Get-AITeamJournalAuthorizedPaths $Paths
+    $allowedPaths = Get-AITeamJournalAuthorizedPaths -Paths $Paths -TrustedAllowedPaths $TrustedAllowedPaths
     $authEntries = @{}
     foreach ($entry in @($auth.entries)) {
         $relative = [string]$entry.relative_path
@@ -366,8 +377,8 @@ function Test-AITeamJournalAuthorization {
 }
 
 function Restore-AITeamDeploymentJournal {
-    param([object]$Paths,[object]$Lock,[object]$Journal)
-    [void](Test-AITeamJournalAuthorization $Paths $Lock $Journal)
+    param([object]$Paths,[object]$Lock,[object]$Journal,[string[]]$TrustedAllowedPaths=@())
+    [void](Test-AITeamJournalAuthorization -Paths $Paths -Lock $Lock -Journal $Journal -TrustedAllowedPaths $TrustedAllowedPaths)
     foreach($entry in @($Journal.entries)|Where-Object state -in @('intent','applied')|Sort-Object operation_index -Descending){
         $target=Resolve-AITeamPackagePath $Paths.target ([string]$entry.relative_path);Assert-AITeamSafeDeploymentPath $Paths.target $target|Out-Null
         if((Get-AITeamRawHash $target)-ne[string]$entry.intended_hash){continue}
@@ -448,7 +459,7 @@ function Invoke-AITeamDeploymentPlan {
         Remove-Item $paths.journal_path,$authPath -Force
         return [PSCustomObject]@{version=[string]$Plan.manifest.package_version;changed_files=@($Plan.changed_files);backup_path=$backup}
     }catch{
-        if(-not$simulatedCrash-and$journal){try{Restore-AITeamDeploymentJournal $paths $lock ([PSCustomObject]$journal);Remove-Item $paths.journal_path -Force -ErrorAction SilentlyContinue;if($lock.authorization_path){Remove-Item $lock.authorization_path -Force -ErrorAction SilentlyContinue}}catch{throw "Deployment failed and rollback could not complete: $($_.Exception.Message)"}}
+        if(-not$simulatedCrash-and$journal){try{Restore-AITeamDeploymentJournal -Paths $paths -Lock $lock -Journal ([PSCustomObject]$journal) -TrustedAllowedPaths @($Plan.entries | ForEach-Object { $_.relative_path });Remove-Item $paths.journal_path -Force -ErrorAction SilentlyContinue;if($lock.authorization_path){Remove-Item $lock.authorization_path -Force -ErrorAction SilentlyContinue}}catch{throw "Deployment failed and rollback could not complete: $($_.Exception.Message)"}}
         throw
     }finally{
         if(-not$simulatedCrash){Remove-Item $paths.lock_path -Force -ErrorAction SilentlyContinue;if(Test-Path $paths.staging_path){Remove-Item $paths.staging_path -Recurse -Force -ErrorAction SilentlyContinue}}
