@@ -24,13 +24,13 @@ Describe "AI Team lifecycle module and CLI" {
         $launcherContent | Should -Match 'Invoke-AITeamCli'
     }
 
-    It "fails closed for new without creating a target directory or Git metadata" {
+    It "requires hook consent for new without creating a target directory or Git metadata" {
         $target = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-new-$(New-Guid)"
         try {
             $result = New-AITeamProject -Path $target
 
             $result.success | Should -BeFalse
-            $result.exit_code | Should -Be 1
+            $result.exit_code | Should -Be 3
             Test-Path -LiteralPath $target | Should -BeFalse
         }
         finally {
@@ -54,14 +54,14 @@ Describe "AI Team lifecycle module and CLI" {
         }
     }
 
-    It "fails closed for install into a real Git workspace without adding files" {
+    It "requires hook consent for install into a real Git workspace without adding files" {
         $target = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-install-closed-$(New-Guid)"
         New-Item -ItemType Directory -Path $target -Force | Out-Null
         & git -C $target init --quiet
         try {
             $result = Install-AITeamProject -Path $target
             $result.success | Should -BeFalse
-            $result.exit_code | Should -Be 1
+            $result.exit_code | Should -Be 3
             Test-Path -LiteralPath (Join-Path $target 'ai-team') | Should -BeFalse
             Test-Path -LiteralPath (Join-Path $target 'AGENTS.md') | Should -BeFalse
         }

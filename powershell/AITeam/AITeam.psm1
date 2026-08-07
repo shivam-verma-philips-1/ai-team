@@ -592,24 +592,14 @@ function Resolve-AITeamMasterPreview {
     return [PSCustomObject]@{ version = 'master'; archive_path = $archive; changed_files = @($changed); errors = @() }
 }
 
-function Invoke-AITeamPackageDeployment {
-    # This seam deliberately centralizes replacement. Task 3 hardens it with staging, journaling, and rollback.
-    param(
-        [Parameter(Mandatory)][string]$Path,
-        [Parameter(Mandatory)][string]$PackageRoot
-    )
-
-    $packageManifest = Join-Path $PackageRoot 'ai-team/package-manifest.json'
-    $validation = Test-AITeamPackageManifest -PackageRoot $PackageRoot -ManifestPath $packageManifest
-    if (-not $validation.healthy) { throw "Verified package contents are unhealthy: $($validation.errors -join '; ')" }
-    throw 'Verified package deployment requires the transactional deployment engine, which is not available in this release.'
-}
+. (Join-Path $PSScriptRoot 'Private/Deployment.ps1')
 
 function Install-AITeamProject {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$Path,
-        [string]$SourcePath = (Get-AITeamModuleRoot)
+        [string]$SourcePath = (Get-AITeamModuleRoot),
+        [switch]$ApproveHooks
     )
 
     if (-not (Test-AITeamGitWorkspace -Path $Path)) {
@@ -618,17 +608,30 @@ function Install-AITeamProject {
     if (-not (Test-AITeamWorkspacePath -Path $SourcePath)) {
         return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('The AI Team package source is invalid.')
     }
+    $trustedLocalRoot = [System.IO.Path]::GetFullPath((Get-AITeamModuleRoot))
+    $pathComparison = if ([System.OperatingSystem]::IsWindows()) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    if (-not [string]::Equals([System.IO.Path]::GetFullPath($SourcePath), $trustedLocalRoot, $pathComparison)) {
+        return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('Unsigned offline package sources are not accepted. Use the exact verified installed module package.')
+    }
     $sourceManifest = Join-Path $SourcePath 'ai-team/package-manifest.json'
     $sourceCheck = if (Test-Path -LiteralPath $sourceManifest -PathType Leaf) { Test-AITeamPackageManifest -PackageRoot $SourcePath -ManifestPath $sourceManifest } else { $null }
     if (-not $sourceCheck -or -not $sourceCheck.healthy) {
         return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('The local AI Team source does not satisfy the trusted package contract.')
     }
-    return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('Install is fail-closed until the transactional deployment engine is available.')
+    try {
+        $deployment = Invoke-AITeamPackageDeployment -Path $Path -PackageRoot $SourcePath -ApproveHooks:$ApproveHooks
+        return New-AITeamLifecycleResult -Operation 'install' -Properties @{ path = [System.IO.Path]::GetFullPath($Path); installed_version = $deployment.version; changed_files = @($deployment.changed_files); backup_path = $deployment.backup_path }
+    }
+    catch {
+        $message = $_.Exception.Message
+        $exitCode = if ($message -match '^(CONFLICT:)|reparse point|hard link|Malformed managed block|modified managed') { 3 } else { 1 }
+        return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode $exitCode -Errors @($message -replace '^CONFLICT:\s*', '')
+    }
 }
 
 function New-AITeamProject {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Path)
+    param([Parameter(Mandatory)][string]$Path, [switch]$ApproveHooks)
 
     $fullPath = [System.IO.Path]::GetFullPath($Path)
     if (Test-Path -LiteralPath $fullPath) {
@@ -638,7 +641,24 @@ function New-AITeamProject {
             return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 1 -Errors @('The target is a non-empty non-Git directory. Use ai-team install <path> instead.')
         }
     }
-    return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 1 -Errors @('New is fail-closed until the transactional deployment engine is available.')
+    if (-not $ApproveHooks) {
+        return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 3 -Errors @('Hook changes require explicit consent. Re-run with -ApproveHooks.')
+    }
+    $createdDirectory = -not (Test-Path -LiteralPath $fullPath)
+    try {
+        if ($createdDirectory) { New-Item -ItemType Directory -Path $fullPath -ErrorAction Stop | Out-Null }
+        if (-not (Test-AITeamGitWorkspace -Path $fullPath)) {
+            & git -C $fullPath init --quiet
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to initialize the new Git workspace.' }
+        }
+        $install = Install-AITeamProject -Path $fullPath -ApproveHooks
+        if (-not $install.success) { throw ($install.errors -join '; ') }
+        return New-AITeamLifecycleResult -Operation 'new' -Properties @{ path = $fullPath; installed_version = $install.installed_version; changed_files = @($install.changed_files) }
+    }
+    catch {
+        if ($createdDirectory -and (Test-Path -LiteralPath $fullPath)) { Remove-Item -LiteralPath $fullPath -Recurse -Force -ErrorAction SilentlyContinue }
+        return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 1 -Errors @($_.Exception.Message)
+    }
 }
 
 function Get-AITeamStatus {
@@ -646,7 +666,8 @@ function Get-AITeamStatus {
     param([Parameter(Mandatory)][string]$Path, [switch]$Json)
 
     $manifest = Get-AITeamInstalledManifest -Path $Path
-    $installed = $null -ne $manifest
+    $stateCheck = Test-AITeamInstalledStateHealth -Path $Path
+    $installed = $null -ne $stateCheck.state
     $warnings = [System.Collections.Generic.List[string]]::new()
     $drift = @()
     $conflicts = [System.Collections.Generic.List[string]]::new()
@@ -658,16 +679,15 @@ function Get-AITeamStatus {
     }
     $healthy = $false
     if ($installed) {
-        $check = Test-AITeamPackageManifest -PackageRoot $Path
-        $healthy = $check.healthy
-        $drift = @($check.errors)
+        $healthy = $stateCheck.healthy
+        $drift = @($stateCheck.errors)
         if (-not $healthy) { $warnings.Add('Installed package drift or manifest validation errors were detected.') }
     }
     else { $warnings.Add('AI Team is not installed in this workspace.') }
     $statusExitCode = if ($conflicts.Count -gt 0) { 3 } elseif ($healthy) { 0 } else { 2 }
     $result = New-AITeamLifecycleResult -Operation 'status' -Success $true -Healthy $healthy -ExitCode $statusExitCode -Warnings @($warnings) -Properties @{
         path = [System.IO.Path]::GetFullPath($Path)
-        installed_version = if ($manifest) { $manifest.package_version } else { $null }
+        installed_version = if ($stateCheck.state) { $stateCheck.state.installed_version } else { $null }
         current_version = $script:PackageVersion
         available_version = $null
         source_channel = 'stable'
@@ -710,7 +730,7 @@ function Invoke-AITeamDoctor {
 
 function Update-AITeamProject {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Path, [string]$Version, [switch]$WhatIf, [switch]$Json)
+    param([Parameter(Mandatory)][string]$Path, [string]$Version, [switch]$WhatIf, [switch]$ApproveHooks, [switch]$Json)
 
     if ($Version -and $Version -notmatch '^v?\d+\.\d+\.\d+$') {
         $invalid = New-AITeamLifecycleResult -Operation 'update' -Success $false -Healthy $false -ExitCode 1 -Errors @('Only stable MAJOR.MINOR.PATCH releases can be updated; master and prereleases are preview-only.')
@@ -744,13 +764,14 @@ function Update-AITeamProject {
             $preview = New-AITeamLifecycleResult -Operation 'update' -ExitCode 2 -Warnings @('Verified stable update preview; no files were changed.') -Properties @{ path = [System.IO.Path]::GetFullPath($Path); version = $release.version; preview = $true; applied = $false; source_channel = 'stable'; changed_files = @($changedFiles); conflicts = @() }
             if ($Json) { return ($preview | ConvertTo-Json -Depth 16 -Compress) }; return $preview
         }
-        Invoke-AITeamPackageDeployment -Path $Path -PackageRoot $stage
+        $deployment = Invoke-AITeamPackageDeployment -Path $Path -PackageRoot $stage -ApproveHooks:$ApproveHooks
     }
     catch {
-        $failure = New-AITeamLifecycleResult -Operation 'update' -Success $false -Healthy $false -ExitCode 1 -Errors @($_.Exception.Message)
+        $message = $_.Exception.Message
+        $failure = New-AITeamLifecycleResult -Operation 'update' -Success $false -Healthy $false -ExitCode $(if ($message -match '^(CONFLICT:)|reparse point|hard link|Malformed managed block|modified managed') { 3 } else { 1 }) -Errors @($message -replace '^CONFLICT:\s*', '')
         if ($Json) { return ($failure | ConvertTo-Json -Depth 16 -Compress) }; return $failure
     }
-    $success = New-AITeamLifecycleResult -Operation 'update' -Properties @{ path = [System.IO.Path]::GetFullPath($Path); preview = $false; applied = $true; source_channel = 'stable' }
+    $success = New-AITeamLifecycleResult -Operation 'update' -Properties @{ path = [System.IO.Path]::GetFullPath($Path); preview = $false; applied = (@($deployment.changed_files).Count -gt 0); source_channel = 'stable'; changed_files = @($deployment.changed_files); version = $deployment.version }
     if ($Json) { return ($success | ConvertTo-Json -Depth 16 -Compress) }; return $success
 }
 
@@ -838,10 +859,10 @@ function Invoke-AITeamCli {
     $version = if ($versionIndex -ge 0 -and $versionIndex -lt ($Arguments.Count - 1)) { $Arguments[$versionIndex + 1] } else { $null }
     if ($versionIndex -eq ($Arguments.Count - 1)) { return New-AITeamLifecycleResult -Operation $command -Success $false -Healthy $false -ExitCode 1 -Errors @('-Version requires a value.') }
     switch ($command) {
-        'new' { if (-not $path) { return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 1 -Errors @('new requires <path>.') }; return New-AITeamProject -Path $path }
-        'install' { if (-not $path) { return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('install requires <path>.') }; return Install-AITeamProject -Path $path }
+        'new' { if (-not $path) { return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 1 -Errors @('new requires <path>.') }; return New-AITeamProject -Path $path -ApproveHooks:($Arguments -contains '-ApproveHooks') }
+        'install' { if (-not $path) { return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('install requires <path>.') }; return Install-AITeamProject -Path $path -ApproveHooks:($Arguments -contains '-ApproveHooks') }
         'status' { if (-not $path) { return New-AITeamLifecycleResult -Operation 'status' -Success $false -Healthy $false -ExitCode 1 -Errors @('status requires <path>.') }; return Get-AITeamStatus -Path $path -Json:($Arguments -contains '-Json') }
-        'update' { if (-not $path) { return New-AITeamLifecycleResult -Operation 'update' -Success $false -Healthy $false -ExitCode 1 -Errors @('update requires <path>.') }; return Update-AITeamProject -Path $path -Version $version -WhatIf:($Arguments -contains '-WhatIf') -Json:($Arguments -contains '-Json') }
+        'update' { if (-not $path) { return New-AITeamLifecycleResult -Operation 'update' -Success $false -Healthy $false -ExitCode 1 -Errors @('update requires <path>.') }; return Update-AITeamProject -Path $path -Version $version -WhatIf:($Arguments -contains '-WhatIf') -ApproveHooks:($Arguments -contains '-ApproveHooks') -Json:($Arguments -contains '-Json') }
         'preview' { if (-not $path -or -not ($Arguments -contains '-Channel') -or -not ($Arguments -contains 'Master')) { return New-AITeamLifecycleResult -Operation 'preview' -Success $false -Healthy $false -ExitCode 1 -Errors @('preview requires <path> -Channel Master.') }; return Get-AITeamPreview -Path $path -Channel Master -Json:($Arguments -contains '-Json') }
         'doctor' { if (-not $path) { return New-AITeamLifecycleResult -Operation 'doctor' -Success $false -Healthy $false -ExitCode 1 -Errors @('doctor requires <path>.') }; return Invoke-AITeamDoctor -Path $path -Strict:($Arguments -contains '-Strict') -Json:($Arguments -contains '-Json') }
         'self-update' { return Update-AITeamModule -Version $version -WhatIf:($Arguments -contains '-WhatIf') }

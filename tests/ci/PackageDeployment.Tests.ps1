@@ -1,0 +1,250 @@
+Describe 'AI Team transactional package deployment' {
+    BeforeAll {
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
+        $moduleManifest = Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1'
+        Get-Module -Name AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
+        Import-Module -Name $moduleManifest -Force
+
+        function New-TestGitProject {
+            $path = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-deploy-$(New-Guid)"
+            New-Item -ItemType Directory -Path $path -Force | Out-Null
+            & git -C $path init --quiet
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to initialize test Git repository.' }
+            return $path
+        }
+
+        function Get-TestTreeDigest {
+            param([Parameter(Mandatory)][string]$Path)
+            $rows = foreach ($file in Get-ChildItem -LiteralPath $Path -File -Recurse -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }) {
+                $relative = [System.IO.Path]::GetRelativePath($Path, $file.FullName).Replace('\', '/')
+                "$relative=$((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash)"
+            }
+            return ($rows | Sort-Object) -join "`n"
+        }
+    }
+
+    It 'requires explicit hook consent and performs a healthy fresh install' {
+        $target = New-TestGitProject
+        try {
+            $declined = Install-AITeamProject -Path $target
+            $declined.exit_code | Should -Be 3
+            $declined.errors -join ' ' | Should -Match 'hook'
+            Test-Path -LiteralPath (Join-Path $target 'ai-team') | Should -BeFalse
+
+            $result = Install-AITeamProject -Path $target -ApproveHooks
+            $result.success | Should -BeTrue
+            $result.exit_code | Should -Be 0
+            Test-Path -LiteralPath (Join-Path $target '.git') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/runtime/harness-manifest.json') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/runtime/mcp-policy.json') | Should -BeTrue
+
+            (Get-AITeamStatus -Path $target).exit_code | Should -Be 0
+            (Invoke-AITeamDoctor -Path $target -Strict).exit_code | Should -Be 0
+
+            $state = Get-Content -LiteralPath (Join-Path $target 'ai-team/runtime/deployments/install-state.json') -Raw | ConvertFrom-Json -Depth 32
+            $state.PSObject.Properties.Name | Should -Be @('schema_version', 'installed_version', 'last_verified_managed_hashes', 'managed_block_hashes')
+            $state.installed_version | Should -Be '5.2.0'
+            @($state.last_verified_managed_hashes.PSObject.Properties).Count | Should -BeGreaterThan 0
+        }
+        finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'creates a new AI-ready Git workspace and rejects an existing non-empty non-Git directory' {
+        $target = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-new-ready-$(New-Guid)"
+        $occupied = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-new-occupied-$(New-Guid)"
+        try {
+            $created = New-AITeamProject -Path $target -ApproveHooks
+            $created.success | Should -BeTrue
+            (& git -C $target rev-parse --is-inside-work-tree) | Should -Be 'true'
+            (Invoke-AITeamDoctor -Path $target -Strict).exit_code | Should -Be 0
+
+            New-Item -ItemType Directory -Path $occupied -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $occupied 'owner.txt') -Value 'keep' -NoNewline
+            $rejected = New-AITeamProject -Path $occupied -ApproveHooks
+            $rejected.exit_code | Should -Be 1
+            Get-Content -LiteralPath (Join-Path $occupied 'owner.txt') -Raw | Should -Be 'keep'
+            Test-Path -LiteralPath (Join-Path $occupied '.git') | Should -BeFalse
+        }
+        finally {
+            Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $occupied -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'is byte-stable on repeat install and preserves all protected project state' {
+        $target = New-TestGitProject
+        try {
+            (Install-AITeamProject -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $protected = [ordered]@{
+                'ai-team/runtime/plan-gate-state.json' = '{"owner":"plan"}'
+                'ai-team/runtime/delivery-gate-state.json' = '{"owner":"delivery"}'
+                'ai-team/runtime/context/project/meta.yaml' = 'owner: context'
+                'ai-team/runtime/work/plan/ledger.json' = '{"owner":"work"}'
+                'ai-team/runtime/overrides/local.md' = 'owner override'
+                'ai-team/runtime/policies/local.md' = 'owner policy'
+                'ai-team/runtime/templates/local.md' = 'owner template'
+                'ai-team/architecture/adr/local.md' = 'owner architecture'
+                'ai-team/runbooks/local.md' = 'owner runbook'
+                '.vscode/mcp.json' = '{"owner":"mcp"}'
+            }
+            foreach ($entry in $protected.GetEnumerator()) {
+                $file = Join-Path $target $entry.Key
+                New-Item -ItemType Directory -Path (Split-Path -Parent $file) -Force | Out-Null
+                [System.IO.File]::WriteAllText($file, $entry.Value, [System.Text.UTF8Encoding]::new($false))
+            }
+            $before = @{}
+            foreach ($entry in $protected.GetEnumerator()) { $before[$entry.Key] = [System.IO.File]::ReadAllBytes((Join-Path $target $entry.Key)) }
+
+            $repeat = Install-AITeamProject -Path $target -ApproveHooks
+            $repeat.exit_code | Should -Be 0
+            foreach ($entry in $protected.GetEnumerator()) {
+                [Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Join-Path $target $entry.Key))) | Should -Be ([Convert]::ToBase64String($before[$entry.Key]))
+            }
+        }
+        finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'fails closed without writes for managed drift and malformed managed markers' {
+        $target = New-TestGitProject
+        try {
+            (Install-AITeamProject -Path $target -ApproveHooks).exit_code | Should -Be 0
+            Add-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Value "`nproject edit"
+            $before = Get-TestTreeDigest -Path $target
+            $conflict = Install-AITeamProject -Path $target -ApproveHooks
+            $conflict.exit_code | Should -Be 3
+            $conflict.errors -join ' ' | Should -Match 'modified|conflict|drift'
+            (Get-TestTreeDigest -Path $target) | Should -Be $before
+
+            Copy-Item -LiteralPath (Join-Path $repoRoot 'ai-team/WORKFLOW.yaml') -Destination (Join-Path $target 'ai-team/WORKFLOW.yaml') -Force
+            Add-Content -LiteralPath (Join-Path $target 'AGENTS.md') -Value "`n<!-- BEGIN AI-TEAM MANAGED BLOCK -->"
+            $before = Get-TestTreeDigest -Path $target
+            $malformed = Install-AITeamProject -Path $target -ApproveHooks
+            $malformed.exit_code | Should -Be 3
+            $malformed.errors -join ' ' | Should -Match 'Malformed managed block'
+            (Get-TestTreeDigest -Path $target) | Should -Be $before
+        }
+        finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'rolls every committed file back when an injected commit failure occurs' {
+        $target = New-TestGitProject
+        try {
+            $before = Get-TestTreeDigest -Path $target
+            $global:AITeamDeploymentTarget = $target
+            $global:AITeamDeploymentPackage = $repoRoot
+            { InModuleScope AITeam {
+                Invoke-AITeamPackageDeployment -Path $global:AITeamDeploymentTarget -PackageRoot $global:AITeamDeploymentPackage -ApproveHooks -FailureAfterOperations 3
+            } } | Should -Throw -ExpectedMessage '*Injected deployment failure*'
+            (Get-TestTreeDigest -Path $target) | Should -Be $before
+            Test-Path -LiteralPath (Join-Path $target 'ai-team') | Should -BeFalse
+        }
+        finally {
+            Remove-Variable -Name AITeamDeploymentTarget,AITeamDeploymentPackage -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'rejects junction traversal and hard-linked managed destinations before writing' {
+        $target = New-TestGitProject
+        $external = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-external-$(New-Guid)"
+        New-Item -ItemType Directory -Path $external -Force | Out-Null
+        try {
+            try { New-Item -ItemType Junction -Path (Join-Path $target '.github') -Target $external -ErrorAction Stop | Out-Null }
+            catch { Set-ItResult -Skipped -Because "Junctions are unavailable: $($_.Exception.Message)"; return }
+            $junctionResult = Install-AITeamProject -Path $target -ApproveHooks
+            $junctionResult.exit_code | Should -Be 3
+            @(Get-ChildItem -LiteralPath $external -Force).Count | Should -Be 0
+
+            Remove-Item -LiteralPath (Join-Path $target '.github') -Force
+            New-Item -ItemType Directory -Path (Join-Path $target 'ai-team') -Force | Out-Null
+            $outsideFile = Join-Path $external 'shared.yaml'
+            Set-Content -LiteralPath $outsideFile -Value 'outside' -NoNewline
+            try { New-Item -ItemType HardLink -Path (Join-Path $target 'ai-team/WORKFLOW.yaml') -Target $outsideFile -ErrorAction Stop | Out-Null }
+            catch { Set-ItResult -Skipped -Because "Hard links are unavailable: $($_.Exception.Message)"; return }
+            $hardLinkResult = Install-AITeamProject -Path $target -ApproveHooks
+            $hardLinkResult.exit_code | Should -Be 3
+            Get-Content -LiteralPath $outsideFile -Raw | Should -Be 'outside'
+        }
+        finally {
+            Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $external -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'recovers a stale deployment lock and retains bounded sibling deployment history' {
+        $target = New-TestGitProject
+        try {
+            $global:AITeamDeploymentTarget = $target
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamDeploymentTarget }
+            New-Item -ItemType Directory -Path $paths.metadata_root -Force | Out-Null
+            '{"process_id":2147483647,"started_at_utc":"2000-01-01T00:00:00Z"}' | Set-Content -LiteralPath $paths.lock_path -Encoding utf8 -NoNewline
+            Set-Content -LiteralPath (Join-Path $target 'ai-team.ps1') -Value 'interrupted partial deployment' -NoNewline
+            [ordered]@{
+                schema_version = 1
+                state = 'applying'
+                target_path = $target
+                backup_path = (Join-Path $paths.backup_root 'interrupted')
+                entries = @([ordered]@{ relative_path = 'ai-team.ps1'; existed = $false; committed = $true; operation_index = 0 })
+            } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $paths.journal_path -Encoding utf8 -NoNewline
+
+            (Install-AITeamProject -Path $target -ApproveHooks).exit_code | Should -Be 0
+            Test-Path -LiteralPath $paths.lock_path | Should -BeFalse
+            (Get-AITeamCanonicalHash -Path (Join-Path $target 'ai-team.ps1')) | Should -Be (Get-AITeamCanonicalHash -Path (Join-Path $repoRoot 'ai-team.ps1'))
+            (Split-Path -Parent $paths.metadata_root) | Should -Be (Split-Path -Parent $target)
+            @(Get-ChildItem -LiteralPath $paths.backup_root -Directory -ErrorAction SilentlyContinue).Count | Should -BeLessOrEqual 3
+        }
+        finally {
+            Remove-Variable -Name AITeamDeploymentTarget -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+            if ($paths -and (Test-Path -LiteralPath $paths.metadata_root)) { Remove-Item -LiteralPath $paths.metadata_root -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+    }
+
+    It 'previews and applies an unchanged attested stable update without rewriting files' {
+        $target = New-TestGitProject
+        try {
+            (Install-AITeamProject -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $global:AITeamDeploymentPackage = $repoRoot
+            Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamDeploymentPackage; artifact_path = 'C:\verified\ai-team-5.2.0.zip'; bundle_path = 'C:\verified\ai-team-5.2.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @() } }
+
+            $preview = Update-AITeamProject -Path $target -Version '5.2.0' -WhatIf
+            $preview.exit_code | Should -Be 2
+            $preview.preview | Should -BeTrue
+            @($preview.changed_files).Count | Should -Be 0
+
+            $before = Get-TestTreeDigest -Path $target
+            $applied = Update-AITeamProject -Path $target -Version '5.2.0' -ApproveHooks
+            $applied.exit_code | Should -Be 0
+            $applied.applied | Should -BeFalse
+            @($applied.changed_files).Count | Should -Be 0
+            (Get-TestTreeDigest -Path $target) | Should -Be $before
+        }
+        finally {
+            Remove-Variable -Name AITeamDeploymentPackage -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'keeps compatibility scripts exact-versioned and propagates lifecycle failures' {
+        $setup = Join-Path $repoRoot 'setup-ai-team.ps1'
+        $installer = Join-Path $repoRoot 'install-ai-team-command.ps1'
+        $setupText = Get-Content -LiteralPath $setup -Raw
+        $installerText = Get-Content -LiteralPath $installer -Raw
+        $setupText | Should -Match "RequiredModuleVersion\s*=\s*'5\.2\.0'"
+        $installerText | Should -Match "RequiredModuleVersion\s*=\s*'5\.2\.0'"
+        "$setupText`n$installerText" | Should -Not -Match 'ExecutionPolicy\s+Bypass'
+        $installerText | Should -Not -Match '\$PROFILE|CurrentUserAllHosts|Set-Content.*profile'
+
+        $target = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-shim-failure-$(New-Guid)"
+        New-Item -ItemType Directory -Path $target -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $target 'owner.txt') -Value 'owner' -NoNewline
+        try {
+            $output = & pwsh -NoProfile -File $setup -TargetProjectPath $target -ApproveHooks 2>&1
+            $LASTEXITCODE | Should -Be 1
+            ($output | Select-Object -Last 1 | ConvertFrom-Json).exit_code | Should -Be 1
+        }
+        finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+}

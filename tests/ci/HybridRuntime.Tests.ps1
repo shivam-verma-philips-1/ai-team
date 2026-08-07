@@ -191,9 +191,10 @@ Describe "Hybrid runtime scaffolding" {
         It "setup-ai-team.ps1 scaffolds .github/agents and .github/hooks into target project" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "agents") | Should -BeTrue -Because "agents dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks")  | Should -BeTrue -Because "hooks dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
@@ -210,14 +211,15 @@ Describe "Hybrid runtime scaffolding" {
         It "setup-ai-team.ps1 keeps the minimal install visually focused on ai-team" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-minimal-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
                 Test-Path -LiteralPath (Join-Path $tmpTarget "artifacts") | Should -BeFalse -Because "minimal installs should not create root artifacts/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "scripts") | Should -BeFalse -Because "minimal installs should not create root scripts/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team") | Should -BeFalse -Because "minimal installs should not create root .ai-team/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team-bootstrap-next-steps.md") | Should -BeFalse -Because "bootstrap guidance should live inside ai-team/"
-                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "bootstrap-next-steps.md") | Should -BeTrue -Because "bootstrap guidance should live inside ai-team/"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "harness-manifest.json") | Should -BeTrue -Because "verified runtime assets should live inside ai-team/"
             }
             finally {
                 Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
@@ -227,9 +229,10 @@ Describe "Hybrid runtime scaffolding" {
         It "setup-ai-team.ps1 deploys orchestrator and backbone agents into .github/agents/" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
                 foreach ($agent in @("orchestrator", "planner", "coder", "reviewer", "tester")) {
                     $agentPath = Join-Path $tmpTarget ".github" "agents" "$agent.agent.md"
                     Test-Path -LiteralPath $agentPath | Should -BeTrue -Because "$agent.agent.md must be deployed"
@@ -243,9 +246,10 @@ Describe "Hybrid runtime scaffolding" {
         It "setup-ai-team.ps1 deploys plan-gate hook into .github/hooks/" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-hooks-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks" "plan-gate.json") | Should -BeTrue -Because "plan-gate.json must be deployed"
             }
             finally {
@@ -256,11 +260,12 @@ Describe "Hybrid runtime scaffolding" {
         It "setup-ai-team.ps1 preserves existing user-authored AGENTS.md instructions" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-preserve-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
                 $agentsPath = Join-Path $tmpTarget "AGENTS.md"
                 Set-Content -LiteralPath $agentsPath -Value "# User instructions`nKeep this custom rule." -Encoding UTF8
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
                 $agents = Get-Content -LiteralPath $agentsPath -Raw
                 $agents | Should -Match "Keep this custom rule\."
                 $agents | Should -Match "BEGIN AI-TEAM MANAGED BLOCK"
@@ -274,6 +279,7 @@ Describe "Hybrid runtime scaffolding" {
         It "setup-ai-team.ps1 idempotently replaces an older managed AGENTS.md block" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-refresh-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
                 $agentsPath = Join-Path $tmpTarget "AGENTS.md"
                 $oldBlock = @"
@@ -286,8 +292,8 @@ STALE AI TEAM INSTRUCTIONS
 "@
                 Set-Content -LiteralPath $agentsPath -Value $oldBlock -Encoding UTF8
                 $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
+                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force -ApproveHooks
                 $agents = Get-Content -LiteralPath $agentsPath -Raw
                 ([regex]::Matches($agents, '<!-- BEGIN AI-TEAM MANAGED BLOCK -->')).Count | Should -Be 1
                 ([regex]::Matches($agents, '<!-- END AI-TEAM MANAGED BLOCK -->')).Count | Should -Be 1

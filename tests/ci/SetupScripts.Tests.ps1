@@ -1,77 +1,45 @@
-Describe "Setup scripts contracts" {
+Describe 'One-release compatibility shims' {
     BeforeAll {
-        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-        $installScript = Join-Path $repoRoot "install-ai-team-command.ps1"
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
+        $setupScript = Join-Path $repoRoot 'setup-ai-team.ps1'
+        $installScript = Join-Path $repoRoot 'install-ai-team-command.ps1'
     }
 
-    It "setup-ai-team.ps1 parses cleanly" {
-        $tokens = $null
-        $errors = $null
-        [void][System.Management.Automation.Language.Parser]::ParseFile($setupScript, [ref]$tokens, [ref]$errors)
-        ($errors | Measure-Object).Count | Should -Be 0
+    It 'parses both compatibility scripts cleanly' {
+        foreach ($script in @($setupScript, $installScript)) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors)
+            ($errors | Measure-Object).Count | Should -Be 0
+        }
     }
 
-    It "install-ai-team-command.ps1 parses cleanly" {
-        $tokens = $null
-        $errors = $null
-        [void][System.Management.Automation.Language.Parser]::ParseFile($installScript, [ref]$tokens, [ref]$errors)
-        ($errors | Measure-Object).Count | Should -Be 0
+    It 'imports the exact one-release module version' {
+        foreach ($script in @($setupScript, $installScript)) {
+            $content = Get-Content -LiteralPath $script -Raw
+            $content | Should -Match "RequiredModuleVersion\s*=\s*'5\.2\.0'"
+            $content | Should -Match 'Import-Module.*-RequiredVersion'
+        }
     }
 
-    It "setup-ai-team.ps1 includes workflow self-test verification instruction" {
+    It 'does not install a mutable profile script or bypass execution policy' {
+        $content = (Get-Content -LiteralPath $setupScript -Raw) + "`n" + (Get-Content -LiteralPath $installScript -Raw)
+        $content | Should -Not -Match 'ExecutionPolicy\s+Bypass'
+        $content | Should -Not -Match '\$PROFILE|CurrentUserAllHosts|AI_TEAM_SETUP_COMMAND'
+    }
+
+    It 'maps legacy setup switches without treating Force as hook consent' {
         $content = Get-Content -LiteralPath $setupScript -Raw
-        $content | Should -Match "test ai-team workflow"
+        $content | Should -Match '\[switch\]\$CreateMcpTemplate'
+        $content | Should -Match '\[switch\]\$Force'
+        $content | Should -Match '\[switch\]\$SkipArchitectureScaffold'
+        $content | Should -Match '\[switch\]\$ApproveHooks'
+        $content | Should -Match 'Force is retired and does not imply hook consent'
+        $content | Should -Match 'Install-AITeamProject.*-ApproveHooks:\$ApproveHooks'
     }
 
-    It "setup-ai-team.ps1 references .github/agents scaffolding" {
+    It 'rejects arbitrary offline source packages' {
         $content = Get-Content -LiteralPath $setupScript -Raw
-        $content | Should -Match "agents"
-        $content | Should -Match "targetGithubAgentsPath"
-    }
-
-    It "setup-ai-team.ps1 references .github/hooks scaffolding" {
-        $content = Get-Content -LiteralPath $setupScript -Raw
-        $content | Should -Match "hooks"
-        $content | Should -Match "targetGithubHooksPath"
-    }
-
-    It "setup-ai-team.ps1 deploys plan-gate-state.json" {
-        $content = Get-Content -LiteralPath $setupScript -Raw
-        $content | Should -Match "plan-gate-state"
-    }
-
-    It "setup-ai-team.ps1 deploys canonical and thin adapter workflows" {
-        $content = Get-Content -LiteralPath $setupScript -Raw
-        $content | Should -Match '"WORKFLOW\.yaml"'
-        $content | Should -Match '"WORKFLOW\.codex\.yaml"'
-        $content | Should -Match '"WORKFLOW\.github-copilot\.yaml"'
-    }
-
-    It "setup-ai-team.ps1 installs a managed Codex AGENTS.md block" {
-        $content = Get-Content -LiteralPath $setupScript -Raw
-        $content | Should -Match 'BEGIN AI-TEAM MANAGED BLOCK'
-        $content | Should -Match 'automatically use AI Team for engineering work'
-        $content | Should -Match 'Set-ManagedTextBlock'
-    }
-
-    It "setup-ai-team.ps1 documents Codex and VS Code Copilot as full runtimes" {
-        $content = Get-Content -LiteralPath $setupScript -Raw
-        $content | Should -Match "Codex"
-        $content | Should -Match "VS Code Copilot Chat"
-        $content | Should -Match "WORKFLOW\.codex\.yaml"
-        $content | Should -Match "WORKFLOW\.github-copilot\.yaml"
-    }
-
-    It "setup-ai-team.ps1 documents GitHub Copilot on github.com fallback behavior" {
-        $content = Get-Content -LiteralPath $setupScript -Raw
-        $content | Should -Match "GitHub Copilot on github.com"
-        $content | Should -Match "manual orchestration contract"
-    }
-
-    It "install-ai-team-command.ps1 mentions GitHub CLI and GitHub web companion usage" {
-        $content = Get-Content -LiteralPath $installScript -Raw
-        $content | Should -Match "GitHub CLI"
-        $content | Should -Match "GitHub web Copilot"
+        $content | Should -Match 'does not accept unsigned offline source paths'
     }
 }
