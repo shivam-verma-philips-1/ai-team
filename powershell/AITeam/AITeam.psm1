@@ -193,6 +193,15 @@ function Test-AITeamPackageManifest {
     if (Compare-Object -ReferenceObject $expectedFiles -DifferenceObject $actualFiles) {
         $errors.Add('Package hash inventory is incomplete or contains undeclared files.')
     }
+    $expectedDeclarations = @('AGENTS.md', 'ai-team/**', '.github/agents/**', '.github/hooks/**', 'powershell/AITeam/**', 'ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')
+    if (Compare-Object -ReferenceObject $expectedDeclarations -DifferenceObject @($manifest.managed_files)) {
+        $errors.Add('Managed file declarations do not match the fixed package contract.')
+    }
+    foreach ($expectedFile in $expectedFiles) {
+        if (-not (@($manifest.managed_files | Where-Object { [System.Management.Automation.WildcardPattern]::new($_).IsMatch($expectedFile) }).Count -gt 0)) {
+            $errors.Add("Managed file declarations do not cover: $expectedFile")
+        }
+    }
 
     foreach ($rule in @($manifest.mutable_paths) + @($manifest.protected_paths)) {
         $prefix = $rule -replace '\*\*$', ''
@@ -246,7 +255,7 @@ function New-AITeamPackageManifest {
             stable_tag_prefix = 'v'
         }
         minimum_tools = [ordered]@{ powershell = '7.4.0'; git = '2.40.0'; gh = '2.96.0' }
-        managed_files = @('AGENTS.md', 'ai-team/**', '.github/agents/**', '.github/hooks/**', 'powershell/AITeam/**')
+        managed_files = @('AGENTS.md', 'ai-team/**', '.github/agents/**', '.github/hooks/**', 'powershell/AITeam/**', 'ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')
         mutable_paths = @('ai-team/runtime/context/**', 'ai-team/runtime/work/**', 'ai-team/runtime/deployments/**')
         protected_paths = @('ai-team/runtime/plan-gate-state.json', 'ai-team/runtime/delivery-gate-state.json', 'ai-team/architecture/**', 'ai-team/runbooks/**', 'ai-team/runtime/overrides/**', 'ai-team/runtime/policies/**', 'ai-team/runtime/templates/**', '.vscode/mcp.json')
         managed_text_blocks = @(
@@ -361,6 +370,14 @@ function Test-AITeamManagedTextBlock {
     $ends = [regex]::Matches($content, [regex]::Escape($EndMarker)).Count
     if ($begins -ne 1 -or $ends -ne 1) { return $false }
     return $content.IndexOf($BeginMarker, [System.StringComparison]::Ordinal) -lt $content.IndexOf($EndMarker, [System.StringComparison]::Ordinal)
+}
+
+function Get-AITeamFixedManagedTextBlocks {
+    return @(
+        [PSCustomObject]@{ path = 'AGENTS.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->' },
+        [PSCustomObject]@{ path = '.github/copilot-instructions.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->' },
+        [PSCustomObject]@{ path = '.gitignore'; begin_marker = '# BEGIN AI-TEAM MANAGED BLOCK'; end_marker = '# END AI-TEAM MANAGED BLOCK' }
+    )
 }
 
 function Test-AITeamIgnorePolicy {
@@ -500,6 +517,13 @@ function Get-AITeamStatus {
     $installed = $null -ne $manifest
     $warnings = [System.Collections.Generic.List[string]]::new()
     $drift = @()
+    $conflicts = [System.Collections.Generic.List[string]]::new()
+    foreach ($block in Get-AITeamFixedManagedTextBlocks) {
+        $blockPath = Resolve-AITeamPackagePath -RootPath $Path -RelativePath $block.path
+        if ((Test-Path -LiteralPath $blockPath -PathType Leaf) -and -not (Test-AITeamManagedTextBlock -Path $blockPath -BeginMarker $block.begin_marker -EndMarker $block.end_marker)) {
+            $conflicts.Add("Malformed managed block: $($block.path)")
+        }
+    }
     $healthy = $false
     if ($installed) {
         $check = Test-AITeamPackageManifest -PackageRoot $Path
@@ -508,7 +532,7 @@ function Get-AITeamStatus {
         if (-not $healthy) { $warnings.Add('Installed package drift or manifest validation errors were detected.') }
     }
     else { $warnings.Add('AI Team is not installed in this workspace.') }
-    $statusExitCode = if ($healthy) { 0 } else { 2 }
+    $statusExitCode = if ($conflicts.Count -gt 0) { 3 } elseif ($healthy) { 0 } else { 2 }
     $result = New-AITeamLifecycleResult -Operation 'status' -Success $true -Healthy $healthy -ExitCode $statusExitCode -Warnings @($warnings) -Properties @{
         path = [System.IO.Path]::GetFullPath($Path)
         installed_version = if ($manifest) { $manifest.package_version } else { $null }
@@ -517,7 +541,7 @@ function Get-AITeamStatus {
         source_channel = 'stable'
         installed = $installed
         drift = $drift
-        conflicts = @()
+        conflicts = @($conflicts)
     }
     if ($Json) { return ($result | ConvertTo-Json -Depth 16 -Compress) }
     return $result
@@ -529,7 +553,7 @@ function Invoke-AITeamDoctor {
 
     $status = Get-AITeamStatus -Path $Path
     $manifestData = Get-AITeamInstalledManifest -Path $Path
-    $markers = if ($manifestData) { @($manifestData.managed_text_blocks) } else { @() }
+    $markers = Get-AITeamFixedManagedTextBlocks
     $markerChecks = @($markers | ForEach-Object { Test-AITeamManagedTextBlock -Path (Join-Path $Path $_.path) -BeginMarker $_.begin_marker -EndMarker $_.end_marker })
     $planState = Join-Path $Path 'ai-team/runtime/plan-gate-state.json'
     $deliveryState = Join-Path $Path 'ai-team/runtime/delivery-gate-state.json'
@@ -537,7 +561,7 @@ function Invoke-AITeamDoctor {
     foreach ($statePath in @($planState, $deliveryState)) { try { Get-Content -LiteralPath $statePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop | Out-Null } catch { $stateValid = $false } }
     $checks = [ordered]@{
         workspace = (Test-AITeamWorkspacePath -Path $Path)
-        git = (Test-AITeamGitWorkspace -Path $Path)
+        git = ((Test-AITeamGitWorkspace -Path $Path) -and ((& git --version 2>$null | Select-Object -First 1) -match '(\d+\.\d+\.\d+)' -and [version]$Matches[1] -ge [version]'2.40.0'))
         package = $status.installed
         manifest = $status.healthy
         managed_blocks = ($markerChecks.Count -gt 0 -and -not ($markerChecks -contains $false))
@@ -630,8 +654,6 @@ function Update-AITeamModule {
         $normalizedVersion = $release.version
         $attestation = Test-AITeamReleaseAttestation -ArtifactPath $release.artifact_path -ReleaseTag $release.version -BundlePath $release.bundle_path
         if (-not $attestation.verified) { throw 'Stable release attestation verification failed.' }
-        if ($WhatIf) { return New-AITeamLifecycleResult -Operation 'self-update' -ExitCode 2 -Warnings @('Verified module update preview; no files were changed.') -Properties @{ version = $normalizedVersion; preview = $true; applied = $false } }
-
         $packageRoot = $release.package_root
         if (-not $packageRoot) {
             $packageRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-module-stage-$([Guid]::NewGuid())"
@@ -644,6 +666,7 @@ function Update-AITeamModule {
         if (-not (Test-Path -LiteralPath $sourceManifest -PathType Leaf)) { throw 'Verified package does not contain the AI Team PowerShell module.' }
         $module = Test-ModuleManifest -Path $sourceManifest -ErrorAction Stop
         if ($module.Version.ToString() -ne $normalizedVersion) { throw 'Verified module version does not match the requested exact version.' }
+        if ($WhatIf) { return New-AITeamLifecycleResult -Operation 'self-update' -ExitCode 2 -Warnings @('Verified module update preview; no files were changed.') -Properties @{ version = $normalizedVersion; preview = $true; applied = $false } }
         $destinationRoot = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)) 'PowerShell/Modules'
         $destination = Join-Path $DestinationRoot "AITeam/$normalizedVersion"
         if ((Test-Path -LiteralPath $destinationRoot) -and (Test-AITeamReparsePoint -Path $destinationRoot)) {

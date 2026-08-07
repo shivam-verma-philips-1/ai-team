@@ -109,6 +109,21 @@ Describe "AI Team lifecycle module and CLI" {
         }
     }
 
+    It "reports malformed managed blocks as real offline conflicts" {
+        $target = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-conflict-$(New-Guid)"
+        New-Item -ItemType Directory -Path $target -Force | Out-Null
+        try {
+            New-Item -ItemType Directory -Path (Join-Path $target 'ai-team') -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Destination (Join-Path $target 'ai-team/package-manifest.json')
+            Set-Content -LiteralPath (Join-Path $target 'AGENTS.md') -Value '<!-- BEGIN AI-TEAM MANAGED BLOCK -->' -NoNewline
+            $status = Get-AITeamStatus -Path $target
+
+            @($status.conflicts).Count | Should -BeGreaterThan 0
+            $status.exit_code | Should -Be 3
+        }
+        finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
     It "rejects a nonexistent update target before attempting any remote operation" {
         $target = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-update-missing-$(New-Guid)"
         $result = Update-AITeamProject -Path $target -Version '5.2.1' -WhatIf

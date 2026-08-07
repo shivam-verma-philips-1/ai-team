@@ -21,6 +21,9 @@ Describe "AI Team package trust foundation" {
         $manifest.minimum_tools.git | Should -Be "2.40.0"
         $manifest.minimum_tools.gh | Should -Be "2.96.0"
         @($manifest.managed_files).Count | Should -BeGreaterThan 0
+        @($manifest.managed_files) | Should -Contain "ai-team.ps1"
+        @($manifest.managed_files) | Should -Contain "setup-ai-team.ps1"
+        @($manifest.managed_files) | Should -Contain "install-ai-team-command.ps1"
         @($manifest.mutable_paths).Count | Should -BeGreaterThan 0
         @($manifest.protected_paths).Count | Should -BeGreaterThan 0
         @($manifest.managed_text_blocks).Count | Should -BeGreaterThan 0
