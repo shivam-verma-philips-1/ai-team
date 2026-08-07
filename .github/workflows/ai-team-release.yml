@@ -41,7 +41,7 @@ jobs:
           $dist = Join-Path $PWD 'dist'
           $staging = Join-Path $dist 'ai-team'
           New-Item -ItemType Directory -Path $staging -Force | Out-Null
-          foreach ($relativePath in (Get-AITeamManagedFileInventory -PackageRoot $PWD)) {
+          foreach ($relativePath in (Get-AITeamManagedFileInventory -PackageRoot $PWD -IncludeSeedAssets)) {
             $source = Resolve-AITeamPackagePath -RootPath $PWD -RelativePath $relativePath
             $destination = Join-Path $staging $relativePath
             New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null

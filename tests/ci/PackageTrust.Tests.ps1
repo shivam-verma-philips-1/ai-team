@@ -27,10 +27,13 @@ Describe "AI Team package trust foundation" {
         @($manifest.hooks).Count | Should -BeGreaterThan 0
         $manifest.hashes.algorithm | Should -Be "SHA256"
         @($manifest.hashes.files.PSObject.Properties).Count | Should -BeGreaterThan 0
-        $manifest.hashes.files.PSObject.Properties.Name | Should -Not -Contain "ai-team/runtime/plan-gate-state.json"
-        $manifest.hashes.files.PSObject.Properties.Name | Should -Not -Contain "ai-team/runtime/delivery-gate-state.json"
+        $manifest.hashes.files.PSObject.Properties.Name | Should -Contain "ai-team/runtime/plan-gate-state.json"
+        $manifest.hashes.files.PSObject.Properties.Name | Should -Contain "ai-team/runtime/delivery-gate-state.json"
         @($manifest.protected_paths) | Should -Contain "ai-team/runtime/plan-gate-state.json"
         @($manifest.protected_paths) | Should -Contain "ai-team/runtime/delivery-gate-state.json"
+        @($manifest.seed_assets.path) | Should -Contain "ai-team/runtime/plan-gate-state.json"
+        @($manifest.seed_assets.path) | Should -Contain "ai-team/runtime/delivery-gate-state.json"
+        @($manifest.seed_assets.copy_if_absent) | Should -Not -Contain $false
     }
 
     It "uses the same canonical hash for LF and CRLF text" {
@@ -129,6 +132,50 @@ Describe "AI Team package trust foundation" {
         }
     }
 
+    It "rejects case-different sibling escape on case-sensitive platforms" {
+        if (-not $IsLinux) { return }
+
+        Import-Module -Name $moduleManifest -Force
+        $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-case-path-$(New-Guid)"
+        $rootPath = Join-Path $tmpDir "PackageRoot"
+        $siblingPath = Join-Path $tmpDir "packageroot"
+        New-Item -ItemType Directory -Path $rootPath, $siblingPath -Force | Out-Null
+        try {
+            { Resolve-AITeamPackagePath -RootPath $rootPath -RelativePath "../packageroot/evil.txt" } | Should -Throw -ExpectedMessage "*escapes the allowed root*"
+        }
+        finally {
+            Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It "rejects a dangling symbolic-link leaf where supported" {
+        if (-not $IsLinux) { return }
+
+        Import-Module -Name $moduleManifest -Force
+        $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-dangling-link-$(New-Guid)"
+        New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
+        try {
+            $linkPath = Join-Path $tmpDir "dangling.txt"
+            [System.IO.File]::CreateSymbolicLink($linkPath, (Join-Path $tmpDir "missing.txt")) | Out-Null
+            { Resolve-AITeamPackagePath -RootPath $tmpDir -RelativePath "dangling.txt" } | Should -Throw -ExpectedMessage "*reparse point*"
+        }
+        finally {
+            Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It "includes protected gate-state defaults as copy-if-absent seed assets" {
+        Import-Module -Name $moduleManifest -Force
+
+        $managed = Get-AITeamManagedFileInventory -PackageRoot $repoRoot
+        $withSeeds = Get-AITeamManagedFileInventory -PackageRoot $repoRoot -IncludeSeedAssets
+
+        $managed | Should -Not -Contain "ai-team/runtime/plan-gate-state.json"
+        $managed | Should -Not -Contain "ai-team/runtime/delivery-gate-state.json"
+        $withSeeds | Should -Contain "ai-team/runtime/plan-gate-state.json"
+        $withSeeds | Should -Contain "ai-team/runtime/delivery-gate-state.json"
+    }
+
     It "constructs a release-tag-bound GitHub attestation verification command" {
         Import-Module -Name $moduleManifest -Force
 
@@ -155,6 +202,7 @@ Describe "AI Team package trust foundation" {
         $content | Should -Match '\$env:RELEASE_REF_TYPE\s+-ne\s+["'']tag["'']'
         $content | Should -Match 'refs/tags/\$tag'
         $content | Should -Match 'Test-ModuleManifest'
+        $content | Should -Match 'Get-AITeamManagedFileInventory -PackageRoot \$PWD -IncludeSeedAssets'
         $content | Should -Match 'gh attestation download .*--repo'
         $content | Should -Not -Match 'attestation download .*--bundle'
         $content | Should -Match 'Move-Item .*\.jsonl'

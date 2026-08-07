@@ -50,11 +50,14 @@ function ConvertTo-AITeamRelativePath {
 function Test-AITeamReparsePoint {
     param([Parameter(Mandatory)][string]$Path)
 
-    if (-not (Test-Path -LiteralPath $Path)) {
+    try {
+        $attributes = [System.IO.File]::GetAttributes($Path)
+    }
+    catch {
         return $false
     }
 
-    return ((Get-Item -LiteralPath $Path -Force).Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
+    return ($attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
 }
 
 function Resolve-AITeamPackagePath {
@@ -74,8 +77,9 @@ function Resolve-AITeamPackagePath {
     }
 
     $candidate = [System.IO.Path]::GetFullPath((Join-Path $root $RelativePath))
-    $rootPrefix = $root.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
-    if (-not $candidate.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+    $relativeCandidate = [System.IO.Path]::GetRelativePath($root, $candidate)
+    $parentPrefix = "..$([System.IO.Path]::DirectorySeparatorChar)"
+    if ($relativeCandidate -eq '..' -or $relativeCandidate.StartsWith($parentPrefix, [System.StringComparison]::Ordinal) -or [System.IO.Path]::IsPathRooted($relativeCandidate)) {
         throw "Package path escapes the allowed root: $RelativePath"
     }
     if (Test-AITeamReparsePoint -Path $candidate) {
@@ -96,7 +100,10 @@ function Resolve-AITeamPackagePath {
 
 function Get-AITeamManagedFileInventory {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$PackageRoot)
+    param(
+        [Parameter(Mandatory)][string]$PackageRoot,
+        [switch]$IncludeSeedAssets
+    )
 
     $root = [System.IO.Path]::GetFullPath($PackageRoot)
     $managedRoots = @('AGENTS.md', 'ai-team', '.github/agents', '.github/hooks', 'powershell/AITeam')
@@ -113,6 +120,10 @@ function Get-AITeamManagedFileInventory {
         'ai-team/architecture/',
         'ai-team/runbooks/'
     )
+    $seedAssets = @(
+        'ai-team/runtime/plan-gate-state.json',
+        'ai-team/runtime/delivery-gate-state.json'
+    )
 
     $files = foreach ($managedRoot in $managedRoots) {
         $path = Join-Path $root $managedRoot
@@ -128,6 +139,7 @@ function Get-AITeamManagedFileInventory {
         ForEach-Object { ConvertTo-AITeamRelativePath -RootPath $root -Path $_.FullName } |
         Where-Object {
             $relativePath = $_
+            ($IncludeSeedAssets -and $seedAssets -contains $relativePath) -or
             -not ($excludedPrefixes | Where-Object { $relativePath -eq $_ -or $relativePath.StartsWith($_, [System.StringComparison]::OrdinalIgnoreCase) })
         } |
         Sort-Object -Unique)
@@ -174,7 +186,8 @@ function Test-AITeamPackageManifest {
     if ($manifest.source.signer_workflow -ne $script:SignerWorkflow) { $errors.Add('Package signer workflow is not trusted.') }
     if ($manifest.hashes.algorithm -ne 'SHA256') { $errors.Add('Package hash algorithm must be SHA256.') }
 
-    $expectedFiles = @(Get-AITeamManagedFileInventory -PackageRoot $PackageRoot | Sort-Object)
+    $expectedFiles = @(Get-AITeamManagedFileInventory -PackageRoot $PackageRoot -IncludeSeedAssets | Sort-Object)
+    $managedFiles = @(Get-AITeamManagedFileInventory -PackageRoot $PackageRoot | Sort-Object)
     $hashProperties = @($manifest.hashes.files.PSObject.Properties)
     $actualFiles = @($hashProperties | ForEach-Object { $_.Name } | Sort-Object)
     if (Compare-Object -ReferenceObject $expectedFiles -DifferenceObject $actualFiles) {
@@ -183,7 +196,7 @@ function Test-AITeamPackageManifest {
 
     foreach ($rule in @($manifest.mutable_paths) + @($manifest.protected_paths)) {
         $prefix = $rule -replace '\*\*$', ''
-        if ($expectedFiles | Where-Object { $_ -eq $prefix -or $_.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase) }) {
+        if ($managedFiles | Where-Object { $_ -eq $prefix -or $_.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase) }) {
             $errors.Add("Managed hash inventory overlaps protected or mutable path: $rule")
         }
     }
@@ -218,7 +231,7 @@ function New-AITeamPackageManifest {
     }
 
     $root = [System.IO.Path]::GetFullPath($PackageRoot)
-    $files = Get-AITeamManagedFileInventory -PackageRoot $root
+    $files = Get-AITeamManagedFileInventory -PackageRoot $root -IncludeSeedAssets
     $hashes = [ordered]@{}
     foreach ($relativePath in $files) {
         $hashes[$relativePath] = Get-CanonicalTextSha256 -Path (Resolve-AITeamPackagePath -RootPath $root -RelativePath $relativePath)
@@ -242,6 +255,10 @@ function New-AITeamPackageManifest {
             [ordered]@{ path = '.gitignore'; begin_marker = '# BEGIN AI-TEAM MANAGED BLOCK'; end_marker = '# END AI-TEAM MANAGED BLOCK' }
         )
         hooks = @('.github/hooks/plan-gate.json', '.github/hooks/delivery-gate.json', '.github/hooks/session-start.json')
+        seed_assets = @(
+            [ordered]@{ path = 'ai-team/runtime/plan-gate-state.json'; copy_if_absent = $true },
+            [ordered]@{ path = 'ai-team/runtime/delivery-gate-state.json'; copy_if_absent = $true }
+        )
         hashes = [ordered]@{ algorithm = 'SHA256'; files = $hashes }
     }
 }
