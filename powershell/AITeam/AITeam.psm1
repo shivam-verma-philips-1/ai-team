@@ -390,6 +390,36 @@ function Test-AITeamIgnorePolicy {
     return $missing.Count -eq 0
 }
 
+function Test-AITeamSafeDestinationAncestors {
+    param([Parameter(Mandatory)][string]$Path)
+
+    $fullPath = [System.IO.Path]::GetFullPath($Path)
+    $current = [System.IO.Path]::GetPathRoot($fullPath)
+    $remainder = $fullPath.Substring($current.Length).TrimStart('\', '/')
+    foreach ($part in $remainder -split '[\\/]' | Where-Object { $_ }) {
+        $current = Join-Path $current $part
+        if (Test-Path -LiteralPath $current) {
+            if (Test-AITeamReparsePoint -Path $current) { return $false }
+        }
+    }
+    return $true
+}
+
+function Test-AITeamModuleStagingIntegrity {
+    param([Parameter(Mandatory)][string]$SourceModulePath, [Parameter(Mandatory)][string]$StagingModulePath)
+
+    if (-not (Test-AITeamSafeDestinationAncestors -Path $StagingModulePath)) { return $false }
+    $sourceFiles = @(Get-ChildItem -LiteralPath $SourceModulePath -File -Recurse -Force | ForEach-Object { [System.IO.Path]::GetRelativePath($SourceModulePath, $_.FullName).Replace('\', '/') } | Sort-Object)
+    $stagingFiles = @(Get-ChildItem -LiteralPath $StagingModulePath -File -Recurse -Force | ForEach-Object { [System.IO.Path]::GetRelativePath($StagingModulePath, $_.FullName).Replace('\', '/') } | Sort-Object)
+    if (Compare-Object -ReferenceObject $sourceFiles -DifferenceObject $stagingFiles) { return $false }
+    foreach ($relative in $sourceFiles) {
+        $sourceFile = Resolve-AITeamPackagePath -RootPath $SourceModulePath -RelativePath $relative
+        $stagedFile = Resolve-AITeamPackagePath -RootPath $StagingModulePath -RelativePath $relative
+        if ((Get-AITeamCanonicalHash -Path $sourceFile) -ne (Get-AITeamCanonicalHash -Path $stagedFile)) { return $false }
+    }
+    return $true
+}
+
 function Test-AITeamRemoteToolFloor {
     [CmdletBinding()]
     param()
@@ -669,17 +699,18 @@ function Update-AITeamModule {
         if ($WhatIf) { return New-AITeamLifecycleResult -Operation 'self-update' -ExitCode 2 -Warnings @('Verified module update preview; no files were changed.') -Properties @{ version = $normalizedVersion; preview = $true; applied = $false } }
         $destinationRoot = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)) 'PowerShell/Modules'
         $destination = Join-Path $DestinationRoot "AITeam/$normalizedVersion"
-        if ((Test-Path -LiteralPath $destinationRoot) -and (Test-AITeamReparsePoint -Path $destinationRoot)) {
-            return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The current-user module root is a reparse point.')
-        }
+        if (-not (Test-AITeamSafeDestinationAncestors -Path $destination)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The current-user module destination traverses a reparse point.') }
         if (Test-Path -LiteralPath $destination) {
             return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The destination already contains an AI Team module version and cannot be replaced without transactional consent.')
         }
         $destinationParent = Split-Path -Parent $destination
+        if (-not (Test-AITeamSafeDestinationAncestors -Path $destinationParent)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module destination ancestor changed before creation.') }
         New-Item -ItemType Directory -Path $destinationParent -Force | Out-Null
-        if (Test-AITeamReparsePoint -Path $destinationParent) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module destination traverses a reparse point.') }
-        $stagingDestination = Join-Path $destinationParent ".AITeam-$normalizedVersion-$([Guid]::NewGuid()).staging"
+        if (-not (Test-AITeamSafeDestinationAncestors -Path $destinationParent)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module destination ancestor changed during creation.') }
+        $stagingDestination = Join-Path ([System.IO.Path]::GetTempPath()) "AITeam-$normalizedVersion-$([Guid]::NewGuid()).staging"
         Copy-Item -LiteralPath $sourceModule -Destination $stagingDestination -Recurse -ErrorAction Stop
+        if (-not (Test-AITeamModuleStagingIntegrity -SourceModulePath $sourceModule -StagingModulePath $stagingDestination)) { throw 'Staged module integrity verification failed.' }
+        if ((-not (Test-AITeamSafeDestinationAncestors -Path $destination)) -or (Test-AITeamReparsePoint -Path $stagingDestination)) { throw 'Module destination changed before atomic move.' }
         Move-Item -LiteralPath $stagingDestination -Destination $destination -ErrorAction Stop
         return New-AITeamLifecycleResult -Operation 'self-update' -Properties @{ version = $normalizedVersion; destination = $destination; applied = $true }
     }

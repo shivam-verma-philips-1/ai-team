@@ -182,4 +182,18 @@ Describe "AI Team lifecycle module and CLI" {
     It "does not expose an arbitrary self-update destination" {
         (Get-Command -Name Update-AITeamModule -Module AITeam).Parameters.Keys | Should -Not -Contain 'DestinationRoot'
     }
+
+    It "rejects a tampered staged module before an atomic move" {
+        $source = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-source-$(New-Guid)"
+        $staging = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-staging-$(New-Guid)"
+        New-Item -ItemType Directory -Path $source, $staging -Force | Out-Null
+        try {
+            Set-Content -LiteralPath (Join-Path $source 'AITeam.psm1') -Value 'verified' -NoNewline
+            Set-Content -LiteralPath (Join-Path $staging 'AITeam.psm1') -Value 'tampered' -NoNewline
+            $global:AITeamLifecycleSource = $source
+            $global:AITeamLifecycleStaging = $staging
+            InModuleScope AITeam { Test-AITeamModuleStagingIntegrity -SourceModulePath $global:AITeamLifecycleSource -StagingModulePath $global:AITeamLifecycleStaging | Should -BeFalse }
+        }
+        finally { Remove-Variable -Name AITeamLifecycleSource,AITeamLifecycleStaging -Scope Global -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $source, $staging -Recurse -Force -ErrorAction SilentlyContinue }
+    }
 }
