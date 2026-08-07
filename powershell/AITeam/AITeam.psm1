@@ -106,7 +106,7 @@ function Get-AITeamManagedFileInventory {
     )
 
     $root = [System.IO.Path]::GetFullPath($PackageRoot)
-    $managedRoots = @('AGENTS.md', 'ai-team', '.github/agents', '.github/hooks', 'powershell/AITeam')
+    $managedRoots = @('AGENTS.md', 'ai-team', '.github/agents', '.github/hooks', 'powershell/AITeam', 'ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')
     $excludedPrefixes = @(
         'ai-team/package-manifest.json',
         'ai-team/runtime/plan-gate-state.json',
@@ -352,6 +352,27 @@ function Get-AITeamInstalledManifest {
     catch { return $null }
 }
 
+function Test-AITeamManagedTextBlock {
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$BeginMarker, [Parameter(Mandatory)][string]$EndMarker)
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
+    $content = Get-Content -LiteralPath $Path -Raw -ErrorAction SilentlyContinue
+    $begins = [regex]::Matches($content, [regex]::Escape($BeginMarker)).Count
+    $ends = [regex]::Matches($content, [regex]::Escape($EndMarker)).Count
+    if ($begins -ne 1 -or $ends -ne 1) { return $false }
+    return $content.IndexOf($BeginMarker, [System.StringComparison]::Ordinal) -lt $content.IndexOf($EndMarker, [System.StringComparison]::Ordinal)
+}
+
+function Test-AITeamIgnorePolicy {
+    param([Parameter(Mandatory)][string]$Path)
+
+    $ignorePath = Join-Path $Path '.gitignore'
+    if (-not (Test-Path -LiteralPath $ignorePath -PathType Leaf)) { return $false }
+    $lines = @(Get-Content -LiteralPath $ignorePath -ErrorAction SilentlyContinue | ForEach-Object { $_.Trim() })
+    $missing = @(@('ai-team/runtime/context/', 'ai-team/runtime/work/', 'ai-team/runtime/deployments/') | Where-Object { $lines -notcontains $_ })
+    return $missing.Count -eq 0
+}
+
 function Test-AITeamRemoteToolFloor {
     [CmdletBinding()]
     param()
@@ -381,7 +402,7 @@ function Resolve-AITeamStableRelease {
     }
 
     $releaseArgs = [System.Collections.Generic.List[string]]@('release', 'view')
-    if ($requested) { $releaseArgs.Add("v$requested") } else { $releaseArgs.Add('--latest') }
+    if ($requested) { $releaseArgs.Add("v$requested") }
     $releaseArgs.Add('--repo'); $releaseArgs.Add($script:SourceRepository)
     $releaseArgs.Add('--json'); $releaseArgs.Add('tagName,isDraft,isPrerelease')
     $release = (& gh @releaseArgs 2>&1 | Out-String)
@@ -409,9 +430,17 @@ function Resolve-AITeamMasterPreview {
     $cache = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-master-$([Guid]::NewGuid())"
     $archive = Join-Path $cache 'master.zip'
     New-Item -ItemType Directory -Path $cache -Force | Out-Null
-    $output = & gh api "repos/$script:SourceRepository/zipball/master" --output $archive 2>&1
-    if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $cache -Recurse -Force -ErrorAction SilentlyContinue; throw "Unable to download master preview: $($output | Out-String)" }
-    return [PSCustomObject]@{ version = 'master'; archive_path = $archive; changed_files = @(); errors = @() }
+    & gh api "repos/$script:SourceRepository/zipball/master" > $archive
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $archive -PathType Leaf)) { Remove-Item -LiteralPath $cache -Recurse -Force -ErrorAction SilentlyContinue; throw 'Unable to download master preview.' }
+    $expanded = Join-Path $cache 'expanded'
+    Expand-Archive -LiteralPath $archive -DestinationPath $expanded -Force
+    $root = @(Get-ChildItem -LiteralPath $expanded -Directory -Force | Select-Object -First 1)[0].FullName
+    $changed = foreach ($file in Get-ChildItem -LiteralPath $root -File -Recurse -Force) {
+        $relative = [System.IO.Path]::GetRelativePath($root, $file.FullName).Replace('\', '/')
+        $targetFile = Join-Path $Path $relative
+        if (-not (Test-Path -LiteralPath $targetFile -PathType Leaf) -or (Get-AITeamCanonicalHash -Path $file.FullName) -ne (Get-AITeamCanonicalHash -Path $targetFile)) { $relative }
+    }
+    return [PSCustomObject]@{ version = 'master'; archive_path = $archive; changed_files = @($changed); errors = @() }
 }
 
 function Invoke-AITeamPackageDeployment {
@@ -440,20 +469,12 @@ function Install-AITeamProject {
     if (-not (Test-AITeamWorkspacePath -Path $SourcePath)) {
         return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('The AI Team package source is invalid.')
     }
-    $setupScript = Join-Path $SourcePath 'setup-ai-team.ps1'
-    if (-not (Test-Path -LiteralPath $setupScript -PathType Leaf)) {
-        return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('The AI Team compatibility installer is unavailable.')
+    $sourceManifest = Join-Path $SourcePath 'ai-team/package-manifest.json'
+    $sourceCheck = if (Test-Path -LiteralPath $sourceManifest -PathType Leaf) { Test-AITeamPackageManifest -PackageRoot $SourcePath -ManifestPath $sourceManifest } else { $null }
+    if (-not $sourceCheck -or -not $sourceCheck.healthy) {
+        return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('The local AI Team source does not satisfy the trusted package contract.')
     }
-    try {
-        & $setupScript -TargetProjectPath $Path -SourceAiTeamPath $SourcePath -Force
-        if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Installer exited with code $LASTEXITCODE." }
-        $sourceManifest = Join-Path $SourcePath 'ai-team/package-manifest.json'
-        if (Test-Path -LiteralPath $sourceManifest -PathType Leaf) { Copy-Item -LiteralPath $sourceManifest -Destination (Join-Path $Path 'ai-team/package-manifest.json') -Force }
-        return New-AITeamLifecycleResult -Operation 'install' -Properties @{ path = (Resolve-Path -LiteralPath $Path).Path; installed_version = $script:PackageVersion }
-    }
-    catch {
-        return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @($_.Exception.Message)
-    }
+    return New-AITeamLifecycleResult -Operation 'install' -Success $false -Healthy $false -ExitCode 1 -Errors @('Install is fail-closed until the transactional deployment engine is available.')
 }
 
 function New-AITeamProject {
@@ -468,16 +489,7 @@ function New-AITeamProject {
             return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 1 -Errors @('The target is a non-empty non-Git directory. Use ai-team install <path> instead.')
         }
     }
-    else { New-Item -ItemType Directory -Path $fullPath -Force | Out-Null }
-
-    if (-not (Test-AITeamGitWorkspace -Path $fullPath)) {
-        & git -C $fullPath init --quiet 2>$null
-        if ($LASTEXITCODE -ne 0) { return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 1 -Errors @('Unable to initialize the Git workspace.') }
-    }
-    $install = Install-AITeamProject -Path $fullPath
-    if (-not $install.success) { return $install }
-    $installedVersion = if ($install.PSObject.Properties.Name -contains 'installed_version') { $install.installed_version } else { $script:PackageVersion }
-    return New-AITeamLifecycleResult -Operation 'new' -Properties @{ path = $fullPath; installed_version = $installedVersion }
+    return New-AITeamLifecycleResult -Operation 'new' -Success $false -Healthy $false -ExitCode 1 -Errors @('New is fail-closed until the transactional deployment engine is available.')
 }
 
 function Get-AITeamStatus {
@@ -516,14 +528,22 @@ function Invoke-AITeamDoctor {
     param([Parameter(Mandatory)][string]$Path, [switch]$Strict, [switch]$Json)
 
     $status = Get-AITeamStatus -Path $Path
+    $manifestData = Get-AITeamInstalledManifest -Path $Path
+    $markers = if ($manifestData) { @($manifestData.managed_text_blocks) } else { @() }
+    $markerChecks = @($markers | ForEach-Object { Test-AITeamManagedTextBlock -Path (Join-Path $Path $_.path) -BeginMarker $_.begin_marker -EndMarker $_.end_marker })
+    $planState = Join-Path $Path 'ai-team/runtime/plan-gate-state.json'
+    $deliveryState = Join-Path $Path 'ai-team/runtime/delivery-gate-state.json'
+    $stateValid = $true
+    foreach ($statePath in @($planState, $deliveryState)) { try { Get-Content -LiteralPath $statePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop | Out-Null } catch { $stateValid = $false } }
     $checks = [ordered]@{
         workspace = (Test-AITeamWorkspacePath -Path $Path)
         git = (Test-AITeamGitWorkspace -Path $Path)
         package = $status.installed
         manifest = $status.healthy
-        ignore_policy = (Test-Path -LiteralPath (Join-Path $Path '.gitignore') -PathType Leaf)
-        state = (Test-Path -LiteralPath (Join-Path $Path 'ai-team/runtime/plan-gate-state.json') -PathType Leaf)
-        prerequisites = $true
+        managed_blocks = ($markerChecks.Count -gt 0 -and -not ($markerChecks -contains $false))
+        ignore_policy = (Test-AITeamIgnorePolicy -Path $Path)
+        state = $stateValid
+        prerequisites = ($PSVersionTable.PSVersion -ge [version]'7.4.0')
     }
     $warning = @($checks.GetEnumerator() | Where-Object { -not $_.Value } | ForEach-Object { "Doctor check failed: $($_.Key)" })
     $exitCode = if ($warning.Count -eq 0) { 0 } elseif ($Strict) { 1 } else { 2 }
@@ -540,6 +560,10 @@ function Update-AITeamProject {
         $invalid = New-AITeamLifecycleResult -Operation 'update' -Success $false -Healthy $false -ExitCode 1 -Errors @('Only stable MAJOR.MINOR.PATCH releases can be updated; master and prereleases are preview-only.')
         if ($Json) { return ($invalid | ConvertTo-Json -Depth 16 -Compress) }; return $invalid
     }
+    if (-not (Test-AITeamGitWorkspace -Path $Path)) {
+        $invalidTarget = New-AITeamLifecycleResult -Operation 'update' -Success $false -Healthy $false -ExitCode 1 -Errors @('Update requires an existing Git workspace.')
+        if ($Json) { return ($invalidTarget | ConvertTo-Json -Depth 16 -Compress) }; return $invalidTarget
+    }
     $tools = Test-AITeamRemoteToolFloor
     if (-not $tools.healthy) {
         $missing = New-AITeamLifecycleResult -Operation 'update' -Success $false -Healthy $false -ExitCode 1 -Errors @($tools.errors)
@@ -549,12 +573,21 @@ function Update-AITeamProject {
         $release = Resolve-AITeamStableRelease -Version $Version
         $attestation = Test-AITeamReleaseAttestation -ArtifactPath $release.artifact_path -ReleaseTag $release.version -BundlePath $release.bundle_path
         if (-not $attestation.verified) { throw 'Stable release attestation verification failed.' }
+        $stage = $release.package_root
+        if (-not $stage) {
+            $stage = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-stage-$([Guid]::NewGuid())"
+            Expand-Archive -LiteralPath $release.artifact_path -DestinationPath $stage -Force
+        }
+        $packageValidation = Test-AITeamPackageManifest -PackageRoot $stage
+        if (-not $packageValidation.healthy) { throw "Verified package contents are unhealthy: $($packageValidation.errors -join '; ')" }
+        $changedFiles = foreach ($relativePath in (Get-AITeamManagedFileInventory -PackageRoot $stage -IncludeSeedAssets)) {
+            $targetFile = Resolve-AITeamPackagePath -RootPath $Path -RelativePath $relativePath
+            if (-not (Test-Path -LiteralPath $targetFile -PathType Leaf) -or (Get-AITeamCanonicalHash -Path $targetFile) -ne (Get-AITeamCanonicalHash -Path (Resolve-AITeamPackagePath -RootPath $stage -RelativePath $relativePath))) { $relativePath }
+        }
         if ($WhatIf) {
-            $preview = New-AITeamLifecycleResult -Operation 'update' -ExitCode 2 -Warnings @('Verified stable update preview; no files were changed.') -Properties @{ path = [System.IO.Path]::GetFullPath($Path); version = $release.version; preview = $true; applied = $false; source_channel = 'stable' }
+            $preview = New-AITeamLifecycleResult -Operation 'update' -ExitCode 2 -Warnings @('Verified stable update preview; no files were changed.') -Properties @{ path = [System.IO.Path]::GetFullPath($Path); version = $release.version; preview = $true; applied = $false; source_channel = 'stable'; changed_files = @($changedFiles); conflicts = @() }
             if ($Json) { return ($preview | ConvertTo-Json -Depth 16 -Compress) }; return $preview
         }
-        $stage = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-stage-$([Guid]::NewGuid())"
-        Expand-Archive -LiteralPath $release.artifact_path -DestinationPath $stage -Force
         Invoke-AITeamPackageDeployment -Path $Path -PackageRoot $stage
     }
     catch {
@@ -585,7 +618,7 @@ function Get-AITeamPreview {
 
 function Update-AITeamModule {
     [CmdletBinding()]
-    param([string]$Version, [string]$DestinationRoot, [switch]$WhatIf)
+    param([string]$Version, [switch]$WhatIf)
 
     if ($Version -and $Version -notmatch '^v?\d+\.\d+\.\d+$') { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 1 -Errors @('self-update requires an exact stable version.') }
     $tools = Test-AITeamRemoteToolFloor
@@ -611,17 +644,20 @@ function Update-AITeamModule {
         if (-not (Test-Path -LiteralPath $sourceManifest -PathType Leaf)) { throw 'Verified package does not contain the AI Team PowerShell module.' }
         $module = Test-ModuleManifest -Path $sourceManifest -ErrorAction Stop
         if ($module.Version.ToString() -ne $normalizedVersion) { throw 'Verified module version does not match the requested exact version.' }
-        if (-not $DestinationRoot) { $DestinationRoot = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)) 'PowerShell/Modules' }
+        $destinationRoot = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)) 'PowerShell/Modules'
         $destination = Join-Path $DestinationRoot "AITeam/$normalizedVersion"
-        if (Test-Path -LiteralPath $destination) {
-            $existingManifest = Join-Path $destination 'AITeam.psd1'
-            if (-not (Test-Path -LiteralPath $existingManifest -PathType Leaf) -or (Test-ModuleManifest -Path $existingManifest -ErrorAction Stop).Version.ToString() -ne $normalizedVersion) {
-                return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The destination already contains a conflicting AI Team module version.')
-            }
-            return New-AITeamLifecycleResult -Operation 'self-update' -Properties @{ version = $normalizedVersion; destination = $destination; applied = $false }
+        if ((Test-Path -LiteralPath $destinationRoot) -and (Test-AITeamReparsePoint -Path $destinationRoot)) {
+            return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The current-user module root is a reparse point.')
         }
-        New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
-        Copy-Item -LiteralPath $sourceModule -Destination $destination -Recurse -ErrorAction Stop
+        if (Test-Path -LiteralPath $destination) {
+            return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The destination already contains an AI Team module version and cannot be replaced without transactional consent.')
+        }
+        $destinationParent = Split-Path -Parent $destination
+        New-Item -ItemType Directory -Path $destinationParent -Force | Out-Null
+        if (Test-AITeamReparsePoint -Path $destinationParent) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module destination traverses a reparse point.') }
+        $stagingDestination = Join-Path $destinationParent ".AITeam-$normalizedVersion-$([Guid]::NewGuid()).staging"
+        Copy-Item -LiteralPath $sourceModule -Destination $stagingDestination -Recurse -ErrorAction Stop
+        Move-Item -LiteralPath $stagingDestination -Destination $destination -ErrorAction Stop
         return New-AITeamLifecycleResult -Operation 'self-update' -Properties @{ version = $normalizedVersion; destination = $destination; applied = $true }
     }
     catch {
