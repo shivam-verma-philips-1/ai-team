@@ -183,6 +183,43 @@ Describe "AI Team lifecycle module and CLI" {
         (Get-Command -Name Update-AITeamModule -Module AITeam).Parameters.Keys | Should -Not -Contain 'DestinationRoot'
     }
 
+    It "returns a conflict without mutating a version destination created immediately before the module move" {
+        $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-module-race-$(New-Guid)"
+        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        try {
+            $global:AITeamLifecycleModuleRoot = $moduleRoot
+            $global:AITeamLifecyclePackageRoot = $repoRoot
+            $global:AITeamLifecycleManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 32
+            $global:AITeamLifecycleConcurrentDestination = $destination
+            $global:AITeamLifecycleStagingDestination = $null
+            Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamLifecyclePackageRoot; artifact_path = 'C:\safe\ai-team-5.2.0.zip'; bundle_path = 'C:\safe\ai-team-5.2.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @() } }
+            Mock -ModuleName AITeam Test-AITeamPackageManifest { [PSCustomObject]@{ healthy = $true; errors = @(); manifest = $global:AITeamLifecycleManifest } }
+            Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
+            Mock -ModuleName AITeam Test-AITeamModuleStagingIntegrity {
+                param([object]$TrustedPackageManifest, [string]$StagingModulePath)
+                $global:AITeamLifecycleStagingDestination = $StagingModulePath
+                New-Item -ItemType Directory -Path $global:AITeamLifecycleConcurrentDestination -Force | Out-Null
+                Set-Content -LiteralPath (Join-Path $global:AITeamLifecycleConcurrentDestination 'owner.txt') -Value 'concurrent-owner' -NoNewline
+                return $true
+            }
+
+            $result = Update-AITeamModule -Version '5.2.0'
+
+            $result.success | Should -BeFalse
+            $result.exit_code | Should -Be 3
+            $result.errors -join ' ' | Should -Match 'destination.*appeared'
+            Get-Content -LiteralPath (Join-Path $destination 'owner.txt') -Raw | Should -Be 'concurrent-owner'
+            @(Get-ChildItem -LiteralPath $destination -Force).Count | Should -Be 1
+            Test-Path -LiteralPath $global:AITeamLifecycleStagingDestination | Should -BeFalse
+        }
+        finally {
+            Remove-Variable -Name AITeamLifecycleModuleRoot,AITeamLifecyclePackageRoot,AITeamLifecycleManifest,AITeamLifecycleConcurrentDestination,AITeamLifecycleStagingDestination -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $moduleRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     It "preflights every staging ancestor before copying module files" {
         $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-module-root-$(New-Guid)"
         try {

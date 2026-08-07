@@ -431,6 +431,30 @@ function Test-AITeamAtomicModuleMovePaths {
     return [string]::Equals($stagingParent, $destinationParent, $comparison)
 }
 
+function Remove-AITeamModuleStagingSafely {
+    param(
+        [Parameter(Mandatory)][string]$StagingPath,
+        [Parameter(Mandatory)][string]$DestinationPath
+    )
+
+    try {
+        if (-not (Test-AITeamAtomicModuleMovePaths -StagingPath $StagingPath -DestinationPath $DestinationPath)) { return $false }
+        $fullStaging = [System.IO.Path]::GetFullPath($StagingPath)
+        $destinationName = [System.IO.Path]::GetFileName([System.IO.Path]::GetFullPath($DestinationPath))
+        $stagingName = [System.IO.Path]::GetFileName($fullStaging)
+        $comparison = if ([System.OperatingSystem]::IsWindows()) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+        if (-not $stagingName.StartsWith(".AITeam-$destinationName-", $comparison) -or -not $stagingName.EndsWith('.staging', $comparison)) { return $false }
+        if (-not (Test-Path -LiteralPath $fullStaging)) { return $true }
+        if (-not (Test-Path -LiteralPath $fullStaging -PathType Container)) { return $false }
+        if (-not (Test-AITeamSafeDestinationAncestors -Path $fullStaging) -or (Test-AITeamReparsePoint -Path $fullStaging)) { return $false }
+        Remove-Item -LiteralPath $fullStaging -Recurse -Force -ErrorAction Stop
+        return -not (Test-Path -LiteralPath $fullStaging)
+    }
+    catch {
+        return $false
+    }
+}
+
 function Test-AITeamModuleStagingIntegrity {
     param(
         [Parameter(Mandatory)][object]$TrustedPackageManifest,
@@ -791,6 +815,10 @@ function Update-AITeamModule {
         Copy-Item -LiteralPath $sourceModule -Destination $stagingDestination -Recurse -ErrorAction Stop
         if (-not (Test-AITeamModuleStagingIntegrity -TrustedPackageManifest $validation.manifest -StagingModulePath $stagingDestination)) { throw 'Staged module integrity verification failed.' }
         if ((-not (Test-AITeamSafeDestinationAncestors -Path $stagingDestination)) -or (-not (Test-AITeamSafeDestinationAncestors -Path $destination)) -or (-not (Test-AITeamAtomicModuleMovePaths -StagingPath $stagingDestination -DestinationPath $destination))) { throw 'Module staging or destination changed before atomic move.' }
+        if (Test-Path -LiteralPath $destination) {
+            $cleanupWarning = if (Remove-AITeamModuleStagingSafely -StagingPath $stagingDestination -DestinationPath $destination) { @() } else { @('The validated module staging directory could not be removed safely.') }
+            return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Warnings $cleanupWarning -Errors @('The destination appeared before the atomic module move; the staged module was not installed.')
+        }
         Move-Item -LiteralPath $stagingDestination -Destination $destination -ErrorAction Stop
         return New-AITeamLifecycleResult -Operation 'self-update' -Properties @{ version = $normalizedVersion; destination = $destination; applied = $true }
     }
