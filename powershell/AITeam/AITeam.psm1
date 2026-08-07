@@ -405,19 +405,97 @@ function Test-AITeamSafeDestinationAncestors {
     return $true
 }
 
-function Test-AITeamModuleStagingIntegrity {
-    param([Parameter(Mandatory)][string]$SourceModulePath, [Parameter(Mandatory)][string]$StagingModulePath)
+function Get-AITeamCurrentUserModuleRoot {
+    return Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)) 'PowerShell/Modules'
+}
 
-    if (-not (Test-AITeamSafeDestinationAncestors -Path $StagingModulePath)) { return $false }
-    $sourceFiles = @(Get-ChildItem -LiteralPath $SourceModulePath -File -Recurse -Force | ForEach-Object { [System.IO.Path]::GetRelativePath($SourceModulePath, $_.FullName).Replace('\', '/') } | Sort-Object)
-    $stagingFiles = @(Get-ChildItem -LiteralPath $StagingModulePath -File -Recurse -Force | ForEach-Object { [System.IO.Path]::GetRelativePath($StagingModulePath, $_.FullName).Replace('\', '/') } | Sort-Object)
-    if (Compare-Object -ReferenceObject $sourceFiles -DifferenceObject $stagingFiles) { return $false }
-    foreach ($relative in $sourceFiles) {
-        $sourceFile = Resolve-AITeamPackagePath -RootPath $SourceModulePath -RelativePath $relative
-        $stagedFile = Resolve-AITeamPackagePath -RootPath $StagingModulePath -RelativePath $relative
-        if ((Get-AITeamCanonicalHash -Path $sourceFile) -ne (Get-AITeamCanonicalHash -Path $stagedFile)) { return $false }
+function New-AITeamModuleStagingDestination {
+    param([Parameter(Mandatory)][string]$Destination)
+
+    $fullDestination = [System.IO.Path]::GetFullPath($Destination)
+    $destinationParent = [System.IO.Path]::GetDirectoryName($fullDestination)
+    if (-not $destinationParent) { throw 'The module destination must have a parent directory.' }
+    $destinationName = [System.IO.Path]::GetFileName($fullDestination)
+    return Join-Path $destinationParent ".AITeam-$destinationName-$([Guid]::NewGuid()).staging"
+}
+
+function Test-AITeamAtomicModuleMovePaths {
+    param(
+        [Parameter(Mandatory)][string]$StagingPath,
+        [Parameter(Mandatory)][string]$DestinationPath
+    )
+
+    $stagingParent = [System.IO.Path]::GetFullPath([System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($StagingPath)))
+    $destinationParent = [System.IO.Path]::GetFullPath([System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($DestinationPath)))
+    $comparison = if ([System.OperatingSystem]::IsWindows()) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    return [string]::Equals($stagingParent, $destinationParent, $comparison)
+}
+
+function Test-AITeamModuleStagingIntegrity {
+    param(
+        [Parameter(Mandatory)][object]$TrustedPackageManifest,
+        [Parameter(Mandatory)][string]$StagingModulePath
+    )
+
+    try {
+        if (-not (Test-Path -LiteralPath $StagingModulePath -PathType Container)) { return $false }
+        if (-not (Test-AITeamSafeDestinationAncestors -Path $StagingModulePath)) { return $false }
+        if (Test-AITeamReparsePoint -Path $StagingModulePath) { return $false }
+
+        $modulePrefix = 'powershell/AITeam/'
+        $moduleHashProperties = @($TrustedPackageManifest.hashes.files.PSObject.Properties | Where-Object { $_.Name.StartsWith($modulePrefix, [System.StringComparison]::Ordinal) })
+        if ($moduleHashProperties.Count -eq 0) { return $false }
+
+        $expectedHashes = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
+        $expectedDirectories = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        foreach ($property in $moduleHashProperties) {
+            $relative = $property.Name.Substring($modulePrefix.Length)
+            if (-not $relative -or $expectedHashes.ContainsKey($relative)) { return $false }
+            $expectedHashes.Add($relative, [string]$property.Value)
+            $parent = [System.IO.Path]::GetDirectoryName($relative.Replace('/', [System.IO.Path]::DirectorySeparatorChar))
+            while ($parent) {
+                [void]$expectedDirectories.Add($parent.Replace('\', '/'))
+                $parent = [System.IO.Path]::GetDirectoryName($parent)
+            }
+        }
+
+        $actualFiles = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        $actualDirectories = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        $pendingDirectories = [System.Collections.Generic.Queue[string]]::new()
+        $pendingDirectories.Enqueue([System.IO.Path]::GetFullPath($StagingModulePath))
+        while ($pendingDirectories.Count -gt 0) {
+            $directory = $pendingDirectories.Dequeue()
+            foreach ($item in Get-ChildItem -LiteralPath $directory -Force -ErrorAction Stop) {
+                if (Test-AITeamReparsePoint -Path $item.FullName) { return $false }
+                $relative = ConvertTo-AITeamRelativePath -RootPath $StagingModulePath -Path $item.FullName
+                if ($item.PSIsContainer) {
+                    if (-not $actualDirectories.Add($relative)) { return $false }
+                    $pendingDirectories.Enqueue($item.FullName)
+                }
+                elseif (Test-Path -LiteralPath $item.FullName -PathType Leaf) {
+                    if (-not $actualFiles.Add($relative)) { return $false }
+                }
+                else { return $false }
+            }
+        }
+
+        if ($actualFiles.Count -ne $expectedHashes.Count -or $actualDirectories.Count -ne $expectedDirectories.Count) { return $false }
+        foreach ($relative in $actualFiles) {
+            if (-not $expectedHashes.ContainsKey($relative)) { return $false }
+        }
+        foreach ($relative in $actualDirectories) {
+            if (-not $expectedDirectories.Contains($relative)) { return $false }
+        }
+        foreach ($relative in $expectedHashes.Keys) {
+            $stagedFile = Resolve-AITeamPackagePath -RootPath $StagingModulePath -RelativePath $relative
+            if (-not (Test-Path -LiteralPath $stagedFile -PathType Leaf)) { return $false }
+            if ((Get-AITeamCanonicalHash -Path $stagedFile) -ne $expectedHashes[$relative]) { return $false }
+        }
+        return $true
     }
-    return $true
+    catch {
+        return $false
+    }
 }
 
 function Test-AITeamRemoteToolFloor {
@@ -697,7 +775,7 @@ function Update-AITeamModule {
         $module = Test-ModuleManifest -Path $sourceManifest -ErrorAction Stop
         if ($module.Version.ToString() -ne $normalizedVersion) { throw 'Verified module version does not match the requested exact version.' }
         if ($WhatIf) { return New-AITeamLifecycleResult -Operation 'self-update' -ExitCode 2 -Warnings @('Verified module update preview; no files were changed.') -Properties @{ version = $normalizedVersion; preview = $true; applied = $false } }
-        $destinationRoot = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)) 'PowerShell/Modules'
+        $destinationRoot = Get-AITeamCurrentUserModuleRoot
         $destination = Join-Path $DestinationRoot "AITeam/$normalizedVersion"
         if (-not (Test-AITeamSafeDestinationAncestors -Path $destination)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The current-user module destination traverses a reparse point.') }
         if (Test-Path -LiteralPath $destination) {
@@ -707,10 +785,12 @@ function Update-AITeamModule {
         if (-not (Test-AITeamSafeDestinationAncestors -Path $destinationParent)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module destination ancestor changed before creation.') }
         New-Item -ItemType Directory -Path $destinationParent -Force | Out-Null
         if (-not (Test-AITeamSafeDestinationAncestors -Path $destinationParent)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module destination ancestor changed during creation.') }
-        $stagingDestination = Join-Path ([System.IO.Path]::GetTempPath()) "AITeam-$normalizedVersion-$([Guid]::NewGuid()).staging"
+        $stagingDestination = New-AITeamModuleStagingDestination -Destination $destination
+        if (-not (Test-AITeamAtomicModuleMovePaths -StagingPath $stagingDestination -DestinationPath $destination)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module staging path is not on the destination filesystem.') }
+        if (-not (Test-AITeamSafeDestinationAncestors -Path $stagingDestination)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module staging ancestor is unsafe before copying files.') }
         Copy-Item -LiteralPath $sourceModule -Destination $stagingDestination -Recurse -ErrorAction Stop
-        if (-not (Test-AITeamModuleStagingIntegrity -SourceModulePath $sourceModule -StagingModulePath $stagingDestination)) { throw 'Staged module integrity verification failed.' }
-        if ((-not (Test-AITeamSafeDestinationAncestors -Path $destination)) -or (Test-AITeamReparsePoint -Path $stagingDestination)) { throw 'Module destination changed before atomic move.' }
+        if (-not (Test-AITeamModuleStagingIntegrity -TrustedPackageManifest $validation.manifest -StagingModulePath $stagingDestination)) { throw 'Staged module integrity verification failed.' }
+        if ((-not (Test-AITeamSafeDestinationAncestors -Path $stagingDestination)) -or (-not (Test-AITeamSafeDestinationAncestors -Path $destination)) -or (-not (Test-AITeamAtomicModuleMovePaths -StagingPath $stagingDestination -DestinationPath $destination))) { throw 'Module staging or destination changed before atomic move.' }
         Move-Item -LiteralPath $stagingDestination -Destination $destination -ErrorAction Stop
         return New-AITeamLifecycleResult -Operation 'self-update' -Properties @{ version = $normalizedVersion; destination = $destination; applied = $true }
     }

@@ -183,17 +183,121 @@ Describe "AI Team lifecycle module and CLI" {
         (Get-Command -Name Update-AITeamModule -Module AITeam).Parameters.Keys | Should -Not -Contain 'DestinationRoot'
     }
 
-    It "rejects a tampered staged module before an atomic move" {
-        $source = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-source-$(New-Guid)"
-        $staging = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-staging-$(New-Guid)"
-        New-Item -ItemType Directory -Path $source, $staging -Force | Out-Null
+    It "preflights every staging ancestor before copying module files" {
+        $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-module-root-$(New-Guid)"
         try {
-            Set-Content -LiteralPath (Join-Path $source 'AITeam.psm1') -Value 'verified' -NoNewline
-            Set-Content -LiteralPath (Join-Path $staging 'AITeam.psm1') -Value 'tampered' -NoNewline
-            $global:AITeamLifecycleSource = $source
-            $global:AITeamLifecycleStaging = $staging
-            InModuleScope AITeam { Test-AITeamModuleStagingIntegrity -SourceModulePath $global:AITeamLifecycleSource -StagingModulePath $global:AITeamLifecycleStaging | Should -BeFalse }
+            $global:AITeamLifecycleModuleRoot = $moduleRoot
+            $global:AITeamLifecyclePackageRoot = $repoRoot
+            $global:AITeamLifecycleManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 32
+            Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamLifecyclePackageRoot; artifact_path = 'C:\safe\ai-team-5.2.0.zip'; bundle_path = 'C:\safe\ai-team-5.2.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @() } }
+            Mock -ModuleName AITeam Test-AITeamPackageManifest { [PSCustomObject]@{ healthy = $true; errors = @(); manifest = $global:AITeamLifecycleManifest } }
+            Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
+            Mock -ModuleName AITeam Test-AITeamSafeDestinationAncestors {
+                param([string]$Path)
+                return -not $Path.EndsWith('.staging', [System.StringComparison]::OrdinalIgnoreCase)
+            }
+            Mock -ModuleName AITeam Copy-Item {}
+
+            $result = Update-AITeamModule -Version '5.2.0'
+
+            $result.success | Should -BeFalse
+            $result.errors -join ' ' | Should -Match 'staging ancestor'
+            Should -Invoke -ModuleName AITeam Copy-Item -Times 0 -Exactly
         }
-        finally { Remove-Variable -Name AITeamLifecycleSource,AITeamLifecycleStaging -Scope Global -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $source, $staging -Recurse -Force -ErrorAction SilentlyContinue }
+        finally {
+            Remove-Variable -Name AITeamLifecycleModuleRoot,AITeamLifecyclePackageRoot,AITeamLifecycleManifest -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $moduleRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It "builds staging beside the destination and rejects a non-sibling atomic move" {
+        $root = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-atomic-paths-$(New-Guid)"
+        $global:AITeamLifecycleDestination = Join-Path $root 'PowerShell/Modules/AITeam/5.2.0'
+        $global:AITeamLifecycleOtherStaging = Join-Path $root 'other/AITeam-5.2.0.staging'
+        try {
+            $result = InModuleScope AITeam {
+                $staging = New-AITeamModuleStagingDestination -Destination $global:AITeamLifecycleDestination
+                [PSCustomObject]@{
+                    staging = $staging
+                    same_parent = Test-AITeamAtomicModuleMovePaths -StagingPath $staging -DestinationPath $global:AITeamLifecycleDestination
+                    other_parent = Test-AITeamAtomicModuleMovePaths -StagingPath $global:AITeamLifecycleOtherStaging -DestinationPath $global:AITeamLifecycleDestination
+                }
+            }
+
+            Split-Path -Parent $result.staging | Should -Be (Split-Path -Parent $global:AITeamLifecycleDestination)
+            $result.same_parent | Should -BeTrue
+            $result.other_parent | Should -BeFalse
+        }
+        finally { Remove-Variable -Name AITeamLifecycleDestination,AITeamLifecycleOtherStaging -Scope Global -ErrorAction SilentlyContinue }
+    }
+
+    It "compares staged module files to the trusted package manifest instead of the mutable source" {
+        $staging = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-staging-$(New-Guid)"
+        New-Item -ItemType Directory -Path $staging -Force | Out-Null
+        try {
+            $stagedFile = Join-Path $staging 'AITeam.psm1'
+            Set-Content -LiteralPath $stagedFile -Value 'verified' -NoNewline
+            $expectedHash = (Get-FileHash -LiteralPath $stagedFile -Algorithm SHA256).Hash
+            Set-Content -LiteralPath $stagedFile -Value 'tampered-like-source' -NoNewline
+            $global:AITeamLifecycleTrustedManifest = [PSCustomObject]@{
+                hashes = [PSCustomObject]@{
+                    files = [PSCustomObject]@{ 'powershell/AITeam/AITeam.psm1' = $expectedHash }
+                }
+            }
+            $global:AITeamLifecycleStaging = $staging
+
+            InModuleScope AITeam { Test-AITeamModuleStagingIntegrity -TrustedPackageManifest $global:AITeamLifecycleTrustedManifest -StagingModulePath $global:AITeamLifecycleStaging | Should -BeFalse }
+        }
+        finally {
+            Remove-Variable -Name AITeamLifecycleTrustedManifest,AITeamLifecycleStaging -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It "rejects an unexpected directory in the staged module tree" {
+        $staging = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-staging-extra-directory-$(New-Guid)"
+        New-Item -ItemType Directory -Path (Join-Path $staging 'unexpected') -Force | Out-Null
+        try {
+            $stagedFile = Join-Path $staging 'AITeam.psm1'
+            Set-Content -LiteralPath $stagedFile -Value 'verified' -NoNewline
+            $global:AITeamLifecycleTrustedManifest = [PSCustomObject]@{
+                hashes = [PSCustomObject]@{
+                    files = [PSCustomObject]@{ 'powershell/AITeam/AITeam.psm1' = (Get-FileHash -LiteralPath $stagedFile -Algorithm SHA256).Hash }
+                }
+            }
+            $global:AITeamLifecycleStaging = $staging
+
+            InModuleScope AITeam { Test-AITeamModuleStagingIntegrity -TrustedPackageManifest $global:AITeamLifecycleTrustedManifest -StagingModulePath $global:AITeamLifecycleStaging | Should -BeFalse }
+        }
+        finally {
+            Remove-Variable -Name AITeamLifecycleTrustedManifest,AITeamLifecycleStaging -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It "rejects a reparse point anywhere in the staged module tree when supported" {
+        $root = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-staging-reparse-$(New-Guid)"
+        $staging = Join-Path $root 'staging'
+        $target = Join-Path $root 'target'
+        New-Item -ItemType Directory -Path $staging, $target -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $target 'AITeam.psm1') -Value 'verified' -NoNewline
+        try {
+            try { New-Item -ItemType Junction -Path (Join-Path $staging 'lib') -Target $target -ErrorAction Stop | Out-Null }
+            catch { Set-ItResult -Skipped -Because "Directory reparse points are unavailable: $($_.Exception.Message)"; return }
+            $global:AITeamLifecycleTrustedManifest = [PSCustomObject]@{
+                hashes = [PSCustomObject]@{
+                    files = [PSCustomObject]@{ 'powershell/AITeam/lib/AITeam.psm1' = (Get-FileHash -LiteralPath (Join-Path $target 'AITeam.psm1') -Algorithm SHA256).Hash }
+                }
+            }
+            $global:AITeamLifecycleStaging = $staging
+
+            InModuleScope AITeam { Test-AITeamModuleStagingIntegrity -TrustedPackageManifest $global:AITeamLifecycleTrustedManifest -StagingModulePath $global:AITeamLifecycleStaging | Should -BeFalse }
+        }
+        finally {
+            Remove-Variable -Name AITeamLifecycleTrustedManifest,AITeamLifecycleStaging -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
+        }
     }
 }
