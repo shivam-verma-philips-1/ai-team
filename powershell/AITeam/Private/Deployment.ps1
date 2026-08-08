@@ -487,6 +487,70 @@ function Remove-AITeamTransactionProofSafely {
     foreach($path in @($proofPaths.artifact_path,$proofPaths.bundle_path,$proofPaths.manifest_path)){Remove-AITeamMetadataLeafSafely -Paths $Paths -Path $path}
 }
 
+function Get-AITeamInterruptedTransactionArtifacts {
+    param([Parameter(Mandatory)][object]$Paths,[Parameter(Mandatory)][object]$Lock)
+    $lockProperties=@($Lock.PSObject.Properties.Name)
+    $transactionId=if($lockProperties -contains 'transaction_id'){[string]$Lock.transaction_id}else{''}
+    $authorizationPath=if($lockProperties -contains 'authorization_path'){[string]$Lock.authorization_path}else{''}
+    $authorizationHash=if($lockProperties -contains 'authorization_hash'){[string]$Lock.authorization_hash}else{''}
+    if (-not $transactionId -and -not $authorizationPath -and -not $authorizationHash) { return $null }
+    if ($Lock.schema_version -ne 3) { throw 'CONFLICT: Stale deployment lock schema is invalid.' }
+    if ($transactionId -notmatch '^[a-f0-9]{32}$' -or -not $authorizationPath -or $authorizationHash -notmatch '^[A-F0-9]{64}$') { throw 'CONFLICT: Interrupted deployment transaction identity is invalid.' }
+    $expectedAuthorizationPath=Join-Path $Paths.metadata_root "transaction-$transactionId.authorization.json"
+    try { $authorizationIdentity=[IO.Path]::GetFullPath($authorizationPath) }
+    catch { throw 'CONFLICT: Interrupted deployment authorization path is invalid.' }
+    if (-not [string]::Equals($authorizationIdentity,[IO.Path]::GetFullPath($expectedAuthorizationPath),(Get-AITeamPathComparison))) { throw 'CONFLICT: Interrupted deployment authorization path is invalid.' }
+    Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $expectedAuthorizationPath
+    if ((Get-AITeamRawHash $expectedAuthorizationPath) -ne $authorizationHash) { throw 'CONFLICT: Interrupted deployment authorization hash differs.' }
+    try { $authorization=Get-Content -LiteralPath $expectedAuthorizationPath -Raw -ErrorAction Stop|ConvertFrom-Json -Depth 64 -ErrorAction Stop }
+    catch { throw 'CONFLICT: Interrupted deployment authorization is malformed.' }
+    if ($authorization.schema_version -ne 3 -or [string]$authorization.transaction_id -ne $transactionId -or -not [string]::Equals([IO.Path]::GetFullPath([string]$authorization.target_path),$Paths.target,(Get-AITeamPathComparison))) { throw 'CONFLICT: Interrupted deployment authorization identity is invalid.' }
+    if ([string]$authorization.release_version -notmatch '^\d+\.\d+\.\d+$' -or [string]$authorization.source_ref -ne "refs/tags/v$($authorization.release_version)") { throw 'CONFLICT: Interrupted deployment release identity is invalid.' }
+
+    $proofPaths=Get-AITeamTransactionProofPaths -Paths $Paths -TransactionId $transactionId
+    foreach($name in @('artifact_path','bundle_path','manifest_path')) {
+        if (-not [string]::Equals([IO.Path]::GetFullPath([string]$authorization.$name),[IO.Path]::GetFullPath([string]$proofPaths.$name),(Get-AITeamPathComparison))) { throw 'CONFLICT: Interrupted deployment proof path is invalid.' }
+        Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $proofPaths.$name
+    }
+    foreach($binding in @(@('artifact_path','artifact_hash'),@('bundle_path','bundle_hash'),@('manifest_path','manifest_hash'))) {
+        $digest=[string]$authorization.($binding[1])
+        if ($digest -notmatch '^[A-F0-9]{64}$' -or (Get-AITeamRawHash $proofPaths.($binding[0])) -ne $digest) { throw 'CONFLICT: Interrupted deployment proof digest differs.' }
+    }
+    $authorizedPaths=@($authorization.authorized_paths)
+    if ($authorizedPaths.Count -eq 0 -or @($authorizedPaths|Sort-Object -Unique).Count -ne $authorizedPaths.Count -or [string]$authorization.authorized_paths_hash -ne (Get-AITeamAuthorizedPathsHash -Paths $authorizedPaths)) { throw 'CONFLICT: Interrupted deployment inventory is invalid.' }
+    foreach($relative in $authorizedPaths) {
+        if ((Test-AITeamProtectedGateStatePath -RelativePath ([string]$relative)) -or -not (Test-AITeamFixedManagedRelativePath -RelativePath ([string]$relative))) { throw 'CONFLICT: Interrupted deployment inventory contains a protected path.' }
+        [void](Resolve-AITeamPackagePath -RootPath $Paths.target -RelativePath ([string]$relative))
+    }
+    return [PSCustomObject]@{transaction_id=$transactionId;authorization_path=$expectedAuthorizationPath;proof_paths=$proofPaths}
+}
+
+function Remove-AITeamInterruptedTransactionArtifactsSafely {
+    param([Parameter(Mandatory)][object]$Paths,[Parameter(Mandatory)][object]$Artifacts)
+    Assert-AITeamMetadataMutationRoot -Paths $Paths
+    foreach($path in @($Artifacts.proof_paths.artifact_path,$Artifacts.proof_paths.bundle_path,$Artifacts.proof_paths.manifest_path,$Artifacts.authorization_path)) {
+        Remove-AITeamMetadataLeafSafely -Paths $Paths -Path $path
+    }
+}
+
+function Remove-AITeamOldTransactionArtifacts {
+    param([Parameter(Mandatory)][object]$Paths)
+    Assert-AITeamMetadataMutationRoot -Paths $Paths
+    $groups=@{}
+    foreach($item in @(Get-ChildItem -LiteralPath $Paths.metadata_root -File -Force -ErrorAction Stop)) {
+        if ($item.Name -notmatch '^transaction-([a-f0-9]{32})\.(?:authorization\.json|release\.zip|intoto\.jsonl|package-manifest\.json)$') { continue }
+        $transactionId=$Matches[1]
+        if (-not $groups.ContainsKey($transactionId)) { $groups[$transactionId]=[Collections.Generic.List[object]]::new() }
+        $groups[$transactionId].Add($item)
+    }
+    $transactions=@($groups.GetEnumerator()|ForEach-Object {
+        [PSCustomObject]@{transaction_id=$_.Key;last_write_utc=($_.Value|Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum;files=@($_.Value)}
+    }|Sort-Object last_write_utc -Descending)
+    foreach($transaction in @($transactions|Select-Object -Skip $script:DeploymentMetadataRetention)) {
+        foreach($item in $transaction.files) { Remove-AITeamMetadataLeafSafely -Paths $Paths -Path $item.FullName }
+    }
+}
+
 function Test-AITeamRecoveryReleaseProof {
     param([Parameter(Mandatory)][string]$ArtifactPath,[Parameter(Mandatory)][string]$BundlePath,[Parameter(Mandatory)][string]$ManifestPath,[Parameter(Mandatory)][string]$Version,[Parameter(Mandatory)][string]$SourceRef,[Parameter(Mandatory)][string]$ArtifactHash,[Parameter(Mandatory)][string]$BundleHash,[Parameter(Mandatory)][string]$ManifestHash)
     if ($Version -notmatch '^\d+\.\d+\.\d+$' -or $SourceRef -ne "refs/tags/v$Version" -or (Get-AITeamRawHash $ArtifactPath) -ne $ArtifactHash -or (Get-AITeamRawHash $BundlePath) -ne $BundleHash -or (Get-AITeamRawHash $ManifestPath) -ne $ManifestHash) { throw 'CONFLICT: Restart recovery proof identity or digest differs.' }
@@ -591,8 +655,13 @@ function Enter-AITeamDeploymentLock {
             if($lock.authorization_path-and(Test-Path $lock.authorization_path)){Remove-AITeamMetadataLeafSafely -Paths $Paths -Path $lock.authorization_path}
             Remove-AITeamTransactionProofSafely -Paths $Paths -TransactionId ([string]$journal.transaction_id)
         }
+        else {
+            $interruptedArtifacts=Get-AITeamInterruptedTransactionArtifacts -Paths $Paths -Lock $lock
+            if($interruptedArtifacts){Remove-AITeamInterruptedTransactionArtifactsSafely -Paths $Paths -Artifacts $interruptedArtifacts}
+        }
         Remove-AITeamMetadataLeafSafely -Paths $Paths -Path $Paths.lock_path
     }
+    Remove-AITeamOldTransactionArtifacts -Paths $Paths
     $lock=[ordered]@{schema_version=3;process_id=$PID;started_at_utc=[DateTime]::UtcNow.ToString('o');transaction_id=$null;authorization_path=$null;authorization_hash=$null;simulated_crash=$false}
     $bytes=[Text.UTF8Encoding]::new($false).GetBytes(($lock|ConvertTo-Json -Compress))
     $stream=[IO.File]::Open($Paths.lock_path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None);try{$stream.Write($bytes);$stream.Flush($true)}finally{$stream.Dispose()}

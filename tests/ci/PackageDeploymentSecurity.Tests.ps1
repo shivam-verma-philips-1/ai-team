@@ -53,6 +53,44 @@ Describe 'AI Team deployment security review regressions' {
             $manifest | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath (Join-Path $root 'ai-team/package-manifest.json') -Encoding utf8
             return $root
         }
+
+        function New-SecurityTransactionArtifacts {
+            param(
+                [Parameter(Mandatory)][object]$Paths,
+                [Parameter(Mandatory)][string]$TargetPath,
+                [Parameter(Mandatory)][string]$TransactionId,
+                [Parameter(Mandatory)][datetime]$TimestampUtc
+            )
+            $global:AITeamSecurityTransactionPaths = $Paths
+            $global:AITeamSecurityTransactionTarget = $TargetPath
+            $global:AITeamSecurityTransactionId = $TransactionId
+            $global:AITeamSecurityTransactionTimestamp = $TimestampUtc
+            try {
+                return InModuleScope AITeam {
+                    $proofPaths = Get-AITeamTransactionProofPaths -Paths $global:AITeamSecurityTransactionPaths -TransactionId $global:AITeamSecurityTransactionId
+                    Write-AITeamAtomicBytes -Paths $global:AITeamSecurityTransactionPaths -Path $proofPaths.artifact_path -Bytes ([Text.UTF8Encoding]::new($false).GetBytes('artifact'))
+                    Write-AITeamAtomicBytes -Paths $global:AITeamSecurityTransactionPaths -Path $proofPaths.bundle_path -Bytes ([Text.UTF8Encoding]::new($false).GetBytes('bundle'))
+                    Write-AITeamAtomicBytes -Paths $global:AITeamSecurityTransactionPaths -Path $proofPaths.manifest_path -Bytes ([Text.UTF8Encoding]::new($false).GetBytes('manifest'))
+                    $authorizationPath = Join-Path $global:AITeamSecurityTransactionPaths.metadata_root "transaction-$($global:AITeamSecurityTransactionId).authorization.json"
+                    $authorizedPaths = @('AGENTS.md')
+                    $authorization = [ordered]@{
+                        schema_version=3;transaction_id=$global:AITeamSecurityTransactionId;target_path=$global:AITeamSecurityTransactionTarget
+                        release_version='5.2.0';source_ref='refs/tags/v5.2.0'
+                        artifact_path=$proofPaths.artifact_path;bundle_path=$proofPaths.bundle_path;manifest_path=$proofPaths.manifest_path
+                        artifact_hash=(Get-AITeamRawHash $proofPaths.artifact_path);bundle_hash=(Get-AITeamRawHash $proofPaths.bundle_path);manifest_hash=(Get-AITeamRawHash $proofPaths.manifest_path)
+                        authorized_paths=$authorizedPaths;authorized_paths_hash=(Get-AITeamAuthorizedPathsHash -Paths $authorizedPaths);entries=@()
+                    }
+                    Write-AITeamAtomicJson -Paths $global:AITeamSecurityTransactionPaths -Path $authorizationPath -Value $authorization
+                    foreach ($path in @($proofPaths.artifact_path,$proofPaths.bundle_path,$proofPaths.manifest_path,$authorizationPath)) {
+                        [IO.File]::SetLastWriteTimeUtc($path,$global:AITeamSecurityTransactionTimestamp)
+                    }
+                    [PSCustomObject]@{ transaction_id=$global:AITeamSecurityTransactionId;authorization_path=$authorizationPath;authorization_hash=(Get-AITeamRawHash $authorizationPath);proof_paths=$proofPaths }
+                }
+            }
+            finally {
+                Remove-Variable AITeamSecurityTransactionPaths,AITeamSecurityTransactionTarget,AITeamSecurityTransactionId,AITeamSecurityTransactionTimestamp -Scope Global -ErrorAction SilentlyContinue
+            }
+        }
     }
 
     AfterEach {
@@ -381,6 +419,51 @@ Describe 'AI Team deployment security review regressions' {
         }
         finally {
             if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'cleans only a validated pre-journal transaction and bounds orphan proof retention' {
+        $target = New-SecurityTestProject
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $global:AITeamSecurityPath = $target
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
+            $locked = New-SecurityTransactionArtifacts -Paths $paths -TargetPath $target -TransactionId ('d' * 32) -TimestampUtc ([DateTime]::UtcNow.AddHours(-1))
+            $orphans = for ($index = 1; $index -le 5; $index++) {
+                $transactionId = ([string]$index) * 32
+                New-SecurityTransactionArtifacts -Paths $paths -TargetPath $target -TransactionId $transactionId -TimestampUtc ([DateTime]::UtcNow.AddMinutes(-1 * (6 - $index)))
+            }
+            $newestOrphan = $orphans[-1]
+            $global:AITeamSecurityPaths = $paths
+            $global:AITeamSecurityLockedTransaction = $locked
+            InModuleScope AITeam {
+                Write-AITeamAtomicJson -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityPaths.lock_path -Value ([ordered]@{
+                    schema_version=3;process_id=2147483647;started_at_utc='2000-01-01T00:00:00Z'
+                    transaction_id=$global:AITeamSecurityLockedTransaction.transaction_id
+                    authorization_path=$global:AITeamSecurityLockedTransaction.authorization_path
+                    authorization_hash=$global:AITeamSecurityLockedTransaction.authorization_hash
+                    simulated_crash=$true
+                })
+            }
+            Test-Path -LiteralPath $paths.journal_path | Should -BeFalse
+
+            $result = Invoke-TrustedTestInstall -Path $target -ApproveHooks
+            $result.exit_code | Should -Be 0 -Because ($result.errors -join '; ')
+            foreach ($path in @($locked.authorization_path,$locked.proof_paths.artifact_path,$locked.proof_paths.bundle_path,$locked.proof_paths.manifest_path)) {
+                Test-Path -LiteralPath $path | Should -BeFalse
+            }
+            foreach ($path in @($newestOrphan.authorization_path,$newestOrphan.proof_paths.artifact_path,$newestOrphan.proof_paths.bundle_path,$newestOrphan.proof_paths.manifest_path)) {
+                Test-Path -LiteralPath $path | Should -BeTrue
+            }
+            $retainedTransactionIds = @(Get-ChildItem -LiteralPath $paths.metadata_root -File -Force | ForEach-Object {
+                if ($_.Name -match '^transaction-([a-f0-9]{32})\.(?:authorization\.json|release\.zip|intoto\.jsonl|package-manifest\.json)$') { $Matches[1] }
+            } | Sort-Object -Unique)
+            $retainedTransactionIds.Count | Should -BeLessOrEqual 3
+            $retainedTransactionIds | Should -Contain $newestOrphan.transaction_id
+        }
+        finally {
+            Remove-Variable AITeamSecurityPaths,AITeamSecurityLockedTransaction -Scope Global -ErrorAction SilentlyContinue
             Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
