@@ -87,9 +87,9 @@ jobs:
           foreach ($hiddenRoot in @('.github/agents', '.github/hooks')) {
             $source = Join-Path $PWD $hiddenRoot
             if (Test-Path -LiteralPath $source -PathType Container) {
-              $destination = Join-Path $staging $hiddenRoot
-              New-Item -ItemType Directory -Path $destination -Force | Out-Null
-              Copy-Item -LiteralPath $source -Destination $destination -Recurse -Force
+              $destinationParent = Join-Path $staging (Split-Path $hiddenRoot -Parent)
+              New-Item -ItemType Directory -Path $destinationParent -Force | Out-Null
+              Copy-Item -LiteralPath $source -Destination $destinationParent -Recurse -Force
             }
           }
           $manifestPath = Join-Path $staging 'ai-team/package-manifest.json'
