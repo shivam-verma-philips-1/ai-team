@@ -409,6 +409,59 @@ function Get-AITeamCurrentUserModuleRoot {
     return Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)) 'PowerShell/Modules'
 }
 
+function Write-AITeamModuleProvenance {
+    param(
+        [Parameter(Mandatory)][string]$Destination,
+        [Parameter(Mandatory)][string]$Version,
+        [Parameter(Mandatory)][object]$TrustedPackageManifest,
+        [Parameter(Mandatory)][string]$SourceRef
+    )
+    if ($SourceRef -ne "refs/tags/v$Version") { throw 'Module provenance source ref does not match the exact version.' }
+    if (-not (Test-Path -LiteralPath $Destination -PathType Container) -or (Test-AITeamReparsePoint -Path $Destination) -or -not (Test-AITeamSafeDestinationAncestors -Path $Destination)) { throw 'Installed module destination is unsafe for provenance.' }
+    $files = [ordered]@{}
+    foreach ($property in @($TrustedPackageManifest.hashes.files.PSObject.Properties | Where-Object Name -Like 'powershell/AITeam/*' | Sort-Object Name)) {
+        $relative = $property.Name.Substring('powershell/AITeam/'.Length)
+        $path = Resolve-AITeamPackagePath -RootPath $Destination -RelativePath $relative
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne [string]$property.Value) { throw "Installed module provenance hash differs: $relative" }
+        $files[$relative] = [string]$property.Value
+    }
+    if ($files.Count -eq 0) { throw 'Installed module provenance has no trusted files.' }
+    $record = [ordered]@{ schema_version=1; version=$Version; source_ref=$SourceRef; files=$files }
+    $recordPath = Join-Path $Destination '.ai-team-provenance.json'
+    $tempPath = Join-Path $Destination ".ai-team-provenance.$([Guid]::NewGuid().ToString('N')).tmp"
+    $bytes = [Text.UTF8Encoding]::new($false).GetBytes(($record | ConvertTo-Json -Depth 32))
+    $stream = [IO.File]::Open($tempPath,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+    try { $stream.Write($bytes); $stream.Flush($true) } finally { $stream.Dispose() }
+    [IO.File]::Move($tempPath,$recordPath,$true)
+    if ([OperatingSystem]::IsWindows()) {
+        $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User
+        $items = @(Get-ChildItem -LiteralPath $Destination -Recurse -Force | Sort-Object { $_.FullName.Length } -Descending) + @(Get-Item -LiteralPath $Destination -Force)
+        foreach ($item in $items) {
+            if ($item.PSIsContainer) {
+                $acl = [Security.AccessControl.DirectorySecurity]::new()
+                $inheritance = [Security.AccessControl.InheritanceFlags]'ContainerInherit, ObjectInherit'
+            }
+            else {
+                $acl = [Security.AccessControl.FileSecurity]::new()
+                $inheritance = [Security.AccessControl.InheritanceFlags]::None
+            }
+            $acl.SetOwner($currentSid)
+            $acl.SetAccessRuleProtection($true,$false)
+            $rule = [Security.AccessControl.FileSystemAccessRule]::new($currentSid,[Security.AccessControl.FileSystemRights]::FullControl,$inheritance,[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+            [void]$acl.AddAccessRule($rule)
+            Set-Acl -LiteralPath $item.FullName -AclObject $acl -ErrorAction Stop
+        }
+    }
+    else {
+        foreach ($item in @(Get-ChildItem -LiteralPath $Destination -Recurse -Force)) {
+            if ($item.PSIsContainer) { [IO.File]::SetUnixFileMode($item.FullName,[IO.UnixFileMode]'UserRead, UserWrite, UserExecute') }
+            else { [IO.File]::SetUnixFileMode($item.FullName,[IO.UnixFileMode]'UserRead, UserWrite') }
+        }
+        [IO.File]::SetUnixFileMode($Destination,[IO.UnixFileMode]'UserRead, UserWrite, UserExecute')
+    }
+    return $recordPath
+}
+
 function New-AITeamModuleStagingDestination {
     param([Parameter(Mandatory)][string]$Destination)
 
@@ -817,7 +870,8 @@ function Update-AITeamModule {
             return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Warnings $cleanupWarning -Errors @('The destination appeared before the atomic module move; the staged module was not installed.')
         }
         Move-Item -LiteralPath $stagingDestination -Destination $destination -ErrorAction Stop
-        return New-AITeamLifecycleResult -Operation 'self-update' -Properties @{ version = $normalizedVersion; destination = $destination; applied = $true }
+        $provenancePath = Write-AITeamModuleProvenance -Destination $destination -Version $normalizedVersion -TrustedPackageManifest $validation.manifest -SourceRef $attestation.command.SourceRef
+        return New-AITeamLifecycleResult -Operation 'self-update' -Properties @{ version = $normalizedVersion; destination = $destination; provenance_path = $provenancePath; applied = $true }
     }
     catch {
         return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 1 -Errors @($_.Exception.Message)

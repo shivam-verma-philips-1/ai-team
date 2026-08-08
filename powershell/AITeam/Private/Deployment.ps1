@@ -132,6 +132,67 @@ function Assert-AITeamSafeMetadataLeaf {
     elseif (-not $MayBeAbsent) { throw "CONFLICT: Deployment metadata leaf is missing: $Path" }
 }
 
+function Assert-AITeamMetadataMutationRoot {
+    param([Parameter(Mandatory)][object]$Paths)
+    $expected = Get-AITeamDeploymentPaths -Path $Paths.target
+    foreach ($name in @('metadata_root','backup_root','lock_path','journal_path','baseline_path')) {
+        if (-not [string]::Equals([IO.Path]::GetFullPath([string]$Paths.$name), [IO.Path]::GetFullPath([string]$expected.$name), (Get-AITeamPathComparison))) {
+            throw 'CONFLICT: Deployment metadata identity changed before cleanup.'
+        }
+    }
+    if (-not (Test-AITeamSafeDestinationAncestors -Path $Paths.metadata_root) -or -not (Test-AITeamMetadataSecurity -Path $Paths.metadata_root)) {
+        throw 'CONFLICT: Deployment metadata root is unsafe for cleanup.'
+    }
+}
+
+function Remove-AITeamMetadataLeafSafely {
+    param([Parameter(Mandatory)][object]$Paths,[Parameter(Mandatory)][string]$Path)
+    Assert-AITeamMetadataMutationRoot -Paths $Paths
+    if (-not (Test-Path -LiteralPath $Path)) { return }
+    Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $Path
+    Remove-Item -LiteralPath $Path -Force -ErrorAction Stop
+}
+
+function Assert-AITeamSafeRemovalTree {
+    param([Parameter(Mandatory)][string]$RootPath,[Parameter(Mandatory)][string]$Path)
+    $root = [IO.Path]::GetFullPath($RootPath)
+    $candidate = [IO.Path]::GetFullPath($Path)
+    if (-not (Test-AITeamContainedPath -RootPath $root -CandidatePath $candidate) -or -not (Test-Path -LiteralPath $candidate -PathType Container) -or (Test-AITeamReparsePoint -Path $candidate)) {
+        throw 'CONFLICT: Cleanup tree is outside its authorized root or linked.'
+    }
+    $pending = [Collections.Generic.Stack[string]]::new()
+    $pending.Push($candidate)
+    while ($pending.Count -gt 0) {
+        $directory = $pending.Pop()
+        foreach ($item in @(Get-ChildItem -LiteralPath $directory -Force -ErrorAction Stop)) {
+            if (Test-AITeamReparsePoint -Path $item.FullName) { throw 'CONFLICT: Cleanup tree contains a linked entry.' }
+            if ($item.PSIsContainer) { $pending.Push($item.FullName) }
+            elseif (Test-AITeamHardLink -Path $item.FullName) { throw 'CONFLICT: Cleanup tree contains a hard-linked entry.' }
+        }
+    }
+}
+
+function Remove-AITeamMetadataTreeSafely {
+    param([Parameter(Mandatory)][object]$Paths,[Parameter(Mandatory)][string]$Path)
+    Assert-AITeamMetadataMutationRoot -Paths $Paths
+    if (-not (Test-Path -LiteralPath $Path)) { return }
+    if (-not (Test-AITeamMetadataSecurity -Path $Paths.backup_root)) { throw 'CONFLICT: Deployment backup root is unsafe for cleanup.' }
+    Assert-AITeamSafeRemovalTree -RootPath $Paths.backup_root -Path $Path
+    Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
+}
+
+function Remove-AITeamStagingTreeSafely {
+    param([Parameter(Mandatory)][object]$Paths)
+    if (-not (Test-Path -LiteralPath $Paths.staging_path)) { return }
+    $parent = [IO.Path]::GetDirectoryName($Paths.target)
+    $leaf = ([IO.Path]::GetFileName($Paths.target) -replace '[^A-Za-z0-9_.-]', '_')
+    $name = [IO.Path]::GetFileName($Paths.staging_path)
+    if ($name -notmatch "^\.$([regex]::Escape($leaf))\.ai-team-[a-f0-9]{32}\.staging$") { throw 'CONFLICT: Deployment staging identity is invalid for cleanup.' }
+    if (-not (Test-AITeamSafeDestinationAncestors -Path $Paths.staging_path)) { throw 'CONFLICT: Deployment staging ancestors are unsafe for cleanup.' }
+    Assert-AITeamSafeRemovalTree -RootPath $parent -Path $Paths.staging_path
+    Remove-Item -LiteralPath $Paths.staging_path -Recurse -Force -ErrorAction Stop
+}
+
 function Write-AITeamAtomicJson {
     param([Parameter(Mandatory)][object]$Paths, [Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][object]$Value)
     Assert-AITeamSafeMetadataLeaf -Paths $Paths -Path $Path -MayBeAbsent
@@ -341,9 +402,38 @@ function Get-AITeamJournalAuthorizedPaths {
     return $authorized
 }
 
+function Test-AITeamFixedManagedRelativePath {
+    param([Parameter(Mandatory)][string]$RelativePath)
+    if ([IO.Path]::IsPathRooted($RelativePath) -or $RelativePath.Contains('\') -or $RelativePath -match '(^|/)\.\.(/|$)') { return $false }
+    if ($RelativePath -in @('AGENTS.md','.github/copilot-instructions.md','.gitignore','ai-team.ps1','setup-ai-team.ps1','install-ai-team-command.ps1')) { return $true }
+    return @('ai-team/','.github/agents/','.github/hooks/','powershell/AITeam/') | Where-Object { $RelativePath.StartsWith($_,[StringComparison]::Ordinal) } | Select-Object -First 1
+}
+
+function Get-AITeamAuthorizedPathsHash {
+    param([Parameter(Mandatory)][string[]]$Paths)
+    $canonical = @($Paths | Sort-Object -Unique) -join "`n"
+    return Get-AITeamBytesHash -Bytes ([Text.UTF8Encoding]::new($false).GetBytes($canonical))
+}
+
+function Get-AITeamPlanAuthorizedPaths {
+    param([Parameter(Mandatory)][object]$Plan)
+    $blockPaths = @((Get-AITeamFixedManagedTextBlocks).path)
+    $paths = @(
+        @(Get-AITeamManagedFileInventory -PackageRoot $Plan.package_root -IncludeSeedAssets | Where-Object { $blockPaths -notcontains $_ })
+        $blockPaths
+        'ai-team/package-manifest.json'
+        'ai-team/runtime/deployments/install-state.json'
+    ) | Sort-Object -Unique
+    foreach ($relative in $paths) {
+        if (-not (Test-AITeamFixedManagedRelativePath -RelativePath $relative)) { throw "CONFLICT: Verified package contains an unauthorized deployment path: $relative" }
+        [void](Resolve-AITeamPackagePath -RootPath $Plan.path -RelativePath $relative)
+    }
+    return @($paths)
+}
+
 function Test-AITeamJournalAuthorization {
     param([object]$Paths,[object]$Lock,[object]$Journal,[string[]]$TrustedAllowedPaths=@())
-    if ($Journal.schema_version -ne 2 -or $Journal.transaction_id -notmatch '^[a-f0-9]{32}$' -or $Journal.state -ne 'applying') { throw 'CONFLICT: Stale deployment journal schema is invalid.' }
+    if ($Journal.schema_version -ne 3 -or $Journal.transaction_id -notmatch '^[a-f0-9]{32}$' -or $Journal.state -ne 'applying' -or $Journal.authorized_paths_hash -notmatch '^[A-F0-9]{64}$') { throw 'CONFLICT: Stale deployment journal schema is invalid.' }
     if (-not [string]::Equals([IO.Path]::GetFullPath([string]$Journal.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment journal target is invalid.' }
     $expectedBackup = Join-Path $Paths.backup_root ([string]$Journal.transaction_id)
     if (-not [string]::Equals([IO.Path]::GetFullPath([string]$Journal.backup_path), $expectedBackup, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment journal backup identity is invalid.' }
@@ -353,14 +443,22 @@ function Test-AITeamJournalAuthorization {
     if ((Get-AITeamRawHash $authPath) -ne [string]$Lock.authorization_hash) { throw 'CONFLICT: Stale deployment authorization hash differs.' }
     try { $auth = Get-Content $authPath -Raw | ConvertFrom-Json -Depth 64 -ErrorAction Stop }
     catch { throw 'CONFLICT: Stale deployment authorization is malformed.' }
-    if ($auth.schema_version -ne 1 -or $auth.transaction_id -ne $Journal.transaction_id -or -not [string]::Equals([IO.Path]::GetFullPath([string]$auth.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment authorization identity is invalid.' }
+    if ($auth.schema_version -ne 2 -or $auth.transaction_id -ne $Journal.transaction_id -or -not [string]::Equals([IO.Path]::GetFullPath([string]$auth.target_path), $Paths.target, (Get-AITeamPathComparison))) { throw 'CONFLICT: Stale deployment authorization identity is invalid.' }
     if (@($auth.entries).Count -ne @($Journal.entries).Count) { throw 'CONFLICT: Stale deployment authorization entry count differs.' }
 
-    $allowedPaths = Get-AITeamJournalAuthorizedPaths -Paths $Paths -TrustedAllowedPaths $TrustedAllowedPaths
+    $transactionPaths = @($auth.authorized_paths)
+    if ($transactionPaths.Count -eq 0 -or @($transactionPaths | Sort-Object -Unique).Count -ne $transactionPaths.Count) { throw 'CONFLICT: Stale deployment transaction inventory is invalid.' }
+    foreach ($relative in $transactionPaths) {
+        if (-not (Test-AITeamFixedManagedRelativePath -RelativePath ([string]$relative))) { throw 'CONFLICT: Stale deployment transaction inventory contains an unauthorized path.' }
+        [void](Resolve-AITeamPackagePath -RootPath $Paths.target -RelativePath ([string]$relative))
+    }
+    $inventoryHash = Get-AITeamAuthorizedPathsHash -Paths $transactionPaths
+    if ($auth.authorized_paths_hash -ne $inventoryHash -or $Journal.authorized_paths_hash -ne $inventoryHash) { throw 'CONFLICT: Stale deployment transaction inventory hash differs.' }
+    $allowedPaths = Get-AITeamJournalAuthorizedPaths -Paths $Paths -TrustedAllowedPaths (@($TrustedAllowedPaths) + $transactionPaths)
     $authEntries = @{}
     foreach ($entry in @($auth.entries)) {
         $relative = [string]$entry.relative_path
-        if (-not $relative -or $authEntries.ContainsKey($relative) -or -not $allowedPaths.Contains($relative) -or $entry.prior_hash -and $entry.prior_hash -notmatch '^[A-F0-9]{64}$' -or $entry.intended_hash -notmatch '^[A-F0-9]{64}$') { throw 'CONFLICT: Stale deployment authorization entries are invalid.' }
+        if (-not $relative -or $authEntries.ContainsKey($relative) -or -not $allowedPaths.Contains($relative) -or $transactionPaths -notcontains $relative -or $entry.prior_hash -and $entry.prior_hash -notmatch '^[A-F0-9]{64}$' -or $entry.intended_hash -notmatch '^[A-F0-9]{64}$') { throw 'CONFLICT: Stale deployment authorization entries are invalid.' }
         [void](Resolve-AITeamPackagePath -RootPath $Paths.target -RelativePath $relative)
         $authEntries[$relative] = $entry
     }
@@ -404,10 +502,10 @@ function Enter-AITeamDeploymentLock {
             Assert-AITeamSafeMetadataLeaf $Paths $Paths.journal_path
             try{$journal=Get-Content $Paths.journal_path -Raw|ConvertFrom-Json -Depth 64}catch{throw 'CONFLICT: Stale deployment journal is malformed.'}
             Restore-AITeamDeploymentJournal $Paths $lock $journal
-            Remove-Item $Paths.journal_path -Force
-            if($lock.authorization_path-and(Test-Path $lock.authorization_path)){Remove-Item $lock.authorization_path -Force}
+            Remove-AITeamMetadataLeafSafely -Paths $Paths -Path $Paths.journal_path
+            if($lock.authorization_path-and(Test-Path $lock.authorization_path)){Remove-AITeamMetadataLeafSafely -Paths $Paths -Path $lock.authorization_path}
         }
-        Remove-Item $Paths.lock_path -Force
+        Remove-AITeamMetadataLeafSafely -Paths $Paths -Path $Paths.lock_path
     }
     $lock=[ordered]@{schema_version=2;process_id=$PID;started_at_utc=[DateTime]::UtcNow.ToString('o');transaction_id=$null;authorization_path=$null;authorization_hash=$null;simulated_crash=$false}
     $bytes=[Text.UTF8Encoding]::new($false).GetBytes(($lock|ConvertTo-Json -Compress))
@@ -419,18 +517,21 @@ function Enter-AITeamDeploymentLock {
 
 function Remove-AITeamOldDeploymentBackups {
     param([object]$Paths)
+    Assert-AITeamMetadataMutationRoot -Paths $Paths
     if(-not(Test-Path $Paths.backup_root)){return}
+    if(-not(Test-AITeamMetadataSecurity $Paths.backup_root)){throw 'CONFLICT: Deployment backup root is unsafe for retention.'}
     foreach($item in @(Get-ChildItem $Paths.backup_root -Directory -Force|Sort-Object LastWriteTimeUtc -Descending|Select-Object -Skip $script:DeploymentMetadataRetention)){
-        if((Test-AITeamContainedPath $Paths.backup_root $item.FullName)-and-not(Test-AITeamReparsePoint $item.FullName)){Remove-Item $item.FullName -Recurse -Force}
+        Remove-AITeamMetadataTreeSafely -Paths $Paths -Path $item.FullName
     }
 }
 
 function Invoke-AITeamDeploymentPlan {
     param([object]$Plan,[switch]$ApproveHooks,[string]$FailurePoint,[scriptblock]$BeforeCommit)
     if(@($Plan.conflicts).Count){throw "CONFLICT: $($Plan.conflicts -join '; ')"}
-    $paths=Get-AITeamDeploymentPaths $Plan.path;$lock=$null;$journal=$null;$simulatedCrash=$false
+    $paths=Get-AITeamDeploymentPaths $Plan.path;$lock=$null;$journal=$null;$simulatedCrash=$false;$lockAcquired=$false
     try{
         $lock=Enter-AITeamDeploymentLock $paths
+        $lockAcquired=$true
         $fresh=New-AITeamDeploymentPlan $Plan.path $Plan.package_root -ApproveHooks:$ApproveHooks
         if(@($fresh.conflicts).Count){throw "CONFLICT: $($fresh.conflicts -join '; ')"};$Plan=$fresh
         if(@($Plan.entries).Count-eq0){return [PSCustomObject]@{version=[string]$Plan.manifest.package_version;changed_files=@();backup_path=$null}}
@@ -439,11 +540,13 @@ function Invoke-AITeamDeploymentPlan {
         $id=[Guid]::NewGuid().ToString('N');$backup=Join-Path $paths.backup_root $id;Initialize-AITeamSecureDirectory $backup
         foreach($entry in $Plan.entries|Where-Object existed){$dest=Join-Path $backup $entry.relative_path;New-Item -ItemType Directory (Split-Path -Parent $dest)-Force|Out-Null;Copy-Item $entry.target_path $dest;if(-not [OperatingSystem]::IsWindows()){[IO.File]::SetUnixFileMode($dest,[IO.UnixFileMode]'UserRead, UserWrite')};if((Get-AITeamRawHash $dest)-ne$entry.prior_hash){throw 'Backup verification failed.'};$entry|Add-Member backup_hash $entry.prior_hash}
         $authPath=Join-Path $paths.metadata_root "transaction-$id.authorization.json"
-        $auth=[ordered]@{schema_version=1;transaction_id=$id;target_path=$Plan.path;entries=@($Plan.entries|Select-Object relative_path,existed,prior_hash,intended_hash)}
+        $authorizedPaths=Get-AITeamPlanAuthorizedPaths -Plan $Plan
+        $authorizedPathsHash=Get-AITeamAuthorizedPathsHash -Paths $authorizedPaths
+        $auth=[ordered]@{schema_version=2;transaction_id=$id;target_path=$Plan.path;authorized_paths=@($authorizedPaths);authorized_paths_hash=$authorizedPathsHash;entries=@($Plan.entries|Select-Object relative_path,existed,prior_hash,intended_hash)}
         Write-AITeamAtomicJson $paths $authPath $auth
         $lock.transaction_id=$id;$lock.authorization_path=$authPath;$lock.authorization_hash=Get-AITeamRawHash $authPath;Write-AITeamAtomicJson $paths $paths.lock_path $lock
         $index=0;$journalEntries=@();foreach($entry in $Plan.entries){$journalEntries+=[PSCustomObject][ordered]@{relative_path=$entry.relative_path;existed=$entry.existed;prior_hash=$entry.prior_hash;intended_hash=$entry.intended_hash;backup_hash=if($entry.existed){$entry.prior_hash}else{$null};state='pending';operation_index=$index};$index++}
-        $journal=[ordered]@{schema_version=2;transaction_id=$id;target_path=$Plan.path;state='applying';backup_path=$backup;entries=$journalEntries};Write-AITeamAtomicJson $paths $paths.journal_path $journal
+        $journal=[ordered]@{schema_version=3;transaction_id=$id;target_path=$Plan.path;state='applying';backup_path=$backup;authorized_paths_hash=$authorizedPathsHash;entries=$journalEntries};Write-AITeamAtomicJson $paths $paths.journal_path $journal
         for($i=0;$i-lt$Plan.entries.Count;$i++){
             $entry=$Plan.entries[$i];$journal.entries[$i].state='intent';Write-AITeamAtomicJson $paths $paths.journal_path $journal
             if($FailurePoint-eq"after-intent:$i"){throw "Injected deployment failure at $FailurePoint"}
@@ -456,14 +559,15 @@ function Invoke-AITeamDeploymentPlan {
             $journal.entries[$i].state='applied';Write-AITeamAtomicJson $paths $paths.journal_path $journal
         }
         Write-AITeamAtomicJson $paths $paths.baseline_path (New-AITeamBaselineFromPlan $Plan)
-        Remove-Item $paths.journal_path,$authPath -Force
+        Remove-AITeamMetadataLeafSafely -Paths $paths -Path $paths.journal_path
+        Remove-AITeamMetadataLeafSafely -Paths $paths -Path $authPath
         return [PSCustomObject]@{version=[string]$Plan.manifest.package_version;changed_files=@($Plan.changed_files);backup_path=$backup}
     }catch{
-        if(-not$simulatedCrash-and$journal){try{Restore-AITeamDeploymentJournal -Paths $paths -Lock $lock -Journal ([PSCustomObject]$journal) -TrustedAllowedPaths @($Plan.entries | ForEach-Object { $_.relative_path });Remove-Item $paths.journal_path -Force -ErrorAction SilentlyContinue;if($lock.authorization_path){Remove-Item $lock.authorization_path -Force -ErrorAction SilentlyContinue}}catch{throw "Deployment failed and rollback could not complete: $($_.Exception.Message)"}}
+        if(-not$simulatedCrash-and$journal){try{Restore-AITeamDeploymentJournal -Paths $paths -Lock $lock -Journal ([PSCustomObject]$journal) -TrustedAllowedPaths @($Plan.entries | ForEach-Object { $_.relative_path });Remove-AITeamMetadataLeafSafely -Paths $paths -Path $paths.journal_path;if($lock.authorization_path){Remove-AITeamMetadataLeafSafely -Paths $paths -Path $lock.authorization_path}}catch{throw "Deployment failed and rollback could not complete: $($_.Exception.Message)"}}
         throw
     }finally{
-        if(-not$simulatedCrash){Remove-Item $paths.lock_path -Force -ErrorAction SilentlyContinue;if(Test-Path $paths.staging_path){Remove-Item $paths.staging_path -Recurse -Force -ErrorAction SilentlyContinue}}
-        Remove-AITeamOldDeploymentBackups $paths
+        if($lockAcquired-and-not$simulatedCrash){Remove-AITeamMetadataLeafSafely -Paths $paths -Path $paths.lock_path;Remove-AITeamStagingTreeSafely -Paths $paths}
+        if($lockAcquired){Remove-AITeamOldDeploymentBackups $paths}
     }
 }
 

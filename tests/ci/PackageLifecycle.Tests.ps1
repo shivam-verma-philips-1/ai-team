@@ -196,6 +196,32 @@ Describe "AI Team lifecycle module and CLI" {
         (Get-Command -Name Update-AITeamModule -Module AITeam).Parameters.Keys | Should -Not -Contain 'DestinationRoot'
     }
 
+    It "writes protected exact-version provenance after an attested self-update" {
+        $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-provenance-update-$(New-Guid)"
+        try {
+            $global:AITeamLifecycleModuleRoot = $moduleRoot
+            $global:AITeamLifecyclePackageRoot = $repoRoot
+            Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version='5.2.0'; package_root=$global:AITeamLifecyclePackageRoot; artifact_path='C:\safe\ai-team-5.2.0.zip'; bundle_path='C:\safe\ai-team-5.2.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v5.2.0' } } }
+            Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
+
+            $result = Update-AITeamModule -Version '5.2.0'
+            $provenancePath = Join-Path $moduleRoot 'AITeam/5.2.0/.ai-team-provenance.json'
+
+            $result.exit_code | Should -Be 0
+            Test-Path -LiteralPath $provenancePath -PathType Leaf | Should -BeTrue
+            $provenance = Get-Content -LiteralPath $provenancePath -Raw | ConvertFrom-Json -Depth 32
+            $provenance.version | Should -Be '5.2.0'
+            $provenance.source_ref | Should -Be 'refs/tags/v5.2.0'
+            @($provenance.files.PSObject.Properties).Count | Should -BeGreaterThan 0
+        }
+        finally {
+            Remove-Variable AITeamLifecycleModuleRoot,AITeamLifecyclePackageRoot -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $moduleRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     It "returns a conflict without mutating a version destination created immediately before the module move" {
         $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-module-race-$(New-Guid)"
         $destination = Join-Path $moduleRoot 'AITeam/5.2.0'

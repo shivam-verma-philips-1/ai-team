@@ -231,7 +231,7 @@ Describe 'AI Team transactional package deployment' {
         }
     }
 
-    It 'keeps compatibility scripts exact-versioned and propagates lifecycle failures' {
+    It 'keeps compatibility scripts exact-versioned and fails before import without protected provenance' {
         $setup = Join-Path $repoRoot 'setup-ai-team.ps1'
         $installer = Join-Path $repoRoot 'install-ai-team-command.ps1'
         $setupText = Get-Content -LiteralPath $setup -Raw
@@ -247,7 +247,8 @@ Describe 'AI Team transactional package deployment' {
         try {
             $output = & pwsh -NoProfile -File $setup -TargetProjectPath $target -ApproveHooks 2>&1
             $LASTEXITCODE | Should -Be 1
-            ($output | Select-Object -Last 1 | ConvertFrom-Json).exit_code | Should -Be 1
+            $output -join ' ' | Should -Match 'protected.*provenance'
+            Get-Content -LiteralPath (Join-Path $target 'owner.txt') -Raw | Should -Be 'owner'
         }
         finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
     }

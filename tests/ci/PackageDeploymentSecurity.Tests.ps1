@@ -180,6 +180,31 @@ Describe 'AI Team deployment security review regressions' {
         }
     }
 
+    It 'recovers a crashed first install containing a new verified managed path' {
+        $target = New-SecurityTestProject
+        try {
+            $package = New-ModifiedTestPackage {
+                param($root)
+                Set-Content -LiteralPath (Join-Path $root 'ai-team/new-managed.txt') -Value 'new verified file' -NoNewline
+            }
+            $global:AITeamSecurityPath = $target
+            $global:AITeamSecurityPackage = $package
+            $plan = InModuleScope AITeam { New-AITeamDeploymentPlan -Path $global:AITeamSecurityPath -PackageRoot $global:AITeamSecurityPackage -ApproveHooks }
+            $newEntry = @($plan.entries | Where-Object relative_path -eq 'ai-team/new-managed.txt')[0]
+            $newIndex = [Array]::IndexOf([object[]]$plan.entries, $newEntry)
+            $newIndex | Should -BeGreaterOrEqual 0
+
+            (Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks -FailurePoint "after-rename:$newIndex").exit_code | Should -Not -Be 0
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/new-managed.txt') | Should -BeTrue
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/new-managed.txt') | Should -BeFalse
+        }
+        finally {
+            if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     It 'rejects linked metadata roots and verifies owner-only metadata protection' {
         $target = New-SecurityTestProject
         $external = Join-Path ([IO.Path]::GetTempPath()) "ai-team-metadata-external-$(New-Guid)"
@@ -200,6 +225,36 @@ Describe 'AI Team deployment security review regressions' {
         }
         finally {
             Remove-Variable AITeamSecurityMetadata -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item $target,$external -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'never cleans through a metadata-root junction when lock acquisition fails' {
+        $target = New-SecurityTestProject
+        $external = Join-Path ([IO.Path]::GetTempPath()) "ai-team-cleanup-external-$(New-Guid)"
+        New-Item -ItemType Directory -Path $external | Out-Null
+        try {
+            $global:AITeamSecurityPath = $target
+            $global:AITeamSecurityPackage = $repoRoot
+            $plan = InModuleScope AITeam { New-AITeamDeploymentPlan -Path $global:AITeamSecurityPath -PackageRoot $global:AITeamSecurityPackage -ApproveHooks }
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
+            Set-Content -LiteralPath (Join-Path $external 'deployment.lock.json') -Value 'external-lock' -NoNewline
+            1..5 | ForEach-Object {
+                $backup = Join-Path $external "backups/backup-$_"
+                New-Item -ItemType Directory -Path $backup -Force | Out-Null
+                Set-Content -LiteralPath (Join-Path $backup 'owner.txt') -Value "owner-$_" -NoNewline
+            }
+            try { New-Item -ItemType Junction -Path $paths.metadata_root -Target $external -ErrorAction Stop | Out-Null }
+            catch { Set-ItResult -Skipped -Because "Junction unavailable: $($_.Exception.Message)"; return }
+            $before = Get-TreeDigest -Path $external
+            $global:AITeamSecurityPlan = $plan
+
+            { InModuleScope AITeam { Invoke-AITeamDeploymentPlan -Plan $global:AITeamSecurityPlan -ApproveHooks } } | Should -Throw
+            (Get-TreeDigest -Path $external) | Should -Be $before
+            Get-Content -LiteralPath (Join-Path $external 'deployment.lock.json') -Raw | Should -Be 'external-lock'
+        }
+        finally {
+            Remove-Variable AITeamSecurityPlan -Scope Global -ErrorAction SilentlyContinue
             Remove-Item $target,$external -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
