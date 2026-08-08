@@ -110,6 +110,26 @@ foreach ($registeredName in $registeredNames) {
     $results += New-Result -Id "SKILL-$registeredName-RESOLVES" -Description "WORKFLOW.yaml reference to $registeredName resolves to an existing SKILL.md" -Passed $exists -Evidence $(if ($exists) { $expectedPath } else { "Missing: $expectedPath" })
 }
 
+# VS Code natively discovers skills only from .github/skills, .agents/skills, or .claude/skills —
+# ai-team/skills is NOT an auto-discovered location, so a byte-identical mirror is required
+# for GitHub Copilot's native SKILL.md progressive loading to see these skills at all.
+$copilotSkillsRoot = Join-Path $RepoRoot ".github/skills"
+foreach ($dir in $skillDirs) {
+    $name = $dir.Name
+    $sourceFile = Join-Path $dir.FullName "SKILL.md"
+    if (-not (Test-Path -LiteralPath $sourceFile)) { continue }
+    $mirrorFile = Join-Path $copilotSkillsRoot $name
+    $mirrorFile = Join-Path $mirrorFile "SKILL.md"
+    $mirrorExists = Test-Path -LiteralPath $mirrorFile
+    $results += New-Result -Id "SKILL-$name-COPILOT-MIRROR" -Description "$name is mirrored to .github/skills/ for VS Code Copilot native discovery" -Passed $mirrorExists -Evidence $(if ($mirrorExists) { $mirrorFile } else { "Missing: $mirrorFile" })
+    if ($mirrorExists) {
+        $sourceHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $sourceFile).Hash
+        $mirrorHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $mirrorFile).Hash
+        $inSync = $sourceHash -eq $mirrorHash
+        $results += New-Result -Id "SKILL-$name-COPILOT-MIRROR-SYNCED" -Description "$name .github/skills/ mirror matches ai-team/skills/ source" -Passed $inSync -Evidence $(if ($inSync) { "SHA256 match" } else { "SHA256 mismatch: source=$sourceHash mirror=$mirrorHash" })
+    }
+}
+
 $total = $results.Count
 $passed = ($results | Where-Object { $_.passed }).Count
 $failed = $total - $passed

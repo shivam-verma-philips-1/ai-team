@@ -24,23 +24,29 @@ function Get-ToolName {
         [string]$Raw
     )
 
+    # Outer @() is required: if exactly one candidate survives the Where-Object
+    # filter, PowerShell collapses the pipeline result to a scalar string, and
+    # indexing that string with [0] would silently return its first character.
     $candidates = @(
-        $Payload.toolName,
-        $Payload.tool,
-        $Payload.name,
-        $Payload.request.toolName,
-        $Payload.request.tool,
-        $Payload.hookEventInput.toolName,
-        $Payload.hookEventInput.tool,
-        $Payload.hookSpecificInput.toolName,
-        $Payload.hookSpecificInput.tool
-    ) | Where-Object { $_ }
+        @(
+            $Payload.tool_name,
+            $Payload.toolName,
+            $Payload.tool,
+            $Payload.name,
+            $Payload.request.toolName,
+            $Payload.request.tool,
+            $Payload.hookEventInput.toolName,
+            $Payload.hookEventInput.tool,
+            $Payload.hookSpecificInput.toolName,
+            $Payload.hookSpecificInput.tool
+        ) | Where-Object { $_ }
+    )
 
     if ($candidates.Count -gt 0) {
-        return [string]$candidates[0]
+        return [string]($candidates[0])
     }
 
-    if ($Raw -match 'apply_patch|create_file|run_in_terminal|vscode_renameSymbol|edit') {
+    if ($Raw -match 'apply_patch|create_file|replace_string_in_file|run_in_terminal|vscode_renameSymbol|edit') {
         return $Matches[0]
     }
 
@@ -59,10 +65,21 @@ if (-not [string]::IsNullOrWhiteSpace($rawInput)) {
 }
 
 $toolName = Get-ToolName -Payload $payload -Raw $rawInput
-$guardedTools = @("apply_patch", "create_file", "run_in_terminal", "vscode_renameSymbol", "edit")
 
-if ($toolName -and ($guardedTools -notcontains $toolName)) {
-    Write-Output (New-HookResponse -Decision "allow" -Reason "Non-mutating tool")
+# Fail-safe allow-list: only these read-only tools bypass the gate. Any tool
+# NOT on this list (including unrecognized/future tool names) falls through
+# to the plan-gate state check below, rather than being silently allowed.
+$safeReadOnlyTools = @(
+    "read_file", "list_dir", "grep_search", "file_search", "semantic_search",
+    "get_errors", "vscode_listCodeUsages", "tool_search", "view_image",
+    "get_terminal_output", "fetch_webpage", "get_changed_files", "github_repo",
+    "github_text_search", "read_notebook_cell_output", "terminal_last_command",
+    "terminal_selection", "testFailure", "copilot_getNotebookSummary",
+    "session_store_sql"
+)
+
+if ($toolName -and ($safeReadOnlyTools -contains $toolName)) {
+    Write-Output (New-HookResponse -Decision "allow" -Reason "Read-only tool")
     exit 0
 }
 

@@ -106,7 +106,7 @@ function Get-AITeamManagedFileInventory {
     )
 
     $root = [System.IO.Path]::GetFullPath($PackageRoot)
-    $managedRoots = @('AGENTS.md', 'ai-team', '.github/agents', '.github/hooks', 'powershell/AITeam', 'ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')
+    $managedRoots = @('AGENTS.md', 'ai-team', '.github/agents', '.github/hooks', '.github/skills', 'powershell/AITeam', 'ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')
     $excludedPrefixes = @(
         'ai-team/package-manifest.json',
         'ai-team/runtime/plan-gate-state.json',
@@ -275,7 +275,7 @@ function New-AITeamPackageManifest {
             stable_tag_prefix = 'v'
         }
         minimum_tools = [ordered]@{ powershell = '7.4.0'; git = '2.40.0'; gh = '2.96.0' }
-        managed_files = @('AGENTS.md', 'ai-team/**', '.github/agents/**', '.github/hooks/**', 'powershell/AITeam/**', 'ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')
+        managed_files = @('AGENTS.md', 'ai-team/**', '.github/agents/**', '.github/hooks/**', '.github/skills/**', 'powershell/AITeam/**', 'ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')
         mutable_paths = @('ai-team/runtime/context/**', 'ai-team/runtime/work/**', 'ai-team/runtime/deployments/**')
         protected_paths = @('ai-team/runtime/plan-gate-state.json', 'ai-team/runtime/delivery-gate-state.json', 'ai-team/architecture/**', 'ai-team/runbooks/**', 'ai-team/runtime/overrides/**', 'ai-team/runtime/policies/**', 'ai-team/runtime/templates/**', '.vscode/mcp.json')
         managed_text_blocks = @(

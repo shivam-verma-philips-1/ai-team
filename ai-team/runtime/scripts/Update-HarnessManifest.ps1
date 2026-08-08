@@ -52,7 +52,20 @@ $trackedFiles = @(
     "ai-team/skills/using-git-worktrees/SKILL.md",
     "ai-team/skills/finishing-a-development-branch/SKILL.md",
     "ai-team/skills/writing-skills/SKILL.md",
-    "ai-team/skills/using-ai-team/SKILL.md"
+    "ai-team/skills/using-ai-team/SKILL.md",
+    ".github/skills/verification-before-completion/SKILL.md",
+    ".github/skills/test-driven-development/SKILL.md",
+    ".github/skills/systematic-debugging/SKILL.md",
+    ".github/skills/brainstorming/SKILL.md",
+    ".github/skills/requesting-code-review/SKILL.md",
+    ".github/skills/receiving-code-review/SKILL.md",
+    ".github/skills/writing-plans/SKILL.md",
+    ".github/skills/subagent-driven-development/SKILL.md",
+    ".github/skills/dispatching-parallel-agents/SKILL.md",
+    ".github/skills/using-git-worktrees/SKILL.md",
+    ".github/skills/finishing-a-development-branch/SKILL.md",
+    ".github/skills/writing-skills/SKILL.md",
+    ".github/skills/using-ai-team/SKILL.md"
 )
 
 $fileHashes = [ordered]@{}

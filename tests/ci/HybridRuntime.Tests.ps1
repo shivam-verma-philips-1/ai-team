@@ -130,7 +130,7 @@ Describe "Hybrid runtime scaffolding" {
             $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 10
             $entry = $json.hooks.PreToolUse[0]
             $entry.type | Should -Be "command"
-            [string]::IsNullOrWhiteSpace($entry.windows.command) | Should -BeFalse -Because "windows command must be set"
+            [string]::IsNullOrWhiteSpace($entry.windows) | Should -BeFalse -Because "windows command must be set (per https://code.visualstudio.com/docs/copilot/customization/hooks, windows/linux/osx are plain command strings, not nested objects)"
         }
     }
 
