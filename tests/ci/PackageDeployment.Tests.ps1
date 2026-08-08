@@ -46,6 +46,7 @@ work_card_states:
 prompt_sources:
   tech_lead: ai-team/TECH_LEAD.prompt.md
 hooks:
+  plan_gate_state_file: ai-team/runtime/plan-gate-state.json
   state_files:
     - ai-team/runtime/plan-gate-state.json
 plan_gate_state_file: ai-team/runtime/plan-gate-state.json
