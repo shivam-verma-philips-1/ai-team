@@ -54,7 +54,7 @@ pwsh -File .\ai-team.ps1 preview "C:\path\to\your-project" -Channel Master
 pwsh -File .\ai-team.ps1 update "C:\path\to\your-project" -ApproveHooks
 ```
 
-If you want to keep the project lighter, skip the architecture scaffold:
+Inspect the installed project without changing it:
 
 ```powershell
 pwsh -File .\ai-team.ps1 status "C:\path\to\your-project" -Json
