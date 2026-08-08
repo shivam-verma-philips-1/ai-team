@@ -82,6 +82,16 @@ jobs:
             New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
             Copy-Item -LiteralPath $source -Destination $destination
           }
+          # Explicitly copy hidden managed directories; recursive inventory
+          # enumeration can omit dot-prefixed paths on hosted runners.
+          foreach ($hiddenRoot in @('.github/agents', '.github/hooks')) {
+            $source = Join-Path $PWD $hiddenRoot
+            if (Test-Path -LiteralPath $source -PathType Container) {
+              $destination = Join-Path $staging $hiddenRoot
+              New-Item -ItemType Directory -Path $destination -Force | Out-Null
+              Copy-Item -LiteralPath $source -Destination $destination -Recurse -Force
+            }
+          }
           $manifestPath = Join-Path $staging 'ai-team/package-manifest.json'
           New-Item -ItemType Directory -Path (Split-Path -Parent $manifestPath) -Force | Out-Null
           $manifest | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $manifestPath -Encoding utf8 -NoNewline
