@@ -296,7 +296,7 @@ function Get-AITeamManagedBlockHashFromBytes {
 }
 
 function New-AITeamPlannedFile {
-    param([string]$Root, [string]$RelativePath, [byte[]]$Bytes, [string]$Kind, [object]$Baseline, [switch]$ApproveHooks)
+    param([string]$Root, [string]$RelativePath, [byte[]]$Bytes, [string]$Kind, [object]$Baseline, [switch]$ApproveHooks, [switch]$LegacyMigration)
     $target = Resolve-AITeamPackagePath -RootPath $Root -RelativePath $RelativePath
     Assert-AITeamSafeDeploymentPath -RootPath $Root -Path $target | Out-Null
     $exists = Test-Path -LiteralPath $target -PathType Leaf
@@ -307,11 +307,82 @@ function New-AITeamPlannedFile {
     if ($exists -and $priorHash -ne $intendedHash) {
         if ($Kind -eq 'seed') { return [PSCustomObject]@{ skip=$true; relative_path=$RelativePath; kind=$Kind; conflict=$null } }
         if ($old -and $old.hash -and $priorHash -ne [string]$old.hash) { $conflict = "User-modified managed file conflicts with deployment: $RelativePath" }
-        elseif (-not $old -and $Kind -ne 'hook') { $conflict = "Existing unmanaged file conflicts with package path: $RelativePath" }
+        elseif (-not $old -and $Kind -ne 'hook' -and -not $LegacyMigration) { $conflict = "Existing unmanaged file conflicts with package path: $RelativePath" }
         elseif ($Kind -eq 'hook' -and -not $ApproveHooks) { $conflict = "Hook changes require explicit consent: $RelativePath" }
     }
     elseif (-not $exists -and $Kind -eq 'hook' -and -not $ApproveHooks) { $conflict = "Hook changes require explicit consent: $RelativePath" }
     return [PSCustomObject]@{ skip=($exists -and $priorHash -eq $intendedHash); relative_path=$RelativePath; kind=$Kind; target_path=$target; bytes=$Bytes; prior_hash=$priorHash; intended_hash=$intendedHash; existed=$exists; conflict=$conflict }
+}
+
+function Test-AITeamLegacyScaffold {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$RootPath)
+
+    # Legacy migration is deliberately conservative. A project is eligible
+    # only when all three canonical v5 scaffold files are present, contain the
+    # expected identity/invariant markers, and advertise a version no newer
+    # than the current package. This avoids treating arbitrary files with
+    # familiar names as an upgradeable AI Team installation while supporting
+    # installs that already contain v5.2 content but lost their manifest.
+    $root = [IO.Path]::GetFullPath($RootPath)
+    if (Test-Path -LiteralPath (Join-Path $root 'ai-team/package-manifest.json') -PathType Leaf) { return $false }
+    $required = @{
+        workflow = (Join-Path $root 'ai-team/WORKFLOW.yaml')
+        codex = (Join-Path $root 'ai-team/WORKFLOW.codex.yaml')
+        readme = (Join-Path $root 'ai-team/README.md')
+    }
+    if ($required.Values | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }) { return $false }
+    try {
+        $utf8 = [Text.UTF8Encoding]::new($false, $true)
+        $workflow = $utf8.GetString([IO.File]::ReadAllBytes($required.workflow))
+        $codex = $utf8.GetString([IO.File]::ReadAllBytes($required.codex))
+        $readme = $utf8.GetString([IO.File]::ReadAllBytes($required.readme))
+
+        # Identity and structural signatures are intentionally independent of
+        # user-authored descriptions or role additions, while still requiring
+        # enough canonical content to establish provenance.
+        $workflowMarkers = @(
+            '(?m)^name:\s*ai-team-multi-agent-workflow\s*$',
+            '(?m)^platform:\s*platform-neutral\s*$',
+            '(?m)^work_card_states:\s*$',
+            '(?m)^prompt_sources:\s*$',
+            '(?m)^hooks:\s*$',
+            '(?m)plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json'
+        )
+        if (@($workflowMarkers | Where-Object { $workflow -notmatch $_ }).Count -gt 0) { return $false }
+
+        $versionMatch = [Regex]::Match($workflow, '(?m)^version:\s*["'']?(?<version>[^"''\s]+)["'']?\s*$')
+        if (-not $versionMatch.Success) { return $false }
+        $legacyVersion = $null
+        if (-not [Version]::TryParse($versionMatch.Groups['version'].Value, [ref]$legacyVersion)) { return $false }
+        # v5.2.0 is the attested current package. Newer versions must never be
+        # downgraded through the legacy path.
+        if ($legacyVersion -gt [Version]'5.2.0') { return $false }
+
+        $codexMarkers = @(
+            '(?m)^name:\s*ai-team-codex-adapter\s*$',
+            '(?m)^platform:\s*codex\s*$',
+            '(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$',
+            '(?m)^activation:\s*$',
+            '(?m)^execution:\s*$',
+            '(?m)^governance:\s*$'
+        )
+        if (@($codexMarkers | Where-Object { $codex -notmatch $_ }).Count -gt 0) { return $false }
+
+        $readmeMarkers = @(
+            '(?im)^#\s*AI Team v5(?:\.0|\.1|\.2)(?:\s|—|-)',
+            '(?i)(?:setup-ai-team\.ps1|install-ai-team-command\.ps1)',
+            '(?i)(?:TargetProjectPath|ai-team\.ps1\s+new)',
+            '(?i)(?:runtime/context|project-owned.*context|context.*cache)'
+        )
+        if (@($readmeMarkers | Where-Object { $readme -notmatch $_ }).Count -gt 0) { return $false }
+        return $true
+    }
+    catch {
+        # Invalid encoding, unreadable files, or malformed content remain
+        # unmanaged and therefore conflict-protected.
+        return $false
+    }
 }
 
 function New-AITeamDeploymentPlan {
@@ -323,6 +394,10 @@ function New-AITeamDeploymentPlan {
     if (-not $validation.healthy) { throw "Verified package contents are unhealthy: $($validation.errors -join '; ')" }
     $paths = Get-AITeamDeploymentPaths $targetRoot
     $baseline = Get-AITeamAuthorizedBaseline $paths
+    # A workspace without trusted deployment metadata may still contain a
+    # pre-v5/legacy scaffold. Only a validated scaffold is migratable; names
+    # alone are not sufficient because they may be user-owned files.
+    $legacyMigration = (-not $baseline) -and (Test-AITeamLegacyScaffold -RootPath $targetRoot)
     $entries = [Collections.Generic.List[object]]::new(); $conflicts = [Collections.Generic.List[string]]::new()
     $blocks = @(Get-AITeamFixedManagedTextBlocks); $blockPaths = @($blocks.path)
     $seeds = @($validation.manifest.seed_assets | Where-Object copy_if_absent | ForEach-Object path)
@@ -330,7 +405,7 @@ function New-AITeamDeploymentPlan {
     $sourceOnlyFiles = @(Get-AITeamSourceOnlyFiles)
     foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $sourceRoot -IncludeSeedAssets | Where-Object { $blockPaths -notcontains $_ -and $sourceOnlyFiles -notcontains $_ })) {
         $kind = if ($seeds -contains $relative) {'seed'} elseif ($hooks -contains $relative) {'hook'} else {'managed'}
-        $entry = New-AITeamPlannedFile -Root $targetRoot -RelativePath $relative -Bytes ([IO.File]::ReadAllBytes((Resolve-AITeamPackagePath $sourceRoot $relative))) -Kind $kind -Baseline $baseline -ApproveHooks:$ApproveHooks
+        $entry = New-AITeamPlannedFile -Root $targetRoot -RelativePath $relative -Bytes ([IO.File]::ReadAllBytes((Resolve-AITeamPackagePath $sourceRoot $relative))) -Kind $kind -Baseline $baseline -ApproveHooks:$ApproveHooks -LegacyMigration:$legacyMigration
         if ($entry.conflict) {$conflicts.Add($entry.conflict)} elseif (-not $entry.skip) {$entries.Add($entry)}
     }
     foreach ($block in $blocks) {
@@ -349,16 +424,16 @@ function New-AITeamDeploymentPlan {
             $old = Get-AITeamBaselineItem $baseline $block.path
             if ($old -and $existing.Length -gt 0 -and (Get-AITeamManagedBlockHashFromBytes $existing $block) -ne [string]$old.hash) { throw "CONFLICT: User-modified managed block conflicts with deployment: $($block.path)" }
             $bytes = Merge-AITeamManagedBlockBytes -ExistingBytes $existing -ManagedBlock $managed -BeginMarker $block.begin_marker -EndMarker $block.end_marker -RelativePath $block.path
-            $entry = New-AITeamPlannedFile $targetRoot $block.path $bytes 'block' $baseline -ApproveHooks:$ApproveHooks
+            $entry = New-AITeamPlannedFile $targetRoot $block.path $bytes 'block' $baseline -ApproveHooks:$ApproveHooks -LegacyMigration:$legacyMigration
             if (-not $entry.skip) {$entries.Add($entry)}
         } catch {$conflicts.Add(($_.Exception.Message -replace '^CONFLICT:\s*',''))}
     }
     $manifestRel='ai-team/package-manifest.json'
-    $manifestEntry=New-AITeamPlannedFile $targetRoot $manifestRel ([IO.File]::ReadAllBytes((Join-Path $sourceRoot $manifestRel))) 'manifest' $baseline -ApproveHooks:$ApproveHooks
+    $manifestEntry=New-AITeamPlannedFile $targetRoot $manifestRel ([IO.File]::ReadAllBytes((Join-Path $sourceRoot $manifestRel))) 'manifest' $baseline -ApproveHooks:$ApproveHooks -LegacyMigration:$legacyMigration
     if ($manifestEntry.conflict){$conflicts.Add($manifestEntry.conflict)}elseif(-not $manifestEntry.skip){$entries.Add($manifestEntry)}
     $record=[ordered]@{schema_version=1;installed_version=[string]$validation.manifest.package_version}
     $recordBytes=[Text.UTF8Encoding]::new($false).GetBytes(($record|ConvertTo-Json))
-    $recordEntry=New-AITeamPlannedFile $targetRoot 'ai-team/runtime/deployments/install-state.json' $recordBytes 'record' $baseline -ApproveHooks:$ApproveHooks
+    $recordEntry=New-AITeamPlannedFile $targetRoot 'ai-team/runtime/deployments/install-state.json' $recordBytes 'record' $baseline -ApproveHooks:$ApproveHooks -LegacyMigration:$legacyMigration
     if(-not $recordEntry.skip){$entries.Add($recordEntry)}
     $proof = if ($ReleaseProof -and @($ReleaseProof.PSObject.Properties.Name) -contains 'release' -and @($ReleaseProof.PSObject.Properties.Name) -contains 'attestation' -and $ReleaseProof.release -and $ReleaseProof.attestation) {
         [PSCustomObject]@{ version=[string]$ReleaseProof.version;source_ref=[string]$ReleaseProof.attestation.command.SourceRef;artifact_path=[string]$ReleaseProof.release.artifact_path;bundle_path=[string]$ReleaseProof.release.bundle_path }

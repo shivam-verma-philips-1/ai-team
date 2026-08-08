@@ -34,6 +34,77 @@ Describe 'AI Team transactional package deployment' {
             $global:AITeamDeploymentFailure = $FailurePoint
             return InModuleScope AITeam { Invoke-AITeamTrustedTestInstall -Path $global:AITeamDeploymentTarget -PackageRoot $global:AITeamDeploymentPackage -ApproveHooks:$global:AITeamDeploymentApprove -FailurePoint $global:AITeamDeploymentFailure }
         }
+
+        function New-LegacyScaffold {
+            param([Parameter(Mandatory)][string]$Path, [string]$Version = '5.0')
+            $workflow = @"
+name: ai-team-multi-agent-workflow
+platform: platform-neutral
+version: "$Version"
+work_card_states:
+  states: [proposed, approved, in_progress, verified, closed]
+prompt_sources:
+  tech_lead: ai-team/TECH_LEAD.prompt.md
+hooks:
+  plan_gate_state_file: ai-team/runtime/plan-gate-state.json
+  state_files:
+    - ai-team/runtime/plan-gate-state.json
+plan_gate_state_file: ai-team/runtime/plan-gate-state.json
+"@
+            $codex = @"
+name: ai-team-codex-adapter
+platform: codex
+version: "$Version"
+canonical_workflow: ai-team/WORKFLOW.yaml
+activation:
+  project_instructions: AGENTS.md
+execution:
+  runtime: codex_subagents
+governance:
+  instruction_gate: AGENTS.md
+"@
+            $readme = @"
+# AI Team v$Version - Hybrid Multi-Agent SDLC System
+
+Run setup-ai-team.ps1 -TargetProjectPath to install the workflow.
+Project context is stored under ai-team/runtime/context/.
+"@
+            New-Item -ItemType Directory -Path (Join-Path $Path 'ai-team') -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $Path 'ai-team/WORKFLOW.yaml') -Value $workflow -Encoding utf8 -NoNewline
+            Set-Content -LiteralPath (Join-Path $Path 'ai-team/WORKFLOW.codex.yaml') -Value $codex -Encoding utf8 -NoNewline
+            Set-Content -LiteralPath (Join-Path $Path 'ai-team/README.md') -Value $readme -Encoding utf8 -NoNewline
+        }
+    }
+
+    It 'migrates only a validated legacy scaffold and retains a transaction backup' {
+        $target = New-TestGitProject
+        try {
+            New-LegacyScaffold -Path $target
+            $oldWorkflow = Get-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Raw
+            $result = Install-TestPackage -Path $target -ApproveHooks
+            $result.exit_code | Should -Be 0 -Because ($result.errors -join '; ')
+            (Get-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Raw) | Should -Match 'version:\s*"5\.2\.0"'
+            $result.backup_path | Should -Not -BeNullOrEmpty
+            Test-Path -LiteralPath (Join-Path $result.backup_path 'ai-team/WORKFLOW.yaml') | Should -BeTrue
+            Get-Content -LiteralPath (Join-Path $result.backup_path 'ai-team/WORKFLOW.yaml') -Raw | Should -Be $oldWorkflow
+        }
+        finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'keeps familiar but unproven files conflict-protected' {
+        $target = New-TestGitProject
+        try {
+            New-Item -ItemType Directory -Path (Join-Path $target 'ai-team') -Force | Out-Null
+            foreach ($name in @('WORKFLOW.yaml','WORKFLOW.codex.yaml','README.md')) {
+                Set-Content -LiteralPath (Join-Path $target "ai-team/$name") -Value 'user-owned content' -Encoding utf8 -NoNewline
+            }
+            $before = Get-TestTreeDigest -Path $target
+            $result = Install-TestPackage -Path $target -ApproveHooks
+            $result.exit_code | Should -Be 3
+            $result.errors -join ' ' | Should -Match 'Existing unmanaged file conflicts'
+            (Get-TestTreeDigest -Path $target) | Should -Be $before
+        }
+        finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
     }
 
     It 'requires explicit hook consent and performs a healthy fresh install' {
