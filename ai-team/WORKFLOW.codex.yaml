@@ -1,6 +1,6 @@
 name: ai-team-codex-adapter
 platform: codex
-version: "5.0"
+version: "5.2.0"
 
 description: >
   Thin Codex adapter for the platform-neutral AI Team workflow. Shared flows,
@@ -11,6 +11,7 @@ canonical_workflow: ai-team/WORKFLOW.yaml
 
 activation:
   project_instructions: AGENTS.md
+  authoritative_activation_path: AGENTS.md
   enabled_when: ai-team/WORKFLOW.codex.yaml exists in the active project
   engineering_requests_are_routed_automatically: true
   non_engineering_requests_use_normal_chat: true
@@ -29,11 +30,15 @@ execution:
   wait_for_all_dispatched_subagents: true
   fan_in_owner: primary_codex_agent
   independent_analysis_prefers_parallel_subagents: true
+  capacity_aware_batching: true
+  max_concurrent_subagents: runtime_available_capacity
+  overflow_strategy: sequential_batches_with_fan_in
   write_heavy_tasks_require_explicit_ownership: true
 
 governance:
   instruction_gate: AGENTS.md
   optional_hook_file: .codex/hooks.json
+  session_hook_reliability: best_effort
   hook_trust_required_when_present: true
   plan_gate_state_file: ai-team/runtime/plan-gate-state.json
   delivery_gate_state_file: ai-team/runtime/delivery-gate-state.json

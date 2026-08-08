@@ -3,6 +3,7 @@
 
 ## Automatic activation
 
+- `AGENTS.md` is Codex's authoritative automatic pickup path for this project; session hooks may supplement it but never replace it.
 - When `ai-team/WORKFLOW.codex.yaml` exists, automatically use AI Team for engineering work: bugs, stories, tasks, features, refactoring, hotfixes, architecture, code review, testing, security, performance, infrastructure, and UI/UX changes.
 - Do not require the user to mention AI Team. A normal engineering request is sufficient.
 - Answer non-engineering conversation and explanation-only questions normally without starting the multi-agent workflow.
@@ -20,12 +21,13 @@ Do not copy, reconstruct, or independently reinterpret the canonical workflow in
 
 - Classify the engineering request using the canonical workflow and select the smallest sufficient roster.
 - Delegate independent, read-heavy analysis to Codex subagents using the roles and prompt sources selected by the workflow.
-- Give every subagent a concrete bounded task, wait for all dispatched agents, and synthesize their findings in the primary chat.
+- Batch the selected roster to the live runtime capacity; do not assume every specialist can run concurrently. Give every subagent a concrete bounded task, wait for each dispatched batch, and synthesize findings in the primary chat.
 - Keep write ownership explicit and avoid parallel edits to overlapping files.
 - Security sign-off is mandatory before implementation.
 
 ## Session Bootstrap
 
+- Session hooks are best-effort reminders only. Their availability or event semantics must not be treated as an activation guarantee; the authoritative automatic pickup path is this `AGENTS.md` file.
 - At the start of every session, and again after any context compaction, apply `ai-team/skills/using-ai-team/SKILL.md`: check `ai-team/skills/` for a relevant skill before any response, including clarifying questions.
 - Process skills (`brainstorming`, `systematic-debugging`, `writing-plans`) take priority over implementation-detail skills when both apply.
 
@@ -33,6 +35,7 @@ Do not copy, reconstruct, or independently reinterpret the canonical workflow in
 
 - Before approval, perform read-only discovery and produce the complete plan required by `ai-team/WORKFLOW.yaml`.
 - Do not create, edit, delete, move, format, generate, stage, commit, or otherwise mutate project files before the user explicitly replies `approve` to the current AI Team plan.
+- The only pre-approval write exception is to initialize only exact ignored, non-linked runtime cache paths: `ai-team/runtime/context/` and `ai-team/runtime/work/`. All product or project source mutations remain forbidden before approval.
 - After presenting the PLAN GATE, stop and wait. A request to implement that has not yet approved the AI Team plan does not bypass this gate.
 - If the user asks to revise the plan, update it and present a new PLAN GATE; prior approval does not carry over to a materially changed plan.
 

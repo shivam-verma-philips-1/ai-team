@@ -402,5 +402,67 @@ STALE AI TEAM INSTRUCTIONS
             $matches = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*ai-team\/[^\s]+\.prompt\.md\s*$')
             $matches.Count | Should -Be 10 -Because "all 10 role prompts must remain referenced"
         }
+
+        It "normalizes the canonical workflow and active adapters to 5.2.0" {
+            $wf | Should -Match '(?m)^version:\s*"5\.2\.0"\s*$'
+            $codexAdapter | Should -Match '(?m)^version:\s*"5\.2\.0"\s*$'
+            $copilotAdapter | Should -Match '(?m)^version:\s*"5\.2\.0"\s*$'
+        }
+
+        It "uses AGENTS.md as Codex's authoritative automatic pickup path" {
+            $agents = Get-Content -LiteralPath (Join-Path $repoRoot "AGENTS.md") -Raw
+            $agents | Should -Match 'authoritative automatic pickup path'
+            $codexAdapter | Should -Match 'project_instructions:\s*AGENTS\.md'
+            $codexAdapter | Should -Match 'authoritative_activation_path:\s*AGENTS\.md'
+        }
+
+        It "labels session hooks as best-effort rather than an activation guarantee" {
+            $sessionHook = Get-Content -LiteralPath (Join-Path $repoRoot ".github" "hooks" "session-start.json") -Raw
+            $wf | Should -Match '(?m)^\s*reliability:\s*best_effort\s*$'
+            $sessionHook | Should -Match 'Best-effort SessionStart hook'
+            $sessionHook | Should -Match 'authoritative automatic pickup path is AGENTS\.md'
+        }
+
+        It "keeps role prompts platform-neutral" {
+            $promptPaths = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*(ai-team\/[^\s]+\.prompt\.md)\s*$') |
+                ForEach-Object { Join-Path $repoRoot $_.Groups[1].Value }
+            foreach ($promptPath in $promptPaths) {
+                $prompt = Get-Content -LiteralPath $promptPath -Raw
+                $prompt | Should -Not -Match 'GitHub Copilot (multi-agent engineering team|workflows)' -Because "role prompt identity must not bind to a client platform"
+            }
+        }
+
+        It "batches the smallest sufficient roster by available runtime capacity" {
+            $wf | Should -Match '(?m)^\s*capacity_aware_subagent_dispatch:\s*$'
+            $wf | Should -Match 'roster_selection:\s*smallest_sufficient'
+            $wf | Should -Match 'max_concurrent_subagents:\s*runtime_available_capacity'
+            $wf | Should -Match 'overflow_strategy:\s*sequential_batches_with_fan_in'
+            $wf | Should -Match 'mandatory_roles:\s*\[security_engineer\]'
+            $wf | Should -Not -Match 'always_required:\s*\[senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer\]'
+        }
+
+        It "permits only exact ignored non-linked runtime caches before PLAN GATE approval" {
+            $agents = Get-Content -LiteralPath (Join-Path $repoRoot "AGENTS.md") -Raw
+            $gitignore = Get-Content -LiteralPath (Join-Path $repoRoot ".gitignore") -Raw
+            $agents | Should -Match 'only exact ignored, non-linked runtime cache paths'
+            $agents | Should -Match 'ai-team/runtime/context/'
+            $agents | Should -Match 'ai-team/runtime/work/'
+            $wf | Should -Match '(?m)^\s*pre_plan_cache_exception:\s*$'
+            $wf | Should -Match 'allowed_paths:\s*\[ai-team/runtime/context/, ai-team/runtime/work/\]'
+            $wf | Should -Match 'product_or_project_source_mutations_forbidden:\s*true'
+            $gitignore | Should -Match '(?m)^ai-team/runtime/context/\s*$'
+            $gitignore | Should -Match '(?m)^ai-team/runtime/work/\s*$'
+        }
+
+        It "defines a bounded read-only Codex runtime smoke with security and fan-in" {
+            $wf | Should -Match 'trigger_phrase:\s*"test ai-team codex runtime"'
+            $wf | Should -Match '(?m)^codex_runtime_smoke_test:'
+            $wf | Should -Match 'minimum_read_only_subagents:\s*2'
+            $wf | Should -Match 'security_engineer_required:\s*true'
+            $wf | Should -Match 'no_workspace_writes:\s*true'
+            $wf | Should -Match 'wait_for_all_dispatched_subagents:\s*true'
+            $wf | Should -Match 'fan_in_owner:\s*primary_codex_agent'
+            $wf | Should -Match 'overall_health:\s*"PASS \| PARTIAL \| FAIL"'
+        }
     }
 }

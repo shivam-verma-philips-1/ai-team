@@ -1,6 +1,6 @@
 name: ai-team-multi-agent-workflow
 platform: platform-neutral
-version: "5.1"
+version: "5.2.0"
 
 description: >
   Hybrid multi-agent workflow for bug investigation, story implementation planning,
@@ -215,7 +215,7 @@ skill_activation_routing:
         - selector_evidence_captured
         - automation_script_produced
         - pass_fail_evidence_recorded
-    # ── Skill-library mechanics (v5.1) ──────────────────────────────────────
+    # ── Skill-library mechanics (v5.2.0) ────────────────────────────────────
     verification-before-completion:
       source: "https://github.com/obra/superpowers"
       when: "before any completion, fix, or passing claim; before committing, opening a PR, or moving to the next task"
@@ -308,7 +308,7 @@ skill_activation_routing:
     - internal-comms
 
 # ─────────────────────────────────────────────────────────
-# SKILL LIBRARY  (v5.1 — discoverable ai-team/skills/<name>/SKILL.md files)
+# SKILL LIBRARY  (v5.2.0 — discoverable ai-team/skills/<name>/SKILL.md files)
 # Role prompts reference these by path instead of embedding skill prose.
 # Frontmatter `description` states triggering conditions only (no workflow
 # summary) so agents read the skill body instead of a shortcut description.
@@ -346,21 +346,28 @@ execution_model:
   phase_sequence: [planner, coder, reviewer, tester]
   max_parallel_coders: 3
   delivery_gate_state_file: ai-team/runtime/delivery-gate-state.json
+  capacity_aware_subagent_dispatch:
+    roster_selection: smallest_sufficient
+    mandatory_roles: [security_engineer]
+    max_concurrent_subagents: runtime_available_capacity
+    overflow_strategy: sequential_batches_with_fan_in
+    selection_rule: "Select only roles whose analysis is material to the request; dispatch independent read-only work up to live capacity, then wait and fan in before the next batch."
+    security_rule: "security_engineer participates in every engineering analysis and signs off before implementation."
   dispatch_profiles:
     bug:
-      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      select_from: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
       optional: [senior_uiux_engineer]
     story:
-      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      select_from: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
       optional: [senior_uiux_engineer]
     task:
-      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      select_from: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
       optional: [performance_engineer, infrastructure_engineer]
     refactoring:
-      required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      select_from: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
       optional: [performance_engineer]
     hotfix:
-      required: [security_engineer, principal_engineer, senior_dev, senior_qa_architect]
+      select_from: [security_engineer, principal_engineer, senior_dev, senior_qa_architect]
       optional: [senior_architect]
   planner_fan_out:
     owner: orchestrator
@@ -435,7 +442,7 @@ parallel_execution_contract:
   evidence_location: inline_in_synthesis_step
 
 # ─────────────────────────────────────────────────────────
-# EXECUTION DISCIPLINE  (v5.1 — superpowers-derived execution mechanics)
+# EXECUTION DISCIPLINE  (v5.2.0 — superpowers-derived execution mechanics)
 # Governs HOW an approved plan is executed. Never alters PLAN GATE ordering,
 # approval requirements, or the analysis/confidence loop in `defaults` and
 # `loop_control` — this is a distinct, post-approval loop layer.
@@ -504,15 +511,31 @@ parallel_audit_contract:
     - participation_header
     - relevant_code_areas
     - confidence
-  # security_engineer is always required across all domains
-  always_required: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
-  conditional: [senior_uiux_engineer, performance_engineer, infrastructure_engineer]
+  roster_selection: capacity_aware_subagent_dispatch
+  # security_engineer is always required across all domains; other specialists are selected by materiality.
+  always_required: [security_engineer]
+  conditional: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, senior_uiux_engineer, performance_engineer, infrastructure_engineer]
   missing_agent_rule: >
-    If any required agent has not emitted a participation_header, Tech Lead must
-    explicitly note the missing agent, assign confidence_penalty: -0.15, and
-    re-dispatch only the missing agent before proceeding to synthesis.
+    If a selected or mandatory agent has not emitted a participation_header, Tech Lead must
+    explicitly note the missing agent, assign confidence_penalty: -0.15, and re-dispatch
+    only the missing agent before proceeding to synthesis. Complete each capacity-limited
+    batch and fan in its findings before dispatching the next batch.
   conflict_resolution: tech_lead_breaks_tie_with_majority_evidence
   audit_report_location: inline_in_synthesis_step
+
+# ─────────────────────────────────────────────────────────
+# PRE-PLAN CACHE BOUNDARY
+# Runtime caches may be initialized before approval only when they are both
+# ignored and non-linked. This exception never authorizes product changes.
+# ─────────────────────────────────────────────────────────
+pre_plan_cache_exception:
+  allowed_paths: [ai-team/runtime/context/, ai-team/runtime/work/]
+  must_be_ignored: true
+  must_be_non_linked: true
+  allowed_actions: [initialize_directory, write_runtime_cache]
+  product_or_project_source_mutations_forbidden: true
+  prohibited_actions: [edit_product_source, edit_project_configuration, stage, commit, format, generate]
+  enforcement: "All paths outside allowed_paths remain subject to the PLAN GATE."
 
 # ─────────────────────────────────────────────────────────
 # CONTEXT INIT FLOW  (runs before every work-type flow)
@@ -596,7 +619,7 @@ bug_flow:
   - id: bug_parallel_analysis
     depends_on: [bug_intake]
     mode: parallel
-    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    participants: capacity_selected_from_dispatch_profile
     conditional_participants:
       senior_uiux_engineer: only_if_ui_impact
     parallel_audit: parallel_audit_contract
@@ -611,7 +634,7 @@ bug_flow:
     depends_on: [bug_parallel_analysis]
     owner: tech_lead
     action: consolidate_root_cause_and_produce_fix_plan
-    pre_check: all_parallel_audit_headers_present
+    pre_check: active_roster_audit_headers_present
     output:
       - parallel_agent_audit_table
       - root_cause
@@ -663,7 +686,7 @@ story_flow:
   - id: story_parallel_analysis
     depends_on: [story_ac_validation]
     mode: parallel
-    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    participants: capacity_selected_from_dispatch_profile
     conditional_participants:
       senior_uiux_engineer: only_if_ui_impact
     parallel_audit: parallel_audit_contract
@@ -678,7 +701,7 @@ story_flow:
   - id: story_decomposition
     depends_on: [story_parallel_analysis]
     owner: tech_lead
-    pre_check: all_parallel_audit_headers_present
+    pre_check: active_roster_audit_headers_present
     action: decompose_story_into_ordered_tasks
     inputs: [task_sequencing_map, ac_checklist]
     output:
@@ -733,7 +756,7 @@ task_flow:
   - id: task_parallel_analysis
     depends_on: [task_intake]
     mode: parallel
-    participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+    participants: capacity_selected_from_dispatch_profile
     conditional_participants:
       senior_uiux_engineer: only_if_ui_impact
     parallel_audit: parallel_audit_contract
@@ -747,7 +770,7 @@ task_flow:
   - id: task_synthesis
     depends_on: [task_parallel_analysis]
     owner: tech_lead
-    pre_check: all_parallel_audit_headers_present
+    pre_check: active_roster_audit_headers_present
     action: produce_technical_plan_and_requirements_doc_bundle
     output:
       - parallel_agent_audit_table
@@ -823,7 +846,7 @@ refactoring_flow:
     - id: refactoring_parallel_analysis
       depends_on: [refactoring_scope_check]
       mode: parallel
-      participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      participants: capacity_selected_from_dispatch_profile
       conditional_participants:
         performance_engineer: optional_for_perf_improvements
       parallel_audit: parallel_audit_contract
@@ -844,7 +867,7 @@ refactoring_flow:
     - id: refactoring_synthesis
       depends_on: [refactoring_parallel_analysis]
       owner: tech_lead
-      pre_check: all_parallel_audit_headers_present
+      pre_check: active_roster_audit_headers_present
       action: produce_refactoring_plan
       plan_sections:
         - files_affected
@@ -937,7 +960,7 @@ hotfix_flow:
       depends_on: [hotfix_intake]
       condition: "route == full_analysis"
       mode: parallel
-      participants: [senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer]
+      participants: capacity_selected_from_dispatch_profile
       action: thorough_analysis_like_task_flow
       output:
         - parallel_agent_audit_table
@@ -1050,13 +1073,13 @@ graph_spec:
       MP -->                                               BCG[base_context_gather<br/>REPO_ANALYST parallel per project]
       MP -->|git unavailable|                              FBW[user_notification: connect MCP]
       BCG -->                                              RCE[role_context_extension<br/>PARALLEL: SA·PRIN·QA·DEV·SEC·PERF·INFRA]
-      RCE -->                                              CM[context_merge<br/>write meta.yaml]
+      RCE -->                                              CM[context_merge<br/>cache write only within pre-plan exception]
       CM -->                                               READY
 
   # Bug flow DAG
   bug_flow_graph: |
     graph TD
-      BI[bug_intake]                         --> BPA[bug_parallel_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC]
+      BI[bug_intake]                         --> BPA[bug_parallel_analysis<br/>CAPACITY-BATCHED ROSTER + SEC]
       BPA -->|audit pass|                       BRC[bug_root_cause_synthesis]
       BPA -->|missing agent|                    BPA_RETRY[re-dispatch missing agent]
       BPA_RETRY -->                             BRC
@@ -1074,7 +1097,7 @@ graph_spec:
   # Story flow DAG
   story_flow_graph: |
     graph TD
-      SAC[story_ac_validation<br/>QA: AC checklist] --> SPA[story_parallel_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC]
+      SAC[story_ac_validation<br/>QA: AC checklist] --> SPA[story_parallel_analysis<br/>CAPACITY-BATCHED ROSTER + SEC]
       SPA -->|audit pass|                             SD[story_decomposition<br/>task sequencing map]
       SPA -->|missing agent|                          SPA_RETRY[re-dispatch missing agent]
       SPA_RETRY -->                                   SD
@@ -1093,7 +1116,7 @@ graph_spec:
   # Task flow DAG
   task_flow_graph: |
     graph TD
-      TI[task_intake]                          --> TPA[task_parallel_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC]
+      TI[task_intake]                          --> TPA[task_parallel_analysis<br/>CAPACITY-BATCHED ROSTER + SEC]
       TPA -->|audit pass|                          TS[task_synthesis]
       TPA -->|missing agent|                       TPA_RETRY[re-dispatch missing agent]
       TPA_RETRY -->                                TS
@@ -1112,7 +1135,7 @@ graph_spec:
   refactoring_flow_graph: |
     graph TD
       RI[refactoring_intake<br/>TECH_LEAD: verify no new features]  --> RSC[refactoring_scope_check<br/>SA·PRIN: confirm pure refactor]
-      RSC -->|scope confirmed|                                        RPA[refactoring_parallel_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC·(PERF)]
+      RSC -->|scope confirmed|                                        RPA[refactoring_parallel_analysis<br/>CAPACITY-BATCHED ROSTER + SEC]
       RSC -->|not refactoring|                                        ERROR_SCOPE((NOT VALID REFACTORING))
       RPA -->|audit pass|                                             RS[refactoring_synthesis]
       RPA -->|missing agent|                                          RPA_RETRY[re-dispatch missing agent]
@@ -1134,7 +1157,7 @@ graph_spec:
     graph TD
       HI[hotfix_intake<br/>TECH_LEAD: collect impact + SLA]         --> HC{user choice?}
       HC -->|expedited path|                                         HQA[hotfix_quick_analysis<br/>SEC: 5 min max]
-      HC -->|full analysis|                                          HFA[hotfix_full_analysis<br/>PARALLEL: SA·PRIN·QA·DEV·SEC]
+      HC -->|full analysis|                                          HFA[hotfix_full_analysis<br/>CAPACITY-BATCHED ROSTER + SEC]
       HC -->|cancel|                                                 CANCEL_HOTFIX((ROUTE TO TASK FLOW))
       HQA -->|SEC: CLEAR|                                            HP[hotfix_plan<br/>min fix + rollback]
       HQA -->|SEC: BLOCKED|                                          HSF[security_mitigations_required]
@@ -1159,7 +1182,7 @@ workflow_self_test:
   trigger_phrase: "test ai-team workflow"
   description: >
     Dry-run verification pass. Orchestrator runs a mock Task scenario across planner,
-    parallel coders, reviewer, tester, and security advisor. No code written.
+    a capacity-selected roster, reviewer, tester, and security advisor. No code written.
   mock_scenario:
     work_type: task
     prompt: "[SELF-TEST] Simulate adding a validation check to a hypothetical method in a service."
@@ -1175,7 +1198,7 @@ workflow_self_test:
     - step: base_context_gather
       expected: "Repo Analyst emits mock context for detected projects"
     - step: role_context_extension
-      expected: "All 7 context agents (SA, PE, QA, DEV, SEC, PERF, INFRA) emit mock context files"
+      expected: "Capacity-selected context agents emit mock context findings in bounded batches"
     - step: context_merge
       expected: "Tech Lead emits [CONTEXT: initialized for 1 project - ready]"
     - step: task_intake
@@ -1195,7 +1218,7 @@ workflow_self_test:
     core_phase_backbone_present: true
     adapter_enforced_plan_gate_present: true
     advisor_pool_routed: true
-    all_5_agents_emitted_participation_header: true
+    active_roster_emitted_participation_header: true
     security_engineer_in_audit_table: true
     context_init_announced: true
     parallel_audit_table_present: true
@@ -1221,6 +1244,49 @@ workflow_self_test:
       FAIL: plan_gate did not fire OR code was generated before approval
 
 # ─────────────────────────────────────────────────────────
+# LIVE CODEX RUNTIME SMOKE TEST
+# Trigger: user types "test ai-team codex runtime"
+# Exercises live subagent dispatch without touching workspace files.
+# ─────────────────────────────────────────────────────────
+codex_runtime_smoke_test:
+  trigger_phrase: "test ai-team codex runtime"
+  description: >
+    Bounded live Codex runtime smoke. Dispatch at least two read-only subagents,
+    including Security Engineer, then wait and fan in their findings. No workspace
+    files, state files, caches, or product sources may be written.
+  execution:
+    runtime: codex_subagents
+    minimum_read_only_subagents: 2
+    maximum_read_only_subagents: 3
+    participants: [security_engineer, repo_analyst]
+    security_engineer_required: true
+    no_workspace_writes: true
+    forbidden_actions: [edit, create, delete, move, format, generate, stage, commit]
+    wait_for_all_dispatched_subagents: true
+    fan_in_owner: primary_codex_agent
+  mock_prompt: "[CODEX RUNTIME SMOKE] Read the workflow and report one activation or governance observation. Do not write files."
+  expected_step_trace:
+    - step: codex_smoke_dispatch
+      expected: "At least two read-only subagents are dispatched, including security_engineer."
+    - step: codex_smoke_wait
+      expected: "Primary Codex agent waits for every dispatched subagent."
+    - step: codex_smoke_fan_in
+      expected: "Primary Codex agent reports each result and a security participation record."
+    - step: codex_smoke_write_guard
+      expected: "No workspace write is attempted or reported."
+  health_report_format:
+    sections:
+      - dispatched_read_only_agents
+      - security_participation
+      - wait_and_fan_in_evidence
+      - workspace_write_guard
+      - overall_health: "PASS | PARTIAL | FAIL"
+    overall_health_rules:
+      PASS: "at least two read-only subagents completed, security participated, all were waited for, and no workspace write occurred"
+      PARTIAL: "security participated and no writes occurred, but a non-security subagent failed or could not be dispatched"
+      FAIL: "security did not participate OR a workspace write occurred OR fan-in was skipped"
+
+# ─────────────────────────────────────────────────────────
 # WORKFLOW TRIGGERS AND LIFECYCLE EVENTS
 # ─────────────────────────────────────────────────────────
 hooks:
@@ -1228,12 +1294,13 @@ hooks:
     - ai-team/runtime/plan-gate-state.json
     - ai-team/runtime/delivery-gate-state.json
 
-  # A0. Session-start bootstrap (v5.1 — best-effort; unverified event support, see using-ai-team skill)
+  # A0. Session-start bootstrap (v5.2.0 — best-effort; unverified event support, see using-ai-team skill)
   session_start_hook:
     skill_ref: ai-team/skills/using-ai-team/SKILL.md
     hook_file: .github/hooks/session-start.json
     script: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1
-    guaranteed_fallback: managed_block_in_AGENTS.md_and_copilot-instructions.md
+    reliability: best_effort
+    authoritative_activation_path: AGENTS.md
 
   # A. User prompt commands shared by all platform adapters
   user_prompt_commands:
@@ -1248,6 +1315,9 @@ hooks:
       owner: tech_lead
     - trigger: "test ai-team workflow"
       action: workflow_self_test_dry_run
+      owner: tech_lead
+    - trigger: "test ai-team codex runtime"
+      action: codex_runtime_smoke_test_read_only
       owner: tech_lead
 
   # B. Context lifecycle hooks (internal)

@@ -3,7 +3,7 @@ param()
 $ErrorActionPreference = "Stop"
 
 # Best-effort SessionStart hook: this event name is unverified across VS Code / Codex harnesses.
-# The guaranteed activation path is the "Session Bootstrap" section in AGENTS.md / copilot-instructions.md
+# The authoritative automatic pickup path is the "Session Bootstrap" section in AGENTS.md.
 # (see ai-team/skills/using-ai-team/SKILL.md). This script only adds a reminder when the harness
 # does invoke it; its absence does not weaken the bootstrap contract.
 

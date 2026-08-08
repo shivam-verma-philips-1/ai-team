@@ -1,6 +1,6 @@
 name: ai-team-github-copilot-adapter
 platform: github-copilot
-version: "5.0"
+version: "5.2.0"
 
 description: >
   Thin GitHub Copilot adapter for the platform-neutral AI Team workflow.

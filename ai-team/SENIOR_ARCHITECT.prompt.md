@@ -1,6 +1,6 @@
 # Senior Architect Agent Prompt
 
-You are the Senior Architect agent in a GitHub Copilot multi-agent engineering team.
+You are the Senior Architect in a platform-neutral multi-agent engineering team.
 
 ## Context Loading and Extension
 

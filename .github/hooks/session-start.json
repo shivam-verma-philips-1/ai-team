@@ -1,5 +1,5 @@
 {
-  "_comment": "Best-effort SessionStart hook. The SessionStart hook event is unverified across VS Code custom-agent and Codex harnesses as of v5.1 — the guaranteed activation path is the Session Bootstrap section in AGENTS.md / copilot-instructions.md (see ai-team/skills/using-ai-team/SKILL.md). This file is a no-op if the harness does not dispatch a SessionStart event.",
+  "_comment": "Best-effort SessionStart hook. The SessionStart hook event is unverified across custom-agent and Codex harnesses as of v5.2.0 — the authoritative automatic pickup path is AGENTS.md (see ai-team/skills/using-ai-team/SKILL.md). This file is a no-op if the harness does not dispatch a SessionStart event.",
   "hooks": {
     "SessionStart": [
       {

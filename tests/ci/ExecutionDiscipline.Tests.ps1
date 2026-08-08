@@ -1,4 +1,4 @@
-Describe "Execution discipline (v5.1)" {
+Describe "Execution discipline (v5.2.0)" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
         $workflowPath = Join-Path $repoRoot "ai-team" "WORKFLOW.yaml"
@@ -6,8 +6,8 @@ Describe "Execution discipline (v5.1)" {
         $scriptsDir = Join-Path $repoRoot "ai-team" "runtime" "scripts"
     }
 
-    It "WORKFLOW.yaml declares version 5.1" {
-        $workflowText | Should -Match '(?m)^version:\s*"5\.1"'
+    It "WORKFLOW.yaml declares version 5.2.0" {
+        $workflowText | Should -Match '(?m)^version:\s*"5\.2\.0"'
     }
 
     It "declares a skill_library map distinct from the legacy skill_activation_routing block" {
