@@ -1,9 +1,9 @@
 Describe "Delivery gate runtime" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $setScript = Join-Path $repoRoot "ai-team" "runtime" "scripts" "Set-DeliveryGateState.ps1"
-        $hookScript = Join-Path $repoRoot "ai-team" "runtime" "scripts" "Invoke-DeliveryGateHook.ps1"
-        $doctorScript = Join-Path $repoRoot "ai-team" "runtime" "scripts" "Invoke-HarnessDoctor.ps1"
+        $setScript = Join-Path $repoRoot ".ai-team" "runtime" "scripts" "Set-DeliveryGateState.ps1"
+        $hookScript = Join-Path $repoRoot ".ai-team" "runtime" "scripts" "Invoke-DeliveryGateHook.ps1"
+        $doctorScript = Join-Path $repoRoot ".ai-team" "runtime" "scripts" "Invoke-HarnessDoctor.ps1"
     }
 
     It "Set-DeliveryGateState.ps1 parses cleanly" {
@@ -25,7 +25,7 @@ Describe "Delivery gate runtime" {
     }
 
     It "shipped delivery-gate-state.json defaults to pending / not present" {
-        $path = Join-Path $repoRoot "ai-team" "runtime" "delivery-gate-state.json"
+        $path = Join-Path $repoRoot ".ai-team" "runtime" "delivery-gate-state.json"
         $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
         $json.verification_evidence_present | Should -BeFalse
         $json.verification_status | Should -Be "pending"
@@ -52,7 +52,7 @@ Describe "Delivery gate runtime" {
             Push-Location $tmpDir
             try {
                 & $setScript -VerificationStatus "verified" -ConfidenceScore 0.97 -VerifiedBy "senior_qa_architect"
-                $state = Get-Content -LiteralPath (Join-Path $tmpDir "ai-team" "runtime" "delivery-gate-state.json") -Raw | ConvertFrom-Json
+                $state = Get-Content -LiteralPath (Join-Path $tmpDir ".ai-team" "runtime" "delivery-gate-state.json") -Raw | ConvertFrom-Json
                 $state.verification_evidence_present | Should -BeTrue
                 $state.confidence_score | Should -Be 0.97
             }
@@ -145,11 +145,11 @@ Describe "Delivery gate runtime" {
 
         It "warns once when canonical hashing is unavailable instead of counting every file as drift" {
             $unhashedDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-doctor-no-hash-$(New-Guid)"
-            New-Item -ItemType Directory -Path (Join-Path $unhashedDir "ai-team/runtime") -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $unhashedDir ".ai-team/runtime") -Force | Out-Null
             try {
                 Set-Content -LiteralPath (Join-Path $unhashedDir "sample.txt") -Value "sample" -Encoding UTF8
                 $manifest = [ordered]@{ files = [ordered]@{ "sample.txt" = "not-a-real-hash" } }
-                $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $unhashedDir "ai-team/runtime/harness-manifest.json") -Encoding UTF8
+                $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $unhashedDir ".ai-team/runtime/harness-manifest.json") -Encoding UTF8
                 $output = & pwsh -NoProfile -ExecutionPolicy Bypass -File $doctorScript -RepoRoot $unhashedDir 2>&1 | Out-String
                 $LASTEXITCODE | Should -Be 0
                 $output | Should -Match 'canonical hash unavailable'

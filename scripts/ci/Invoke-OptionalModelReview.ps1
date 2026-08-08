@@ -41,9 +41,9 @@ if ($provider -eq "none") {
     exit 0
 }
 
-$workflow = Get-TrimmedFile -Path (Join-Path $RepoRoot "ai-team/WORKFLOW.yaml")
-$techLead = Get-TrimmedFile -Path (Join-Path $RepoRoot "ai-team/TECH_LEAD.prompt.md")
-$security = Get-TrimmedFile -Path (Join-Path $RepoRoot "ai-team/SECURITY_ENGINEER.prompt.md")
+$workflow = Get-TrimmedFile -Path (Join-Path $RepoRoot ".ai-team/WORKFLOW.yaml")
+$techLead = Get-TrimmedFile -Path (Join-Path $RepoRoot ".ai-team/TECH_LEAD.prompt.md")
+$security = Get-TrimmedFile -Path (Join-Path $RepoRoot ".ai-team/SECURITY_ENGINEER.prompt.md")
 $readme = Get-TrimmedFile -Path (Join-Path $RepoRoot "README.md")
 
 $prompt = @"

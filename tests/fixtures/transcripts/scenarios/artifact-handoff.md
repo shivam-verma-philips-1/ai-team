@@ -6,11 +6,11 @@ Dispatch profile: task
 
 Roster: [tech_lead, senior_dev, principal_engineer]
 
-## Artifact Hand-off (ai-team/skills/dispatching-parallel-agents/SKILL.md)
+## Artifact Hand-off (.ai-team/skills/dispatching-parallel-agents/SKILL.md)
 
-Task brief path: ai-team/runtime/work/deployment-plan/task-3-brief.md
-Implementer report path: ai-team/runtime/work/deployment-plan/task-3-report.md
-Review package path: ai-team/runtime/work/deployment-plan/review-a1b2c3d-d4e5f6a.diff.md
+Task brief path: .ai-team/runtime/work/deployment-plan/task-3-brief.md
+Implementer report path: .ai-team/runtime/work/deployment-plan/task-3-report.md
+Review package path: .ai-team/runtime/work/deployment-plan/review-a1b2c3d-d4e5f6a.diff.md
 
 Dispatch return contract: status=DONE, commits=a1b2c3d..d4e5f6a, one-line test summary="8/8 passing", concerns=none
 

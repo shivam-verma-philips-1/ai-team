@@ -1,10 +1,10 @@
 Describe 'One-release compatibility shims' {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
-        $setupScript = Join-Path $repoRoot 'setup-ai-team.ps1'
-        $installScript = Join-Path $repoRoot 'install-ai-team-command.ps1'
+        $setupScript = Join-Path $repoRoot '.ai-team/setup-ai-team.ps1'
+        $installScript = Join-Path $repoRoot '.ai-team/install-ai-team-command.ps1'
         Get-Module AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
-        Import-Module (Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1') -Force
+        Import-Module (Join-Path $repoRoot '.ai-team/powershell/AITeam/AITeam.psd1') -Force
 
         function New-ShimReleaseFixture {
             param([Parameter(Mandatory)][string]$Version)
@@ -17,17 +17,17 @@ Describe 'One-release compatibility shims' {
                 New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
                 Copy-Item -LiteralPath $source -Destination $target
             }
-            $moduleScript = Join-Path $package 'powershell/AITeam/AITeam.psm1'
+            $moduleScript = Join-Path $package '.ai-team/powershell/AITeam/AITeam.psm1'
             $moduleText = Get-Content -LiteralPath $moduleScript -Raw
-            $moduleText = $moduleText -replace '\$script:PackageVersion = ''5\.2\.0''', "`$script:PackageVersion = '$Version'"
+            $moduleText = $moduleText -replace '\$script:PackageVersion = ''6\.0\.0''', "`$script:PackageVersion = '$Version'"
             $moduleText = "if (`$env:AITeamShimEventLog) { Add-Content -LiteralPath `$env:AITeamShimEventLog -Value 'module-import' }`n$moduleText"
             [IO.File]::WriteAllText($moduleScript, $moduleText, [Text.UTF8Encoding]::new($false))
-            $moduleManifest = Join-Path $package 'powershell/AITeam/AITeam.psd1'
-            $manifestText = (Get-Content -LiteralPath $moduleManifest -Raw) -replace "ModuleVersion\s*=\s*'5\.2\.0'", "ModuleVersion     = '$Version'"
+            $moduleManifest = Join-Path $package '.ai-team/powershell/AITeam/AITeam.psd1'
+            $manifestText = (Get-Content -LiteralPath $moduleManifest -Raw) -replace "ModuleVersion\s*=\s*'6\.0\.0'", "ModuleVersion     = '$Version'"
             [IO.File]::WriteAllText($moduleManifest, $manifestText, [Text.UTF8Encoding]::new($false))
-            New-Item -ItemType Directory -Path (Join-Path $package 'ai-team') -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $package '.ai-team') -Force | Out-Null
             $manifest = New-AITeamPackageManifest -PackageRoot $package -PackageVersion $Version
-            [IO.File]::WriteAllText((Join-Path $package 'ai-team/package-manifest.json'), ($manifest | ConvertTo-Json -Depth 64), [Text.UTF8Encoding]::new($false))
+            [IO.File]::WriteAllText((Join-Path $package '.ai-team/package-manifest.json'), ($manifest | ConvertTo-Json -Depth 64), [Text.UTF8Encoding]::new($false))
             $archive = Join-Path $root "ai-team-$Version.zip"
             Compress-Archive -Path @((Get-ChildItem -LiteralPath $package -Force).FullName) -DestinationPath $archive -CompressionLevel Fastest
             $bundle = Join-Path $root "ai-team-$Version.intoto.jsonl"
@@ -110,7 +110,7 @@ exit 8
     It 'imports the exact one-release module version' {
         foreach ($script in @($setupScript, $installScript)) {
             $content = Get-Content -LiteralPath $script -Raw
-            $content | Should -Match "RequiredModuleVersion\s*=\s*'5\.2\.0'"
+            $content | Should -Match "RequiredModuleVersion\s*=\s*'6\.0\.0'"
             $content | Should -Match 'Import-Module.*-RequiredVersion'
         }
     }
@@ -139,7 +139,7 @@ exit 8
     It 'does not execute an unsigned adjacent module from a copied shim package' {
         foreach ($sourceShim in @($setupScript, $installScript)) {
             $caseRoot = Join-Path ([IO.Path]::GetTempPath()) "ai-team-unsigned-shim-$(New-Guid)"
-            $moduleDir = Join-Path $caseRoot 'powershell/AITeam'
+            $moduleDir = Join-Path $caseRoot '.ai-team/powershell/AITeam'
             $marker = Join-Path $caseRoot 'executed.txt'
             New-Item -ItemType Directory -Path $moduleDir -Force | Out-Null
             Copy-Item -LiteralPath $sourceShim -Destination (Join-Path $caseRoot ([IO.Path]::GetFileName($sourceShim)))
@@ -149,7 +149,7 @@ function Install-AITeamProject { [PSCustomObject]@{ operation='install'; success
 function Update-AITeamModule { [PSCustomObject]@{ operation='self-update'; success=`$true; healthy=`$true; exit_code=0; warnings=@(); errors=@() } }
 Export-ModuleMember -Function Install-AITeamProject,Update-AITeamModule
 "@ | Set-Content -LiteralPath (Join-Path $moduleDir 'AITeam.psm1') -Encoding utf8
-            New-ModuleManifest -Path (Join-Path $moduleDir 'AITeam.psd1') -RootModule 'AITeam.psm1' -ModuleVersion '5.2.0'
+            New-ModuleManifest -Path (Join-Path $moduleDir 'AITeam.psd1') -RootModule 'AITeam.psm1' -ModuleVersion '6.0.0'
             $oldModulePath = $env:PSModulePath
             try {
                 $env:PSModulePath = Join-Path $caseRoot 'empty-module-path'
@@ -169,16 +169,16 @@ Export-ModuleMember -Function Install-AITeamProject,Update-AITeamModule
     It 'loads the exact module from a protected provenance record' {
         $caseRoot = Join-Path ([IO.Path]::GetTempPath()) "ai-team-protected-shim-$(New-Guid)"
         $moduleRoot = Join-Path $caseRoot 'modules'
-        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        $destination = Join-Path $moduleRoot 'AITeam/6.0.0'
         $target = Join-Path $caseRoot 'non-git-target'
         $oldModulePath = $env:PSModulePath
         try {
             New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
-            Copy-Item -LiteralPath (Join-Path $repoRoot 'powershell/AITeam') -Destination $destination -Recurse
+            Copy-Item -LiteralPath (Join-Path $repoRoot '.ai-team/powershell/AITeam') -Destination $destination -Recurse
             $global:AITeamSetupProvenanceDestination = $destination
-            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
             InModuleScope AITeam {
-                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '5.2.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v5.2.0'
+                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '6.0.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v6.0.0'
             }
             Copy-Item -LiteralPath $setupScript -Destination (Join-Path $caseRoot 'setup-ai-team.ps1')
             New-Item -ItemType Directory -Path $target | Out-Null
@@ -195,11 +195,11 @@ Export-ModuleMember -Function Install-AITeamProject,Update-AITeamModule
     }
 
     It 'fresh-bootstraps only after exact release attestation verification' {
-        $fixture = New-ShimReleaseFixture -Version '5.2.0'
+        $fixture = New-ShimReleaseFixture -Version '6.0.0'
         $emptyModulePath = Join-Path $fixture.root 'empty-modules'
         New-Item -ItemType Directory -Path $emptyModulePath | Out-Null
         try {
-            $process = Invoke-ShimInstallerProcess -ModulePath $emptyModulePath -Fixture $fixture -Version '5.2.0' -WhatIf
+            $process = Invoke-ShimInstallerProcess -ModulePath $emptyModulePath -Fixture $fixture -Version '6.0.0' -WhatIf
             $process.exit_code | Should -Be 2 -Because (($process.output -join "`n") + "`nEVENTS:`n" + ($process.events -join "`n"))
             $result = ($process.output -join "`n") | ConvertFrom-Json
             $result.operation | Should -Be 'self-update'
@@ -212,22 +212,22 @@ Export-ModuleMember -Function Install-AITeamProject,Update-AITeamModule
     }
 
     It 'uses an existing provenanced module to preview a newer exact update' {
-        $fixture = New-ShimReleaseFixture -Version '5.2.1'
+        $fixture = New-ShimReleaseFixture -Version '6.0.1'
         $moduleRoot = Join-Path $fixture.root 'modules'
-        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        $destination = Join-Path $moduleRoot 'AITeam/6.0.0'
         try {
             New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
-            Copy-Item -LiteralPath (Join-Path $repoRoot 'powershell/AITeam') -Destination $destination -Recurse
+            Copy-Item -LiteralPath (Join-Path $repoRoot '.ai-team/powershell/AITeam') -Destination $destination -Recurse
             $global:AITeamSetupProvenanceDestination = $destination
-            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
             InModuleScope AITeam {
-                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '5.2.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v5.2.0'
+                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '6.0.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v6.0.0'
             }
 
-            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '5.2.1' -WhatIf
+            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '6.0.1' -WhatIf
             $process.exit_code | Should -Be 2 -Because (($process.output -join "`n") + "`nEVENTS:`n" + ($process.events -join "`n"))
             $result = ($process.output -join "`n") | ConvertFrom-Json
-            $result.version | Should -Be '5.2.1'
+            $result.version | Should -Be '6.0.1'
             @($process.events | Where-Object { $_ -match '^gh attestation verify ' }).Count | Should -Be 1
         }
         finally {
@@ -237,19 +237,19 @@ Export-ModuleMember -Function Install-AITeamProject,Update-AITeamModule
     }
 
     It 'treats an existing provenanced requested version as a remote-free no-op' {
-        $fixture = New-ShimReleaseFixture -Version '5.2.0'
+        $fixture = New-ShimReleaseFixture -Version '6.0.0'
         $moduleRoot = Join-Path $fixture.root 'modules'
-        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        $destination = Join-Path $moduleRoot 'AITeam/6.0.0'
         try {
             New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
-            Copy-Item -LiteralPath (Join-Path $repoRoot 'powershell/AITeam') -Destination $destination -Recurse
+            Copy-Item -LiteralPath (Join-Path $repoRoot '.ai-team/powershell/AITeam') -Destination $destination -Recurse
             $global:AITeamSetupProvenanceDestination = $destination
-            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
             InModuleScope AITeam {
-                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '5.2.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v5.2.0'
+                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '6.0.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v6.0.0'
             }
 
-            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '5.2.0'
+            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '6.0.0'
             $process.exit_code | Should -Be 0
             $result = ($process.output -join "`n") | ConvertFrom-Json
             $result.applied | Should -BeFalse
@@ -262,22 +262,22 @@ Export-ModuleMember -Function Install-AITeamProject,Update-AITeamModule
     }
 
     It 'resolves latest and safely no-ops a no-version rerun at the installed version' {
-        $fixture = New-ShimReleaseFixture -Version '5.2.0'
+        $fixture = New-ShimReleaseFixture -Version '6.0.0'
         $moduleRoot = Join-Path $fixture.root 'modules'
-        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        $destination = Join-Path $moduleRoot 'AITeam/6.0.0'
         try {
             New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
-            Copy-Item -LiteralPath (Join-Path $repoRoot 'powershell/AITeam') -Destination $destination -Recurse
+            Copy-Item -LiteralPath (Join-Path $repoRoot '.ai-team/powershell/AITeam') -Destination $destination -Recurse
             $global:AITeamSetupProvenanceDestination = $destination
-            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
             InModuleScope AITeam {
-                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '5.2.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v5.2.0'
+                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '6.0.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v6.0.0'
             }
 
-            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '5.2.0' -OmitVersion -WhatIf
+            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '6.0.0' -OmitVersion -WhatIf
             $process.exit_code | Should -Be 0 -Because (($process.output -join "`n") + "`nEVENTS:`n" + ($process.events -join "`n"))
             $result = ($process.output -join "`n") | ConvertFrom-Json
-            $result.version | Should -Be '5.2.0'
+            $result.version | Should -Be '6.0.0'
             $result.applied | Should -BeFalse
             @($process.events | Where-Object { $_ -match '^gh release view --repo ' }).Count | Should -Be 1
             @($process.events | Where-Object { $_ -match '^gh (release download|attestation verify) ' }).Count | Should -Be 0

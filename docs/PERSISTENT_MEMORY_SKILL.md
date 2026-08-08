@@ -143,15 +143,15 @@ Both can be stale simultaneously; each requires its own refresh path.
 
 ## Integration with Existing Context System
 
-This skill extends — not replaces — the existing `ai-team/runtime/context/` system:
+This skill extends — not replaces — the existing `.ai-team/runtime/context/` system:
 
 | System | Purpose | Lifecycle |
 |--------|---------|-----------|
-| `ai-team/runtime/context/` | Codebase structure, architecture, PR guardrails | 7-day cache, project-scoped |
+| `.ai-team/runtime/context/` | Codebase structure, architecture, PR guardrails | 7-day cache, project-scoped |
 | `artifacts/memory/` | Session observations, decisions, agent findings | Persistent, session-scoped |
 
 On context load:
-1. Load `ai-team/runtime/context/{project}/` (existing behavior — codebase knowledge)
+1. Load `.ai-team/runtime/context/{project}/` (existing behavior — codebase knowledge)
 2. Search `artifacts/memory/` index for relevant prior sessions (new behavior — session knowledge)
 3. Inject both layers as background knowledge into dispatched agents
 
@@ -176,7 +176,7 @@ This skill is runtime-backed by two deterministic PowerShell scripts — the des
 
 ### Write (Session End Hook)
 ```powershell
-pwsh -File ai-team/runtime/scripts/Write-SessionMemory.ps1 `
+pwsh -File .ai-team/runtime/scripts/Write-SessionMemory.ps1 `
   -SessionId <id> -Project <slug> -Branch <branch> -WorkType <bug|story|task|refactoring|hotfix> `
   -Outcome <completed|blocked|in-progress> -KeyFindings <string[]> -DecisionsMade <string[]> `
   -OpenQuestions <string[]> -Owner <role> -Namespace <namespace>
@@ -188,7 +188,7 @@ pwsh -File ai-team/runtime/scripts/Write-SessionMemory.ps1 `
 
 ### Search (Session Start Hook — Layer 1)
 ```powershell
-pwsh -File ai-team/runtime/scripts/Search-SessionMemory.ps1 -Query "<keywords>" -WorkType <work_type> -Limit 10
+pwsh -File .ai-team/runtime/scripts/Search-SessionMemory.ps1 -Query "<keywords>" -WorkType <work_type> -Limit 10
 ```
 - Reads only `index.jsonl` (never the full `summary.md`) and returns a relevance-scored JSON array — this is the Layer 1 index step; fetch `summary.md` for the returned IDs only for Layer 2/3.
 

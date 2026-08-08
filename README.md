@@ -4,7 +4,7 @@
 
 ## Lifecycle and operating model
 
-Codex automatically picks up engineering work when the project-root `AGENTS.md` references `ai-team/WORKFLOW.codex.yaml`; no trigger phrase is required. The canonical `WORKFLOW.yaml` selects the smallest roster, batches work to live subagent capacity, waits for every dispatched agent, and always includes security participation. Session-start hooks are best-effort reminders; `AGENTS.md` is authoritative.
+Codex automatically picks up engineering work when the project-root `AGENTS.md` references `.ai-team/WORKFLOW.codex.yaml`; no trigger phrase is required. The canonical `WORKFLOW.yaml` selects the smallest roster, batches work to live subagent capacity, waits for every dispatched agent, and always includes security participation. Session-start hooks are best-effort reminders; `AGENTS.md` is authoritative.
 
 Use `preview` before changing an existing project. `master` and unsigned or offline-unverified packages are preview-only: install/update require a trusted release manifest and attestation. Offline verification can run `doctor` and manifest checks, but cannot authorize an untrusted package. Deployment preserves project-owned instructions, MCP configuration, context, gate state, architecture, overrides, and runbooks; interrupted transactions recover from their journal. See [the migration guide](docs/MIGRATION_5_2.md), [command reference](docs/COMMANDS_README.md), and [support matrix](docs/RUNTIME_SUPPORT_MATRIX.md).
 Protected project state is never overwritten during refresh.
@@ -52,7 +52,7 @@ test ai-team workflow
 ### Use It (Any Project)
 ```bash
 # Copy ai-team to your project
-cp -r ai-team/ your-project/ai-team
+cp -r .ai-team/ your-project/ai-team
 
 # Customize .github/copilot-instructions.md (Workspace section)
 # Edit: your-project/.github/copilot-instructions.md
@@ -72,7 +72,7 @@ For refresh and verification operators, use [docs/COMMANDS_README.md](docs/COMMA
 
 This repository now includes required GitHub Actions workflows:
 
-The single canonical workflow contract is `ai-team/WORKFLOW.yaml`; platform adapters and role prompts also live in `ai-team/`.
+The single canonical workflow contract is `.ai-team/WORKFLOW.yaml`; platform adapters and role prompts also live in `.ai-team/`.
 Root-level workflow/prompt files are retained as compatibility mirrors during migration.
 
 - `.github/workflows/ai-team-ci-verification.yml`
@@ -148,8 +148,8 @@ Advisor pool: `security-advisor` (mandatory gate), `architect-advisor`, `princip
 
 The hybrid runtime has one canonical contract with thin client adapters:
 
-- **Codex**: Full project-local support. A generated `AGENTS.md` automatically routes engineering prompts through `ai-team/WORKFLOW.codex.yaml`, Codex subagents, and the canonical PLAN GATE.
-- **VS Code Copilot Chat**: Full support. `ai-team/WORKFLOW.github-copilot.yaml` binds the canonical workflow to `.github/agents/`, `.github/hooks/`, and the hook-backed PLAN GATE state file.
+- **Codex**: Full project-local support. A generated `AGENTS.md` automatically routes engineering prompts through `.ai-team/WORKFLOW.codex.yaml`, Codex subagents, and the canonical PLAN GATE.
+- **VS Code Copilot Chat**: Full support. `.ai-team/WORKFLOW.github-copilot.yaml` binds the canonical workflow to `.github/agents/`, `.github/hooks/`, and the hook-backed PLAN GATE state file.
 - **GitHub CLI (`gh`)**: Companion support. Use it for branch, PR, review, and CI operations around the same workflow.
 - **GitHub Copilot on github.com**: Fallback support. Use the Copilot adapter, canonical workflow, and prompt pack as a manual orchestration contract because custom agents and hooks are not executed there.
 
@@ -187,7 +187,7 @@ Current Must-have integrations:
 - using-git-worktrees / finishing-a-development-branch (branch lifecycle — [obra/superpowers](https://github.com/obra/superpowers))
 - writing-skills / using-ai-team (skill-TDD authoring + session bootstrap — [obra/superpowers](https://github.com/obra/superpowers))
 
-All `obra/superpowers`-derived skills live in discoverable `ai-team/skills/<name>/SKILL.md` files (see the `skill_library` map in `ai-team/WORKFLOW.yaml`); role prompts reference them rather than embedding their process.
+All `obra/superpowers`-derived skills live in discoverable `.ai-team/skills/<name>/SKILL.md` files (see the `skill_library` map in `.ai-team/WORKFLOW.yaml`); role prompts reference them rather than embedding their process.
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
 In GitHub Copilot, trigger feature-dev by starting the prompt with `feature-dev:` or by asking ai-team to run the feature-dev planning cycle for a new feature before implementation.
@@ -247,7 +247,7 @@ No code is written until:
 ## 📁 Folder Structure
 
 ```
-ai-team/
+.ai-team/
 ├── README.md                        ← You are here
 │
 ├── [Core Files — Deploy These]
@@ -311,7 +311,7 @@ Works **with or without** GitHub/Sonarqube MCP:
 3. Run one real task to initialize context and cross-project dependency artifacts
 
 ### For a New Project (Any Framework)
-1. Copy `ai-team/` folder (10 role prompts + canonical workflow and adapters; docs/ is reference)
+1. Copy `.ai-team/` folder (10 role prompts + canonical workflow and adapters; docs/ is reference)
 2. Follow Quick Start above (5 minutes)
 3. See [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for customization
 

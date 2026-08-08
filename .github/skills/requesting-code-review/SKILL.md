@@ -23,7 +23,7 @@ Build a package containing, as a file (not pasted context):
 - **BASE/HEAD SHAs** (or equivalent diff range) — never `HEAD~1` for multi-commit tasks, since it silently drops all but the last commit.
 - **Full diff with context**, plus `git log --oneline` and `git diff --stat` summaries.
 
-Use `ai-team/runtime/scripts/New-ReviewPackage.ps1 PLAN_FILE BASE HEAD -TaskNumber N -RequirementsReference "<requirements or acceptance criteria>"` to generate this file and pass the printed path to the reviewer. The package includes the selected plan task excerpt, description, requirements reference, commit log, diff stat, and full diff.
+Use `.ai-team/runtime/scripts/New-ReviewPackage.ps1 PLAN_FILE BASE HEAD -TaskNumber N -RequirementsReference "<requirements or acceptance criteria>"` to generate this file and pass the printed path to the reviewer. The package includes the selected plan task excerpt, description, requirements reference, commit log, diff stat, and full diff.
 
 ## Severity Taxonomy
 
@@ -38,7 +38,7 @@ Use `ai-team/runtime/scripts/New-ReviewPackage.ps1 PLAN_FILE BASE HEAD -TaskNumb
 - Fix Critical issues immediately.
 - Fix Important issues before proceeding to the next task.
 - Log Minor issues in the ledger for later; do not let them extend the fix loop.
-- Push back with technical reasoning if the reviewer is wrong — do not implement a finding you believe is incorrect without raising it first (see `ai-team/skills/receiving-code-review/SKILL.md`).
+- Push back with technical reasoning if the reviewer is wrong — do not implement a finding you believe is incorrect without raising it first (see `.ai-team/skills/receiving-code-review/SKILL.md`).
 
 ## Red Flags
 
@@ -50,4 +50,4 @@ Use `ai-team/runtime/scripts/New-ReviewPackage.ps1 PLAN_FILE BASE HEAD -TaskNumb
 ## ai-team Integration
 
 - Owned by `principal_engineer` / `senior_architect` in the reviewer role.
-- Feeds `execution_discipline.review_severity` in `WORKFLOW.yaml` and the fix-loop entry condition in `ai-team/skills/subagent-driven-development/SKILL.md`.
+- Feeds `execution_discipline.review_severity` in `WORKFLOW.yaml` and the fix-loop entry condition in `.ai-team/skills/subagent-driven-development/SKILL.md`.

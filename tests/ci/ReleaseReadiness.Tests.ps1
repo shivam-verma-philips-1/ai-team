@@ -13,9 +13,9 @@ Describe 'Release readiness documentation' {
         }
     }
     It 'keeps release metadata aligned at 5.2.0' {
-        $workflow = Get-Content (Join-Path $root 'ai-team/WORKFLOW.yaml') -Raw
-        $codex = Get-Content (Join-Path $root 'ai-team/WORKFLOW.codex.yaml') -Raw
-        $copilot = Get-Content (Join-Path $root 'ai-team/WORKFLOW.github-copilot.yaml') -Raw
+        $workflow = Get-Content (Join-Path $root '.ai-team/WORKFLOW.yaml') -Raw
+        $codex = Get-Content (Join-Path $root '.ai-team/WORKFLOW.codex.yaml') -Raw
+        $copilot = Get-Content (Join-Path $root '.ai-team/WORKFLOW.github-copilot.yaml') -Raw
         $workflow | Should -Match 'version:\s*"5\.2\.0"'
         $codex | Should -Match 'version:\s*"5\.2\.0"'
         $copilot | Should -Match 'version:\s*"5\.2\.0"'

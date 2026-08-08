@@ -66,4 +66,4 @@ Always, before: any completion/fix/passing claim, committing, opening a PR, mark
 
 - `tester` (senior_qa_architect) applies this gate before any `pass_condition` in `WORKFLOW.yaml` is marked satisfied.
 - `execution_discipline.verification_gate` in `WORKFLOW.yaml` references this skill as its behavior contract.
-- Ledger entries written by `ai-team/runtime/scripts/Write-ProgressLedger.ps1` must cite the command run, not just "verified".
+- Ledger entries written by `.ai-team/runtime/scripts/Write-ProgressLedger.ps1` must cite the command run, not just "verified".

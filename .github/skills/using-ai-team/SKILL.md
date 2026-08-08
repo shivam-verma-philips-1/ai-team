@@ -7,7 +7,7 @@ description: Use when a session starts, and again after context compaction — e
 
 ## The Rule
 
-Check for a relevant skill in `ai-team/skills/` before any response or action — including clarifying questions, codebase exploration, or file checks. If it turns out not to apply, that's fine; but the check happens first, not after.
+Check for a relevant skill in `.ai-team/skills/` before any response or action — including clarifying questions, codebase exploration, or file checks. If it turns out not to apply, that's fine; but the check happens first, not after.
 
 If there is even a small chance a skill applies to the current request, invoke it. This is not a suggestion to weigh against convenience.
 
@@ -15,8 +15,8 @@ If there is even a small chance a skill applies to the current request, invoke i
 
 When multiple skills apply, process skills (`brainstorming`, `systematic-debugging`, `writing-plans`) run before implementation-detail skills — they set the approach that the others execute within.
 
-- "Let's build X" → `ai-team/skills/brainstorming/SKILL.md` first, then implementation skills.
-- "Fix this bug" → `ai-team/skills/systematic-debugging/SKILL.md` first, then domain-specific skills.
+- "Let's build X" → `.ai-team/skills/brainstorming/SKILL.md` first, then implementation skills.
+- "Fix this bug" → `.ai-team/skills/systematic-debugging/SKILL.md` first, then domain-specific skills.
 
 ## Red Flags — These Thoughts Mean Stop
 
@@ -34,5 +34,5 @@ Explicit user instructions and repository instruction files (AGENTS.md, `.github
 
 ## ai-team Integration
 
-- This is the bootstrap skill referenced by the session-start hook (`ai-team/runtime/scripts/Invoke-SessionStartHook.ps1`) and, where the harness has no session-start hook event, by the managed block in `AGENTS.md` / `.github/copilot-instructions.md`.
+- This is the bootstrap skill referenced by the session-start hook (`.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1`) and, where the harness has no session-start hook event, by the managed block in `AGENTS.md` / `.github/copilot-instructions.md`.
 - Does not apply to a dispatched subagent executing one bounded task from a brief — that subagent follows its brief, not this bootstrap.

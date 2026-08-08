@@ -9,7 +9,7 @@ This document defines which Anthropic and external skill repositories are integr
 
 ## Skill Library Migration (v4.5)
 
-Skills sourced from `obra/superpowers` are authored as discoverable `ai-team/skills/<name>/SKILL.md` files (frontmatter `name` + `description`, description states triggering conditions only — no workflow summary) instead of embedded prose in role prompts. Role prompts reference the skill path with `**REQUIRED SUB-SKILL:** ai-team/skills/<name>/SKILL.md` rather than duplicating its content. See `ai-team/WORKFLOW.yaml` `skill_library` map for the canonical name-to-path bindings.
+Skills sourced from `obra/superpowers` are authored as discoverable `.ai-team/skills/<name>/SKILL.md` files (frontmatter `name` + `description`, description states triggering conditions only — no workflow summary) instead of embedded prose in role prompts. Role prompts reference the skill path with `**REQUIRED SUB-SKILL:** .ai-team/skills/<name>/SKILL.md` rather than duplicating its content. See `.ai-team/WORKFLOW.yaml` `skill_library` map for the canonical name-to-path bindings.
 
 ## Scope Decisions
 
@@ -156,7 +156,7 @@ Skills sourced from `obra/superpowers` are authored as discoverable `ai-team/ski
   - Why now: Supersedes the informal skill-creator cycle with skill-TDD (RED baseline without the skill → GREEN minimal skill → REFACTOR loopholes) and the "Match the Form to the Failure" guidance-shape rule.
   - Source: https://github.com/obra/superpowers
   - Owner: TECH_LEAD.
-  - Triggers: Creating or editing any `ai-team/skills/<name>/SKILL.md`.
+  - Triggers: Creating or editing any `.ai-team/skills/<name>/SKILL.md`.
   - Required evidence: Baseline (RED) rationalizations captured verbatim, frontmatter passes SDO checks, rationalization table and red-flags list present for discipline skills.
 - using-ai-team
   - Why now: Session-start bootstrap analogous to superpowers' `using-superpowers` — establishes skill-check-before-any-response and process-skills-before-implementation-skills priority.
@@ -216,7 +216,7 @@ Skills sourced from `obra/superpowers` are authored as discoverable `ai-team/ski
 - SENIOR_DEV.prompt.md: claude-api implementation guardrails, test-driven-development implementation, systematic-debugging evidence gathering, obsidian documentation output, receiving-code-review, using-git-worktrees/finishing-a-development-branch (coder role)
 - REPO_ANALYST.prompt.md: persistent-memory capture and retrieval, obsidian vault context
 - WORKFLOW.yaml: centralized, platform-neutral skill routing metadata, `skill_library` map, `execution_discipline` block
-- ai-team/skills/: discoverable SKILL.md library (frontmatter-driven), superseding embedded skill prose in prompts
+- .ai-team/skills/: discoverable SKILL.md library (frontmatter-driven), superseding embedded skill prose in prompts
 - docs/OBSIDIAN_SKILL.md: obsidian skill specification (sub-skills, design contract, quality bar)
 - docs/PERSISTENT_MEMORY_SKILL.md: persistent memory skill specification (3-layer retrieval, storage, integration)
 
@@ -227,7 +227,7 @@ Skills sourced from `obra/superpowers` are authored as discoverable `ai-team/ski
 3. PLAN GATE semantics unchanged across bug/story/task/refactor/hotfix flows.
 4. Feature-dev requests force discovery, clarifying questions, and architecture comparison before implementation starts.
 5. Documentation links remain consistent with implemented skill routing.
-6. Every `ai-team/skills/<name>/SKILL.md` passes `scripts/ci/Assert-SkillLibrary.ps1` (frontmatter valid, description states triggers only, name matches folder).
+6. Every `.ai-team/skills/<name>/SKILL.md` passes `scripts/ci/Assert-SkillLibrary.ps1` (frontmatter valid, description states triggers only, name matches folder).
 7. `execution_discipline.fix_loop.max_rounds` stays distinct from `defaults.max_loops` (analysis loop) — no collision between the two loop counters.
 
 ## Change Control

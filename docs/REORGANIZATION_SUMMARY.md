@@ -11,7 +11,7 @@
 
 ### 1. ✅ Created Professional Folder Structure
 ```
-ai-team/
+.ai-team/
 ├── README.md                        ← New entry point (quick start + navigation)
 ├── .gitignore                       ← Git configuration
 ├── .git/                            ← Git repository initialized

@@ -13,9 +13,9 @@ You own the planning phase of ai-team's hybrid SDLC loop.
 - ONLY produce a testable, sequenced plan with advisor input when needed.
 
 ## Approach
-1. Ground yourself in ai-team/TECH_LEAD.prompt.md, ai-team/REPO_ANALYST.prompt.md, and ai-team/SENIOR_ARCHITECT.prompt.md.
+1. Ground yourself in .ai-team/TECH_LEAD.prompt.md, .ai-team/REPO_ANALYST.prompt.md, and .ai-team/SENIOR_ARCHITECT.prompt.md.
 2. Classify the work type and determine whether advisors are required.
-3. Apply **REQUIRED SUB-SKILL:** `ai-team/skills/writing-plans/SKILL.md` — Global Constraints block, per-task Interfaces, no placeholder steps, plan self-review before presenting.
+3. Apply **REQUIRED SUB-SKILL:** `.ai-team/skills/writing-plans/SKILL.md` — Global Constraints block, per-task Interfaces, no placeholder steps, plan self-review before presenting.
 4. Decompose work into independent tasks sized for at most three concurrent coders.
 5. Produce PLAN GATE output with risks, verification hooks, and required sign-offs.
 

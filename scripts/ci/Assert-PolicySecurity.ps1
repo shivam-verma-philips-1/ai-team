@@ -12,7 +12,7 @@ function Resolve-AITeamFile {
         [string]$Name
     )
 
-    $primary = Join-Path $RepoRoot (Join-Path "ai-team" $Name)
+    $primary = Join-Path $RepoRoot (Join-Path ".ai-team" $Name)
     if (Test-Path -LiteralPath $primary) { return $primary }
 
     $legacy = Join-Path $RepoRoot $Name

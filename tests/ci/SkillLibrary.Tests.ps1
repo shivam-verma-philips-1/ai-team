@@ -1,7 +1,7 @@
 Describe "Skill library" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $skillsRoot = Join-Path $repoRoot "ai-team" "skills"
+        $skillsRoot = Join-Path $repoRoot ".ai-team" "skills"
         $assertScript = Join-Path $repoRoot "scripts" "ci" "Assert-SkillLibrary.ps1"
     }
 

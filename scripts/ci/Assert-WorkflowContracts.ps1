@@ -12,7 +12,7 @@ function Resolve-AITeamFile {
         [string]$Name
     )
 
-    $primary = Join-Path $RepoRoot (Join-Path "ai-team" $Name)
+    $primary = Join-Path $RepoRoot (Join-Path ".ai-team" $Name)
     if (Test-Path -LiteralPath $primary) { return $primary }
 
     $legacy = Join-Path $RepoRoot $Name
@@ -112,13 +112,13 @@ $results += Assert-Contains -Text $workflow -Pattern '(?m)^execution_model:' -Id
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^core_agents:' -Id "WF019" -Description "Core agent section exists"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^advisor_agents:' -Id "WF020" -Description "Advisor agent section exists"
 $results += Assert-Contains -Text $copilotAdapter -Pattern 'plan_gate_hook_file:\s*\.github/hooks/plan-gate\.json' -Id "WF021" -Description "Copilot adapter wires the plan-gate hook"
-$results += Assert-Contains -Text $workflow -Pattern 'plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json' -Id "WF022" -Description "Plan-gate state file is wired in workflow"
+$results += Assert-Contains -Text $workflow -Pattern 'plan_gate_state_file:\s*.ai-team/runtime/plan-gate-state\.json' -Id "WF022" -Description "Plan-gate state file is wired in workflow"
 $results += Assert-PathExists -Path (Join-Path $RepoRoot '.github/agents/orchestrator.agent.md') -Id "WF023" -Description "Orchestrator agent file exists"
 $results += Assert-PathExists -Path (Join-Path $RepoRoot '.github/hooks/plan-gate.json') -Id "WF024" -Description "Plan-gate hook file exists"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Invoke-PlanGateHook.ps1') -Id "WF025" -Description "Plan-gate hook script exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.ai-team/runtime/scripts/Invoke-PlanGateHook.ps1') -Id "WF025" -Description "Plan-gate hook script exists"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^platform:\s*platform-neutral\s*$' -Id "WF026" -Description "Canonical workflow is platform-neutral"
-$results += Assert-Contains -Text $codexAdapter -Pattern '(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$' -Id "WF027" -Description "Codex adapter references canonical workflow"
-$results += Assert-Contains -Text $copilotAdapter -Pattern '(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$' -Id "WF028" -Description "Copilot adapter references canonical workflow"
+$results += Assert-Contains -Text $codexAdapter -Pattern '(?m)^canonical_workflow:\s*.ai-team/WORKFLOW\.yaml\s*$' -Id "WF027" -Description "Codex adapter references canonical workflow"
+$results += Assert-Contains -Text $copilotAdapter -Pattern '(?m)^canonical_workflow:\s*.ai-team/WORKFLOW\.yaml\s*$' -Id "WF028" -Description "Copilot adapter references canonical workflow"
 $adapterText = "$codexAdapter`n$copilotAdapter"
 $adapterHasCanonicalDefinitions = [regex]::IsMatch($adapterText, '(?m)^(bug_flow|story_flow|task_flow|refactoring_flow|hotfix_flow|prompt_sources|graph_spec|workflow_self_test):')
 $results += New-Result -Id "WF029" -Description "Platform adapters do not duplicate canonical workflow definitions" -Passed (-not $adapterHasCanonicalDefinitions) -Evidence $(if ($adapterHasCanonicalDefinitions) { "Canonical definition found in adapter" } else { "Adapters contain bindings only" })
@@ -130,18 +130,18 @@ $results += Assert-Contains -Text $agents -Pattern 'automatically use AI Team fo
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^skill_library:' -Id "WF033" -Description "skill_library map section exists"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^execution_discipline:' -Id "WF034" -Description "execution_discipline section exists"
 $results += Assert-Contains -Text $workflow -Pattern 'max_rounds:\s*5' -Id "WF035" -Description "fix_loop max_rounds is capped at 5"
-$results += Assert-Contains -Text $workflow -Pattern 'path_pattern:\s*ai-team/runtime/work/\{plan-slug\}/progress\.md' -Id "WF036" -Description "progress_ledger path pattern is wired"
+$results += Assert-Contains -Text $workflow -Pattern 'path_pattern:\s*.ai-team/runtime/work/\{plan-slug\}/progress\.md' -Id "WF036" -Description "progress_ledger path pattern is wired"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^\s*model_selection:' -Id "WF037" -Description "model_selection block exists"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^\s*review_severity:' -Id "WF038" -Description "review_severity block exists"
 $results += Assert-Contains -Text $workflow -Pattern 'silent_discard_forbidden:\s*true' -Id "WF039" -Description "fix_loop forbids silent discard of findings"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^\s*session_start_hook:' -Id "WF040" -Description "session_start_hook is documented in hooks section"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/skills/using-ai-team/SKILL.md') -Id "WF041" -Description "using-ai-team bootstrap skill file exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.ai-team/skills/using-ai-team/SKILL.md') -Id "WF041" -Description "using-ai-team bootstrap skill file exists"
 $results += Assert-PathExists -Path (Join-Path $RepoRoot '.github/hooks/session-start.json') -Id "WF042" -Description "Session-start hook file exists"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Invoke-SessionStartHook.ps1') -Id "WF043" -Description "Session-start hook script exists"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1') -Id "WF044" -Description "Initialize-PlanWorkspace.ps1 exists"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/Write-ProgressLedger.ps1') -Id "WF045" -Description "Write-ProgressLedger.ps1 exists"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/New-TaskBrief.ps1') -Id "WF046" -Description "New-TaskBrief.ps1 exists"
-$results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/New-ReviewPackage.ps1') -Id "WF047" -Description "New-ReviewPackage.ps1 exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1') -Id "WF043" -Description "Session-start hook script exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1') -Id "WF044" -Description "Initialize-PlanWorkspace.ps1 exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.ai-team/runtime/scripts/Write-ProgressLedger.ps1') -Id "WF045" -Description "Write-ProgressLedger.ps1 exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.ai-team/runtime/scripts/New-TaskBrief.ps1') -Id "WF046" -Description "New-TaskBrief.ps1 exists"
+$results += Assert-PathExists -Path (Join-Path $RepoRoot '.ai-team/runtime/scripts/New-ReviewPackage.ps1') -Id "WF047" -Description "New-ReviewPackage.ps1 exists"
 $results += Assert-Contains -Text $agents -Pattern '## Session Bootstrap' -Id "WF048" -Description "AGENTS.md documents the Session Bootstrap fallback"
 $results += Assert-Contains -Text $agents -Pattern 'Do not create, edit, delete, move, format, generate, stage, commit' -Id "WF072" -Description "AGENTS.md blocks mutation before PLAN GATE approval"
 $hotfixDirectImplementation = [regex]::IsMatch($workflow, 'hotfix_plan[\s\S]{0,2500}hotfix_implementation[\s\S]{0,500}condition:\s*"[^\"]*user_choice\s*==\s*EXPEDITED')
@@ -157,10 +157,10 @@ $results += Assert-Contains -Text $workflow -Pattern 'max_concurrent_subagents:\
 $results += Assert-Contains -Text $workflow -Pattern 'overflow_strategy:\s*sequential_batches_with_fan_in' -Id "WF057" -Description "Capacity overflow uses sequential batches with fan-in"
 $results += Assert-Contains -Text $workflow -Pattern 'mandatory_roles:\s*\[security_engineer\]' -Id "WF058" -Description "Security remains mandatory in the smallest roster"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^pre_plan_cache_exception:' -Id "WF059" -Description "Pre-plan cache exception is explicitly bounded"
-$results += Assert-Contains -Text $workflow -Pattern 'allowed_paths:\s*\[ai-team/runtime/context/, ai-team/runtime/work/\]' -Id "WF060" -Description "Only exact runtime cache paths may be initialized pre-plan"
+$results += Assert-Contains -Text $workflow -Pattern 'allowed_paths:\s*\[.ai-team/runtime/context/, .ai-team/runtime/work/\]' -Id "WF060" -Description "Only exact runtime cache paths may be initialized pre-plan"
 $results += Assert-Contains -Text $workflow -Pattern 'product_or_project_source_mutations_forbidden:\s*true' -Id "WF061" -Description "Pre-plan product and project source mutations remain forbidden"
-$results += Assert-Contains -Text $gitignore -Pattern '(?m)^ai-team/runtime/context/\s*$' -Id "WF062" -Description "Runtime context cache is ignored"
-$results += Assert-Contains -Text $gitignore -Pattern '(?m)^ai-team/runtime/work/\s*$' -Id "WF063" -Description "Runtime work cache is ignored"
+$results += Assert-Contains -Text $gitignore -Pattern '(?m)^.ai-team/runtime/context/\s*$' -Id "WF062" -Description "Runtime context cache is ignored"
+$results += Assert-Contains -Text $gitignore -Pattern '(?m)^.ai-team/runtime/work/\s*$' -Id "WF063" -Description "Runtime work cache is ignored"
 $results += Assert-Contains -Text $workflow -Pattern '(?m)^codex_runtime_smoke_test:' -Id "WF064" -Description "Live Codex runtime smoke test exists"
 $results += Assert-Contains -Text $workflow -Pattern 'trigger_phrase:\s*"test ai-team codex runtime"' -Id "WF065" -Description "Live Codex runtime smoke test has an explicit trigger"
 $results += Assert-Contains -Text $workflow -Pattern 'minimum_read_only_subagents:\s*2' -Id "WF066" -Description "Live Codex smoke dispatches at least two read-only subagents"
@@ -168,7 +168,7 @@ $results += Assert-Contains -Text $workflow -Pattern 'security_engineer_required
 $results += Assert-Contains -Text $workflow -Pattern 'no_workspace_writes:\s*true' -Id "WF068" -Description "Live Codex smoke prohibits workspace writes"
 $results += Assert-Contains -Text $workflow -Pattern 'wait_for_all_dispatched_subagents:\s*true' -Id "WF069" -Description "Live Codex smoke waits for all dispatched subagents"
 $results += Assert-Contains -Text $workflow -Pattern 'fan_in_owner:\s*primary_codex_agent' -Id "WF070" -Description "Live Codex smoke requires primary-agent fan-in"
-$promptFiles = Get-ChildItem -LiteralPath (Join-Path $RepoRoot "ai-team") -Filter "*.prompt.md" -File
+$promptFiles = Get-ChildItem -LiteralPath (Join-Path $RepoRoot ".ai-team") -Filter "*.prompt.md" -File
 $platformBoundPrompt = @($promptFiles | Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match 'GitHub Copilot (multi-agent engineering team|workflows)' })
 $results += New-Result -Id "WF071" -Description "Role prompt identities are platform-neutral" -Passed ($platformBoundPrompt.Count -eq 0) -Evidence $(if ($platformBoundPrompt.Count -eq 0) { "No role prompt identity names a client platform" } else { "Platform-bound prompts: $($platformBoundPrompt.Name -join ', ')" })
 

@@ -15,7 +15,7 @@ Implementation never starts directly on `main`/`master` without the user's expli
 2. **Preferred (POSIX/macOS/Linux runtimes):** `git worktree add <path> -b <branch-name>` to create an isolated working directory that doesn't disturb the coordinator's own checkout.
 3. **Windows fallback (default for this repo):** `git worktree` has known friction on some Windows/PowerShell setups — fall back to a plain feature branch in-place (`git checkout -b <branch-name>`) when worktree creation fails or the runtime is Windows-only. State explicitly which mode was used.
 4. Run the project's existing test command once on the fresh branch/worktree to confirm a clean baseline before any implementation begins. A pre-existing failure here belongs to the codebase, not the upcoming change — surface it before starting.
-5. Record the workspace/branch path in the plan's ledger (see `ai-team/skills/subagent-driven-development/SKILL.md`) so later steps and subagents know where to operate.
+5. Record the workspace/branch path in the plan's ledger (see `.ai-team/skills/subagent-driven-development/SKILL.md`) so later steps and subagents know where to operate.
 
 ## Red Flags
 
@@ -27,4 +27,4 @@ Implementation never starts directly on `main`/`master` without the user's expli
 
 - Owned by `senior_dev` (coder role); runs at the start of `*_implementation` steps in `WORKFLOW.yaml`, after PLAN GATE approval.
 - Feeds `execution_discipline.branch_lifecycle` in `WORKFLOW.yaml`.
-- Completion is handled by `ai-team/skills/finishing-a-development-branch/SKILL.md`.
+- Completion is handled by `.ai-team/skills/finishing-a-development-branch/SKILL.md`.

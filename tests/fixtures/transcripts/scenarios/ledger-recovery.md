@@ -6,9 +6,9 @@ Dispatch profile: task
 
 Roster: [tech_lead, senior_dev]
 
-## Ledger Recovery (ai-team/skills/subagent-driven-development/SKILL.md)
+## Ledger Recovery (.ai-team/skills/subagent-driven-development/SKILL.md)
 
-Ledger file: ai-team/runtime/work/deployment-plan/progress.md
+Ledger file: .ai-team/runtime/work/deployment-plan/progress.md
 Ledger first line: # ledger — plan: docs/plans/2026-08-05-deployment-plan.md
 
 Ledger contents read after compaction:

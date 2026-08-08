@@ -1,6 +1,6 @@
 Surface: VS Code Copilot Chat
-Adapter: ai-team/WORKFLOW.github-copilot.yaml
-Canonical workflow: ai-team/WORKFLOW.yaml
+Adapter: .ai-team/WORKFLOW.github-copilot.yaml
+Canonical workflow: .ai-team/WORKFLOW.yaml
 
 Work classification: task
 Required specialists: SENIOR_ARCHITECT, PRINCIPAL_ENGINEER, SENIOR_QA_ARCHITECT, SENIOR_DEV, SECURITY_ENGINEER

@@ -4,7 +4,7 @@
 
 ## Scope
 
-- Shared root `ai-team/` deployment model
+- Shared root `.ai-team/` deployment model
 - Existing project adoption path
 - New project bootstrap path
 - Multi-repo dependency intelligence

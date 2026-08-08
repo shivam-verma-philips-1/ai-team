@@ -112,7 +112,7 @@ When adding ai-team to a new project:
 new-project/
   .github/
     copilot-instructions.md          ← CUSTOMIZE (see template below)
-  ai-team/
+  .ai-team/
     TECH_LEAD.prompt.md               ← NO CHANGES
     REPO_ANALYST.prompt.md            ← DELETE "Known projects" table (line 54-60)
     SECURITY_ENGINEER.prompt.md       ← DELETE "Known Project" table (line 33-38)

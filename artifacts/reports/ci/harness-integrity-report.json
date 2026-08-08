@@ -11,7 +11,7 @@
       "id": "HI001",
       "description": "Harness manifest exists",
       "passed": true,
-      "evidence": "ai-team/runtime/harness-manifest.json"
+      "evidence": ".ai-team/runtime/harness-manifest.json"
     },
     {
       "id": "HI002",
@@ -23,283 +23,283 @@
       "id": "HI-DRIFT-AGENTS.md",
       "description": "No drift detected: AGENTS.md",
       "passed": true,
-      "evidence": "expected=58B9D1A6F1343C7F47E6333E2076CBE92F2BFBD93DC929D9D2BEEFA631BA9591 actual=58B9D1A6F1343C7F47E6333E2076CBE92F2BFBD93DC929D9D2BEEFA631BA9591"
+      "evidence": "expected=83AC36B04802A4A85A1209EEEA21F70AE804F8FF9ACE69FF19B36B31D5AA7A26 actual=83AC36B04802A4A85A1209EEEA21F70AE804F8FF9ACE69FF19B36B31D5AA7A26"
     },
     {
-      "id": "HI-DRIFT-powershell/AITeam/AITeam.psd1",
-      "description": "No drift detected: powershell/AITeam/AITeam.psd1",
+      "id": "HI-DRIFT-.ai-team/powershell/AITeam/AITeam.psd1",
+      "description": "No drift detected: .ai-team/powershell/AITeam/AITeam.psd1",
       "passed": true,
-      "evidence": "expected=616B132600FDE97D6560DDF634D50855946F507FFDCA8AB3EE41202E5DF16B1F actual=616B132600FDE97D6560DDF634D50855946F507FFDCA8AB3EE41202E5DF16B1F"
+      "evidence": "expected=8151FB45CA5CE013E74F198F27244BEAD482711EF6E26817074D36BE4201DC83 actual=8151FB45CA5CE013E74F198F27244BEAD482711EF6E26817074D36BE4201DC83"
     },
     {
-      "id": "HI-DRIFT-powershell/AITeam/AITeam.psm1",
-      "description": "No drift detected: powershell/AITeam/AITeam.psm1",
+      "id": "HI-DRIFT-.ai-team/powershell/AITeam/AITeam.psm1",
+      "description": "No drift detected: .ai-team/powershell/AITeam/AITeam.psm1",
       "passed": true,
-      "evidence": "expected=08FDFD372C1DB00760468CF3FB37D946991B69952D556B4D57FA36B4AD77F8E6 actual=08FDFD372C1DB00760468CF3FB37D946991B69952D556B4D57FA36B4AD77F8E6"
+      "evidence": "expected=359338D31E6B18CD19C85042D672B74601D127C250758585292955F3513B0FF9 actual=359338D31E6B18CD19C85042D672B74601D127C250758585292955F3513B0FF9"
     },
     {
-      "id": "HI-DRIFT-ai-team/WORKFLOW.yaml",
-      "description": "No drift detected: ai-team/WORKFLOW.yaml",
+      "id": "HI-DRIFT-.ai-team/WORKFLOW.yaml",
+      "description": "No drift detected: .ai-team/WORKFLOW.yaml",
       "passed": true,
-      "evidence": "expected=284B58D74ED519AB03DB21283F6ACE8FC14099231451166C8CA6EF4371D2AB54 actual=284B58D74ED519AB03DB21283F6ACE8FC14099231451166C8CA6EF4371D2AB54"
+      "evidence": "expected=3F5FEEA4894226D66CDF8320E03B317A855DCD5AD0F8F9DACEDB189B22225839 actual=3F5FEEA4894226D66CDF8320E03B317A855DCD5AD0F8F9DACEDB189B22225839"
     },
     {
-      "id": "HI-DRIFT-ai-team/WORKFLOW.codex.yaml",
-      "description": "No drift detected: ai-team/WORKFLOW.codex.yaml",
+      "id": "HI-DRIFT-.ai-team/WORKFLOW.codex.yaml",
+      "description": "No drift detected: .ai-team/WORKFLOW.codex.yaml",
       "passed": true,
-      "evidence": "expected=64BE47EE5B48F8321871A0E87E07FA5F9F7B91583299E3666194542FCCDE6AFE actual=64BE47EE5B48F8321871A0E87E07FA5F9F7B91583299E3666194542FCCDE6AFE"
+      "evidence": "expected=ECE8F531C44244521A8B8B18C48998115A7E847CABCFECBA001DEED284EB0260 actual=ECE8F531C44244521A8B8B18C48998115A7E847CABCFECBA001DEED284EB0260"
     },
     {
-      "id": "HI-DRIFT-ai-team/WORKFLOW.github-copilot.yaml",
-      "description": "No drift detected: ai-team/WORKFLOW.github-copilot.yaml",
+      "id": "HI-DRIFT-.ai-team/WORKFLOW.github-copilot.yaml",
+      "description": "No drift detected: .ai-team/WORKFLOW.github-copilot.yaml",
       "passed": true,
-      "evidence": "expected=290FF8F41EBF21EC0AC16377CAAD0D62A5022C140C24A337E60674778D6230D6 actual=290FF8F41EBF21EC0AC16377CAAD0D62A5022C140C24A337E60674778D6230D6"
+      "evidence": "expected=0EE77F3805C552F25BD2A66E4819E0457FBF83A8AB251ADB165CDF8ED59F722D actual=0EE77F3805C552F25BD2A66E4819E0457FBF83A8AB251ADB165CDF8ED59F722D"
     },
     {
-      "id": "HI-DRIFT-ai-team/TECH_LEAD.prompt.md",
-      "description": "No drift detected: ai-team/TECH_LEAD.prompt.md",
+      "id": "HI-DRIFT-.ai-team/TECH_LEAD.prompt.md",
+      "description": "No drift detected: .ai-team/TECH_LEAD.prompt.md",
       "passed": true,
-      "evidence": "expected=ECE7FF69925ACFAF4CB7F8CD1530CB049377080AD1858664185E607F61A891F1 actual=ECE7FF69925ACFAF4CB7F8CD1530CB049377080AD1858664185E607F61A891F1"
+      "evidence": "expected=41742D8614EF9A2FF7592DB13A34088B4BB99EB9F4AD59674BC1E6B71EEC58CD actual=41742D8614EF9A2FF7592DB13A34088B4BB99EB9F4AD59674BC1E6B71EEC58CD"
     },
     {
-      "id": "HI-DRIFT-ai-team/REPO_ANALYST.prompt.md",
-      "description": "No drift detected: ai-team/REPO_ANALYST.prompt.md",
+      "id": "HI-DRIFT-.ai-team/REPO_ANALYST.prompt.md",
+      "description": "No drift detected: .ai-team/REPO_ANALYST.prompt.md",
       "passed": true,
-      "evidence": "expected=77BA6E073D5D8560373C042383F16A030D4A76493130AA64B895C3F3C48CEF4B actual=77BA6E073D5D8560373C042383F16A030D4A76493130AA64B895C3F3C48CEF4B"
+      "evidence": "expected=7472FED40F47DCD352653B3719A4CFE9E7D177AC24F6BAE8D67A357F70422046 actual=7472FED40F47DCD352653B3719A4CFE9E7D177AC24F6BAE8D67A357F70422046"
     },
     {
-      "id": "HI-DRIFT-ai-team/SECURITY_ENGINEER.prompt.md",
-      "description": "No drift detected: ai-team/SECURITY_ENGINEER.prompt.md",
+      "id": "HI-DRIFT-.ai-team/SECURITY_ENGINEER.prompt.md",
+      "description": "No drift detected: .ai-team/SECURITY_ENGINEER.prompt.md",
       "passed": true,
       "evidence": "expected=1D955DBEF3E6D6C796BC8B797372988BAA249E8A4F4F8FB34AF7956142710DBC actual=1D955DBEF3E6D6C796BC8B797372988BAA249E8A4F4F8FB34AF7956142710DBC"
     },
     {
-      "id": "HI-DRIFT-ai-team/SENIOR_ARCHITECT.prompt.md",
-      "description": "No drift detected: ai-team/SENIOR_ARCHITECT.prompt.md",
+      "id": "HI-DRIFT-.ai-team/SENIOR_ARCHITECT.prompt.md",
+      "description": "No drift detected: .ai-team/SENIOR_ARCHITECT.prompt.md",
       "passed": true,
-      "evidence": "expected=2806886D45F18626E1C75357C1D6CF222ECE27CD9150C533198A20C8B340C3F4 actual=2806886D45F18626E1C75357C1D6CF222ECE27CD9150C533198A20C8B340C3F4"
+      "evidence": "expected=DAB90AD9DB8D2CC71905C05DB851A5A31401F8C0B4F9FFB7407C94198028B4F0 actual=DAB90AD9DB8D2CC71905C05DB851A5A31401F8C0B4F9FFB7407C94198028B4F0"
     },
     {
-      "id": "HI-DRIFT-ai-team/PRINCIPAL_ENGINEER.prompt.md",
-      "description": "No drift detected: ai-team/PRINCIPAL_ENGINEER.prompt.md",
+      "id": "HI-DRIFT-.ai-team/PRINCIPAL_ENGINEER.prompt.md",
+      "description": "No drift detected: .ai-team/PRINCIPAL_ENGINEER.prompt.md",
       "passed": true,
-      "evidence": "expected=6AB95C7620D3A9F0D7AC36E481776CE459270041DE5639BDB141DE8A4158C32B actual=6AB95C7620D3A9F0D7AC36E481776CE459270041DE5639BDB141DE8A4158C32B"
+      "evidence": "expected=0D2C40B011C8A5F49ED03A06FFDF9F56F7D4EA630ABF8C48D9C5B591D1461A9D actual=0D2C40B011C8A5F49ED03A06FFDF9F56F7D4EA630ABF8C48D9C5B591D1461A9D"
     },
     {
-      "id": "HI-DRIFT-ai-team/SENIOR_QA_ARCHITECT.prompt.md",
-      "description": "No drift detected: ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+      "id": "HI-DRIFT-.ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+      "description": "No drift detected: .ai-team/SENIOR_QA_ARCHITECT.prompt.md",
       "passed": true,
-      "evidence": "expected=8DC61DDF3D5AF58FE8726B251035D7150D3CB62355DEE837AA49B8766DBD431F actual=8DC61DDF3D5AF58FE8726B251035D7150D3CB62355DEE837AA49B8766DBD431F"
+      "evidence": "expected=8079650F3DE55C9DA63E870C5D5EBC10C587BA506C29207DC8EC0F52093E06CA actual=8079650F3DE55C9DA63E870C5D5EBC10C587BA506C29207DC8EC0F52093E06CA"
     },
     {
-      "id": "HI-DRIFT-ai-team/SENIOR_DEV.prompt.md",
-      "description": "No drift detected: ai-team/SENIOR_DEV.prompt.md",
+      "id": "HI-DRIFT-.ai-team/SENIOR_DEV.prompt.md",
+      "description": "No drift detected: .ai-team/SENIOR_DEV.prompt.md",
       "passed": true,
-      "evidence": "expected=0707A893D277701C118190DD7718ACA719E3DC1EFC4D123DB880DE72BE46A402 actual=0707A893D277701C118190DD7718ACA719E3DC1EFC4D123DB880DE72BE46A402"
+      "evidence": "expected=6580BA44646C0DA31C448F2BC66B447FCA8DB277C6701E42890D7D6E74C04050 actual=6580BA44646C0DA31C448F2BC66B447FCA8DB277C6701E42890D7D6E74C04050"
     },
     {
-      "id": "HI-DRIFT-ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
-      "description": "No drift detected: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+      "id": "HI-DRIFT-.ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+      "description": "No drift detected: .ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
       "passed": true,
       "evidence": "expected=A111046888BD572D245B45808755FF5660C2DFABF41BCF357FE03A711190324D actual=A111046888BD572D245B45808755FF5660C2DFABF41BCF357FE03A711190324D"
     },
     {
-      "id": "HI-DRIFT-ai-team/PERFORMANCE_ENGINEER.prompt.md",
-      "description": "No drift detected: ai-team/PERFORMANCE_ENGINEER.prompt.md",
+      "id": "HI-DRIFT-.ai-team/PERFORMANCE_ENGINEER.prompt.md",
+      "description": "No drift detected: .ai-team/PERFORMANCE_ENGINEER.prompt.md",
       "passed": true,
-      "evidence": "expected=979442EA053AFC8067EAF3DEC43C0365F4C50AC2476FB88DE40C5C8911191B6A actual=979442EA053AFC8067EAF3DEC43C0365F4C50AC2476FB88DE40C5C8911191B6A"
+      "evidence": "expected=FF388C4C8F57AE0C56A7D24B3C4594BC803BF5E6ED791BA1857C1828ED2118A6 actual=FF388C4C8F57AE0C56A7D24B3C4594BC803BF5E6ED791BA1857C1828ED2118A6"
     },
     {
-      "id": "HI-DRIFT-ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
-      "description": "No drift detected: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+      "id": "HI-DRIFT-.ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+      "description": "No drift detected: .ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
       "passed": true,
-      "evidence": "expected=7DE3F3E4A155D3C1DE48B7058CF0DAFE0E34FF55F1EA4B298F74F012A31AA619 actual=7DE3F3E4A155D3C1DE48B7058CF0DAFE0E34FF55F1EA4B298F74F012A31AA619"
+      "evidence": "expected=21A7090028360859004096F92E43ED1208E600CBA0C9F844CEBE3EB67B14A6C1 actual=21A7090028360859004096F92E43ED1208E600CBA0C9F844CEBE3EB67B14A6C1"
     },
     {
       "id": "HI-DRIFT-.github/hooks/plan-gate.json",
       "description": "No drift detected: .github/hooks/plan-gate.json",
       "passed": true,
-      "evidence": "expected=93C1078978AF715BF46E766EF9DBE72AE7336344FDA56D4FF381F55A798E6F73 actual=93C1078978AF715BF46E766EF9DBE72AE7336344FDA56D4FF381F55A798E6F73"
+      "evidence": "expected=9DCEE080C7928A31178EC94E562A463231B7EFEFE5DB2830EAA8291B1C080E5A actual=9DCEE080C7928A31178EC94E562A463231B7EFEFE5DB2830EAA8291B1C080E5A"
     },
     {
       "id": "HI-DRIFT-.github/hooks/delivery-gate.json",
       "description": "No drift detected: .github/hooks/delivery-gate.json",
       "passed": true,
-      "evidence": "expected=78B0DB1340E44E0345E9C19E4DB8A2AB37C3E8FD011AB9A3A3F5634F8BF7C9D9 actual=78B0DB1340E44E0345E9C19E4DB8A2AB37C3E8FD011AB9A3A3F5634F8BF7C9D9"
+      "evidence": "expected=985481923FFE3B2FA2CEE9514316606D867CA95BB6FAB3634797FD7A6E7A33BD actual=985481923FFE3B2FA2CEE9514316606D867CA95BB6FAB3634797FD7A6E7A33BD"
     },
     {
       "id": "HI-DRIFT-.github/hooks/session-start.json",
       "description": "No drift detected: .github/hooks/session-start.json",
       "passed": true,
-      "evidence": "expected=8222A65B70C610A1806463E31939AB6525425B3A5629B6BCF64D313395E6D11B actual=8222A65B70C610A1806463E31939AB6525425B3A5629B6BCF64D313395E6D11B"
+      "evidence": "expected=F5CB7603ED1F541E2908730DA4EB37AB4EB729FD31BC7552673E5A30015915B5 actual=F5CB7603ED1F541E2908730DA4EB37AB4EB729FD31BC7552673E5A30015915B5"
     },
     {
-      "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
-      "description": "No drift detected: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+      "id": "HI-DRIFT-.ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+      "description": "No drift detected: .ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
       "passed": true,
-      "evidence": "expected=7F71772C6F1DB8236C0EAF347B25E13743FA516B25B64623F09A82F912CD8B23 actual=7F71772C6F1DB8236C0EAF347B25E13743FA516B25B64623F09A82F912CD8B23"
+      "evidence": "expected=3A287908D4ED4072B22F1EAB0C88CD32FDCA1DBEBB9138B7B479229DF742A4FE actual=3A287908D4ED4072B22F1EAB0C88CD32FDCA1DBEBB9138B7B479229DF742A4FE"
     },
     {
-      "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
-      "description": "No drift detected: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+      "id": "HI-DRIFT-.ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+      "description": "No drift detected: .ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
       "passed": true,
-      "evidence": "expected=FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB actual=FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB"
+      "evidence": "expected=9968A9A8193D4954FD97D1FC937CADBAC2B3817BEC527381190F5223AFC893F4 actual=9968A9A8193D4954FD97D1FC937CADBAC2B3817BEC527381190F5223AFC893F4"
     },
     {
-      "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
-      "description": "No drift detected: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+      "id": "HI-DRIFT-.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+      "description": "No drift detected: .ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
       "passed": true,
-      "evidence": "expected=F175BDD6261A9703DF59FAFDAAC455BA127AA4BB75DE6F758802FA67631557F2 actual=F175BDD6261A9703DF59FAFDAAC455BA127AA4BB75DE6F758802FA67631557F2"
+      "evidence": "expected=D0F6F16A70F7D0EEBA0F0DE3699E28E08891B8E8D4F173592D32D938E6C7C285 actual=D0F6F16A70F7D0EEBA0F0DE3699E28E08891B8E8D4F173592D32D938E6C7C285"
     },
     {
-      "id": "HI-DRIFT-ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
-      "description": "No drift detected: ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+      "id": "HI-DRIFT-.ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+      "description": "No drift detected: .ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
       "passed": true,
-      "evidence": "expected=5A7B62B3AF571132186D4604C1831E95D4DB8D4E36AD20CF8A67A4CDA9EFF42F actual=5A7B62B3AF571132186D4604C1831E95D4DB8D4E36AD20CF8A67A4CDA9EFF42F"
+      "evidence": "expected=423141B08DE08153D174D7512CDC239F3893F1E813885878E9716D451D41AAEE actual=423141B08DE08153D174D7512CDC239F3893F1E813885878E9716D451D41AAEE"
     },
     {
-      "id": "HI-DRIFT-ai-team/runtime/scripts/Write-ProgressLedger.ps1",
-      "description": "No drift detected: ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+      "id": "HI-DRIFT-.ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+      "description": "No drift detected: .ai-team/runtime/scripts/Write-ProgressLedger.ps1",
       "passed": true,
-      "evidence": "expected=3D75C74B971715A240C83D5AA379BC5132E38139ECCC6C2AED68C465EE9FFB1F actual=3D75C74B971715A240C83D5AA379BC5132E38139ECCC6C2AED68C465EE9FFB1F"
+      "evidence": "expected=15AED4138955E940864C48C37F890F18304212D915854CCDA71731B4CDA203EE actual=15AED4138955E940864C48C37F890F18304212D915854CCDA71731B4CDA203EE"
     },
     {
-      "id": "HI-DRIFT-ai-team/runtime/scripts/New-TaskBrief.ps1",
-      "description": "No drift detected: ai-team/runtime/scripts/New-TaskBrief.ps1",
+      "id": "HI-DRIFT-.ai-team/runtime/scripts/New-TaskBrief.ps1",
+      "description": "No drift detected: .ai-team/runtime/scripts/New-TaskBrief.ps1",
       "passed": true,
       "evidence": "expected=A7F666863E50D2F23DEB7909A8C717CAB3E8B4EA6DBE7BB88A8EED7E9EF2E098 actual=A7F666863E50D2F23DEB7909A8C717CAB3E8B4EA6DBE7BB88A8EED7E9EF2E098"
     },
     {
-      "id": "HI-DRIFT-ai-team/runtime/scripts/New-ReviewPackage.ps1",
-      "description": "No drift detected: ai-team/runtime/scripts/New-ReviewPackage.ps1",
+      "id": "HI-DRIFT-.ai-team/runtime/scripts/New-ReviewPackage.ps1",
+      "description": "No drift detected: .ai-team/runtime/scripts/New-ReviewPackage.ps1",
       "passed": true,
       "evidence": "expected=1297BEF8F76310C26ED92572BC712C98C4AD696EC463CADD922C80270366C79E actual=1297BEF8F76310C26ED92572BC712C98C4AD696EC463CADD922C80270366C79E"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/verification-before-completion/SKILL.md",
-      "description": "No drift detected: ai-team/skills/verification-before-completion/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/verification-before-completion/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/verification-before-completion/SKILL.md",
       "passed": true,
-      "evidence": "expected=AA1E4EF479E09F1887F63BDCA489DCAD7AA8DDB3F1184F4E3BD297B8956CDD6B actual=AA1E4EF479E09F1887F63BDCA489DCAD7AA8DDB3F1184F4E3BD297B8956CDD6B"
+      "evidence": "expected=607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7 actual=607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/test-driven-development/SKILL.md",
-      "description": "No drift detected: ai-team/skills/test-driven-development/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/test-driven-development/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/test-driven-development/SKILL.md",
       "passed": true,
-      "evidence": "expected=5EA8AF2C4CCFB3D4AC599275BD522F86448BCF91A2FA7844CA18CFB15237840F actual=5EA8AF2C4CCFB3D4AC599275BD522F86448BCF91A2FA7844CA18CFB15237840F"
+      "evidence": "expected=3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8 actual=3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/systematic-debugging/SKILL.md",
-      "description": "No drift detected: ai-team/skills/systematic-debugging/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/systematic-debugging/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/systematic-debugging/SKILL.md",
       "passed": true,
-      "evidence": "expected=9EF5A084C5F7E637C4C60ACF67D22106B287DC7CB56CDFAAF1E34EFC71946106 actual=9EF5A084C5F7E637C4C60ACF67D22106B287DC7CB56CDFAAF1E34EFC71946106"
+      "evidence": "expected=64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A actual=64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/brainstorming/SKILL.md",
-      "description": "No drift detected: ai-team/skills/brainstorming/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/brainstorming/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/brainstorming/SKILL.md",
       "passed": true,
-      "evidence": "expected=FDD13399C2264720A7AEB1A2455D5A5E92B798E3E71444FCF1FD81350A00BB7A actual=FDD13399C2264720A7AEB1A2455D5A5E92B798E3E71444FCF1FD81350A00BB7A"
+      "evidence": "expected=FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1 actual=FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/requesting-code-review/SKILL.md",
-      "description": "No drift detected: ai-team/skills/requesting-code-review/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/requesting-code-review/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/requesting-code-review/SKILL.md",
       "passed": true,
-      "evidence": "expected=CCE57DB0446981AB7681B23B1544FA8FEE2AF9E469051A5EC0A4210FE69F01D7 actual=CCE57DB0446981AB7681B23B1544FA8FEE2AF9E469051A5EC0A4210FE69F01D7"
+      "evidence": "expected=16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756 actual=16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/receiving-code-review/SKILL.md",
-      "description": "No drift detected: ai-team/skills/receiving-code-review/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/receiving-code-review/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/receiving-code-review/SKILL.md",
       "passed": true,
-      "evidence": "expected=B7B57430987502F0897D7E581B23D6389372E2A1DD9D70EBC18143341B3307A6 actual=B7B57430987502F0897D7E581B23D6389372E2A1DD9D70EBC18143341B3307A6"
+      "evidence": "expected=E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93 actual=E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/writing-plans/SKILL.md",
-      "description": "No drift detected: ai-team/skills/writing-plans/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/writing-plans/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/writing-plans/SKILL.md",
       "passed": true,
-      "evidence": "expected=F9E6498B7F3431A208FF7DBE5AEE7FA3BDF3335E79AED3CB4EFFCF0B4E706B0D actual=F9E6498B7F3431A208FF7DBE5AEE7FA3BDF3335E79AED3CB4EFFCF0B4E706B0D"
+      "evidence": "expected=57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515 actual=57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/subagent-driven-development/SKILL.md",
-      "description": "No drift detected: ai-team/skills/subagent-driven-development/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/subagent-driven-development/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/subagent-driven-development/SKILL.md",
       "passed": true,
-      "evidence": "expected=3734731E65DF317DBC8D16D0CF475932DFFA7E259DB2307FA691549AABC53D56 actual=3734731E65DF317DBC8D16D0CF475932DFFA7E259DB2307FA691549AABC53D56"
+      "evidence": "expected=04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8 actual=04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/dispatching-parallel-agents/SKILL.md",
-      "description": "No drift detected: ai-team/skills/dispatching-parallel-agents/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/dispatching-parallel-agents/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/dispatching-parallel-agents/SKILL.md",
       "passed": true,
       "evidence": "expected=F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA actual=F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/using-git-worktrees/SKILL.md",
-      "description": "No drift detected: ai-team/skills/using-git-worktrees/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/using-git-worktrees/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/using-git-worktrees/SKILL.md",
       "passed": true,
-      "evidence": "expected=E2CAA1EB391FC3B59CB9C14D133C3165110D30E786AC628CC60B3DA7DFF10A79 actual=E2CAA1EB391FC3B59CB9C14D133C3165110D30E786AC628CC60B3DA7DFF10A79"
+      "evidence": "expected=2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF actual=2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/finishing-a-development-branch/SKILL.md",
-      "description": "No drift detected: ai-team/skills/finishing-a-development-branch/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/finishing-a-development-branch/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/finishing-a-development-branch/SKILL.md",
       "passed": true,
-      "evidence": "expected=CE887F3CBE008F41C3BFDFBC3AC4498526089BD914C9B44EAA5FFA240CFAC41E actual=CE887F3CBE008F41C3BFDFBC3AC4498526089BD914C9B44EAA5FFA240CFAC41E"
+      "evidence": "expected=0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7 actual=0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/writing-skills/SKILL.md",
-      "description": "No drift detected: ai-team/skills/writing-skills/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/writing-skills/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/writing-skills/SKILL.md",
       "passed": true,
-      "evidence": "expected=D5E0142A613B5E4A226DCF341049601F899349ED2EA81C1743A31073C29F3B38 actual=D5E0142A613B5E4A226DCF341049601F899349ED2EA81C1743A31073C29F3B38"
+      "evidence": "expected=8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515 actual=8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515"
     },
     {
-      "id": "HI-DRIFT-ai-team/skills/using-ai-team/SKILL.md",
-      "description": "No drift detected: ai-team/skills/using-ai-team/SKILL.md",
+      "id": "HI-DRIFT-.ai-team/skills/using-ai-team/SKILL.md",
+      "description": "No drift detected: .ai-team/skills/using-ai-team/SKILL.md",
       "passed": true,
-      "evidence": "expected=68A6720B3F07C13E7A4162422E3BE26E614EB10763E1348B888FE7B6C35CE402 actual=68A6720B3F07C13E7A4162422E3BE26E614EB10763E1348B888FE7B6C35CE402"
+      "evidence": "expected=2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29 actual=2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29"
     },
     {
       "id": "HI-DRIFT-.github/skills/verification-before-completion/SKILL.md",
       "description": "No drift detected: .github/skills/verification-before-completion/SKILL.md",
       "passed": true,
-      "evidence": "expected=AA1E4EF479E09F1887F63BDCA489DCAD7AA8DDB3F1184F4E3BD297B8956CDD6B actual=AA1E4EF479E09F1887F63BDCA489DCAD7AA8DDB3F1184F4E3BD297B8956CDD6B"
+      "evidence": "expected=607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7 actual=607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7"
     },
     {
       "id": "HI-DRIFT-.github/skills/test-driven-development/SKILL.md",
       "description": "No drift detected: .github/skills/test-driven-development/SKILL.md",
       "passed": true,
-      "evidence": "expected=5EA8AF2C4CCFB3D4AC599275BD522F86448BCF91A2FA7844CA18CFB15237840F actual=5EA8AF2C4CCFB3D4AC599275BD522F86448BCF91A2FA7844CA18CFB15237840F"
+      "evidence": "expected=3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8 actual=3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8"
     },
     {
       "id": "HI-DRIFT-.github/skills/systematic-debugging/SKILL.md",
       "description": "No drift detected: .github/skills/systematic-debugging/SKILL.md",
       "passed": true,
-      "evidence": "expected=9EF5A084C5F7E637C4C60ACF67D22106B287DC7CB56CDFAAF1E34EFC71946106 actual=9EF5A084C5F7E637C4C60ACF67D22106B287DC7CB56CDFAAF1E34EFC71946106"
+      "evidence": "expected=64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A actual=64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A"
     },
     {
       "id": "HI-DRIFT-.github/skills/brainstorming/SKILL.md",
       "description": "No drift detected: .github/skills/brainstorming/SKILL.md",
       "passed": true,
-      "evidence": "expected=FDD13399C2264720A7AEB1A2455D5A5E92B798E3E71444FCF1FD81350A00BB7A actual=FDD13399C2264720A7AEB1A2455D5A5E92B798E3E71444FCF1FD81350A00BB7A"
+      "evidence": "expected=FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1 actual=FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1"
     },
     {
       "id": "HI-DRIFT-.github/skills/requesting-code-review/SKILL.md",
       "description": "No drift detected: .github/skills/requesting-code-review/SKILL.md",
       "passed": true,
-      "evidence": "expected=CCE57DB0446981AB7681B23B1544FA8FEE2AF9E469051A5EC0A4210FE69F01D7 actual=CCE57DB0446981AB7681B23B1544FA8FEE2AF9E469051A5EC0A4210FE69F01D7"
+      "evidence": "expected=16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756 actual=16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756"
     },
     {
       "id": "HI-DRIFT-.github/skills/receiving-code-review/SKILL.md",
       "description": "No drift detected: .github/skills/receiving-code-review/SKILL.md",
       "passed": true,
-      "evidence": "expected=B7B57430987502F0897D7E581B23D6389372E2A1DD9D70EBC18143341B3307A6 actual=B7B57430987502F0897D7E581B23D6389372E2A1DD9D70EBC18143341B3307A6"
+      "evidence": "expected=E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93 actual=E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93"
     },
     {
       "id": "HI-DRIFT-.github/skills/writing-plans/SKILL.md",
       "description": "No drift detected: .github/skills/writing-plans/SKILL.md",
       "passed": true,
-      "evidence": "expected=F9E6498B7F3431A208FF7DBE5AEE7FA3BDF3335E79AED3CB4EFFCF0B4E706B0D actual=F9E6498B7F3431A208FF7DBE5AEE7FA3BDF3335E79AED3CB4EFFCF0B4E706B0D"
+      "evidence": "expected=57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515 actual=57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515"
     },
     {
       "id": "HI-DRIFT-.github/skills/subagent-driven-development/SKILL.md",
       "description": "No drift detected: .github/skills/subagent-driven-development/SKILL.md",
       "passed": true,
-      "evidence": "expected=3734731E65DF317DBC8D16D0CF475932DFFA7E259DB2307FA691549AABC53D56 actual=3734731E65DF317DBC8D16D0CF475932DFFA7E259DB2307FA691549AABC53D56"
+      "evidence": "expected=04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8 actual=04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8"
     },
     {
       "id": "HI-DRIFT-.github/skills/dispatching-parallel-agents/SKILL.md",
@@ -311,31 +311,31 @@
       "id": "HI-DRIFT-.github/skills/using-git-worktrees/SKILL.md",
       "description": "No drift detected: .github/skills/using-git-worktrees/SKILL.md",
       "passed": true,
-      "evidence": "expected=E2CAA1EB391FC3B59CB9C14D133C3165110D30E786AC628CC60B3DA7DFF10A79 actual=E2CAA1EB391FC3B59CB9C14D133C3165110D30E786AC628CC60B3DA7DFF10A79"
+      "evidence": "expected=2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF actual=2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF"
     },
     {
       "id": "HI-DRIFT-.github/skills/finishing-a-development-branch/SKILL.md",
       "description": "No drift detected: .github/skills/finishing-a-development-branch/SKILL.md",
       "passed": true,
-      "evidence": "expected=CE887F3CBE008F41C3BFDFBC3AC4498526089BD914C9B44EAA5FFA240CFAC41E actual=CE887F3CBE008F41C3BFDFBC3AC4498526089BD914C9B44EAA5FFA240CFAC41E"
+      "evidence": "expected=0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7 actual=0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7"
     },
     {
       "id": "HI-DRIFT-.github/skills/writing-skills/SKILL.md",
       "description": "No drift detected: .github/skills/writing-skills/SKILL.md",
       "passed": true,
-      "evidence": "expected=D5E0142A613B5E4A226DCF341049601F899349ED2EA81C1743A31073C29F3B38 actual=D5E0142A613B5E4A226DCF341049601F899349ED2EA81C1743A31073C29F3B38"
+      "evidence": "expected=8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515 actual=8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515"
     },
     {
       "id": "HI-DRIFT-.github/skills/using-ai-team/SKILL.md",
       "description": "No drift detected: .github/skills/using-ai-team/SKILL.md",
       "passed": true,
-      "evidence": "expected=68A6720B3F07C13E7A4162422E3BE26E614EB10763E1348B888FE7B6C35CE402 actual=68A6720B3F07C13E7A4162422E3BE26E614EB10763E1348B888FE7B6C35CE402"
+      "evidence": "expected=2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29 actual=2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29"
     },
     {
       "id": "HI003",
       "description": "MCP policy file exists",
       "passed": true,
-      "evidence": "ai-team/runtime/mcp-policy.json"
+      "evidence": ".ai-team/runtime/mcp-policy.json"
     },
     {
       "id": "HI004",
@@ -353,7 +353,7 @@
       "id": "HI006",
       "description": "Update-HarnessManifest.ps1 exists",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+      "evidence": ".ai-team/runtime/scripts/Update-HarnessManifest.ps1"
     }
   ]
 }

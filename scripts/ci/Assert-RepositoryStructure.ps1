@@ -17,20 +17,20 @@ $requiredRootFiles = @(
 )
 
 $requiredPackageFiles = @(
-    "ai-team/WORKFLOW.yaml",
-    "ai-team/WORKFLOW.codex.yaml",
-    "ai-team/WORKFLOW.github-copilot.yaml",
-    "ai-team/README.md",
-    "ai-team/TECH_LEAD.prompt.md",
-    "ai-team/REPO_ANALYST.prompt.md",
-    "ai-team/SECURITY_ENGINEER.prompt.md",
-    "ai-team/SENIOR_ARCHITECT.prompt.md",
-    "ai-team/PRINCIPAL_ENGINEER.prompt.md",
-    "ai-team/SENIOR_QA_ARCHITECT.prompt.md",
-    "ai-team/SENIOR_DEV.prompt.md",
-    "ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
-    "ai-team/PERFORMANCE_ENGINEER.prompt.md",
-    "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
+    ".ai-team/WORKFLOW.yaml",
+    ".ai-team/WORKFLOW.codex.yaml",
+    ".ai-team/WORKFLOW.github-copilot.yaml",
+    ".ai-team/README.md",
+    ".ai-team/TECH_LEAD.prompt.md",
+    ".ai-team/REPO_ANALYST.prompt.md",
+    ".ai-team/SECURITY_ENGINEER.prompt.md",
+    ".ai-team/SENIOR_ARCHITECT.prompt.md",
+    ".ai-team/PRINCIPAL_ENGINEER.prompt.md",
+    ".ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+    ".ai-team/SENIOR_DEV.prompt.md",
+    ".ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+    ".ai-team/PERFORMANCE_ENGINEER.prompt.md",
+    ".ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
 )
 
 $legacyCompatFiles = @()
@@ -45,7 +45,7 @@ $requiredDirs = @(
     "scripts/ci",
     "tests/ci",
     "tests/fixtures/transcripts",
-    "ai-team/skills"
+    ".ai-team/skills"
 )
 
 $requiredWorkflowFiles = @(
@@ -75,23 +75,23 @@ $requiredHybridRuntimeFiles = @(
     ".github/agents/security-advisor.agent.md",
     ".github/hooks/plan-gate.json",
     ".github/hooks/delivery-gate.json",
-    "ai-team/runtime/plan-gate-state.json",
-    "ai-team/runtime/delivery-gate-state.json",
-    "ai-team/runtime/harness-manifest.json",
-    "ai-team/runtime/mcp-policy.json",
-    "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
-    "ai-team/runtime/scripts/Set-PlanGateState.ps1",
-    "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
-    "ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
-    "ai-team/runtime/scripts/Update-HarnessManifest.ps1",
-    "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
-    "ai-team/runtime/scripts/Write-SessionMemory.ps1",
-    "ai-team/runtime/scripts/Search-SessionMemory.ps1",
-    "ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
-    "ai-team/runtime/scripts/Write-ProgressLedger.ps1",
-    "ai-team/runtime/scripts/New-TaskBrief.ps1",
-    "ai-team/runtime/scripts/New-ReviewPackage.ps1",
-    "ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+    ".ai-team/runtime/plan-gate-state.json",
+    ".ai-team/runtime/delivery-gate-state.json",
+    ".ai-team/runtime/harness-manifest.json",
+    ".ai-team/runtime/mcp-policy.json",
+    ".ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+    ".ai-team/runtime/scripts/Set-PlanGateState.ps1",
+    ".ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+    ".ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+    ".ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+    ".ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+    ".ai-team/runtime/scripts/Write-SessionMemory.ps1",
+    ".ai-team/runtime/scripts/Search-SessionMemory.ps1",
+    ".ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+    ".ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+    ".ai-team/runtime/scripts/New-TaskBrief.ps1",
+    ".ai-team/runtime/scripts/New-ReviewPackage.ps1",
+    ".ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
     ".github/hooks/session-start.json",
     "tests/fixtures/transcripts/hybrid-parallel.md",
     "tests/fixtures/transcripts/scenarios/python-bug.md",
@@ -130,7 +130,7 @@ foreach ($path in $legacyCompatFiles) {
 
 foreach ($path in $legacyCompatFiles) {
     $legacyFull = Join-Path $RepoRoot $path
-    $packageFull = Join-Path $RepoRoot (Join-Path "ai-team" $path)
+    $packageFull = Join-Path $RepoRoot (Join-Path ".ai-team" $path)
 
     if ((Test-Path -LiteralPath $legacyFull) -and (Test-Path -LiteralPath $packageFull)) {
         $legacyHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $legacyFull).Hash
@@ -160,9 +160,9 @@ foreach ($path in $requiredHybridRuntimeFiles) {
 }
 
 # Ensure the canonical package workflow still references the source prompt set for role mapping.
-$workflowPath = Join-Path $RepoRoot "ai-team/WORKFLOW.yaml"
+$workflowPath = Join-Path $RepoRoot ".ai-team/WORKFLOW.yaml"
 $workflowText = if (Test-Path -LiteralPath $workflowPath) { Get-Content -LiteralPath $workflowPath -Raw } else { "" }
-$promptSourceCount = ([regex]::Matches($workflowText, '(?m)^\s*[a-z_]+:\s*ai-team\/[^^\s]+\.prompt\.md\s*$', 'IgnoreCase')).Count
+$promptSourceCount = ([regex]::Matches($workflowText, '(?m)^\s*[a-z_]+:\s*\.ai-team\/[^^\s]+\.prompt\.md\s*$', 'IgnoreCase')).Count
 $results += New-Check -Id "RSP-001" -Description "Workflow references all 10 source prompt paths" -Passed ($promptSourceCount -eq 10) -Evidence "prompt source count = $promptSourceCount"
 
 $passed = ($results | Where-Object { $_.passed }).Count

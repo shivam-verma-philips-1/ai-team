@@ -58,7 +58,7 @@ Code written before its test exists gets deleted, not kept "as reference" and no
 - [ ] Full suite passes, output is clean (no stray errors/warnings).
 - [ ] Edge cases and error paths are covered.
 
-Use `ai-team/skills/verification-before-completion/SKILL.md` to confirm the GREEN and REFACTOR steps before marking the task ledger entry complete.
+Use `.ai-team/skills/verification-before-completion/SKILL.md` to confirm the GREEN and REFACTOR steps before marking the task ledger entry complete.
 
 ## ai-team Integration
 

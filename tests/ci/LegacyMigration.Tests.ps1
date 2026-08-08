@@ -1,7 +1,7 @@
 Describe 'AI Team legacy refresh migration' {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
-        $moduleManifest = Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1'
+        $moduleManifest = Join-Path $repoRoot '.ai-team/powershell/AITeam/AITeam.psd1'
         Get-Module -Name AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
         Import-Module -Name $moduleManifest -Force
 
@@ -22,18 +22,18 @@ Describe 'AI Team legacy refresh migration' {
             # Start with a complete, known AI Team scaffold and remove only the
             # current package manifest. This models a pre-v5 installation while
             # giving provenance validation stable content to inspect.
-            Copy-Item -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot 'ai-team') -Destination (Join-Path $path 'ai-team') -Recurse -Force
-            Remove-Item -LiteralPath (Join-Path $path 'ai-team/package-manifest.json') -Force
-            Remove-Item -LiteralPath (Join-Path $path 'ai-team/runtime/deployments') -Recurse -Force -ErrorAction SilentlyContinue
+            Copy-Item -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot '.ai-team') -Destination (Join-Path $path '.ai-team') -Recurse -Force
+            Remove-Item -LiteralPath (Join-Path $path '.ai-team/package-manifest.json') -Force
+            Remove-Item -LiteralPath (Join-Path $path '.ai-team/runtime/deployments') -Recurse -Force -ErrorAction SilentlyContinue
             # Model the legacy v5.0/v5.1 scaffold accepted by the provenance
             # checker, while retaining the canonical structural markers.
-            foreach ($relative in @('ai-team/WORKFLOW.yaml','ai-team/WORKFLOW.codex.yaml')) {
+            foreach ($relative in @('.ai-team/WORKFLOW.yaml','.ai-team/WORKFLOW.codex.yaml')) {
                 $file = Join-Path $path $relative
                 $text = Get-Content -LiteralPath $file -Raw
                 $text = $text -replace 'version:\s*"5\.2\.0"', 'version: "5.0.0"'
                 [IO.File]::WriteAllText($file, $text, [Text.UTF8Encoding]::new($false))
             }
-            $readme = Join-Path $path 'ai-team/README.md'
+            $readme = Join-Path $path '.ai-team/README.md'
             $readmeText = (Get-Content -LiteralPath $readme -Raw) -replace '(?m)^# AI Team v5\.2', '# AI Team v5.0'
             if ($readmeText -notmatch '(?i)TargetProjectPath') { $readmeText += "`nTargetProjectPath`nruntime/context`n" }
             [IO.File]::WriteAllText($readme, $readmeText, [Text.UTF8Encoding]::new($false))
@@ -76,7 +76,7 @@ Describe 'AI Team legacy refresh migration' {
             Copy-Item -LiteralPath $source -Destination $destination -Force
         }
         $generatedManifest = New-AITeamPackageManifest -PackageRoot $global:LegacyMigrationPackageRoot -PackageVersion '5.2.0'
-        $generatedManifest | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot 'ai-team/package-manifest.json') -Encoding utf8
+        $generatedManifest | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot '.ai-team/package-manifest.json') -Encoding utf8
     }
 
     AfterEach {
@@ -94,23 +94,23 @@ Describe 'AI Team legacy refresh migration' {
     It 'migrates a validated legacy scaffold, backs up replaced files, and preserves project state' {
         $target = New-LegacyMigrationProject
         $protected = [ordered]@{
-            'ai-team/runtime/context/project/meta.yaml' = 'owner: context'
-            'ai-team/runtime/context/project/requirements.md' = '# requirements\nkeep'
-            'ai-team/runtime/work/tasks.json' = '{"done":["T-1"],"pending":["T-2"]}'
-            'ai-team/runtime/work/plan/active.md' = '# active plan\nkeep'
-            'ai-team/runtime/plan-gate-state.json' = '{"state":"approved","owner":"project"}'
-            'ai-team/runtime/delivery-gate-state.json' = '{"state":"in_progress","owner":"project"}'
-            'ai-team/runtime/overrides/local.md' = 'project override'
-            'ai-team/runtime/policies/local.md' = 'project policy'
-            'ai-team/architecture/adr/project.md' = 'project architecture'
-            'ai-team/runbooks/project.md' = 'project runbook'
+            '.ai-team/runtime/context/project/meta.yaml' = 'owner: context'
+            '.ai-team/runtime/context/project/requirements.md' = '# requirements\nkeep'
+            '.ai-team/runtime/work/tasks.json' = '{"done":["T-1"],"pending":["T-2"]}'
+            '.ai-team/runtime/work/plan/active.md' = '# active plan\nkeep'
+            '.ai-team/runtime/plan-gate-state.json' = '{"state":"approved","owner":"project"}'
+            '.ai-team/runtime/delivery-gate-state.json' = '{"state":"in_progress","owner":"project"}'
+            '.ai-team/runtime/overrides/local.md' = 'project override'
+            '.ai-team/runtime/policies/local.md' = 'project policy'
+            '.ai-team/architecture/adr/project.md' = 'project architecture'
+            '.ai-team/runbooks/project.md' = 'project runbook'
             '.vscode/mcp.json' = '{"mcp":{"owner":"project"}}'
             'project-notes.md' = 'do not remove'
         }
         try {
             # Make one package-owned legacy file differ so the migration has a
             # concrete replacement to back up and verify.
-            $legacyManaged = Join-Path $target 'ai-team/TECH_LEAD.prompt.md'
+            $legacyManaged = Join-Path $target '.ai-team/TECH_LEAD.prompt.md'
             Set-Content -LiteralPath $legacyManaged -Value '# legacy tech lead content' -NoNewline
 
             foreach ($entry in $protected.GetEnumerator()) {
@@ -132,12 +132,12 @@ Describe 'AI Team legacy refresh migration' {
             $result = Install-LegacyProject -Path $target -ApproveHooks
             $result.exit_code | Should -Be 0 -Because ($result.errors -join '; ')
             $result.success | Should -BeTrue
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/package-manifest.json') -PathType Leaf | Should -BeTrue
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/runtime/deployments/install-state.json') -PathType Leaf | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/package-manifest.json') -PathType Leaf | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/runtime/deployments/install-state.json') -PathType Leaf | Should -BeTrue
             Test-Path -LiteralPath $result.backup_path -PathType Container | Should -BeTrue
-            Test-Path -LiteralPath (Join-Path $result.backup_path 'ai-team/TECH_LEAD.prompt.md') -PathType Leaf | Should -BeTrue
-            Get-Content -LiteralPath (Join-Path $result.backup_path 'ai-team/TECH_LEAD.prompt.md') -Raw | Should -Be '# legacy tech lead content'
-            Get-Content -LiteralPath (Join-Path $target 'ai-team/TECH_LEAD.prompt.md') -Raw | Should -Be (Get-Content -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot 'ai-team/TECH_LEAD.prompt.md') -Raw)
+            Test-Path -LiteralPath (Join-Path $result.backup_path '.ai-team/TECH_LEAD.prompt.md') -PathType Leaf | Should -BeTrue
+            Get-Content -LiteralPath (Join-Path $result.backup_path '.ai-team/TECH_LEAD.prompt.md') -Raw | Should -Be '# legacy tech lead content'
+            Get-Content -LiteralPath (Join-Path $target '.ai-team/TECH_LEAD.prompt.md') -Raw | Should -Be (Get-Content -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot '.ai-team/TECH_LEAD.prompt.md') -Raw)
             Get-Content -LiteralPath $agents -Raw | Should -Match 'keep this content'
 
             foreach ($entry in $protected.GetEnumerator()) {
@@ -158,18 +158,18 @@ Describe 'AI Team legacy refresh migration' {
         New-Item -ItemType Directory -Path $target -Force | Out-Null
         & git -C $target init --quiet
         try {
-            New-Item -ItemType Directory -Path (Join-Path $target 'ai-team') -Force | Out-Null
-            Set-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Value 'owner workflow' -NoNewline
-            Set-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.codex.yaml') -Value 'owner adapter' -NoNewline
-            Set-Content -LiteralPath (Join-Path $target 'ai-team/README.md') -Value 'owner readme' -NoNewline
-            Set-Content -LiteralPath (Join-Path $target 'ai-team/custom.md') -Value 'keep' -NoNewline
+            New-Item -ItemType Directory -Path (Join-Path $target '.ai-team') -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $target '.ai-team/WORKFLOW.yaml') -Value 'owner workflow' -NoNewline
+            Set-Content -LiteralPath (Join-Path $target '.ai-team/WORKFLOW.codex.yaml') -Value 'owner adapter' -NoNewline
+            Set-Content -LiteralPath (Join-Path $target '.ai-team/README.md') -Value 'owner readme' -NoNewline
+            Set-Content -LiteralPath (Join-Path $target '.ai-team/custom.md') -Value 'keep' -NoNewline
             $before = Get-LegacyTreeDigest -Path $target
 
             $result = Install-LegacyProject -Path $target -ApproveHooks
             $result.exit_code | Should -Be 3
             $result.errors -join ' ' | Should -Match 'conflict|legacy|provenance|unmanaged'
             Get-LegacyTreeDigest -Path $target | Should -Be $before
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/package-manifest.json') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/package-manifest.json') | Should -BeFalse
         }
         finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
     }
@@ -186,7 +186,7 @@ Describe 'AI Team legacy refresh migration' {
             $declined.exit_code | Should -Be 3
             $declined.errors -join ' ' | Should -Match 'hook|consent'
             Get-LegacyTreeDigest -Path $target | Should -Be $before
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/package-manifest.json') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/package-manifest.json') | Should -BeFalse
 
             $approved = Install-LegacyProject -Path $target -ApproveHooks
             $approved.exit_code | Should -Be 0 -Because ($approved.errors -join '; ')
@@ -197,7 +197,7 @@ Describe 'AI Team legacy refresh migration' {
     It 'rolls back a failed legacy migration and restores every prior file' {
         $target = New-LegacyMigrationProject
         try {
-            Set-Content -LiteralPath (Join-Path $target 'ai-team/TECH_LEAD.prompt.md') -Value '# legacy content' -NoNewline
+            Set-Content -LiteralPath (Join-Path $target '.ai-team/TECH_LEAD.prompt.md') -Value '# legacy content' -NoNewline
             $before = Get-LegacyTreeDigest -Path $target
             $global:LegacyMigrationPath = $target
             $global:LegacyMigrationFailurePoint = 'after-intent:3'
@@ -208,8 +208,8 @@ Describe 'AI Team legacy refresh migration' {
                 }
             } | Should -Throw -ExpectedMessage '*Injected deployment failure*'
             Get-LegacyTreeDigest -Path $target | Should -Be $before
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/package-manifest.json') | Should -BeFalse
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/runtime/deployments/install-state.json') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/package-manifest.json') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/runtime/deployments/install-state.json') | Should -BeFalse
         }
         finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
     }

@@ -31,12 +31,12 @@ function Get-Frontmatter {
     return $Matches[1]
 }
 
-$skillsRoot = Join-Path $RepoRoot "ai-team/skills"
+$skillsRoot = Join-Path $RepoRoot ".ai-team/skills"
 if (-not (Test-Path -LiteralPath $skillsRoot)) {
     throw "Skill library root not found: $skillsRoot"
 }
 
-$workflowPath = Join-Path $RepoRoot "ai-team/WORKFLOW.yaml"
+$workflowPath = Join-Path $RepoRoot ".ai-team/WORKFLOW.yaml"
 if (-not (Test-Path -LiteralPath $workflowPath)) {
     throw "Missing workflow file: $workflowPath"
 }
@@ -96,12 +96,12 @@ foreach ($dir in $skillDirs) {
     }
 
     # Bidirectional resolution: WORKFLOW.yaml skill_library map must reference this skill's file.
-    $registeredInWorkflow = $workflowText -match [regex]::Escape("ai-team/skills/$name/SKILL.md")
-    $results += New-Result -Id "SKILL-$name-REGISTERED" -Description "$name is registered in WORKFLOW.yaml skill_library map" -Passed $registeredInWorkflow -Evidence $(if ($registeredInWorkflow) { "Found in skill_library map" } else { "Not referenced in ai-team/WORKFLOW.yaml" })
+    $registeredInWorkflow = $workflowText -match [regex]::Escape(".ai-team/skills/$name/SKILL.md")
+    $results += New-Result -Id "SKILL-$name-REGISTERED" -Description "$name is registered in WORKFLOW.yaml skill_library map" -Passed $registeredInWorkflow -Evidence $(if ($registeredInWorkflow) { "Found in skill_library map" } else { "Not referenced in .ai-team/WORKFLOW.yaml" })
 }
 
 # Forward direction: every skill_library entry in WORKFLOW.yaml must resolve to an existing file.
-$skillLibraryPathMatches = [regex]::Matches($workflowText, 'ai-team/skills/([a-z0-9\-]+)/SKILL\.md')
+$skillLibraryPathMatches = [regex]::Matches($workflowText, '.ai-team/skills/([a-z0-9\-]+)/SKILL\.md')
 $registeredNames = $skillLibraryPathMatches | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
 foreach ($registeredName in $registeredNames) {
     $expectedPath = Join-Path $skillsRoot $registeredName
@@ -111,7 +111,7 @@ foreach ($registeredName in $registeredNames) {
 }
 
 # VS Code natively discovers skills only from .github/skills, .agents/skills, or .claude/skills —
-# ai-team/skills is NOT an auto-discovered location, so a byte-identical mirror is required
+# .ai-team/skills is NOT an auto-discovered location, so a byte-identical mirror is required
 # for GitHub Copilot's native SKILL.md progressive loading to see these skills at all.
 $copilotSkillsRoot = Join-Path $RepoRoot ".github/skills"
 foreach ($dir in $skillDirs) {
@@ -126,7 +126,7 @@ foreach ($dir in $skillDirs) {
         $sourceHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $sourceFile).Hash
         $mirrorHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $mirrorFile).Hash
         $inSync = $sourceHash -eq $mirrorHash
-        $results += New-Result -Id "SKILL-$name-COPILOT-MIRROR-SYNCED" -Description "$name .github/skills/ mirror matches ai-team/skills/ source" -Passed $inSync -Evidence $(if ($inSync) { "SHA256 match" } else { "SHA256 mismatch: source=$sourceHash mirror=$mirrorHash" })
+        $results += New-Result -Id "SKILL-$name-COPILOT-MIRROR-SYNCED" -Description "$name .github/skills/ mirror matches .ai-team/skills/ source" -Passed $inSync -Evidence $(if ($inSync) { "SHA256 match" } else { "SHA256 mismatch: source=$sourceHash mirror=$mirrorHash" })
     }
 }
 

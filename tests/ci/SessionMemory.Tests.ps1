@@ -1,8 +1,8 @@
 Describe "Session memory runtime" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $writeScript = Join-Path $repoRoot "ai-team" "runtime" "scripts" "Write-SessionMemory.ps1"
-        $searchScript = Join-Path $repoRoot "ai-team" "runtime" "scripts" "Search-SessionMemory.ps1"
+        $writeScript = Join-Path $repoRoot ".ai-team" "runtime" "scripts" "Write-SessionMemory.ps1"
+        $searchScript = Join-Path $repoRoot ".ai-team" "runtime" "scripts" "Search-SessionMemory.ps1"
     }
 
     It "Write-SessionMemory.ps1 parses cleanly" {

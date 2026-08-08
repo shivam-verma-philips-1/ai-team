@@ -13,14 +13,14 @@ This is true on both:
 
 The repository currently includes these `stop-slop` adoption points:
 
-- `ai-team/WORKFLOW.yaml`
+- `.ai-team/WORKFLOW.yaml`
   - `stop-slop` is listed under `must_have`
   - `stop-slop` has an activation trigger
   - required signals are `slop_pattern_detection` and `copy_quality_score`
-- `ai-team/SENIOR_UI_UX_ENGINEER.prompt.md`
+- `.ai-team/SENIOR_UI_UX_ENGINEER.prompt.md`
   - contains the slop-pattern audit checklist
   - contains the readability scorecard
-- `ai-team/SENIOR_QA_ARCHITECT.prompt.md`
+- `.ai-team/SENIOR_QA_ARCHITECT.prompt.md`
   - verifies the UI/UX output against the same two required signals
 - `docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md`
   - maps the skill into the adoption matrix and prompt ownership

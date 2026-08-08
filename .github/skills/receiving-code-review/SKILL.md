@@ -48,4 +48,4 @@ Push back when the suggestion breaks existing functionality, the reviewer lacks 
 ## ai-team Integration
 
 - Owned by `senior_dev` in the coder role, receiving findings from `requesting-code-review`.
-- Applies during the fix-loop rounds defined in `ai-team/skills/subagent-driven-development/SKILL.md`.
+- Applies during the fix-loop rounds defined in `.ai-team/skills/subagent-driven-development/SKILL.md`.

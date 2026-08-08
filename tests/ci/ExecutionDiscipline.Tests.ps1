@@ -1,9 +1,9 @@
 Describe "Execution discipline (v5.2.0)" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $workflowPath = Join-Path $repoRoot "ai-team" "WORKFLOW.yaml"
+        $workflowPath = Join-Path $repoRoot ".ai-team" "WORKFLOW.yaml"
         $workflowText = Get-Content -LiteralPath $workflowPath -Raw
-        $scriptsDir = Join-Path $repoRoot "ai-team" "runtime" "scripts"
+        $scriptsDir = Join-Path $repoRoot ".ai-team" "runtime" "scripts"
     }
 
     It "WORKFLOW.yaml declares version 5.2.0" {
@@ -66,7 +66,7 @@ Describe "Execution discipline (v5.2.0)" {
         New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
         try {
             New-Item -ItemType Directory -Path (Join-Path $tmpDir 'docs/plans') -Force | Out-Null
-            Set-Content -LiteralPath (Join-Path $tmpDir '.gitignore') -Value 'ai-team/runtime/work/' -Encoding UTF8
+            Set-Content -LiteralPath (Join-Path $tmpDir '.gitignore') -Value '.ai-team/runtime/work/' -Encoding UTF8
             & git -C $tmpDir init --quiet
             Push-Location (Join-Path $tmpDir 'docs')
             $planFile = Join-Path $tmpDir "docs/plans/plan.md"

@@ -1,7 +1,7 @@
 Describe 'AI Team transactional package deployment' {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
-        $moduleManifest = Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1'
+        $moduleManifest = Join-Path $repoRoot '.ai-team/powershell/AITeam/AITeam.psd1'
         Get-Module -Name AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
         Import-Module -Name $moduleManifest -Force
         Mock -ModuleName AITeam Test-AITeamRecoveryReleaseProof {
@@ -44,18 +44,18 @@ version: "$Version"
 work_card_states:
   states: [proposed, approved, in_progress, verified, closed]
 prompt_sources:
-  tech_lead: ai-team/TECH_LEAD.prompt.md
+  tech_lead: .ai-team/TECH_LEAD.prompt.md
 hooks:
-  plan_gate_state_file: ai-team/runtime/plan-gate-state.json
+  plan_gate_state_file: .ai-team/runtime/plan-gate-state.json
   state_files:
-    - ai-team/runtime/plan-gate-state.json
-plan_gate_state_file: ai-team/runtime/plan-gate-state.json
+    - .ai-team/runtime/plan-gate-state.json
+plan_gate_state_file: .ai-team/runtime/plan-gate-state.json
 "@
             $codex = @"
 name: ai-team-codex-adapter
 platform: codex
 version: "$Version"
-canonical_workflow: ai-team/WORKFLOW.yaml
+canonical_workflow: .ai-team/WORKFLOW.yaml
 activation:
   project_instructions: AGENTS.md
 execution:
@@ -67,12 +67,12 @@ governance:
 # AI Team v$Version - Hybrid Multi-Agent SDLC System
 
 Run setup-ai-team.ps1 -TargetProjectPath to install the workflow.
-Project context is stored under ai-team/runtime/context/.
+Project context is stored under .ai-team/runtime/context/.
 "@
-            New-Item -ItemType Directory -Path (Join-Path $Path 'ai-team') -Force | Out-Null
-            Set-Content -LiteralPath (Join-Path $Path 'ai-team/WORKFLOW.yaml') -Value $workflow -Encoding utf8 -NoNewline
-            Set-Content -LiteralPath (Join-Path $Path 'ai-team/WORKFLOW.codex.yaml') -Value $codex -Encoding utf8 -NoNewline
-            Set-Content -LiteralPath (Join-Path $Path 'ai-team/README.md') -Value $readme -Encoding utf8 -NoNewline
+            New-Item -ItemType Directory -Path (Join-Path $Path '.ai-team') -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $Path '.ai-team/WORKFLOW.yaml') -Value $workflow -Encoding utf8 -NoNewline
+            Set-Content -LiteralPath (Join-Path $Path '.ai-team/WORKFLOW.codex.yaml') -Value $codex -Encoding utf8 -NoNewline
+            Set-Content -LiteralPath (Join-Path $Path '.ai-team/README.md') -Value $readme -Encoding utf8 -NoNewline
         }
     }
 
@@ -80,13 +80,13 @@ Project context is stored under ai-team/runtime/context/.
         $target = New-TestGitProject
         try {
             New-LegacyScaffold -Path $target
-            $oldWorkflow = Get-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Raw
+            $oldWorkflow = Get-Content -LiteralPath (Join-Path $target '.ai-team/WORKFLOW.yaml') -Raw
             $result = Install-TestPackage -Path $target -ApproveHooks
             $result.exit_code | Should -Be 0 -Because ($result.errors -join '; ')
-            (Get-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Raw) | Should -Match 'version:\s*"5\.2\.0"'
+            (Get-Content -LiteralPath (Join-Path $target '.ai-team/WORKFLOW.yaml') -Raw) | Should -Match 'version:\s*"5\.2\.0"'
             $result.backup_path | Should -Not -BeNullOrEmpty
-            Test-Path -LiteralPath (Join-Path $result.backup_path 'ai-team/WORKFLOW.yaml') | Should -BeTrue
-            Get-Content -LiteralPath (Join-Path $result.backup_path 'ai-team/WORKFLOW.yaml') -Raw | Should -Be $oldWorkflow
+            Test-Path -LiteralPath (Join-Path $result.backup_path '.ai-team/WORKFLOW.yaml') | Should -BeTrue
+            Get-Content -LiteralPath (Join-Path $result.backup_path '.ai-team/WORKFLOW.yaml') -Raw | Should -Be $oldWorkflow
         }
         finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
     }
@@ -94,9 +94,9 @@ Project context is stored under ai-team/runtime/context/.
     It 'keeps familiar but unproven files conflict-protected' {
         $target = New-TestGitProject
         try {
-            New-Item -ItemType Directory -Path (Join-Path $target 'ai-team') -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $target '.ai-team') -Force | Out-Null
             foreach ($name in @('WORKFLOW.yaml','WORKFLOW.codex.yaml','README.md')) {
-                Set-Content -LiteralPath (Join-Path $target "ai-team/$name") -Value 'user-owned content' -Encoding utf8 -NoNewline
+                Set-Content -LiteralPath (Join-Path $target ".ai-team/$name") -Value 'user-owned content' -Encoding utf8 -NoNewline
             }
             $before = Get-TestTreeDigest -Path $target
             $result = Install-TestPackage -Path $target -ApproveHooks
@@ -113,15 +113,15 @@ Project context is stored under ai-team/runtime/context/.
             $declined = Install-TestPackage -Path $target
             $declined.exit_code | Should -Be 3
             $declined.errors -join ' ' | Should -Match 'hook'
-            Test-Path -LiteralPath (Join-Path $target 'ai-team') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team') | Should -BeFalse
 
             $result = Install-TestPackage -Path $target -ApproveHooks
             $result.success | Should -BeTrue
             $result.exit_code | Should -Be 0
             Test-Path -LiteralPath (Join-Path $target '.git') | Should -BeTrue
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/runtime/harness-manifest.json') | Should -BeTrue
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/runtime/mcp-policy.json') | Should -BeTrue
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/templates/copilot-instructions.md') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/runtime/harness-manifest.json') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/runtime/mcp-policy.json') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/templates/copilot-instructions.md') | Should -BeFalse
             $copilotInstructions = Get-Content -LiteralPath (Join-Path $target '.github/copilot-instructions.md') -Raw
             $copilotInstructions | Should -Match 'WORKFLOW\.github-copilot\.yaml'
             $copilotInstructions | Should -Not -Match 'Codex project instructions|WORKFLOW\.codex\.yaml'
@@ -129,9 +129,9 @@ Project context is stored under ai-team/runtime/context/.
             (Get-AITeamStatus -Path $target).exit_code | Should -Be 0
             (Invoke-AITeamDoctor -Path $target -Strict).exit_code | Should -Be 0
 
-            $state = Get-Content -LiteralPath (Join-Path $target 'ai-team/runtime/deployments/install-state.json') -Raw | ConvertFrom-Json -Depth 32
+            $state = Get-Content -LiteralPath (Join-Path $target '.ai-team/runtime/deployments/install-state.json') -Raw | ConvertFrom-Json -Depth 32
             $state.PSObject.Properties.Name | Should -Be @('schema_version', 'installed_version')
-            $state.installed_version | Should -Be '5.2.0'
+            $state.installed_version | Should -Be '6.0.0'
         }
         finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
     }
@@ -165,15 +165,15 @@ Project context is stored under ai-team/runtime/context/.
         try {
             (Install-TestPackage -Path $target -ApproveHooks).exit_code | Should -Be 0
             $protected = [ordered]@{
-                'ai-team/runtime/plan-gate-state.json' = '{"owner":"plan"}'
-                'ai-team/runtime/delivery-gate-state.json' = '{"owner":"delivery"}'
-                'ai-team/runtime/context/project/meta.yaml' = 'owner: context'
-                'ai-team/runtime/work/plan/ledger.json' = '{"owner":"work"}'
-                'ai-team/runtime/overrides/local.md' = 'owner override'
-                'ai-team/runtime/policies/local.md' = 'owner policy'
-                'ai-team/runtime/templates/local.md' = 'owner template'
-                'ai-team/architecture/adr/local.md' = 'owner architecture'
-                'ai-team/runbooks/local.md' = 'owner runbook'
+                '.ai-team/runtime/plan-gate-state.json' = '{"owner":"plan"}'
+                '.ai-team/runtime/delivery-gate-state.json' = '{"owner":"delivery"}'
+                '.ai-team/runtime/context/project/meta.yaml' = 'owner: context'
+                '.ai-team/runtime/work/plan/ledger.json' = '{"owner":"work"}'
+                '.ai-team/runtime/overrides/local.md' = 'owner override'
+                '.ai-team/runtime/policies/local.md' = 'owner policy'
+                '.ai-team/runtime/templates/local.md' = 'owner template'
+                '.ai-team/architecture/adr/local.md' = 'owner architecture'
+                '.ai-team/runbooks/local.md' = 'owner runbook'
                 '.vscode/mcp.json' = '{"owner":"mcp"}'
             }
             foreach ($entry in $protected.GetEnumerator()) {
@@ -197,14 +197,14 @@ Project context is stored under ai-team/runtime/context/.
         $target = New-TestGitProject
         try {
             (Install-TestPackage -Path $target -ApproveHooks).exit_code | Should -Be 0
-            Add-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Value "`nproject edit"
+            Add-Content -LiteralPath (Join-Path $target '.ai-team/WORKFLOW.yaml') -Value "`nproject edit"
             $before = Get-TestTreeDigest -Path $target
             $conflict = Install-TestPackage -Path $target -ApproveHooks
             $conflict.exit_code | Should -Be 3
             $conflict.errors -join ' ' | Should -Match 'modified|conflict|drift'
             (Get-TestTreeDigest -Path $target) | Should -Be $before
 
-            Copy-Item -LiteralPath (Join-Path $repoRoot 'ai-team/WORKFLOW.yaml') -Destination (Join-Path $target 'ai-team/WORKFLOW.yaml') -Force
+            Copy-Item -LiteralPath (Join-Path $repoRoot '.ai-team/WORKFLOW.yaml') -Destination (Join-Path $target '.ai-team/WORKFLOW.yaml') -Force
             Add-Content -LiteralPath (Join-Path $target 'AGENTS.md') -Value "`n<!-- BEGIN AI-TEAM MANAGED BLOCK -->"
             $before = Get-TestTreeDigest -Path $target
             $malformed = Install-TestPackage -Path $target -ApproveHooks
@@ -226,7 +226,7 @@ Project context is stored under ai-team/runtime/context/.
                 Invoke-AITeamDeploymentPlan -Plan $plan -ApproveHooks -FailurePoint 'after-intent:3'
             } } | Should -Throw -ExpectedMessage '*Injected deployment failure*'
             (Get-TestTreeDigest -Path $target) | Should -Be $before
-            Test-Path -LiteralPath (Join-Path $target 'ai-team') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team') | Should -BeFalse
         }
         finally {
             Remove-Variable -Name AITeamDeploymentTarget,AITeamDeploymentPackage -Scope Global -ErrorAction SilentlyContinue
@@ -247,10 +247,10 @@ Project context is stored under ai-team/runtime/context/.
             @(Get-ChildItem -LiteralPath $external -Force).Count | Should -Be 0
 
             Remove-Item -LiteralPath (Join-Path $target '.github') -Force
-            New-Item -ItemType Directory -Path (Join-Path $target 'ai-team') -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $target '.ai-team') -Force | Out-Null
             $outsideFile = Join-Path $external 'shared.yaml'
             Set-Content -LiteralPath $outsideFile -Value 'outside' -NoNewline
-            try { New-Item -ItemType HardLink -Path (Join-Path $target 'ai-team/WORKFLOW.yaml') -Target $outsideFile -ErrorAction Stop | Out-Null }
+            try { New-Item -ItemType HardLink -Path (Join-Path $target '.ai-team/WORKFLOW.yaml') -Target $outsideFile -ErrorAction Stop | Out-Null }
             catch { Set-ItResult -Skipped -Because "Hard links are unavailable: $($_.Exception.Message)"; return }
             $hardLinkResult = Install-TestPackage -Path $target -ApproveHooks
             $hardLinkResult.exit_code | Should -Be 3
@@ -291,16 +291,16 @@ Project context is stored under ai-team/runtime/context/.
             (Install-TestPackage -Path $target -ApproveHooks).exit_code | Should -Be 0
             $global:AITeamDeploymentPackage = $repoRoot
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
-            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamDeploymentPackage; artifact_path = 'C:\verified\ai-team-5.2.0.zip'; bundle_path = 'C:\verified\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v5.2.0'} } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '6.0.0'; package_root = $global:AITeamDeploymentPackage; artifact_path = 'C:\verified\ai-team-6.0.0.zip'; bundle_path = 'C:\verified\ai-team-6.0.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v6.0.0'} } }
 
-            $preview = Update-AITeamProject -Path $target -Version '5.2.0' -WhatIf
+            $preview = Update-AITeamProject -Path $target -Version '6.0.0' -WhatIf
             $preview.exit_code | Should -Be 2
             $preview.preview | Should -BeTrue
             @($preview.changed_files).Count | Should -Be 0
 
             $before = Get-TestTreeDigest -Path $target
-            $applied = Update-AITeamProject -Path $target -Version '5.2.0' -ApproveHooks
+            $applied = Update-AITeamProject -Path $target -Version '6.0.0' -ApproveHooks
             $applied.exit_code | Should -Be 0
             $applied.applied | Should -BeFalse
             @($applied.changed_files).Count | Should -Be 0
@@ -313,12 +313,12 @@ Project context is stored under ai-team/runtime/context/.
     }
 
     It 'keeps compatibility scripts exact-versioned and fails before import without protected provenance' {
-        $setup = Join-Path $repoRoot 'setup-ai-team.ps1'
-        $installer = Join-Path $repoRoot 'install-ai-team-command.ps1'
+        $setup = Join-Path $repoRoot '.ai-team/setup-ai-team.ps1'
+        $installer = Join-Path $repoRoot '.ai-team/install-ai-team-command.ps1'
         $setupText = Get-Content -LiteralPath $setup -Raw
         $installerText = Get-Content -LiteralPath $installer -Raw
-        $setupText | Should -Match "RequiredModuleVersion\s*=\s*'5\.2\.0'"
-        $installerText | Should -Match "RequiredModuleVersion\s*=\s*'5\.2\.0'"
+        $setupText | Should -Match "RequiredModuleVersion\s*=\s*'6\.0\.0'"
+        $installerText | Should -Match "RequiredModuleVersion\s*=\s*'6\.0\.0'"
         "$setupText`n$installerText" | Should -Not -Match 'ExecutionPolicy\s+Bypass'
         $installerText | Should -Not -Match '\$PROFILE|CurrentUserAllHosts|Set-Content.*profile'
 

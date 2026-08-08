@@ -19,7 +19,7 @@ Ship a safe, understandable Codex-first lifecycle for creating, installing, insp
 ### Task 1: Package trust and integrity foundation
 
 - Add Pester tests first for package metadata, normalized manifest hashing, install-state distrust, path containment/reparse rejection, and attestation command construction.
-- Add a versioned PowerShell module under `powershell/AITeam/` with private helpers for semantic versions, canonical line-ending hashes, managed-file inventory, safe path resolution, package validation, and release attestation verification.
+- Add a versioned PowerShell module under `.ai-team/powershell/AITeam/` with private helpers for semantic versions, canonical line-ending hashes, managed-file inventory, safe path resolution, package validation, and release attestation verification.
 - Add a package manifest declaring version, managed files, mutable/protected paths, managed text blocks, hooks, hashes, source identity, and minimum tools.
 - Make manifest generation and Doctor use the same canonical hashing implementation, eliminating fresh-install false drift.
 - Add a stable release workflow that builds a deterministic ZIP, emits its manifest and offline attestation bundle, and uses GitHub artifact attestations.

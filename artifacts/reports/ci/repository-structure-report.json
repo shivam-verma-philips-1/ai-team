@@ -20,88 +20,88 @@
       "evidence": "AGENTS.md"
     },
     {
-      "id": "RSPKG-ai-team/WORKFLOW.yaml",
-      "description": "Required package file exists: ai-team/WORKFLOW.yaml",
+      "id": "RSPKG-.ai-team/WORKFLOW.yaml",
+      "description": "Required package file exists: .ai-team/WORKFLOW.yaml",
       "passed": true,
-      "evidence": "ai-team/WORKFLOW.yaml"
+      "evidence": ".ai-team/WORKFLOW.yaml"
     },
     {
-      "id": "RSPKG-ai-team/WORKFLOW.codex.yaml",
-      "description": "Required package file exists: ai-team/WORKFLOW.codex.yaml",
+      "id": "RSPKG-.ai-team/WORKFLOW.codex.yaml",
+      "description": "Required package file exists: .ai-team/WORKFLOW.codex.yaml",
       "passed": true,
-      "evidence": "ai-team/WORKFLOW.codex.yaml"
+      "evidence": ".ai-team/WORKFLOW.codex.yaml"
     },
     {
-      "id": "RSPKG-ai-team/WORKFLOW.github-copilot.yaml",
-      "description": "Required package file exists: ai-team/WORKFLOW.github-copilot.yaml",
+      "id": "RSPKG-.ai-team/WORKFLOW.github-copilot.yaml",
+      "description": "Required package file exists: .ai-team/WORKFLOW.github-copilot.yaml",
       "passed": true,
-      "evidence": "ai-team/WORKFLOW.github-copilot.yaml"
+      "evidence": ".ai-team/WORKFLOW.github-copilot.yaml"
     },
     {
-      "id": "RSPKG-ai-team/README.md",
-      "description": "Required package file exists: ai-team/README.md",
+      "id": "RSPKG-.ai-team/README.md",
+      "description": "Required package file exists: .ai-team/README.md",
       "passed": true,
-      "evidence": "ai-team/README.md"
+      "evidence": ".ai-team/README.md"
     },
     {
-      "id": "RSPKG-ai-team/TECH_LEAD.prompt.md",
-      "description": "Required package file exists: ai-team/TECH_LEAD.prompt.md",
+      "id": "RSPKG-.ai-team/TECH_LEAD.prompt.md",
+      "description": "Required package file exists: .ai-team/TECH_LEAD.prompt.md",
       "passed": true,
-      "evidence": "ai-team/TECH_LEAD.prompt.md"
+      "evidence": ".ai-team/TECH_LEAD.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/REPO_ANALYST.prompt.md",
-      "description": "Required package file exists: ai-team/REPO_ANALYST.prompt.md",
+      "id": "RSPKG-.ai-team/REPO_ANALYST.prompt.md",
+      "description": "Required package file exists: .ai-team/REPO_ANALYST.prompt.md",
       "passed": true,
-      "evidence": "ai-team/REPO_ANALYST.prompt.md"
+      "evidence": ".ai-team/REPO_ANALYST.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/SECURITY_ENGINEER.prompt.md",
-      "description": "Required package file exists: ai-team/SECURITY_ENGINEER.prompt.md",
+      "id": "RSPKG-.ai-team/SECURITY_ENGINEER.prompt.md",
+      "description": "Required package file exists: .ai-team/SECURITY_ENGINEER.prompt.md",
       "passed": true,
-      "evidence": "ai-team/SECURITY_ENGINEER.prompt.md"
+      "evidence": ".ai-team/SECURITY_ENGINEER.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/SENIOR_ARCHITECT.prompt.md",
-      "description": "Required package file exists: ai-team/SENIOR_ARCHITECT.prompt.md",
+      "id": "RSPKG-.ai-team/SENIOR_ARCHITECT.prompt.md",
+      "description": "Required package file exists: .ai-team/SENIOR_ARCHITECT.prompt.md",
       "passed": true,
-      "evidence": "ai-team/SENIOR_ARCHITECT.prompt.md"
+      "evidence": ".ai-team/SENIOR_ARCHITECT.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/PRINCIPAL_ENGINEER.prompt.md",
-      "description": "Required package file exists: ai-team/PRINCIPAL_ENGINEER.prompt.md",
+      "id": "RSPKG-.ai-team/PRINCIPAL_ENGINEER.prompt.md",
+      "description": "Required package file exists: .ai-team/PRINCIPAL_ENGINEER.prompt.md",
       "passed": true,
-      "evidence": "ai-team/PRINCIPAL_ENGINEER.prompt.md"
+      "evidence": ".ai-team/PRINCIPAL_ENGINEER.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/SENIOR_QA_ARCHITECT.prompt.md",
-      "description": "Required package file exists: ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+      "id": "RSPKG-.ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+      "description": "Required package file exists: .ai-team/SENIOR_QA_ARCHITECT.prompt.md",
       "passed": true,
-      "evidence": "ai-team/SENIOR_QA_ARCHITECT.prompt.md"
+      "evidence": ".ai-team/SENIOR_QA_ARCHITECT.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/SENIOR_DEV.prompt.md",
-      "description": "Required package file exists: ai-team/SENIOR_DEV.prompt.md",
+      "id": "RSPKG-.ai-team/SENIOR_DEV.prompt.md",
+      "description": "Required package file exists: .ai-team/SENIOR_DEV.prompt.md",
       "passed": true,
-      "evidence": "ai-team/SENIOR_DEV.prompt.md"
+      "evidence": ".ai-team/SENIOR_DEV.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
-      "description": "Required package file exists: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+      "id": "RSPKG-.ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+      "description": "Required package file exists: .ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
       "passed": true,
-      "evidence": "ai-team/SENIOR_UI_UX_ENGINEER.prompt.md"
+      "evidence": ".ai-team/SENIOR_UI_UX_ENGINEER.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/PERFORMANCE_ENGINEER.prompt.md",
-      "description": "Required package file exists: ai-team/PERFORMANCE_ENGINEER.prompt.md",
+      "id": "RSPKG-.ai-team/PERFORMANCE_ENGINEER.prompt.md",
+      "description": "Required package file exists: .ai-team/PERFORMANCE_ENGINEER.prompt.md",
       "passed": true,
-      "evidence": "ai-team/PERFORMANCE_ENGINEER.prompt.md"
+      "evidence": ".ai-team/PERFORMANCE_ENGINEER.prompt.md"
     },
     {
-      "id": "RSPKG-ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
-      "description": "Required package file exists: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+      "id": "RSPKG-.ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+      "description": "Required package file exists: .ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
       "passed": true,
-      "evidence": "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
+      "evidence": ".ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
     },
     {
       "id": "RSD-.github/workflows",
@@ -158,10 +158,10 @@
       "evidence": "tests/fixtures/transcripts"
     },
     {
-      "id": "RSD-ai-team/skills",
-      "description": "Required directory exists: ai-team/skills",
+      "id": "RSD-.ai-team/skills",
+      "description": "Required directory exists: .ai-team/skills",
       "passed": true,
-      "evidence": "ai-team/skills"
+      "evidence": ".ai-team/skills"
     },
     {
       "id": "RSW-.github/workflows/ai-team-ci-verification.yml",
@@ -284,106 +284,106 @@
       "evidence": ".github/hooks/delivery-gate.json"
     },
     {
-      "id": "RSH-ai-team/runtime/plan-gate-state.json",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/plan-gate-state.json",
+      "id": "RSH-.ai-team/runtime/plan-gate-state.json",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/plan-gate-state.json",
       "passed": true,
-      "evidence": "ai-team/runtime/plan-gate-state.json"
+      "evidence": ".ai-team/runtime/plan-gate-state.json"
     },
     {
-      "id": "RSH-ai-team/runtime/delivery-gate-state.json",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/delivery-gate-state.json",
+      "id": "RSH-.ai-team/runtime/delivery-gate-state.json",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/delivery-gate-state.json",
       "passed": true,
-      "evidence": "ai-team/runtime/delivery-gate-state.json"
+      "evidence": ".ai-team/runtime/delivery-gate-state.json"
     },
     {
-      "id": "RSH-ai-team/runtime/harness-manifest.json",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/harness-manifest.json",
+      "id": "RSH-.ai-team/runtime/harness-manifest.json",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/harness-manifest.json",
       "passed": true,
-      "evidence": "ai-team/runtime/harness-manifest.json"
+      "evidence": ".ai-team/runtime/harness-manifest.json"
     },
     {
-      "id": "RSH-ai-team/runtime/mcp-policy.json",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/mcp-policy.json",
+      "id": "RSH-.ai-team/runtime/mcp-policy.json",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/mcp-policy.json",
       "passed": true,
-      "evidence": "ai-team/runtime/mcp-policy.json"
+      "evidence": ".ai-team/runtime/mcp-policy.json"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
+      "evidence": ".ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Set-PlanGateState.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-PlanGateState.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Set-PlanGateState.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Set-PlanGateState.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Set-PlanGateState.ps1"
+      "evidence": ".ai-team/runtime/scripts/Set-PlanGateState.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
+      "evidence": ".ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Set-DeliveryGateState.ps1"
+      "evidence": ".ai-team/runtime/scripts/Set-DeliveryGateState.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Update-HarnessManifest.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Update-HarnessManifest.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+      "evidence": ".ai-team/runtime/scripts/Update-HarnessManifest.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1"
+      "evidence": ".ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Write-SessionMemory.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-SessionMemory.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Write-SessionMemory.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Write-SessionMemory.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Write-SessionMemory.ps1"
+      "evidence": ".ai-team/runtime/scripts/Write-SessionMemory.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Search-SessionMemory.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Search-SessionMemory.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Search-SessionMemory.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Search-SessionMemory.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Search-SessionMemory.ps1"
+      "evidence": ".ai-team/runtime/scripts/Search-SessionMemory.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1"
+      "evidence": ".ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Write-ProgressLedger.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Write-ProgressLedger.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Write-ProgressLedger.ps1"
+      "evidence": ".ai-team/runtime/scripts/Write-ProgressLedger.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/New-TaskBrief.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/New-TaskBrief.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/New-TaskBrief.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/New-TaskBrief.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/New-TaskBrief.ps1"
+      "evidence": ".ai-team/runtime/scripts/New-TaskBrief.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/New-ReviewPackage.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/New-ReviewPackage.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/New-ReviewPackage.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/New-ReviewPackage.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/New-ReviewPackage.ps1"
+      "evidence": ".ai-team/runtime/scripts/New-ReviewPackage.ps1"
     },
     {
-      "id": "RSH-ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
-      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+      "id": "RSH-.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+      "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
       "passed": true,
-      "evidence": "ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
+      "evidence": ".ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
     },
     {
       "id": "RSH-.github/hooks/session-start.json",

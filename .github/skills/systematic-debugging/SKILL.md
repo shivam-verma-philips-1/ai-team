@@ -37,9 +37,9 @@ Phase 1 must complete before any fix is proposed — especially under time press
 - Confirmed → proceed to Phase 4. Not confirmed → form a new hypothesis; do not stack a second fix on top of the first.
 
 ### Phase 4: Implementation
-- Write a failing test that reproduces the bug first (use `ai-team/skills/test-driven-development/SKILL.md`).
+- Write a failing test that reproduces the bug first (use `.ai-team/skills/test-driven-development/SKILL.md`).
 - Implement one fix addressing the confirmed root cause — no bundled refactoring, no "while I'm here" changes.
-- Verify with `ai-team/skills/verification-before-completion/SKILL.md` before claiming the bug is fixed.
+- Verify with `.ai-team/skills/verification-before-completion/SKILL.md` before claiming the bug is fixed.
 - If the fix doesn't work: return to Phase 1 with the new information. **After 3 failed fix attempts, stop** — this is a signal of an architectural problem, not a hypothesis problem. Escalate to the user before attempting a fourth fix.
 
 ## Red Flags — Stop and Return to Phase 1

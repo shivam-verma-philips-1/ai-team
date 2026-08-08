@@ -23,7 +23,7 @@ Do not invoke `writing-plans`, scaffold a project, or write any code until a des
 6. **Write the design doc** to a dated path (e.g. `docs/specs/YYYY-MM-DD-<topic>-design.md`) and note it in the plan.
 7. **Spec self-review** — scan for placeholders/TBDs, internal contradictions, ambiguous requirements, and scope creep. Fix inline.
 8. **User review gate** — ask the user to review the written spec file before moving on. Wait for approval or requested changes.
-9. **Transition** — once approved, the only next step is `ai-team/skills/writing-plans/SKILL.md`. Do not jump to any implementation skill directly from brainstorming.
+9. **Transition** — once approved, the only next step is `.ai-team/skills/writing-plans/SKILL.md`. Do not jump to any implementation skill directly from brainstorming.
 
 ## Red Flags — Stop and Get Approval First
 

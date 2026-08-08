@@ -1,9 +1,9 @@
 Describe "Stop-slop integration" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $workflowPath = Join-Path $repoRoot "ai-team" "WORKFLOW.yaml"
-        $uiuxPromptPath = Join-Path $repoRoot "ai-team" "SENIOR_UI_UX_ENGINEER.prompt.md"
-        $qaPromptPath = Join-Path $repoRoot "ai-team" "SENIOR_QA_ARCHITECT.prompt.md"
+        $workflowPath = Join-Path $repoRoot ".ai-team" "WORKFLOW.yaml"
+        $uiuxPromptPath = Join-Path $repoRoot ".ai-team" "SENIOR_UI_UX_ENGINEER.prompt.md"
+        $qaPromptPath = Join-Path $repoRoot ".ai-team" "SENIOR_QA_ARCHITECT.prompt.md"
         $matrixPath = Join-Path $repoRoot "docs" "ANTHROPIC_SKILLS_ADOPTION_MATRIX.md"
         $adoptionDocPath = Join-Path $repoRoot "docs" "STOP_SLOP_ADOPTION.md"
 

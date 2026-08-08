@@ -7,7 +7,7 @@ description: Use when creating a new ai-team skill, editing an existing one, or 
 
 ## Overview
 
-Writing a skill follows the same discipline as `ai-team/skills/test-driven-development/SKILL.md`, applied to process documentation: write a pressure scenario (test), watch the agent fail without the skill (RED), write the minimal skill that fixes it (GREEN), close loopholes found under testing (REFACTOR).
+Writing a skill follows the same discipline as `.ai-team/skills/test-driven-development/SKILL.md`, applied to process documentation: write a pressure scenario (test), watch the agent fail without the skill (RED), write the minimal skill that fixes it (GREEN), close loopholes found under testing (REFACTOR).
 
 **Core principle:** if you never watched an agent fail without the skill, you don't know whether the skill teaches the right thing.
 
@@ -68,5 +68,5 @@ For simple wording changes, a lighter micro-test (single fresh-context sample, a
 
 ## ai-team Integration
 
-- Owned by `tech_lead`; supersedes the informal skill-creator cycle for anything living in `ai-team/skills/`.
+- Owned by `tech_lead`; supersedes the informal skill-creator cycle for anything living in `.ai-team/skills/`.
 - New/edited skills must pass `scripts/ci/Assert-SkillLibrary.ps1` before a role prompt is allowed to reference them.

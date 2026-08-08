@@ -1,0 +1,63 @@
+name: ai-team-github-copilot-adapter
+platform: github-copilot
+version: "5.2.0"
+
+description: >
+  Thin GitHub Copilot adapter for the platform-neutral AI Team workflow.
+  Shared flows, routing, prompts, gates, and verification rules are defined only
+  in .ai-team/WORKFLOW.yaml.
+
+canonical_workflow: .ai-team/WORKFLOW.yaml
+
+activation:
+  workspace_instructions: .github/copilot-instructions.md
+  user_entrypoint: orchestrator
+  engineering_requests_are_routed_automatically: true
+  non_engineering_requests_use_normal_chat: true
+  load_order:
+    - .ai-team/WORKFLOW.yaml
+    - platform_adapter
+    - relevant_prompt_sources_from_canonical_workflow
+    - .ai-team/runtime/context/
+
+execution:
+  runtime: vscode_custom_agents
+  orchestration_pattern: four_phase_backbone_with_advisor_pool
+  agent_directory: .github/agents
+  core_agent_files:
+    orchestrator: .github/agents/orchestrator.agent.md
+    planner: .github/agents/planner.agent.md
+    coder: .github/agents/coder.agent.md
+    reviewer: .github/agents/reviewer.agent.md
+    tester: .github/agents/tester.agent.md
+  advisor_agent_files:
+    security_advisor: .github/agents/security-advisor.agent.md
+    architect_advisor: .github/agents/architect-advisor.agent.md
+    principal_advisor: .github/agents/principal-advisor.agent.md
+    performance_advisor: .github/agents/performance-advisor.agent.md
+    infrastructure_advisor: .github/agents/infrastructure-advisor.agent.md
+    uiux_advisor: .github/agents/uiux-advisor.agent.md
+
+governance:
+  hook_directory: .github/hooks
+  plan_gate_hook_file: .github/hooks/plan-gate.json
+  delivery_gate_hook_file: .github/hooks/delivery-gate.json
+  plan_gate_state_file: .ai-team/runtime/plan-gate-state.json
+  delivery_gate_state_file: .ai-team/runtime/delivery-gate-state.json
+  explicit_user_approval_required: true
+  security_sign_off_required: true
+
+github_actions_hooks:
+  - event: pull_request
+    types: [opened, synchronize, reopened]
+    ai_team_response: repo_analyst_refreshes_pr_context_and_security_engineer_checks_new_issues
+  - event: push
+    branches: [master]
+    ai_team_response: flag_git_history_summary_as_stale
+  - event: schedule
+    description: weekly_codeql
+    ai_team_response: flag_security_context_as_stale
+
+compatibility:
+  github_web_mode: manual_contract
+  github_cli_mode: operational_companion

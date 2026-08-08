@@ -1,13 +1,13 @@
 {
-  "_comment": "Best-effort SessionStart hook: this is a documented VS Code hook event (https://code.visualstudio.com/docs/copilot/customization/hooks), but hooks are a Preview feature that orgs/harnesses may disable (and Codex does not run VS Code hooks at all) — the authoritative automatic pickup path is AGENTS.md; see ai-team/skills/using-ai-team/SKILL.md. This hook is a reinforcement, not a replacement.",
+  "_comment": "Best-effort SessionStart hook: this is a documented VS Code hook event (https://code.visualstudio.com/docs/copilot/customization/hooks), but hooks are a Preview feature that orgs/harnesses may disable (and Codex does not run VS Code hooks at all) — the authoritative automatic pickup path is AGENTS.md; see .ai-team/skills/using-ai-team/SKILL.md. This hook is a reinforcement, not a replacement.",
   "hooks": {
     "SessionStart": [
       {
         "type": "command",
-        "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
-        "windows": "pwsh -ExecutionPolicy Bypass -File ./ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
-        "linux": "pwsh -File ./ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
-        "osx": "pwsh -File ./ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+        "command": "pwsh -File ./.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+        "windows": "pwsh -ExecutionPolicy Bypass -File ./.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+        "linux": "pwsh -File ./.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+        "osx": "pwsh -File ./.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
         "timeout": 10
       }
     ]

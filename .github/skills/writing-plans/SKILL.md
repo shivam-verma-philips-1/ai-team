@@ -11,7 +11,7 @@ Write an implementation plan assuming the implementer has zero context for this 
 
 ## Scope Check
 
-If the approved design spans multiple independent subsystems, it should already have been split during `ai-team/skills/brainstorming/SKILL.md`. If it wasn't, split the plan now — one plan per subsystem, each producing working, independently testable software.
+If the approved design spans multiple independent subsystems, it should already have been split during `.ai-team/skills/brainstorming/SKILL.md`. If it wasn't, split the plan now — one plan per subsystem, each producing working, independently testable software.
 
 ## Plan Header (required)
 
@@ -77,4 +77,4 @@ This plan's tasks feed directly into the ai-team `deliverable_contract` sections
 ## ai-team Integration
 
 - Owned by `tech_lead` and `senior_architect`.
-- Hands off to `ai-team/skills/subagent-driven-development/SKILL.md` after PLAN GATE approval — never before.
+- Hands off to `.ai-team/skills/subagent-driven-development/SKILL.md` after PLAN GATE approval — never before.

@@ -11,14 +11,14 @@ Closes out an implementation branch/worktree deliberately instead of leaving it 
 
 ## Process
 
-1. Run the full verification suite one more time on the final state (`ai-team/skills/verification-before-completion/SKILL.md`) — confirm the whole-branch review from `ai-team/skills/subagent-driven-development/SKILL.md` is clean and any fix wave is merged.
+1. Run the full verification suite one more time on the final state (`.ai-team/skills/verification-before-completion/SKILL.md`) — confirm the whole-branch review from `.ai-team/skills/subagent-driven-development/SKILL.md` is clean and any fix wave is merged.
 2. Present the user with explicit options, do not default silently to one:
    - **Merge** to the target branch.
    - **Open a PR** for external review.
    - **Keep** the branch/worktree as-is for later continuation.
    - **Discard** the branch/worktree (only with explicit confirmation — this is a destructive, hard-to-reverse action).
-3. On merge or PR: confirm the delivery gate state (`ai-team/runtime/delivery-gate-state.json`) reflects security sign-off and verification evidence before proceeding.
-4. On confirmed completion: delete the plan's `ai-team/runtime/work/<plan-slug>/` workspace — git history is now the record. Never touch a sibling plan's workspace.
+3. On merge or PR: confirm the delivery gate state (`.ai-team/runtime/delivery-gate-state.json`) reflects security sign-off and verification evidence before proceeding.
+4. On confirmed completion: delete the plan's `.ai-team/runtime/work/<plan-slug>/` workspace — git history is now the record. Never touch a sibling plan's workspace.
 
 ## Red Flags
 
