@@ -1,7 +1,7 @@
 {
   "suite": "workflow-contracts",
-  "total": 50,
-  "passed": 50,
+  "total": 73,
+  "passed": 73,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 90,
@@ -9,9 +9,9 @@
   "results": [
     {
       "id": "WF001",
-      "description": "Workflow version is 5.1",
+      "description": "Workflow version is 5.2.0",
       "passed": true,
-      "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.1\""
+      "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.2\\.0\""
     },
     {
       "id": "WF002",
@@ -143,19 +143,19 @@
       "id": "WF023",
       "description": "Orchestrator agent file exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\agents\\orchestrator.agent.md"
+      "evidence": "Path exists: .github/agents/orchestrator.agent.md"
     },
     {
       "id": "WF024",
       "description": "Plan-gate hook file exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\plan-gate.json"
+      "evidence": "Path exists: .github/hooks/plan-gate.json"
     },
     {
       "id": "WF025",
       "description": "Plan-gate hook script exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
+      "evidence": "Path exists: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
     },
     {
       "id": "WF026",
@@ -251,43 +251,43 @@
       "id": "WF041",
       "description": "using-ai-team bootstrap skill file exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+      "evidence": "Path exists: ai-team/skills/using-ai-team/SKILL.md"
     },
     {
       "id": "WF042",
       "description": "Session-start hook file exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\session-start.json"
+      "evidence": "Path exists: .github/hooks/session-start.json"
     },
     {
       "id": "WF043",
       "description": "Session-start hook script exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-SessionStartHook.ps1"
+      "evidence": "Path exists: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
     },
     {
       "id": "WF044",
       "description": "Initialize-PlanWorkspace.ps1 exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Initialize-PlanWorkspace.ps1"
+      "evidence": "Path exists: ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1"
     },
     {
       "id": "WF045",
       "description": "Write-ProgressLedger.ps1 exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Write-ProgressLedger.ps1"
+      "evidence": "Path exists: ai-team/runtime/scripts/Write-ProgressLedger.ps1"
     },
     {
       "id": "WF046",
       "description": "New-TaskBrief.ps1 exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\New-TaskBrief.ps1"
+      "evidence": "Path exists: ai-team/runtime/scripts/New-TaskBrief.ps1"
     },
     {
       "id": "WF047",
       "description": "New-ReviewPackage.ps1 exists",
       "passed": true,
-      "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\New-ReviewPackage.ps1"
+      "evidence": "Path exists: ai-team/runtime/scripts/New-ReviewPackage.ps1"
     },
     {
       "id": "WF048",
@@ -296,16 +296,154 @@
       "evidence": "Pattern matched: ## Session Bootstrap"
     },
     {
-      "id": "WF033",
+      "id": "WF072",
       "description": "AGENTS.md blocks mutation before PLAN GATE approval",
       "passed": true,
       "evidence": "Pattern matched: Do not create, edit, delete, move, format, generate, stage, commit"
     },
     {
-      "id": "WF034",
+      "id": "WF073",
       "description": "Expedited hotfixes still require PLAN GATE approval",
       "passed": true,
       "evidence": "All hotfix implementations depend on approval"
+    },
+    {
+      "id": "WF049",
+      "description": "Codex adapter version is 5.2.0",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.2\\.0\""
+    },
+    {
+      "id": "WF050",
+      "description": "Copilot adapter version is 5.2.0",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.2\\.0\""
+    },
+    {
+      "id": "WF051",
+      "description": "AGENTS.md is the authoritative Codex activation path",
+      "passed": true,
+      "evidence": "Pattern matched: authoritative automatic pickup path"
+    },
+    {
+      "id": "WF052",
+      "description": "Codex adapter binds authoritative activation to AGENTS.md",
+      "passed": true,
+      "evidence": "Pattern matched: authoritative_activation_path:\\s*AGENTS\\.md"
+    },
+    {
+      "id": "WF053",
+      "description": "Session hook reliability is explicitly best-effort",
+      "passed": true,
+      "evidence": "Pattern matched: reliability:\\s*best_effort"
+    },
+    {
+      "id": "WF054",
+      "description": "Session hook defers activation authority to AGENTS.md",
+      "passed": true,
+      "evidence": "Pattern matched: authoritative automatic pickup path is AGENTS\\.md"
+    },
+    {
+      "id": "WF055",
+      "description": "Capacity-aware subagent dispatch contract exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^\\s*capacity_aware_subagent_dispatch:\\s*$"
+    },
+    {
+      "id": "WF056",
+      "description": "Subagent dispatch uses live runtime capacity",
+      "passed": true,
+      "evidence": "Pattern matched: max_concurrent_subagents:\\s*runtime_available_capacity"
+    },
+    {
+      "id": "WF057",
+      "description": "Capacity overflow uses sequential batches with fan-in",
+      "passed": true,
+      "evidence": "Pattern matched: overflow_strategy:\\s*sequential_batches_with_fan_in"
+    },
+    {
+      "id": "WF058",
+      "description": "Security remains mandatory in the smallest roster",
+      "passed": true,
+      "evidence": "Pattern matched: mandatory_roles:\\s*\\[security_engineer\\]"
+    },
+    {
+      "id": "WF059",
+      "description": "Pre-plan cache exception is explicitly bounded",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^pre_plan_cache_exception:"
+    },
+    {
+      "id": "WF060",
+      "description": "Only exact runtime cache paths may be initialized pre-plan",
+      "passed": true,
+      "evidence": "Pattern matched: allowed_paths:\\s*\\[ai-team/runtime/context/, ai-team/runtime/work/\\]"
+    },
+    {
+      "id": "WF061",
+      "description": "Pre-plan product and project source mutations remain forbidden",
+      "passed": true,
+      "evidence": "Pattern matched: product_or_project_source_mutations_forbidden:\\s*true"
+    },
+    {
+      "id": "WF062",
+      "description": "Runtime context cache is ignored",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^ai-team/runtime/context/\\s*$"
+    },
+    {
+      "id": "WF063",
+      "description": "Runtime work cache is ignored",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^ai-team/runtime/work/\\s*$"
+    },
+    {
+      "id": "WF064",
+      "description": "Live Codex runtime smoke test exists",
+      "passed": true,
+      "evidence": "Pattern matched: (?m)^codex_runtime_smoke_test:"
+    },
+    {
+      "id": "WF065",
+      "description": "Live Codex runtime smoke test has an explicit trigger",
+      "passed": true,
+      "evidence": "Pattern matched: trigger_phrase:\\s*\"test ai-team codex runtime\""
+    },
+    {
+      "id": "WF066",
+      "description": "Live Codex smoke dispatches at least two read-only subagents",
+      "passed": true,
+      "evidence": "Pattern matched: minimum_read_only_subagents:\\s*2"
+    },
+    {
+      "id": "WF067",
+      "description": "Live Codex smoke requires security participation",
+      "passed": true,
+      "evidence": "Pattern matched: security_engineer_required:\\s*true"
+    },
+    {
+      "id": "WF068",
+      "description": "Live Codex smoke prohibits workspace writes",
+      "passed": true,
+      "evidence": "Pattern matched: no_workspace_writes:\\s*true"
+    },
+    {
+      "id": "WF069",
+      "description": "Live Codex smoke waits for all dispatched subagents",
+      "passed": true,
+      "evidence": "Pattern matched: wait_for_all_dispatched_subagents:\\s*true"
+    },
+    {
+      "id": "WF070",
+      "description": "Live Codex smoke requires primary-agent fan-in",
+      "passed": true,
+      "evidence": "Pattern matched: fan_in_owner:\\s*primary_codex_agent"
+    },
+    {
+      "id": "WF071",
+      "description": "Role prompt identities are platform-neutral",
+      "passed": true,
+      "evidence": "No role prompt identity names a client platform"
     }
   ]
 }

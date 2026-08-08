@@ -31,6 +31,26 @@ Describe "Execution discipline (v5.2.0)" {
         $workflowText | Should -Match 'silent_discard_forbidden:\s*true'
     }
 
+    It "workflow contract report IDs are unique" {
+        $assertScript = Join-Path $repoRoot "scripts" "ci" "Assert-WorkflowContracts.ps1"
+        $outputPath = Join-Path ([System.IO.Path]::GetTempPath()) "workflow-contract-report-$(New-Guid).json"
+        try {
+            & pwsh -NoProfile -ExecutionPolicy Bypass -File $assertScript -RepoRoot $repoRoot -OutputPath $outputPath | Out-Null
+            $report = Get-Content -LiteralPath $outputPath -Raw | ConvertFrom-Json
+            @($report.results.id).Count | Should -Be (@($report.results.id | Sort-Object -Unique).Count)
+        }
+        finally {
+            Remove-Item -LiteralPath $outputPath -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It "committed workflow contract evidence is repository-relative" {
+        $reportPath = Join-Path $repoRoot "artifacts" "reports" "ci" "workflow-contract-report.json"
+        $report = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
+        $absoluteEvidence = @($report.results.evidence | Where-Object { $_ -match '^(Path exists|Missing path):\s*(?:[A-Za-z]:\\|/)' })
+        $absoluteEvidence.Count | Should -Be 0
+    }
+
     It "ships the new runtime scripts for ledger, brief, and review-package handoff" {
         foreach ($script in @("Initialize-PlanWorkspace.ps1", "Write-ProgressLedger.ps1", "New-TaskBrief.ps1", "New-ReviewPackage.ps1", "Invoke-SessionStartHook.ps1")) {
             $path = Join-Path $scriptsDir $script

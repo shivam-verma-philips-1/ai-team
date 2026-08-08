@@ -27,19 +27,20 @@ Write-DoctorCheck -Name "harness-manifest" -Ok $manifestOk -Detail $manifestPath
 if ($manifestOk) {
     try {
         $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -Depth 10
-        $driftCount = 0
-        foreach ($prop in $manifest.files.PSObject.Properties) {
-            $full = Join-Path $RepoRoot $prop.Name
-            if (-not (Test-Path -LiteralPath $full)) { $driftCount++; continue }
-            $actual = if (Get-Command -Name Get-AITeamCanonicalHash -ErrorAction SilentlyContinue) {
-                Get-AITeamCanonicalHash -Path $full
-            }
-            else {
-                $null
-            }
-            if ($actual -ne $prop.Value) { $driftCount++ }
+        $hashCommand = Get-Command -Name Get-AITeamCanonicalHash -ErrorAction SilentlyContinue
+        if (-not $hashCommand) {
+            Write-DoctorCheck -Name "harness-manifest-drift" -Ok $false -Detail "canonical hash unavailable; drift verification skipped"
         }
-        Write-DoctorCheck -Name "harness-manifest-drift" -Ok ($driftCount -eq 0) -Detail "$driftCount file(s) drifted"
+        else {
+            $driftCount = 0
+            foreach ($prop in $manifest.files.PSObject.Properties) {
+                $full = Join-Path $RepoRoot $prop.Name
+                if (-not (Test-Path -LiteralPath $full)) { $driftCount++; continue }
+                $actual = Get-AITeamCanonicalHash -Path $full
+                if ($actual -ne $prop.Value) { $driftCount++ }
+            }
+            Write-DoctorCheck -Name "harness-manifest-drift" -Ok ($driftCount -eq 0) -Detail "$driftCount file(s) drifted"
+        }
     }
     catch {
         Write-DoctorCheck -Name "harness-manifest-drift" -Ok $false -Detail "manifest unreadable: $($_.Exception.Message)"

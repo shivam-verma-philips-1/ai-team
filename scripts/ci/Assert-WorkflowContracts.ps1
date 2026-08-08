@@ -58,7 +58,10 @@ function Assert-PathExists {
     )
 
     $ok = Test-Path -LiteralPath $Path
-    $evidence = if ($ok) { "Path exists: $Path" } else { "Missing path: $Path" }
+    $rootFull = [System.IO.Path]::GetFullPath((Resolve-Path -LiteralPath $RepoRoot).Path)
+    $pathFull = [System.IO.Path]::GetFullPath($Path)
+    $relative = [System.IO.Path]::GetRelativePath($rootFull, $pathFull).Replace('\', '/')
+    $evidence = if ($ok) { "Path exists: $relative" } else { "Missing path: $relative" }
     New-Result -Id $Id -Description $Description -Passed $ok -Evidence $evidence
 }
 
@@ -140,9 +143,9 @@ $results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/script
 $results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/New-TaskBrief.ps1') -Id "WF046" -Description "New-TaskBrief.ps1 exists"
 $results += Assert-PathExists -Path (Join-Path $RepoRoot 'ai-team/runtime/scripts/New-ReviewPackage.ps1') -Id "WF047" -Description "New-ReviewPackage.ps1 exists"
 $results += Assert-Contains -Text $agents -Pattern '## Session Bootstrap' -Id "WF048" -Description "AGENTS.md documents the Session Bootstrap fallback"
-$results += Assert-Contains -Text $agents -Pattern 'Do not create, edit, delete, move, format, generate, stage, commit' -Id "WF033" -Description "AGENTS.md blocks mutation before PLAN GATE approval"
+$results += Assert-Contains -Text $agents -Pattern 'Do not create, edit, delete, move, format, generate, stage, commit' -Id "WF072" -Description "AGENTS.md blocks mutation before PLAN GATE approval"
 $hotfixDirectImplementation = [regex]::IsMatch($workflow, 'hotfix_plan[\s\S]{0,2500}hotfix_implementation[\s\S]{0,500}condition:\s*"[^\"]*user_choice\s*==\s*EXPEDITED')
-$results += New-Result -Id "WF034" -Description "Expedited hotfixes still require PLAN GATE approval" -Passed (-not $hotfixDirectImplementation) -Evidence $(if ($hotfixDirectImplementation) { "Expedited route bypasses approval" } else { "All hotfix implementations depend on approval" })
+$results += New-Result -Id "WF073" -Description "Expedited hotfixes still require PLAN GATE approval" -Passed (-not $hotfixDirectImplementation) -Evidence $(if ($hotfixDirectImplementation) { "Expedited route bypasses approval" } else { "All hotfix implementations depend on approval" })
 $results += Assert-Contains -Text $codexAdapter -Pattern '(?m)^version:\s*"5\.2\.0"' -Id "WF049" -Description "Codex adapter version is 5.2.0"
 $results += Assert-Contains -Text $copilotAdapter -Pattern '(?m)^version:\s*"5\.2\.0"' -Id "WF050" -Description "Copilot adapter version is 5.2.0"
 $results += Assert-Contains -Text $agents -Pattern 'authoritative automatic pickup path' -Id "WF051" -Description "AGENTS.md is the authoritative Codex activation path"
@@ -185,7 +188,12 @@ $report = [PSCustomObject]@{
     results = $results
 }
 
-$outputFull = Join-Path $RepoRoot $OutputPath
+$outputFull = if ([System.IO.Path]::IsPathRooted($OutputPath)) {
+    [System.IO.Path]::GetFullPath($OutputPath)
+}
+else {
+    Join-Path $RepoRoot $OutputPath
+}
 $outputDir = Split-Path -Parent $outputFull
 if (-not (Test-Path -LiteralPath $outputDir)) {
     New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
