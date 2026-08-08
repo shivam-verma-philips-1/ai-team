@@ -296,7 +296,7 @@ function Get-AITeamManagedBlockHashFromBytes {
 }
 
 function New-AITeamPlannedFile {
-    param([string]$Root, [string]$RelativePath, [byte[]]$Bytes, [string]$Kind, [object]$Baseline, [switch]$ApproveHooks)
+    param([string]$Root, [string]$RelativePath, [byte[]]$Bytes, [string]$Kind, [object]$Baseline, [switch]$ApproveHooks, [switch]$LegacyMigration)
     $target = Resolve-AITeamPackagePath -RootPath $Root -RelativePath $RelativePath
     Assert-AITeamSafeDeploymentPath -RootPath $Root -Path $target | Out-Null
     $exists = Test-Path -LiteralPath $target -PathType Leaf
@@ -307,7 +307,7 @@ function New-AITeamPlannedFile {
     if ($exists -and $priorHash -ne $intendedHash) {
         if ($Kind -eq 'seed') { return [PSCustomObject]@{ skip=$true; relative_path=$RelativePath; kind=$Kind; conflict=$null } }
         if ($old -and $old.hash -and $priorHash -ne [string]$old.hash) { $conflict = "User-modified managed file conflicts with deployment: $RelativePath" }
-        elseif (-not $old -and $Kind -ne 'hook') { $conflict = "Existing unmanaged file conflicts with package path: $RelativePath" }
+        elseif (-not $old -and $Kind -ne 'hook' -and -not $LegacyMigration) { $conflict = "Existing unmanaged file conflicts with package path: $RelativePath" }
         elseif ($Kind -eq 'hook' -and -not $ApproveHooks) { $conflict = "Hook changes require explicit consent: $RelativePath" }
     }
     elseif (-not $exists -and $Kind -eq 'hook' -and -not $ApproveHooks) { $conflict = "Hook changes require explicit consent: $RelativePath" }
@@ -323,6 +323,12 @@ function New-AITeamDeploymentPlan {
     if (-not $validation.healthy) { throw "Verified package contents are unhealthy: $($validation.errors -join '; ')" }
     $paths = Get-AITeamDeploymentPaths $targetRoot
     $baseline = Get-AITeamAuthorizedBaseline $paths
+    # A workspace without trusted deployment metadata may still contain a
+    # pre-v5/legacy scaffold. Treat package-owned paths as migratable so the
+    # normal transactional backup/rollback machinery can replace them.
+    $legacyMarkers = @('ai-team/WORKFLOW.yaml','ai-team/WORKFLOW.codex.yaml','ai-team/README.md') |
+        Where-Object { Test-Path -LiteralPath (Resolve-AITeamPackagePath -RootPath $targetRoot -RelativePath $_) -PathType Leaf }
+    $legacyMigration = (-not $baseline) -and ($legacyMarkers.Count -gt 0)
     $entries = [Collections.Generic.List[object]]::new(); $conflicts = [Collections.Generic.List[string]]::new()
     $blocks = @(Get-AITeamFixedManagedTextBlocks); $blockPaths = @($blocks.path)
     $seeds = @($validation.manifest.seed_assets | Where-Object copy_if_absent | ForEach-Object path)
@@ -330,7 +336,7 @@ function New-AITeamDeploymentPlan {
     $sourceOnlyFiles = @(Get-AITeamSourceOnlyFiles)
     foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $sourceRoot -IncludeSeedAssets | Where-Object { $blockPaths -notcontains $_ -and $sourceOnlyFiles -notcontains $_ })) {
         $kind = if ($seeds -contains $relative) {'seed'} elseif ($hooks -contains $relative) {'hook'} else {'managed'}
-        $entry = New-AITeamPlannedFile -Root $targetRoot -RelativePath $relative -Bytes ([IO.File]::ReadAllBytes((Resolve-AITeamPackagePath $sourceRoot $relative))) -Kind $kind -Baseline $baseline -ApproveHooks:$ApproveHooks
+        $entry = New-AITeamPlannedFile -Root $targetRoot -RelativePath $relative -Bytes ([IO.File]::ReadAllBytes((Resolve-AITeamPackagePath $sourceRoot $relative))) -Kind $kind -Baseline $baseline -ApproveHooks:$ApproveHooks -LegacyMigration:$legacyMigration
         if ($entry.conflict) {$conflicts.Add($entry.conflict)} elseif (-not $entry.skip) {$entries.Add($entry)}
     }
     foreach ($block in $blocks) {
@@ -349,16 +355,16 @@ function New-AITeamDeploymentPlan {
             $old = Get-AITeamBaselineItem $baseline $block.path
             if ($old -and $existing.Length -gt 0 -and (Get-AITeamManagedBlockHashFromBytes $existing $block) -ne [string]$old.hash) { throw "CONFLICT: User-modified managed block conflicts with deployment: $($block.path)" }
             $bytes = Merge-AITeamManagedBlockBytes -ExistingBytes $existing -ManagedBlock $managed -BeginMarker $block.begin_marker -EndMarker $block.end_marker -RelativePath $block.path
-            $entry = New-AITeamPlannedFile $targetRoot $block.path $bytes 'block' $baseline -ApproveHooks:$ApproveHooks
+            $entry = New-AITeamPlannedFile $targetRoot $block.path $bytes 'block' $baseline -ApproveHooks:$ApproveHooks -LegacyMigration:$legacyMigration
             if (-not $entry.skip) {$entries.Add($entry)}
         } catch {$conflicts.Add(($_.Exception.Message -replace '^CONFLICT:\s*',''))}
     }
     $manifestRel='ai-team/package-manifest.json'
-    $manifestEntry=New-AITeamPlannedFile $targetRoot $manifestRel ([IO.File]::ReadAllBytes((Join-Path $sourceRoot $manifestRel))) 'manifest' $baseline -ApproveHooks:$ApproveHooks
+    $manifestEntry=New-AITeamPlannedFile $targetRoot $manifestRel ([IO.File]::ReadAllBytes((Join-Path $sourceRoot $manifestRel))) 'manifest' $baseline -ApproveHooks:$ApproveHooks -LegacyMigration:$legacyMigration
     if ($manifestEntry.conflict){$conflicts.Add($manifestEntry.conflict)}elseif(-not $manifestEntry.skip){$entries.Add($manifestEntry)}
     $record=[ordered]@{schema_version=1;installed_version=[string]$validation.manifest.package_version}
     $recordBytes=[Text.UTF8Encoding]::new($false).GetBytes(($record|ConvertTo-Json))
-    $recordEntry=New-AITeamPlannedFile $targetRoot 'ai-team/runtime/deployments/install-state.json' $recordBytes 'record' $baseline -ApproveHooks:$ApproveHooks
+    $recordEntry=New-AITeamPlannedFile $targetRoot 'ai-team/runtime/deployments/install-state.json' $recordBytes 'record' $baseline -ApproveHooks:$ApproveHooks -LegacyMigration:$legacyMigration
     if(-not $recordEntry.skip){$entries.Add($recordEntry)}
     $proof = if ($ReleaseProof -and @($ReleaseProof.PSObject.Properties.Name) -contains 'release' -and @($ReleaseProof.PSObject.Properties.Name) -contains 'attestation' -and $ReleaseProof.release -and $ReleaseProof.attestation) {
         [PSCustomObject]@{ version=[string]$ReleaseProof.version;source_ref=[string]$ReleaseProof.attestation.command.SourceRef;artifact_path=[string]$ReleaseProof.release.artifact_path;bundle_path=[string]$ReleaseProof.release.bundle_path }
