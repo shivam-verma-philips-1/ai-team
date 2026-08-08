@@ -77,6 +77,22 @@ Expected indicators:
 
 To inspect the stored project-local context, run:
 
+## Lifecycle commands and exit codes
+
+The public entry point is `ai-team.ps1` (or the installed `Setup-AITeam` shim):
+
+| Command | Purpose |
+|---|---|
+| `new` | Create and bootstrap a project directory |
+| `install` | Install a verified package into an existing project |
+| `status` | Report installed version and manifest drift |
+| `update` | Preview/apply a verified stable update |
+| `preview` | Read-only plan for install/update, including `master` |
+| `doctor` | Verify manifests, hashes, and runtime wiring |
+| `self-update` | Stage a verified CLI/package update transactionally |
+
+Success returns `0`; usage or validation errors return `2`; trust, integrity, or policy failures return `3`; transactional/recovery failures return `4`. Use `preview` and then `doctor` in offline environments. Protected project files are never replaced by package refresh.
+
 ```text
 show ai-team context
 ```

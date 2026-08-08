@@ -1,6 +1,14 @@
-# AI Team v5.0 — Hybrid Multi-Agent SDLC System
+# AI Team v5.2 — Hybrid Multi-Agent SDLC System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 5.0
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 5.2.0
+
+## Lifecycle and operating model
+
+Codex automatically picks up engineering work when the project-root `AGENTS.md` references `ai-team/WORKFLOW.codex.yaml`; no trigger phrase is required. The canonical `WORKFLOW.yaml` selects the smallest roster, batches work to live subagent capacity, waits for every dispatched agent, and always includes security participation. Session-start hooks are best-effort reminders; `AGENTS.md` is authoritative.
+
+Use `preview` before changing an existing project. `master` and unsigned or offline-unverified packages are preview-only: install/update require a trusted release manifest and attestation. Offline verification can run `doctor` and manifest checks, but cannot authorize an untrusted package. Deployment preserves project-owned instructions, MCP configuration, context, gate state, architecture, overrides, and runbooks; interrupted transactions recover from their journal. See [the migration guide](docs/MIGRATION_5_2.md), [command reference](docs/COMMANDS_README.md), and [support matrix](docs/RUNTIME_SUPPORT_MATRIX.md).
+Protected project state is never overwritten during refresh.
+Lifecycle commands use deterministic exit codes for success, usage errors, trust failures, and recovery failures; see the command reference.
 
 ---
 
