@@ -314,6 +314,77 @@ function New-AITeamPlannedFile {
     return [PSCustomObject]@{ skip=($exists -and $priorHash -eq $intendedHash); relative_path=$RelativePath; kind=$Kind; target_path=$target; bytes=$Bytes; prior_hash=$priorHash; intended_hash=$intendedHash; existed=$exists; conflict=$conflict }
 }
 
+function Test-AITeamLegacyScaffold {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$RootPath)
+
+    # Legacy migration is deliberately conservative. A project is eligible
+    # only when all three canonical v5 scaffold files are present, contain the
+    # expected identity/invariant markers, and advertise a version no newer
+    # than the current package. This avoids treating arbitrary files with
+    # familiar names as an upgradeable AI Team installation while supporting
+    # installs that already contain v5.2 content but lost their manifest.
+    $root = [IO.Path]::GetFullPath($RootPath)
+    if (Test-Path -LiteralPath (Join-Path $root 'ai-team/package-manifest.json') -PathType Leaf) { return $false }
+    $required = @{
+        workflow = (Join-Path $root 'ai-team/WORKFLOW.yaml')
+        codex = (Join-Path $root 'ai-team/WORKFLOW.codex.yaml')
+        readme = (Join-Path $root 'ai-team/README.md')
+    }
+    if ($required.Values | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }) { return $false }
+    try {
+        $utf8 = [Text.UTF8Encoding]::new($false, $true)
+        $workflow = $utf8.GetString([IO.File]::ReadAllBytes($required.workflow))
+        $codex = $utf8.GetString([IO.File]::ReadAllBytes($required.codex))
+        $readme = $utf8.GetString([IO.File]::ReadAllBytes($required.readme))
+
+        # Identity and structural signatures are intentionally independent of
+        # user-authored descriptions or role additions, while still requiring
+        # enough canonical content to establish provenance.
+        $workflowMarkers = @(
+            '(?m)^name:\s*ai-team-multi-agent-workflow\s*$',
+            '(?m)^platform:\s*platform-neutral\s*$',
+            '(?m)^work_card_states:\s*$',
+            '(?m)^prompt_sources:\s*$',
+            '(?m)^hooks:\s*$',
+            '(?m)plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json'
+        )
+        if (@($workflowMarkers | Where-Object { $workflow -notmatch $_ }).Count -gt 0) { return $false }
+
+        $versionMatch = [Regex]::Match($workflow, '(?m)^version:\s*["'']?(?<version>[^"''\s]+)["'']?\s*$')
+        if (-not $versionMatch.Success) { return $false }
+        $legacyVersion = $null
+        if (-not [Version]::TryParse($versionMatch.Groups['version'].Value, [ref]$legacyVersion)) { return $false }
+        # v5.2.0 is the attested current package. Newer versions must never be
+        # downgraded through the legacy path.
+        if ($legacyVersion -gt [Version]'5.2.0') { return $false }
+
+        $codexMarkers = @(
+            '(?m)^name:\s*ai-team-codex-adapter\s*$',
+            '(?m)^platform:\s*codex\s*$',
+            '(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$',
+            '(?m)^activation:\s*$',
+            '(?m)^execution:\s*$',
+            '(?m)^governance:\s*$'
+        )
+        if (@($codexMarkers | Where-Object { $codex -notmatch $_ }).Count -gt 0) { return $false }
+
+        $readmeMarkers = @(
+            '(?im)^#\s*AI Team v5(?:\.0|\.1|\.2)(?:\s|—|-)',
+            '(?i)(?:setup-ai-team\.ps1|install-ai-team-command\.ps1)',
+            '(?i)(?:TargetProjectPath|ai-team\.ps1\s+new)',
+            '(?i)(?:runtime/context|project-owned.*context|context.*cache)'
+        )
+        if (@($readmeMarkers | Where-Object { $readme -notmatch $_ }).Count -gt 0) { return $false }
+        return $true
+    }
+    catch {
+        # Invalid encoding, unreadable files, or malformed content remain
+        # unmanaged and therefore conflict-protected.
+        return $false
+    }
+}
+
 function New-AITeamDeploymentPlan {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$PackageRoot, [switch]$ApproveHooks, [object]$ReleaseProof)
@@ -324,14 +395,9 @@ function New-AITeamDeploymentPlan {
     $paths = Get-AITeamDeploymentPaths $targetRoot
     $baseline = Get-AITeamAuthorizedBaseline $paths
     # A workspace without trusted deployment metadata may still contain a
-    # pre-v5/legacy scaffold. Treat package-owned paths as migratable so the
-    # normal transactional backup/rollback machinery can replace them.
-    $legacyMarkers = @(@('ai-team/WORKFLOW.yaml','ai-team/WORKFLOW.codex.yaml','ai-team/README.md') |
-        Where-Object { Test-Path -LiteralPath (Resolve-AITeamPackagePath -RootPath $targetRoot -RelativePath $_) -PathType Leaf })
-    # Require the complete legacy scaffold signature; a lone user-created
-    # ai-team directory or workflow file must remain conflict-protected.
-    $legacyMigration = (-not $baseline) -and ($legacyMarkers.Count -eq 3) -and
-        (-not (Test-Path -LiteralPath (Join-Path $targetRoot 'ai-team/package-manifest.json') -PathType Leaf))
+    # pre-v5/legacy scaffold. Only a validated scaffold is migratable; names
+    # alone are not sufficient because they may be user-owned files.
+    $legacyMigration = (-not $baseline) -and (Test-AITeamLegacyScaffold -RootPath $targetRoot)
     $entries = [Collections.Generic.List[object]]::new(); $conflicts = [Collections.Generic.List[string]]::new()
     $blocks = @(Get-AITeamFixedManagedTextBlocks); $blockPaths = @($blocks.path)
     $seeds = @($validation.manifest.seed_assets | Where-Object copy_if_absent | ForEach-Object path)
