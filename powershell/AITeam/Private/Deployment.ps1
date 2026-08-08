@@ -328,7 +328,10 @@ function New-AITeamDeploymentPlan {
     # normal transactional backup/rollback machinery can replace them.
     $legacyMarkers = @('ai-team/WORKFLOW.yaml','ai-team/WORKFLOW.codex.yaml','ai-team/README.md') |
         Where-Object { Test-Path -LiteralPath (Resolve-AITeamPackagePath -RootPath $targetRoot -RelativePath $_) -PathType Leaf }
-    $legacyMigration = (-not $baseline) -and ($legacyMarkers.Count -gt 0)
+    # Require the complete legacy scaffold signature; a lone user-created
+    # ai-team directory or workflow file must remain conflict-protected.
+    $legacyMigration = (-not $baseline) -and ($legacyMarkers.Count -eq 3) -and
+        (-not (Test-Path -LiteralPath (Join-Path $targetRoot 'ai-team/package-manifest.json') -PathType Leaf))
     $entries = [Collections.Generic.List[object]]::new(); $conflicts = [Collections.Generic.List[string]]::new()
     $blocks = @(Get-AITeamFixedManagedTextBlocks); $blockPaths = @($blocks.path)
     $seeds = @($validation.manifest.seed_assets | Where-Object copy_if_absent | ForEach-Object path)
