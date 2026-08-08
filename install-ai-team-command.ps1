@@ -208,6 +208,11 @@ try {
     if ($requested -and $requested -notmatch '^\d+\.\d+\.\d+$') { throw 'Install requires an exact stable MAJOR.MINOR.PATCH version.' }
     $installed=@(Get-AITeamProtectedModuleCandidates)
     $highest=if($installed.Count){$installed[0]}else{$null}
+    if (-not $requested -and $highest) {
+        $latest = Resolve-AITeamBootstrapRelease
+        if ([version]$latest.version -lt [version]$highest.version) { throw "Semantic downgrade from $($highest.version) to $($latest.version) is not allowed." }
+        $requested = $latest.version
+    }
     $exact=if($requested){@($installed|Where-Object version -EQ $requested|Select-Object -First 1)[0]}else{$null}
     if ($exact) {
         $result=[PSCustomObject][ordered]@{operation='self-update';success=$true;healthy=$true;exit_code=0;warnings=@();errors=@();version=$requested;destination=(Split-Path -Parent $exact.manifest_path);preview=$false;applied=$false}

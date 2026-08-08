@@ -72,7 +72,7 @@ exit 8
         }
 
         function Invoke-ShimInstallerProcess {
-            param([Parameter(Mandatory)][string]$ModulePath,[Parameter(Mandatory)][object]$Fixture,[Parameter(Mandatory)][string]$Version,[switch]$WhatIf)
+            param([Parameter(Mandatory)][string]$ModulePath,[Parameter(Mandatory)][object]$Fixture,[Parameter(Mandatory)][string]$Version,[switch]$OmitVersion,[switch]$WhatIf)
             $eventLog = Join-Path $Fixture.root 'events.log'
             $fakeGh = New-FakeGhScript -Root $Fixture.root
             $oldModulePath = $env:PSModulePath
@@ -84,8 +84,9 @@ exit 8
                 $env:AITeamShimEventLog = $eventLog
                 $escapedGh = $fakeGh.Replace("'", "''")
                 $escapedInstaller = $installScript.Replace("'", "''")
+                $versionArgument = if ($OmitVersion) { '' } else { " -Version '$Version'" }
                 $whatIfArgument = if ($WhatIf) { ' -WhatIf' } else { '' }
-                $command = "function global:gh { & '$escapedGh' @args }; & '$escapedInstaller' -Version '$Version'$whatIfArgument; exit `$LASTEXITCODE"
+                $command = "function global:gh { & '$escapedGh' @args }; & '$escapedInstaller'$versionArgument$whatIfArgument; exit `$LASTEXITCODE"
                 $output = @(& pwsh -NoLogo -NoProfile -Command $command 2>&1)
                 $exitCode = $LASTEXITCODE
                 return [PSCustomObject]@{ exit_code=$exitCode; output=$output; events=if(Test-Path $eventLog){@(Get-Content $eventLog)}else{@()} }
@@ -253,6 +254,34 @@ Export-ModuleMember -Function Install-AITeamProject,Update-AITeamModule
             $result = ($process.output -join "`n") | ConvertFrom-Json
             $result.applied | Should -BeFalse
             @($process.events | Where-Object { $_ -match '^gh ' }).Count | Should -Be 0
+        }
+        finally {
+            Remove-Variable AITeamSetupProvenanceDestination,AITeamSetupProvenanceManifest -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $fixture.root -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'resolves latest and safely no-ops a no-version rerun at the installed version' {
+        $fixture = New-ShimReleaseFixture -Version '5.2.0'
+        $moduleRoot = Join-Path $fixture.root 'modules'
+        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        try {
+            New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot 'powershell/AITeam') -Destination $destination -Recurse
+            $global:AITeamSetupProvenanceDestination = $destination
+            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            InModuleScope AITeam {
+                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '5.2.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v5.2.0'
+            }
+
+            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '5.2.0' -OmitVersion -WhatIf
+            $process.exit_code | Should -Be 0 -Because (($process.output -join "`n") + "`nEVENTS:`n" + ($process.events -join "`n"))
+            $result = ($process.output -join "`n") | ConvertFrom-Json
+            $result.version | Should -Be '5.2.0'
+            $result.applied | Should -BeFalse
+            @($process.events | Where-Object { $_ -match '^gh release view --repo ' }).Count | Should -Be 1
+            @($process.events | Where-Object { $_ -match '^gh (release download|attestation verify) ' }).Count | Should -Be 0
+            @($process.events | Where-Object { $_ -eq 'module-import' }).Count | Should -Be 0
         }
         finally {
             Remove-Variable AITeamSetupProvenanceDestination,AITeamSetupProvenanceManifest -Scope Global -ErrorAction SilentlyContinue
