@@ -46,7 +46,7 @@ if ($TaskNumber -gt 0) {
     $planExcerpt = $planLines[$taskStart..$taskEnd] -join "`n"
 }
 $requirements = if ([string]::IsNullOrWhiteSpace($RequirementsReference)) {
-    "Task $TaskNumber in $PlanFile"
+    if ($TaskNumber -gt 0) { "Task $TaskNumber in $PlanFile" } else { "Plan $PlanFile" }
 } else {
     $RequirementsReference
 }
