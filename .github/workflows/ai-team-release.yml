@@ -123,9 +123,10 @@ jobs:
           Push-Location $dist
           try {
             gh attestation download "ai-team-$version.zip" --repo $env:RELEASE_REPOSITORY
-            $bundles = @("sha256:$digest.jsonl", "sha256-$digest.jsonl") | ForEach-Object { Join-Path $dist $_ } | Where-Object { Test-Path -LiteralPath $_ }
+            $bundleNames = @("sha256:$digest.jsonl", "sha256-$digest.jsonl")
+            $bundles = @(Get-ChildItem -LiteralPath $dist -File -Force | Where-Object { $bundleNames -contains $_.Name })
             if (@($bundles).Count -ne 1) { throw 'Expected exactly one digest-named attestation bundle.' }
-            Move-Item -LiteralPath $bundles[0] -Destination (Join-Path $dist "ai-team-$version.intoto.jsonl") -Force
+            Move-Item -LiteralPath $bundles[0].FullName -Destination (Join-Path $dist "ai-team-$version.intoto.jsonl") -Force
           }
           finally { Pop-Location }
 
