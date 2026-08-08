@@ -91,7 +91,7 @@ The public entry point is `ai-team.ps1` (or the installed `Setup-AITeam` shim):
 | `doctor` | Verify manifests, hashes, and runtime wiring |
 | `self-update` | Stage a verified CLI/package update transactionally |
 
-Success returns `0`; usage or validation errors return `2`; trust, integrity, or policy failures return `3`; transactional/recovery failures return `4`. Use `preview` and then `doctor` in offline environments. Protected project files are never replaced by package refresh.
+Success returns `0`; fatal or usage/validation errors return `1`; warnings, previews, or available updates return `2`; conflicts, trust, integrity, or policy failures return `3`. There is no separate transactional/recovery exit code. Use `preview` and then `doctor` in offline environments. Protected project files are never replaced by package refresh.
 
 ```text
 show ai-team context
