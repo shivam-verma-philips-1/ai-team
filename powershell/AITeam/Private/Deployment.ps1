@@ -398,8 +398,13 @@ function Get-AITeamJournalAuthorizedPaths {
     if (-not $VerifiedManifest) {
         try { $validation=Test-AITeamPackageManifest -PackageRoot (Get-AITeamModuleRoot);if($validation.healthy){$VerifiedManifest=$validation.manifest} } catch { }
     }
-    if ($VerifiedManifest) { foreach ($relative in @(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $VerifiedManifest)) { [void]$authorized.Add($relative) } }
+    if ($VerifiedManifest) { foreach ($relative in @(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $VerifiedManifest -ForRecovery)) { [void]$authorized.Add($relative) } }
     return $authorized
+}
+
+function Test-AITeamProtectedGateStatePath {
+    param([Parameter(Mandatory)][string]$RelativePath)
+    return $RelativePath -in @('ai-team/runtime/plan-gate-state.json','ai-team/runtime/delivery-gate-state.json')
 }
 
 function Test-AITeamFixedManagedRelativePath {
@@ -420,13 +425,14 @@ function Get-AITeamAuthorizedPathsHash {
 }
 
 function Get-AITeamVerifiedManifestAuthorizedPaths {
-    param([Parameter(Mandatory)][object]$Manifest)
+    param([Parameter(Mandatory)][object]$Manifest,[switch]$ForRecovery)
     $paths = @(
         @($Manifest.hashes.files.PSObject.Properties | ForEach-Object Name)
         @((Get-AITeamFixedManagedTextBlocks).path)
         'ai-team/package-manifest.json'
         'ai-team/runtime/deployments/install-state.json'
     ) | Sort-Object -Unique
+    if ($ForRecovery) { $paths = @($paths | Where-Object { -not (Test-AITeamProtectedGateStatePath -RelativePath $_) }) }
     foreach ($relative in $paths) {
         if (-not (Test-AITeamFixedManagedRelativePath -RelativePath $relative)) { throw "CONFLICT: Verified package contains a protected or unauthorized deployment path: $relative" }
     }
@@ -435,7 +441,7 @@ function Get-AITeamVerifiedManifestAuthorizedPaths {
 
 function Get-AITeamPlanAuthorizedPaths {
     param([Parameter(Mandatory)][object]$Plan)
-    $paths = @(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $Plan.manifest)
+    $paths = @(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $Plan.manifest -ForRecovery)
     foreach ($relative in $paths) { [void](Resolve-AITeamPackagePath -RootPath $Plan.path -RelativePath $relative) }
     return $paths
 }
@@ -491,7 +497,7 @@ function Test-AITeamRecoveryReleaseProof {
         Expand-Archive -LiteralPath $ArtifactPath -DestinationPath $expanded -ErrorAction Stop
         $validation=Assert-AITeamReleaseIdentity -PackageRoot $expanded -RequestedVersion $Version -ResolvedVersion $Version -Attestation $attestation
         if((Get-AITeamRawHash (Join-Path $expanded 'ai-team/package-manifest.json'))-ne$ManifestHash){throw 'CONFLICT: Restart recovery manifest digest differs from the attested artifact.'}
-        return [PSCustomObject]@{manifest=$validation.manifest;authorized_paths=@(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $validation.manifest)}
+        return [PSCustomObject]@{manifest=$validation.manifest;authorized_paths=@(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $validation.manifest -ForRecovery)}
     }
     finally {
         if(Test-Path -LiteralPath $expanded -PathType Container){$item=Get-Item -LiteralPath $expanded -Force;if(($item.Attributes-band[IO.FileAttributes]::ReparsePoint)-eq0-and$item.Name-match'^ai-team-recovery-proof-[a-f0-9]{32}$'){Remove-Item -LiteralPath $expanded -Recurse -Force -ErrorAction SilentlyContinue}}
@@ -529,7 +535,7 @@ function Test-AITeamJournalAuthorization {
     $verifiedPaths = if ($PSBoundParameters.ContainsKey('VerifiedAuthorizedPaths')) { @($VerifiedAuthorizedPaths | Sort-Object -Unique) }
     else {
         $verified=Test-AITeamRecoveryReleaseProof -ArtifactPath $proofPaths.artifact_path -BundlePath $proofPaths.bundle_path -ManifestPath $proofPaths.manifest_path -Version ([string]$auth.release_version) -SourceRef ([string]$auth.source_ref) -ArtifactHash ([string]$auth.artifact_hash) -BundleHash ([string]$auth.bundle_hash) -ManifestHash ([string]$auth.manifest_hash)
-        @(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $verified.manifest)
+        @(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $verified.manifest -ForRecovery)
     }
     if (Compare-Object -ReferenceObject @($verifiedPaths | Sort-Object) -DifferenceObject @($transactionPaths | Sort-Object)) { throw 'CONFLICT: Stale deployment inventory is absent from the independently verified release manifest.' }
     $allowedPaths=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -623,13 +629,14 @@ function Invoke-AITeamDeploymentPlan {
         $authPath=Join-Path $paths.metadata_root "transaction-$id.authorization.json"
         $authorizedPaths=Get-AITeamPlanAuthorizedPaths -Plan $Plan
         $authorizedPathsHash=Get-AITeamAuthorizedPathsHash -Paths $authorizedPaths
-        $auth=[ordered]@{schema_version=3;transaction_id=$id;target_path=$Plan.path;release_version=$releaseProof.version;source_ref=$releaseProof.source_ref;artifact_path=$releaseProof.paths.artifact_path;bundle_path=$releaseProof.paths.bundle_path;manifest_path=$releaseProof.paths.manifest_path;artifact_hash=$releaseProof.artifact_hash;bundle_hash=$releaseProof.bundle_hash;manifest_hash=$releaseProof.manifest_hash;authorized_paths=@($authorizedPaths);authorized_paths_hash=$authorizedPathsHash;entries=@($Plan.entries|Select-Object relative_path,existed,prior_hash,intended_hash)}
+        $recoveryEntries=@($Plan.entries|Where-Object{-not(Test-AITeamProtectedGateStatePath -RelativePath $_.relative_path)})
+        $auth=[ordered]@{schema_version=3;transaction_id=$id;target_path=$Plan.path;release_version=$releaseProof.version;source_ref=$releaseProof.source_ref;artifact_path=$releaseProof.paths.artifact_path;bundle_path=$releaseProof.paths.bundle_path;manifest_path=$releaseProof.paths.manifest_path;artifact_hash=$releaseProof.artifact_hash;bundle_hash=$releaseProof.bundle_hash;manifest_hash=$releaseProof.manifest_hash;authorized_paths=@($authorizedPaths);authorized_paths_hash=$authorizedPathsHash;entries=@($recoveryEntries|Select-Object relative_path,existed,prior_hash,intended_hash)}
         Write-AITeamAtomicJson $paths $authPath $auth
         $lock.transaction_id=$id;$lock.authorization_path=$authPath;$lock.authorization_hash=Get-AITeamRawHash $authPath;Write-AITeamAtomicJson $paths $paths.lock_path $lock
-        $index=0;$journalEntries=@();foreach($entry in $Plan.entries){$journalEntries+=[PSCustomObject][ordered]@{relative_path=$entry.relative_path;existed=$entry.existed;prior_hash=$entry.prior_hash;intended_hash=$entry.intended_hash;backup_hash=if($entry.existed){$entry.prior_hash}else{$null};state='pending';operation_index=$index};$index++}
+        $index=0;$journalEntries=@();$journalEntriesByPath=@{};foreach($entry in $recoveryEntries){$journalEntry=[PSCustomObject][ordered]@{relative_path=$entry.relative_path;existed=$entry.existed;prior_hash=$entry.prior_hash;intended_hash=$entry.intended_hash;backup_hash=if($entry.existed){$entry.prior_hash}else{$null};state='pending';operation_index=$index};$journalEntries+=$journalEntry;$journalEntriesByPath[$entry.relative_path]=$journalEntry;$index++}
         $journal=[ordered]@{schema_version=4;transaction_id=$id;target_path=$Plan.path;state='applying';backup_path=$backup;release_version=$releaseProof.version;source_ref=$releaseProof.source_ref;artifact_hash=$releaseProof.artifact_hash;bundle_hash=$releaseProof.bundle_hash;manifest_hash=$releaseProof.manifest_hash;authorized_paths_hash=$authorizedPathsHash;entries=$journalEntries};Write-AITeamAtomicJson $paths $paths.journal_path $journal
         for($i=0;$i-lt$Plan.entries.Count;$i++){
-            $entry=$Plan.entries[$i];$journal.entries[$i].state='intent';Write-AITeamAtomicJson $paths $paths.journal_path $journal
+            $entry=$Plan.entries[$i];$journalEntry=$journalEntriesByPath[$entry.relative_path];if($journalEntry){$journalEntry.state='intent';Write-AITeamAtomicJson $paths $paths.journal_path $journal}
             if($FailurePoint-eq"after-intent:$i"){throw "Injected deployment failure at $FailurePoint"}
             if($BeforeCommit){&$BeforeCommit $entry}
             Assert-AITeamSafeDeploymentPath $Plan.path $entry.target_path|Out-Null;Assert-AITeamSafeDeploymentPath $paths.staging_path $entry.staged_path|Out-Null
@@ -637,7 +644,7 @@ function Invoke-AITeamDeploymentPlan {
             New-Item -ItemType Directory (Split-Path -Parent $entry.target_path)-Force|Out-Null;Assert-AITeamSafeDeploymentPath $Plan.path $entry.target_path|Out-Null
             [IO.File]::Move($entry.staged_path,$entry.target_path,$true)
             if($FailurePoint-eq"after-rename:$i"){$lock.simulated_crash=$true;Write-AITeamAtomicJson $paths $paths.lock_path $lock;$simulatedCrash=$true;throw "Injected deployment crash at $FailurePoint"}
-            $journal.entries[$i].state='applied';Write-AITeamAtomicJson $paths $paths.journal_path $journal
+            if($journalEntry){$journalEntry.state='applied';Write-AITeamAtomicJson $paths $paths.journal_path $journal}
         }
         Write-AITeamAtomicJson $paths $paths.baseline_path (New-AITeamBaselineFromPlan $Plan)
         Remove-AITeamMetadataLeafSafely -Paths $paths -Path $paths.journal_path

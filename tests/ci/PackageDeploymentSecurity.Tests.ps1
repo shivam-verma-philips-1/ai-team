@@ -201,6 +201,91 @@ Describe 'AI Team deployment security review regressions' {
         }
     }
 
+    It 'never deletes protected gate state through a current-schema recovery journal' {
+        $target = New-SecurityTestProject
+        try {
+            $initial = Invoke-TrustedTestInstall -Path $target -ApproveHooks
+            $initial.exit_code | Should -Be 0 -Because ($initial.errors -join '; ')
+            $protectedPaths = @(
+                'ai-team/runtime/plan-gate-state.json'
+                'ai-team/runtime/delivery-gate-state.json'
+            )
+            $before = @{}
+            foreach ($relative in $protectedPaths) {
+                $path = Join-Path $target $relative
+                [IO.File]::WriteAllText($path, "owner:$relative", [Text.UTF8Encoding]::new($false))
+                $before[$relative] = [Convert]::ToBase64String([IO.File]::ReadAllBytes($path))
+            }
+
+            $global:AITeamSecurityPath = $target
+            $global:AITeamSecurityManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
+            $transactionId = 'c' * 32
+            $authorizationPath = Join-Path $paths.metadata_root "transaction-$transactionId.authorization.json"
+            $authorizationEntries = @($protectedPaths | ForEach-Object {
+                $path = Join-Path $target $_
+                [ordered]@{ relative_path=$_; existed=$false; prior_hash=$null; intended_hash=(Get-FileHash $path -Algorithm SHA256).Hash }
+            })
+            $journalEntries = for ($index = 0; $index -lt $authorizationEntries.Count; $index++) {
+                $entry = $authorizationEntries[$index]
+                [ordered]@{ relative_path=$entry.relative_path; existed=$false; prior_hash=$null; intended_hash=$entry.intended_hash; backup_hash=$null; state='applied'; operation_index=$index }
+            }
+            $global:AITeamSecurityPaths = $paths
+            $global:AITeamSecurityAuthorizationPath = $authorizationPath
+            $global:AITeamSecurityProofPaths = InModuleScope AITeam { Get-AITeamTransactionProofPaths -Paths $global:AITeamSecurityPaths -TransactionId ('c' * 32) }
+            $global:AITeamSecurityProofBytes = [IO.File]::ReadAllBytes((Join-Path $repoRoot 'ai-team/package-manifest.json'))
+            $global:AITeamSecurityAuthorizedPaths = InModuleScope AITeam { @(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $global:AITeamSecurityManifest) }
+            InModuleScope AITeam {
+                Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.artifact_path -Bytes $global:AITeamSecurityProofBytes
+                Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.bundle_path -Bytes $global:AITeamSecurityProofBytes
+                Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.manifest_path -Bytes $global:AITeamSecurityProofBytes
+            }
+            $global:AITeamSecurityAuthorization = [ordered]@{
+                schema_version=3; transaction_id=$transactionId; target_path=$target
+                release_version='5.2.0';source_ref='refs/tags/v5.2.0'
+                artifact_path=$global:AITeamSecurityProofPaths.artifact_path;bundle_path=$global:AITeamSecurityProofPaths.bundle_path;manifest_path=$global:AITeamSecurityProofPaths.manifest_path
+                artifact_hash=(Get-FileHash $global:AITeamSecurityProofPaths.artifact_path -Algorithm SHA256).Hash
+                bundle_hash=(Get-FileHash $global:AITeamSecurityProofPaths.bundle_path -Algorithm SHA256).Hash
+                manifest_hash=(Get-FileHash $global:AITeamSecurityProofPaths.manifest_path -Algorithm SHA256).Hash
+                authorized_paths=@($global:AITeamSecurityAuthorizedPaths)
+                authorized_paths_hash=''
+                entries=$authorizationEntries
+            }
+            $global:AITeamSecurityAuthorization.authorized_paths_hash = InModuleScope AITeam { Get-AITeamAuthorizedPathsHash -Paths $global:AITeamSecurityAuthorization.authorized_paths }
+            $global:AITeamSecurityJournal = [ordered]@{
+                schema_version=4; transaction_id=$transactionId; target_path=$target; state='applying'
+                backup_path=(Join-Path $paths.backup_root $transactionId)
+                release_version='5.2.0';source_ref='refs/tags/v5.2.0'
+                artifact_hash=$global:AITeamSecurityAuthorization.artifact_hash;bundle_hash=$global:AITeamSecurityAuthorization.bundle_hash;manifest_hash=$global:AITeamSecurityAuthorization.manifest_hash
+                authorized_paths_hash=$global:AITeamSecurityAuthorization.authorized_paths_hash
+                entries=@($journalEntries)
+            }
+            InModuleScope AITeam {
+                Write-AITeamAtomicJson -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityAuthorizationPath -Value $global:AITeamSecurityAuthorization
+                $lock = [ordered]@{
+                    schema_version=3; process_id=2147483647; started_at_utc='2000-01-01T00:00:00Z'
+                    transaction_id=$global:AITeamSecurityAuthorization.transaction_id
+                    authorization_path=$global:AITeamSecurityAuthorizationPath
+                    authorization_hash=(Get-AITeamRawHash $global:AITeamSecurityAuthorizationPath)
+                    simulated_crash=$true
+                }
+                Write-AITeamAtomicJson -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityPaths.lock_path -Value $lock
+                Write-AITeamAtomicJson -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityPaths.journal_path -Value $global:AITeamSecurityJournal
+            }
+
+            $result = Invoke-TrustedTestInstall -Path $target -ApproveHooks
+            $result.exit_code | Should -Be 3
+            $result.errors -join ' ' | Should -Match 'recovery|inventory|protected|unauthorized'
+            foreach ($relative in $protectedPaths) {
+                [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $target $relative))) | Should -Be $before[$relative]
+            }
+        }
+        finally {
+            Remove-Variable AITeamSecurityManifest,AITeamSecurityPaths,AITeamSecurityAuthorizationPath,AITeamSecurityProofPaths,AITeamSecurityProofBytes,AITeamSecurityAuthorizedPaths,AITeamSecurityAuthorization,AITeamSecurityJournal -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     It 'builds the fixed first-install rollback allowlist without a prior baseline' {
         $target = New-SecurityTestProject
         try {
