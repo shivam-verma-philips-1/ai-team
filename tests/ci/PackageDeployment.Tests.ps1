@@ -50,6 +50,10 @@ Describe 'AI Team transactional package deployment' {
             Test-Path -LiteralPath (Join-Path $target '.git') | Should -BeTrue
             Test-Path -LiteralPath (Join-Path $target 'ai-team/runtime/harness-manifest.json') | Should -BeTrue
             Test-Path -LiteralPath (Join-Path $target 'ai-team/runtime/mcp-policy.json') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/templates/copilot-instructions.md') | Should -BeFalse
+            $copilotInstructions = Get-Content -LiteralPath (Join-Path $target '.github/copilot-instructions.md') -Raw
+            $copilotInstructions | Should -Match 'WORKFLOW\.github-copilot\.yaml'
+            $copilotInstructions | Should -Not -Match 'Codex project instructions|WORKFLOW\.codex\.yaml'
 
             (Get-AITeamStatus -Path $target).exit_code | Should -Be 0
             (Invoke-AITeamDoctor -Path $target -Strict).exit_code | Should -Be 0

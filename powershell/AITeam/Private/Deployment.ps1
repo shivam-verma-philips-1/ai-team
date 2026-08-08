@@ -327,18 +327,24 @@ function New-AITeamDeploymentPlan {
     $blocks = @(Get-AITeamFixedManagedTextBlocks); $blockPaths = @($blocks.path)
     $seeds = @($validation.manifest.seed_assets | Where-Object copy_if_absent | ForEach-Object path)
     $hooks = @($validation.manifest.hooks)
-    foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $sourceRoot -IncludeSeedAssets | Where-Object { $blockPaths -notcontains $_ })) {
+    $sourceOnlyFiles = @(Get-AITeamSourceOnlyFiles)
+    foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $sourceRoot -IncludeSeedAssets | Where-Object { $blockPaths -notcontains $_ -and $sourceOnlyFiles -notcontains $_ })) {
         $kind = if ($seeds -contains $relative) {'seed'} elseif ($hooks -contains $relative) {'hook'} else {'managed'}
         $entry = New-AITeamPlannedFile -Root $targetRoot -RelativePath $relative -Bytes ([IO.File]::ReadAllBytes((Resolve-AITeamPackagePath $sourceRoot $relative))) -Kind $kind -Baseline $baseline -ApproveHooks:$ApproveHooks
         if ($entry.conflict) {$conflicts.Add($entry.conflict)} elseif (-not $entry.skip) {$entries.Add($entry)}
     }
-    $sourceAgents = [Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes((Join-Path $sourceRoot 'AGENTS.md')))
-    $sourceBlock = Get-AITeamStrictManagedBlock -Text $sourceAgents -BeginMarker '<!-- BEGIN AI-TEAM MANAGED BLOCK -->' -EndMarker '<!-- END AI-TEAM MANAGED BLOCK -->' -RelativePath 'AGENTS.md'
     foreach ($block in $blocks) {
         $target = Resolve-AITeamPackagePath $targetRoot $block.path
         Assert-AITeamSafeDeploymentPath $targetRoot $target | Out-Null
         $existing = if (Test-Path -LiteralPath $target -PathType Leaf) {[IO.File]::ReadAllBytes($target)} else {[byte[]]@()}
-        $managed = if ($block.path -eq '.gitignore') {"# BEGIN AI-TEAM MANAGED BLOCK`nai-team/runtime/context/`nai-team/runtime/work/`nai-team/runtime/deployments/`n# END AI-TEAM MANAGED BLOCK"} else {$sourceBlock.text}
+        if ($block.source_path) {
+            $sourcePath = Resolve-AITeamPackagePath -RootPath $sourceRoot -RelativePath $block.source_path
+            $sourceText = [Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes($sourcePath))
+            $managed = (Get-AITeamStrictManagedBlock -Text $sourceText -BeginMarker $block.begin_marker -EndMarker $block.end_marker -RelativePath $block.source_path).text
+        }
+        else {
+            $managed = "# BEGIN AI-TEAM MANAGED BLOCK`nai-team/runtime/context/`nai-team/runtime/work/`nai-team/runtime/deployments/`n# END AI-TEAM MANAGED BLOCK"
+        }
         try {
             $old = Get-AITeamBaselineItem $baseline $block.path
             if ($old -and $existing.Length -gt 0 -and (Get-AITeamManagedBlockHashFromBytes $existing $block) -ne [string]$old.hash) { throw "CONFLICT: User-modified managed block conflicts with deployment: $($block.path)" }
@@ -382,7 +388,8 @@ function New-AITeamBaselineFromPlan {
     $entryMap=@{}; foreach($entry in $Plan.entries){$entryMap[$entry.relative_path]=$entry}
     $blocks=@{}; foreach($block in Get-AITeamFixedManagedTextBlocks){$blocks[$block.path]=$block}
     $blockPaths=@((Get-AITeamFixedManagedTextBlocks).path)
-    foreach($relative in @(Get-AITeamManagedFileInventory -PackageRoot $Plan.package_root -IncludeSeedAssets|Where-Object{$blockPaths-notcontains$_})){
+    $sourceOnlyFiles = @(Get-AITeamSourceOnlyFiles)
+    foreach($relative in @(Get-AITeamManagedFileInventory -PackageRoot $Plan.package_root -IncludeSeedAssets|Where-Object{$blockPaths-notcontains$_ -and $sourceOnlyFiles-notcontains$_})){
         $kind=if(@($Plan.manifest.seed_assets.path)-contains $relative){'seed'}elseif(@($Plan.manifest.hooks)-contains $relative){'hook'}else{'managed'}
         $target=Join-Path $Plan.path $relative; $hash=if(Test-Path $target -PathType Leaf){Get-AITeamRawHash $target}else{Get-AITeamBytesHash ([IO.File]::ReadAllBytes((Join-Path $Plan.package_root $relative)))}
         $inventory.Add([ordered]@{path=$relative;kind=$kind;hash=$hash})

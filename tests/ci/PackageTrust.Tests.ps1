@@ -27,6 +27,11 @@ Describe "AI Team package trust foundation" {
         @($manifest.mutable_paths).Count | Should -BeGreaterThan 0
         @($manifest.protected_paths).Count | Should -BeGreaterThan 0
         @($manifest.managed_text_blocks).Count | Should -BeGreaterThan 0
+        $agentsBlock = @($manifest.managed_text_blocks | Where-Object path -eq 'AGENTS.md')[0]
+        $copilotBlock = @($manifest.managed_text_blocks | Where-Object path -eq '.github/copilot-instructions.md')[0]
+        $agentsBlock.source_path | Should -Be 'AGENTS.md'
+        $copilotBlock.source_path | Should -Be 'ai-team/templates/copilot-instructions.md'
+        $copilotBlock.source_path | Should -Not -Be $agentsBlock.source_path
         @($manifest.hooks).Count | Should -BeGreaterThan 0
         $manifest.hashes.algorithm | Should -Be "SHA256"
         @($manifest.hashes.files.PSObject.Properties).Count | Should -BeGreaterThan 0
@@ -211,5 +216,7 @@ Describe "AI Team package trust foundation" {
         $content | Should -Not -Match 'attestation download .*--bundle'
         $content | Should -Match 'Move-Item .*\.jsonl'
         $content | Should -Not -Match "run: gh release create '\$\{\{ github\.ref_name \}\}'"
+        $content | Should -Match '(?ms)^  verify:.*?Invoke-CiVerification\.ps1.*?Invoke-Pester.*?^  release:\s*\r?\n    needs: verify'
+        $content | Should -Match "if: needs\.verify\.result == 'success'"
     }
 }

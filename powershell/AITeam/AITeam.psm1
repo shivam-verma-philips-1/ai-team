@@ -145,6 +145,12 @@ function Get-AITeamManagedFileInventory {
         Sort-Object -Unique)
 }
 
+function Get-AITeamSourceOnlyFiles {
+    # Package templates are integrity-protected source material used to build
+    # managed target files; they are not copied into installed projects.
+    return @('ai-team/templates/copilot-instructions.md')
+}
+
 function Read-AITeamInstallState {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Path)
@@ -185,6 +191,20 @@ function Test-AITeamPackageManifest {
     if ($manifest.source.repository -ne $script:SourceRepository) { $errors.Add('Package source repository is not trusted.') }
     if ($manifest.source.signer_workflow -ne $script:SignerWorkflow) { $errors.Add('Package signer workflow is not trusted.') }
     if ($manifest.hashes.algorithm -ne 'SHA256') { $errors.Add('Package hash algorithm must be SHA256.') }
+
+    $expectedBlocks = @(Get-AITeamFixedManagedTextBlocks)
+    $declaredBlocks = @($manifest.managed_text_blocks)
+    if ($declaredBlocks.Count -ne $expectedBlocks.Count) {
+        $errors.Add('Managed text block declarations do not match the fixed package contract.')
+    }
+    else {
+        foreach ($expectedBlock in $expectedBlocks) {
+            $declaredBlock = @($declaredBlocks | Where-Object { $_.path -eq $expectedBlock.path })[0]
+            if (-not $declaredBlock -or $declaredBlock.begin_marker -cne $expectedBlock.begin_marker -or $declaredBlock.end_marker -cne $expectedBlock.end_marker -or $declaredBlock.source_path -cne $expectedBlock.source_path) {
+                $errors.Add("Managed text block declaration is incorrect: $($expectedBlock.path)")
+            }
+        }
+    }
 
     $expectedFiles = @(Get-AITeamManagedFileInventory -PackageRoot $PackageRoot -IncludeSeedAssets | Sort-Object)
     $managedFiles = @(Get-AITeamManagedFileInventory -PackageRoot $PackageRoot | Sort-Object)
@@ -259,9 +279,9 @@ function New-AITeamPackageManifest {
         mutable_paths = @('ai-team/runtime/context/**', 'ai-team/runtime/work/**', 'ai-team/runtime/deployments/**')
         protected_paths = @('ai-team/runtime/plan-gate-state.json', 'ai-team/runtime/delivery-gate-state.json', 'ai-team/architecture/**', 'ai-team/runbooks/**', 'ai-team/runtime/overrides/**', 'ai-team/runtime/policies/**', 'ai-team/runtime/templates/**', '.vscode/mcp.json')
         managed_text_blocks = @(
-            [ordered]@{ path = 'AGENTS.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->' },
-            [ordered]@{ path = '.github/copilot-instructions.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->' },
-            [ordered]@{ path = '.gitignore'; begin_marker = '# BEGIN AI-TEAM MANAGED BLOCK'; end_marker = '# END AI-TEAM MANAGED BLOCK' }
+            [ordered]@{ path = 'AGENTS.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->'; source_path = 'AGENTS.md' },
+            [ordered]@{ path = '.github/copilot-instructions.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->'; source_path = 'ai-team/templates/copilot-instructions.md' },
+            [ordered]@{ path = '.gitignore'; begin_marker = '# BEGIN AI-TEAM MANAGED BLOCK'; end_marker = '# END AI-TEAM MANAGED BLOCK'; source_path = $null }
         )
         hooks = @('.github/hooks/plan-gate.json', '.github/hooks/delivery-gate.json', '.github/hooks/session-start.json')
         seed_assets = @(
@@ -375,9 +395,9 @@ function Test-AITeamManagedTextBlock {
 
 function Get-AITeamFixedManagedTextBlocks {
     return @(
-        [PSCustomObject]@{ path = 'AGENTS.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->' },
-        [PSCustomObject]@{ path = '.github/copilot-instructions.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->' },
-        [PSCustomObject]@{ path = '.gitignore'; begin_marker = '# BEGIN AI-TEAM MANAGED BLOCK'; end_marker = '# END AI-TEAM MANAGED BLOCK' }
+        [PSCustomObject]@{ path = 'AGENTS.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->'; source_path = 'AGENTS.md' },
+        [PSCustomObject]@{ path = '.github/copilot-instructions.md'; begin_marker = '<!-- BEGIN AI-TEAM MANAGED BLOCK -->'; end_marker = '<!-- END AI-TEAM MANAGED BLOCK -->'; source_path = 'ai-team/templates/copilot-instructions.md' },
+        [PSCustomObject]@{ path = '.gitignore'; begin_marker = '# BEGIN AI-TEAM MANAGED BLOCK'; end_marker = '# END AI-TEAM MANAGED BLOCK'; source_path = $null }
     )
 }
 
