@@ -7,7 +7,7 @@ This document is the operator reference for setting up, refreshing, and verifyin
 Run this once from the ai-team repository root:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
 ```
 
@@ -16,7 +16,7 @@ After that, the verified `AITeam` module is available in any PowerShell session 
 ## Bootstrap a Project
 
 ```powershell
-pwsh -File .\ai-team.ps1 install "C:\path\to\your-project" -ApproveHooks
+pwsh -File .\.ai-team\ai-team.ps1 install "C:\path\to\your-project" -ApproveHooks
 ```
 
 This will:
@@ -36,7 +36,7 @@ This will:
 Use this when the project folder does not exist yet and you want ai-team support in one command:
 
 ```powershell
-pwsh -File .\ai-team.ps1 new "C:\path\to\workspace\my-new-project" -ApproveHooks
+pwsh -File .\.ai-team\ai-team.ps1 new "C:\path\to\workspace\my-new-project" -ApproveHooks
 ```
 
 This command:
@@ -50,15 +50,15 @@ This command:
 If the project is already set up, preview and then apply a verified stable update:
 
 ```powershell
-pwsh -File .\ai-team.ps1 preview "C:\path\to\your-project" -Channel Master
-pwsh -File .\ai-team.ps1 update "C:\path\to\your-project" -ApproveHooks
+pwsh -File .\.ai-team\ai-team.ps1 preview "C:\path\to\your-project" -Channel Master
+pwsh -File .\.ai-team\ai-team.ps1 update "C:\path\to\your-project" -ApproveHooks
 ```
 
 Inspect the installed project without changing it:
 
 ```powershell
-pwsh -File .\ai-team.ps1 status "C:\path\to\your-project" -Json
-pwsh -File .\ai-team.ps1 doctor "C:\path\to\your-project" -Strict
+pwsh -File .\.ai-team\ai-team.ps1 status "C:\path\to\your-project" -Json
+pwsh -File .\.ai-team\ai-team.ps1 doctor "C:\path\to\your-project" -Strict
 ```
 
 ## Verify Codex or Copilot Is Using ai-team

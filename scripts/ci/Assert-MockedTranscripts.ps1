@@ -40,7 +40,7 @@ function Invoke-TranscriptChecks {
 
     if ($FlowName -eq 'hybrid-parallel') {
         $checks += New-Check -Id "$FlowName-005" -Description "$FlowName transcript shows planner-coder-reviewer-tester backbone" -Passed ([regex]::IsMatch($text, '\[AGENT:\s*planner\s*\|') -and [regex]::IsMatch($text, '\[AGENT:\s*coder\s*\|') -and [regex]::IsMatch($text, '\[AGENT:\s*reviewer\s*\|') -and [regex]::IsMatch($text, '\[AGENT:\s*tester\s*\|')) -Evidence "Expected 4-phase backbone markers"
-        $checks += New-Check -Id "$FlowName-006" -Description "$FlowName transcript shows hook-backed plan gate runtime" -Passed ([regex]::IsMatch($text, 'PLAN GATE state file:\s*.ai-team/runtime/plan-gate-state\.json') -and [regex]::IsMatch($text, 'PLAN GATE hook file:\s*\.github/hooks/plan-gate\.json')) -Evidence "Expected hook-backed plan gate markers"
+        $checks += New-Check -Id "$FlowName-006" -Description "$FlowName transcript shows hook-backed plan gate runtime" -Passed ([regex]::IsMatch($text, 'PLAN GATE state file:\s*\.ai-team/runtime/plan-gate-state\.json') -and [regex]::IsMatch($text, 'PLAN GATE hook file:\s*\.github/hooks/plan-gate\.json')) -Evidence "Expected hook-backed plan gate markers"
     }
 
     return $checks

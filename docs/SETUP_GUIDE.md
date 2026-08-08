@@ -13,21 +13,21 @@
 From the ai-team repository root, run:
 
 ```powershell
-pwsh -File .\install-ai-team-command.ps1
-pwsh -File .\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
+pwsh -File .\.ai-team\install-ai-team-command.ps1
+pwsh -File .\.ai-team\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
 ```
 
 Optional: install a global command so you can run setup from any folder:
 
 ```powershell
-pwsh -File .\install-ai-team-command.ps1
+pwsh -File .\.ai-team\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
 ai-team new "C:\path\to\your-project" -ApproveHooks
 ```
 
 What it does:
 
-- Copies ai-team files into `your-project/ai-team`
+- Copies ai-team files into `your-project/.ai-team`
 - Creates or updates only the setup-managed block in project-root `AGENTS.md` so Codex automatically activates AI Team for engineering prompts
 - Creates/updates `.github/copilot-instructions.md`
 - Creates `.ai-team/runtime/context/` and `.vscode/` when an MCP template is requested
@@ -53,7 +53,7 @@ If you just want to get started:
 
 ```bash
 # 1. Copy ai-team folder to your workspace
-cp -r source-workspace/ai-team your-project/ai-team
+cp -r source-workspace/.ai-team your-project/.ai-team
 
 # 2. Copy .github/copilot-instructions.md (customize it)
 cp source-workspace/.github/copilot-instructions.md your-project/.github/copilot-instructions.md
@@ -63,7 +63,7 @@ cp source-workspace/.github/copilot-instructions.md your-project/.github/copilot
 # into your-project/AGENTS.md for Codex automatic activation.
 
 # 3. Create context folder
-mkdir -p your-project/ai-team/runtime/context
+mkdir -p your-project/.ai-team/runtime/context
 
 # 4. Configure MCP in VS Code
 # Open .vscode/mcp.json and add your GitHub + Sonarqube connection
@@ -113,7 +113,7 @@ Use one shared `.ai-team/` package at the workspace root when multiple repositor
 The `.ai-team/` folder is self-contained and has no dependencies on any specific workspace.
 
 ```bash
-cp -r path/to/source-workspace/ai-team your-project/ai-team
+cp -r path/to/source-workspace/.ai-team your-project/.ai-team
 ```
 
 **Folder structure**:
@@ -194,7 +194,7 @@ Replace "General Coding Standards" (lines 85–88) with your team's standards:
 The ai-team stores project context here. Create the folder:
 
 ```bash
-mkdir -p your-project/ai-team/runtime/context
+mkdir -p your-project/.ai-team/runtime/context
 ```
 
 **Note**: On first task/bug/story in your project, TECH_LEAD will auto-create per-project sub-folders:

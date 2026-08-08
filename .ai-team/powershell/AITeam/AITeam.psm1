@@ -753,7 +753,8 @@ function Install-AITeamProject {
         $verified = Resolve-AITeamVerifiedReleasePackage -Version $Version
         $plan = New-AITeamDeploymentPlan -Path $Path -PackageRoot $verified.package_root -ApproveHooks:$ApproveHooks -ReleaseProof $verified
         $deployment = Invoke-AITeamDeploymentPlan -Plan $plan -ApproveHooks:$ApproveHooks
-        return New-AITeamLifecycleResult -Operation 'install' -Properties @{ path = [System.IO.Path]::GetFullPath($Path); installed_version = $deployment.version; changed_files = @($deployment.changed_files); backup_path = $deployment.backup_path }
+        $deployWarnings = if (@($deployment.PSObject.Properties.Name) -contains 'warnings') { @($deployment.warnings) } else { @() }
+        return New-AITeamLifecycleResult -Operation 'install' -Warnings $deployWarnings -Properties @{ path = [System.IO.Path]::GetFullPath($Path); installed_version = $deployment.version; changed_files = @($deployment.changed_files); backup_path = $deployment.backup_path; retired_legacy_paths = @(if (@($deployment.PSObject.Properties.Name) -contains 'retired_legacy_paths') { $deployment.retired_legacy_paths } else { @() }) }
     }
     catch {
         $message = $_.Exception.Message

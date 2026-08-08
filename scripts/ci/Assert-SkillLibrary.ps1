@@ -101,7 +101,7 @@ foreach ($dir in $skillDirs) {
 }
 
 # Forward direction: every skill_library entry in WORKFLOW.yaml must resolve to an existing file.
-$skillLibraryPathMatches = [regex]::Matches($workflowText, '.ai-team/skills/([a-z0-9\-]+)/SKILL\.md')
+$skillLibraryPathMatches = [regex]::Matches($workflowText, '\.ai-team/skills/([a-z0-9\-]+)/SKILL\.md')
 $registeredNames = $skillLibraryPathMatches | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
 foreach ($registeredName in $registeredNames) {
     $expectedPath = Join-Path $skillsRoot $registeredName

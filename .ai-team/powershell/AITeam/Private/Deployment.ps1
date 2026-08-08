@@ -324,12 +324,14 @@ function Test-AITeamLegacyScaffold {
     # than the current package. This avoids treating arbitrary files with
     # familiar names as an upgradeable AI Team installation while supporting
     # installs that already contain v5.2 content but lost their manifest.
+    # Pre-migration (v5.0-v5.2) projects used the dot-less `ai-team/` root
+    # folder; `.ai-team/` is only ever written by this package's own deployer.
     $root = [IO.Path]::GetFullPath($RootPath)
     if (Test-Path -LiteralPath (Join-Path $root '.ai-team/package-manifest.json') -PathType Leaf) { return $false }
     $required = @{
-        workflow = (Join-Path $root '.ai-team/WORKFLOW.yaml')
-        codex = (Join-Path $root '.ai-team/WORKFLOW.codex.yaml')
-        readme = (Join-Path $root '.ai-team/README.md')
+        workflow = (Join-Path $root 'ai-team/WORKFLOW.yaml')
+        codex = (Join-Path $root 'ai-team/WORKFLOW.codex.yaml')
+        readme = (Join-Path $root 'ai-team/README.md')
     }
     if ($required.Values | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }) { return $false }
     try {
@@ -347,7 +349,7 @@ function Test-AITeamLegacyScaffold {
             '(?m)^work_card_states:\s*$',
             '(?m)^prompt_sources:\s*$',
             '(?m)^hooks:\s*$',
-            '(?m)plan_gate_state_file:\s*.ai-team/runtime/plan-gate-state\.json'
+            '(?m)plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json'
         )
         if (@($workflowMarkers | Where-Object { $workflow -notmatch $_ }).Count -gt 0) { return $false }
 
@@ -362,7 +364,7 @@ function Test-AITeamLegacyScaffold {
         $codexMarkers = @(
             '(?m)^name:\s*ai-team-codex-adapter\s*$',
             '(?m)^platform:\s*codex\s*$',
-            '(?m)^canonical_workflow:\s*.ai-team/WORKFLOW\.yaml\s*$',
+            '(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$',
             '(?m)^activation:\s*$',
             '(?m)^execution:\s*$',
             '(?m)^governance:\s*$'
@@ -385,6 +387,22 @@ function Test-AITeamLegacyScaffold {
     }
 }
 
+function Get-AITeamLegacyManagedPath {
+    # Maps a current `.ai-team/...` managed-file path to its pre-migration,
+    # dot-less equivalent so a genuine legacy install can be retired safely.
+    # Only files that were literally relocated by the .ai-team consolidation
+    # are mapped; seed/mutable state is deliberately excluded by the caller.
+    param([Parameter(Mandatory)][string]$RelativePath)
+    switch ($RelativePath) {
+        '.ai-team/ai-team.ps1' { return 'ai-team.ps1' }
+        '.ai-team/setup-ai-team.ps1' { return 'setup-ai-team.ps1' }
+        '.ai-team/install-ai-team-command.ps1' { return 'install-ai-team-command.ps1' }
+    }
+    if ($RelativePath.StartsWith('.ai-team/powershell/', [StringComparison]::Ordinal)) { return $RelativePath.Substring('.ai-team/'.Length) }
+    if ($RelativePath.StartsWith('.ai-team/', [StringComparison]::Ordinal)) { return 'ai-team/' + $RelativePath.Substring('.ai-team/'.Length) }
+    return $null
+}
+
 function New-AITeamDeploymentPlan {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$PackageRoot, [switch]$ApproveHooks, [object]$ReleaseProof)
@@ -398,6 +416,18 @@ function New-AITeamDeploymentPlan {
     # pre-v5/legacy scaffold. Only a validated scaffold is migratable; names
     # alone are not sufficient because they may be user-owned files.
     $legacyMigration = (-not $baseline) -and (Test-AITeamLegacyScaffold -RootPath $targetRoot)
+    # Only retire files that were literally relocated by this package's own
+    # managed inventory. Seed/mutable state (gate state, runtime context/work,
+    # overrides, policies, architecture, runbooks) is excluded on purpose so a
+    # legacy project's in-progress state is never deleted by this migration.
+    $legacyRetirePaths = [Collections.Generic.List[string]]::new()
+    if ($legacyMigration) {
+        foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $sourceRoot)) {
+            $legacyRelative = Get-AITeamLegacyManagedPath -RelativePath $relative
+            if (-not $legacyRelative) { continue }
+            if (Test-Path -LiteralPath (Join-Path $targetRoot $legacyRelative) -PathType Leaf) { $legacyRetirePaths.Add($legacyRelative) }
+        }
+    }
     $entries = [Collections.Generic.List[object]]::new(); $conflicts = [Collections.Generic.List[string]]::new()
     $blocks = @(Get-AITeamFixedManagedTextBlocks); $blockPaths = @($blocks.path)
     $seeds = @($validation.manifest.seed_assets | Where-Object copy_if_absent | ForEach-Object path)
@@ -454,6 +484,7 @@ function New-AITeamDeploymentPlan {
         conflicts = @($conflicts)
         hook_changes = @($entries | Where-Object { $_.kind -eq 'hook' } | ForEach-Object { $_.relative_path })
         release_proof = $proof
+        legacy_retire_paths = @($legacyRetirePaths)
     }
 }
 
@@ -809,7 +840,33 @@ function Invoke-AITeamDeploymentPlan {
         Write-AITeamAtomicJson $paths $paths.baseline_path (New-AITeamBaselineFromPlan $Plan)
         Remove-AITeamMetadataLeafSafely -Paths $paths -Path $paths.journal_path
         Remove-AITeamMetadataLeafSafely -Paths $paths -Path $authPath
-        return [PSCustomObject]@{version=[string]$Plan.manifest.package_version;changed_files=@($Plan.changed_files);backup_path=$backup}
+        # Legacy retirement happens after the atomic transaction is durable and
+        # is best-effort: a retirement failure must never roll back an already
+        # successful migration, so failures are reported as warnings only.
+        $retiredLegacyPaths = [Collections.Generic.List[string]]::new()
+        $retirementWarnings = [Collections.Generic.List[string]]::new()
+        foreach ($legacyRelative in @($Plan.legacy_retire_paths)) {
+            try {
+                $legacyTarget = Resolve-AITeamPackagePath -RootPath $Plan.path -RelativePath $legacyRelative
+                Assert-AITeamSafeDeploymentPath -RootPath $Plan.path -Path $legacyTarget | Out-Null
+                if (-not (Test-Path -LiteralPath $legacyTarget -PathType Leaf)) { continue }
+                Remove-Item -LiteralPath $legacyTarget -Force -ErrorAction Stop
+                $retiredLegacyPaths.Add($legacyRelative)
+            }
+            catch { $retirementWarnings.Add("Unable to retire legacy path '$legacyRelative': $($_.Exception.Message)") }
+        }
+        if ($retiredLegacyPaths.Count -gt 0) {
+            $legacyTargetRoot = (Get-Item -LiteralPath $Plan.path).FullName.TrimEnd('\', '/')
+            foreach ($legacyRelative in $retiredLegacyPaths | Sort-Object { ($_ -replace '\\', '/').Split('/').Count } -Descending) {
+                $dir = Split-Path -Parent (Resolve-AITeamPackagePath -RootPath $Plan.path -RelativePath $legacyRelative)
+                while ($dir -and ($dir.TrimEnd('\', '/') -ne $legacyTargetRoot) -and (Test-AITeamContainedPath -RootPath $Plan.path -CandidatePath $dir) -and (Test-Path -LiteralPath $dir -PathType Container)) {
+                    if (@(Get-ChildItem -LiteralPath $dir -Force).Count -gt 0) { break }
+                    try { Remove-Item -LiteralPath $dir -Force } catch { break }
+                    $dir = Split-Path -Parent $dir
+                }
+            }
+        }
+        return [PSCustomObject]@{version=[string]$Plan.manifest.package_version;changed_files=@($Plan.changed_files);backup_path=$backup;retired_legacy_paths=@($retiredLegacyPaths);warnings=@($retirementWarnings)}
     }catch{
         if(-not$simulatedCrash-and$journal){try{Restore-AITeamDeploymentJournal -Paths $paths -Lock $lock -Journal ([PSCustomObject]$journal) -VerifiedAuthorizedPaths $authorizedPaths;Remove-AITeamMetadataLeafSafely -Paths $paths -Path $paths.journal_path;if($lock.authorization_path){Remove-AITeamMetadataLeafSafely -Paths $paths -Path $lock.authorization_path}}catch{throw "Deployment failed and rollback could not complete: $($_.Exception.Message)"}}
         throw

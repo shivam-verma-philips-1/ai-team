@@ -33,7 +33,7 @@ Use GitHub CLI for repository operations around the same contract:
 
 - `gh pr create` / `gh pr view` / `gh pr checks`
 - `pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Invoke-CiVerification.ps1 -RepoRoot .`
-- `pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Set-PlanGateState.ps1 -PlanStatus approved -SecuritySignOff CLEAR -ApprovedBy <name>` for local hook-state testing
+- `pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Set-PlanGateState.ps1 -PlanStatus approved -SecuritySignOff CLEAR -ApprovedBy <name>` for local hook-state testing
 
 GitHub CLI is an operational companion, not a multi-agent runtime.
 

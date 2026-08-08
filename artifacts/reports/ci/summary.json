@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-08-08T17:04:20.3537925Z",
+  "generated_at_utc": "2026-08-08T18:04:42.7156172Z",
   "suites": [
     {
       "suite": "hallucination-cost",
@@ -85,7 +85,7 @@
           "id": "HI-DRIFT-.ai-team/powershell/AITeam/AITeam.psm1",
           "description": "No drift detected: .ai-team/powershell/AITeam/AITeam.psm1",
           "passed": true,
-          "evidence": "expected=359338D31E6B18CD19C85042D672B74601D127C250758585292955F3513B0FF9 actual=359338D31E6B18CD19C85042D672B74601D127C250758585292955F3513B0FF9"
+          "evidence": "expected=DD90B0AFBD72C5F474C1E89C8A2AAC7EDBDD5A2ED45A50014099D84347E40973 actual=DD90B0AFBD72C5F474C1E89C8A2AAC7EDBDD5A2ED45A50014099D84347E40973"
         },
         {
           "id": "HI-DRIFT-.ai-team/WORKFLOW.yaml",
@@ -3193,7 +3193,7 @@
           "id": "WF022",
           "description": "Plan-gate state file is wired in workflow",
           "passed": true,
-          "evidence": "Pattern matched: plan_gate_state_file:\\s*.ai-team/runtime/plan-gate-state\\.json"
+          "evidence": "Pattern matched: plan_gate_state_file:\\s*\\.ai-team/runtime/plan-gate-state\\.json"
         },
         {
           "id": "WF023",
@@ -3223,13 +3223,13 @@
           "id": "WF027",
           "description": "Codex adapter references canonical workflow",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*.ai-team/WORKFLOW\\.yaml\\s*$"
+          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*\\.ai-team/WORKFLOW\\.yaml\\s*$"
         },
         {
           "id": "WF028",
           "description": "Copilot adapter references canonical workflow",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*.ai-team/WORKFLOW\\.yaml\\s*$"
+          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*\\.ai-team/WORKFLOW\\.yaml\\s*$"
         },
         {
           "id": "WF029",
@@ -3277,7 +3277,7 @@
           "id": "WF036",
           "description": "progress_ledger path pattern is wired",
           "passed": true,
-          "evidence": "Pattern matched: path_pattern:\\s*.ai-team/runtime/work/\\{plan-slug\\}/progress\\.md"
+          "evidence": "Pattern matched: path_pattern:\\s*\\.ai-team/runtime/work/\\{plan-slug\\}/progress\\.md"
         },
         {
           "id": "WF037",
@@ -3433,7 +3433,7 @@
           "id": "WF060",
           "description": "Only exact runtime cache paths may be initialized pre-plan",
           "passed": true,
-          "evidence": "Pattern matched: allowed_paths:\\s*\\[.ai-team/runtime/context/, .ai-team/runtime/work/\\]"
+          "evidence": "Pattern matched: allowed_paths:\\s*\\[\\.ai-team/runtime/context/, \\.ai-team/runtime/work/\\]"
         },
         {
           "id": "WF061",
@@ -3445,13 +3445,13 @@
           "id": "WF062",
           "description": "Runtime context cache is ignored",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^.ai-team/runtime/context/\\s*$"
+          "evidence": "Pattern matched: (?m)^\\.ai-team/runtime/context/\\s*$"
         },
         {
           "id": "WF063",
           "description": "Runtime work cache is ignored",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^.ai-team/runtime/work/\\s*$"
+          "evidence": "Pattern matched: (?m)^\\.ai-team/runtime/work/\\s*$"
         },
         {
           "id": "WF064",

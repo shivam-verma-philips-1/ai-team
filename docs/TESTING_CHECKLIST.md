@@ -850,7 +850,7 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ### 20a — Harness Integrity (drift detection)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Update-HarnessManifest.ps1 -RepoRoot .
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Update-HarnessManifest.ps1 -RepoRoot .
 pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Assert-HarnessIntegrity.ps1 -RepoRoot .
 ```
 **Verify**:
@@ -861,7 +861,7 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Assert-HarnessIntegrity.ps1 -Rep
 
 ### 20b — Delivery Gate (confidence + evidence threshold)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Set-DeliveryGateState.ps1 -VerificationStatus verified -ConfidenceScore 0.80
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Set-DeliveryGateState.ps1 -VerificationStatus verified -ConfidenceScore 0.80
 ```
 **Verify**:
 - [ ] A simulated `git push` while confidence is below 0.95 returns `ask` (see `Invoke-DeliveryGateHook.ps1`)
@@ -871,8 +871,8 @@ pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Set-DeliveryGateSta
 
 ### 20c — Session Memory (write, redact, search)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Write-SessionMemory.ps1 -SessionId <id> -Project <slug> -WorkType task -Outcome completed -KeyFindings @("finding text")
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Search-SessionMemory.ps1 -Query "<keyword>"
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Write-SessionMemory.ps1 -SessionId <id> -Project <slug> -WorkType task -Outcome completed -KeyFindings @("finding text")
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Search-SessionMemory.ps1 -Query "<keyword>"
 ```
 **Verify**:
 - [ ] `artifacts/memory/sessions/{id}/summary.md` is written with `namespace` and `owner` fields
@@ -881,7 +881,7 @@ pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Search-SessionMemor
 
 ### 20d — Doctor (never blocks)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Invoke-HarnessDoctor.ps1 -RepoRoot .
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Invoke-HarnessDoctor.ps1 -RepoRoot .
 ```
 **Verify**:
 - [ ] Exit code is always 0, even when run against an empty/incomplete repo root

@@ -137,7 +137,7 @@
       "id": "WF022",
       "description": "Plan-gate state file is wired in workflow",
       "passed": true,
-      "evidence": "Pattern matched: plan_gate_state_file:\\s*.ai-team/runtime/plan-gate-state\\.json"
+      "evidence": "Pattern matched: plan_gate_state_file:\\s*\\.ai-team/runtime/plan-gate-state\\.json"
     },
     {
       "id": "WF023",
@@ -167,13 +167,13 @@
       "id": "WF027",
       "description": "Codex adapter references canonical workflow",
       "passed": true,
-      "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*.ai-team/WORKFLOW\\.yaml\\s*$"
+      "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*\\.ai-team/WORKFLOW\\.yaml\\s*$"
     },
     {
       "id": "WF028",
       "description": "Copilot adapter references canonical workflow",
       "passed": true,
-      "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*.ai-team/WORKFLOW\\.yaml\\s*$"
+      "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*\\.ai-team/WORKFLOW\\.yaml\\s*$"
     },
     {
       "id": "WF029",
@@ -221,7 +221,7 @@
       "id": "WF036",
       "description": "progress_ledger path pattern is wired",
       "passed": true,
-      "evidence": "Pattern matched: path_pattern:\\s*.ai-team/runtime/work/\\{plan-slug\\}/progress\\.md"
+      "evidence": "Pattern matched: path_pattern:\\s*\\.ai-team/runtime/work/\\{plan-slug\\}/progress\\.md"
     },
     {
       "id": "WF037",
@@ -377,7 +377,7 @@
       "id": "WF060",
       "description": "Only exact runtime cache paths may be initialized pre-plan",
       "passed": true,
-      "evidence": "Pattern matched: allowed_paths:\\s*\\[.ai-team/runtime/context/, .ai-team/runtime/work/\\]"
+      "evidence": "Pattern matched: allowed_paths:\\s*\\[\\.ai-team/runtime/context/, \\.ai-team/runtime/work/\\]"
     },
     {
       "id": "WF061",
@@ -389,13 +389,13 @@
       "id": "WF062",
       "description": "Runtime context cache is ignored",
       "passed": true,
-      "evidence": "Pattern matched: (?m)^.ai-team/runtime/context/\\s*$"
+      "evidence": "Pattern matched: (?m)^\\.ai-team/runtime/context/\\s*$"
     },
     {
       "id": "WF063",
       "description": "Runtime work cache is ignored",
       "passed": true,
-      "evidence": "Pattern matched: (?m)^.ai-team/runtime/work/\\s*$"
+      "evidence": "Pattern matched: (?m)^\\.ai-team/runtime/work/\\s*$"
     },
     {
       "id": "WF064",

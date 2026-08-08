@@ -19,21 +19,41 @@ Describe 'AI Team legacy refresh migration' {
             & git -C $path init --quiet
             if ($LASTEXITCODE -ne 0) { throw 'Unable to initialize test Git repository.' }
 
-            # Start with a complete, known AI Team scaffold and remove only the
-            # current package manifest. This models a pre-v5 installation while
-            # giving provenance validation stable content to inspect.
-            Copy-Item -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot '.ai-team') -Destination (Join-Path $path '.ai-team') -Recurse -Force
-            Remove-Item -LiteralPath (Join-Path $path '.ai-team/package-manifest.json') -Force
-            Remove-Item -LiteralPath (Join-Path $path '.ai-team/runtime/deployments') -Recurse -Force -ErrorAction SilentlyContinue
+            # Model a genuine pre-migration (v5.0/v5.1) install: the dot-less
+            # `ai-team/` root folder plus root-level compatibility shim
+            # scripts, and no `.ai-team/` folder anywhere. This is the real
+            # legacy layout the production migration detector and retirement
+            # logic must recognize and retire.
+            $legacyRoot = Join-Path $path 'ai-team'
+            Copy-Item -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot '.ai-team') -Destination $legacyRoot -Recurse -Force
+            Remove-Item -LiteralPath (Join-Path $legacyRoot 'package-manifest.json') -Force
+            Remove-Item -LiteralPath (Join-Path $legacyRoot 'runtime/deployments') -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath (Join-Path $legacyRoot 'powershell') -Recurse -Force -ErrorAction SilentlyContinue
+            foreach ($shim in @('ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')) {
+                Move-Item -LiteralPath (Join-Path $legacyRoot $shim) -Destination (Join-Path $path $shim) -Force
+            }
+
+            # Rewrite every internal `.ai-team/` cross-reference back to the
+            # dot-less `ai-team/` form so the legacy signature markers match
+            # what a real pre-migration project's content actually contains.
+            $legacyFiles = @(Get-ChildItem -LiteralPath $legacyRoot -File -Recurse -Force) +
+                @(Get-ChildItem -LiteralPath $path -File -Force | Where-Object { @('ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1') -contains $_.Name })
+            foreach ($file in $legacyFiles) {
+                $text = Get-Content -LiteralPath $file.FullName -Raw -ErrorAction SilentlyContinue
+                if ($null -eq $text) { continue }
+                $rewritten = $text -replace '\.ai-team/', 'ai-team/'
+                if ($rewritten -ne $text) { [IO.File]::WriteAllText($file.FullName, $rewritten, [Text.UTF8Encoding]::new($false)) }
+            }
+
             # Model the legacy v5.0/v5.1 scaffold accepted by the provenance
             # checker, while retaining the canonical structural markers.
-            foreach ($relative in @('.ai-team/WORKFLOW.yaml','.ai-team/WORKFLOW.codex.yaml')) {
-                $file = Join-Path $path $relative
+            foreach ($relative in @('WORKFLOW.yaml', 'WORKFLOW.codex.yaml')) {
+                $file = Join-Path $legacyRoot $relative
                 $text = Get-Content -LiteralPath $file -Raw
                 $text = $text -replace 'version:\s*"5\.2\.0"', 'version: "5.0.0"'
                 [IO.File]::WriteAllText($file, $text, [Text.UTF8Encoding]::new($false))
             }
-            $readme = Join-Path $path '.ai-team/README.md'
+            $readme = Join-Path $legacyRoot 'README.md'
             $readmeText = (Get-Content -LiteralPath $readme -Raw) -replace '(?m)^# AI Team v5\.2', '# AI Team v5.0'
             if ($readmeText -notmatch '(?i)TargetProjectPath') { $readmeText += "`nTargetProjectPath`nruntime/context`n" }
             [IO.File]::WriteAllText($readme, $readmeText, [Text.UTF8Encoding]::new($false))
@@ -111,6 +131,7 @@ Describe 'AI Team legacy refresh migration' {
             # Make one package-owned legacy file differ so the migration has a
             # concrete replacement to back up and verify.
             $legacyManaged = Join-Path $target '.ai-team/TECH_LEAD.prompt.md'
+            New-Item -ItemType Directory -Path (Split-Path -Parent $legacyManaged) -Force | Out-Null
             Set-Content -LiteralPath $legacyManaged -Value '# legacy tech lead content' -NoNewline
 
             foreach ($entry in $protected.GetEnumerator()) {
@@ -139,6 +160,15 @@ Describe 'AI Team legacy refresh migration' {
             Get-Content -LiteralPath (Join-Path $result.backup_path '.ai-team/TECH_LEAD.prompt.md') -Raw | Should -Be '# legacy tech lead content'
             Get-Content -LiteralPath (Join-Path $target '.ai-team/TECH_LEAD.prompt.md') -Raw | Should -Be (Get-Content -LiteralPath (Join-Path $global:LegacyMigrationPackageRoot '.ai-team/TECH_LEAD.prompt.md') -Raw)
             Get-Content -LiteralPath $agents -Raw | Should -Match 'keep this content'
+
+            # The retired dot-less legacy scaffold and its root shim scripts
+            # must not be left behind alongside the new `.ai-team/` layout.
+            Test-Path -LiteralPath (Join-Path $target 'ai-team.ps1') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target 'setup-ai-team.ps1') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target 'install-ai-team-command.ps1') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/TECH_LEAD.prompt.md') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/skills') | Should -BeFalse
 
             foreach ($entry in $protected.GetEnumerator()) {
                 [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $target $entry.Key))) | Should -Be $before[$entry.Key]
@@ -197,6 +227,7 @@ Describe 'AI Team legacy refresh migration' {
     It 'rolls back a failed legacy migration and restores every prior file' {
         $target = New-LegacyMigrationProject
         try {
+            New-Item -ItemType Directory -Path (Join-Path $target '.ai-team') -Force | Out-Null
             Set-Content -LiteralPath (Join-Path $target '.ai-team/TECH_LEAD.prompt.md') -Value '# legacy content' -NoNewline
             $before = Get-LegacyTreeDigest -Path $target
             $global:LegacyMigrationPath = $target
