@@ -34,7 +34,7 @@ Always specify the model explicitly on dispatch — an unspecified model silentl
 
 1. **Dispatch the implementer.** Record `BASE` (current HEAD) first. Generate a task brief with `ai-team/runtime/scripts/New-TaskBrief.ps1 PLAN_FILE N` and hand the implementer only the brief path plus anything the brief can't know (interfaces from earlier tasks, ambiguity resolutions). Never paste the whole plan or prior session history into the dispatch.
 2. **Handle the report.** Implementer statuses: `DONE` → generate the review package and dispatch a reviewer. `DONE_WITH_CONCERNS` → read concerns, address correctness/scope issues before review. `NEEDS_CONTEXT` → supply it, re-dispatch. `BLOCKED` → assess: more context, more capable model, smaller task slice, or escalate to the user if the plan itself is wrong.
-3. **Review the task** using `ai-team/skills/requesting-code-review/SKILL.md`. Generate the diff with `ai-team/runtime/scripts/New-ReviewPackage.ps1 PLAN_FILE BASE HEAD` (never `HEAD~1` — it drops earlier commits in a multi-commit task).
+3. **Review the task** using `ai-team/skills/requesting-code-review/SKILL.md`. Generate the diff with `ai-team/runtime/scripts/New-ReviewPackage.ps1 PLAN_FILE BASE HEAD -TaskNumber N -RequirementsReference "<requirements or acceptance criteria>"` (never `HEAD~1` — it drops earlier commits in a multi-commit task).
 4. **Fix loop** — triggers on any Critical/Important finding. **Capped at 5 rounds per task:**
    - Rounds 1-3: resume the same implementer with the open findings verbatim.
    - Rounds 4-5: dispatch a fresh implementer on a more capable model; tell it a prior implementer tried N times and to read the report file for context.

@@ -6,6 +6,12 @@ Dispatch profile: task
 
 Roster: [senior_dev, principal_engineer, tech_lead]
 
+Security sign-off: ✅ CLEAR
+
+⏸ PLAN GATE - The plan above is ready for your review. Please reply "approve" before implementation.
+
+Approval received: approve (implementation and bounded fix loop may begin)
+
 ## Fix Loop (ai-team/skills/subagent-driven-development/SKILL.md)
 
 Task 7: Recovery modes — review found 1 Important finding (missing progress reporting).
@@ -18,10 +24,6 @@ Fix round 4/5 (model tier: escalated to most_capable, fresh implementer): 1 addr
 Ledger: Task 7: complete (commits d4e5f6a..b7c8d9e, fix round 4/5, review clean)
 
 No finding reached round 5; the breaker was not tripped. Every round included a scoped re-review before continuing.
-
-Security sign-off: ✅ CLEAR
-
-⏸ PLAN GATE - The plan above is ready for your review. Please reply "approve" before implementation.
 
 ## Workflow Health Report
 ### Plan Gate Verification

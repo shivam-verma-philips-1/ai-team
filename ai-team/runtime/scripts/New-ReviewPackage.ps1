@@ -6,7 +6,11 @@ param(
     [string]$Base,
 
     [Parameter(Mandatory = $true)]
-    [string]$Head
+    [string]$Head,
+
+    [int]$TaskNumber = 0,
+
+    [string]$RequirementsReference
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,8 +31,40 @@ $log = git log --oneline "$Base..$Head" 2>&1
 $stat = git diff --stat "$Base..$Head" 2>&1
 $diff = git diff -U10 "$Base..$Head" 2>&1
 
+$planLines = Get-Content -LiteralPath $PlanFile
+$planExcerpt = $planLines -join "`n"
+if ($TaskNumber -gt 0) {
+    $taskStart = -1
+    for ($i = 0; $i -lt $planLines.Count; $i++) {
+        if ($planLines[$i] -match "^###\s+Task\s+$TaskNumber\s*:") { $taskStart = $i; break }
+    }
+    if ($taskStart -lt 0) { throw "Task $TaskNumber header not found in $PlanFile" }
+    $taskEnd = $planLines.Count - 1
+    for ($i = $taskStart + 1; $i -lt $planLines.Count; $i++) {
+        if ($planLines[$i] -match '^###\s+Task\s+\d+\s*:' -or $planLines[$i] -match '^##\s+') { $taskEnd = $i - 1; break }
+    }
+    $planExcerpt = $planLines[$taskStart..$taskEnd] -join "`n"
+}
+$requirements = if ([string]::IsNullOrWhiteSpace($RequirementsReference)) {
+    "Task $TaskNumber in $PlanFile"
+} else {
+    $RequirementsReference
+}
+
 $content = @()
 $content += "# Review package: $Base..$Head"
+$content += ""
+$content += "## Description"
+$content += "Implementation for $requirements"
+$content += ""
+$content += "## Requirements reference"
+$content += "Plan: $PlanFile"
+$content += "Reference: $requirements"
+$content += ""
+$content += "## Plan excerpt"
+$content += '```markdown'
+$content += $planExcerpt
+$content += '```'
 $content += ""
 $content += "## Commit log"
 $content += '```'

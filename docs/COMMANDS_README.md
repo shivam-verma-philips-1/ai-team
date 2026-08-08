@@ -11,12 +11,12 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
 ```
 
-After that, `Setup-AITeam` is available in any PowerShell session that loads your profile.
+After that, the verified `AITeam` module is available in any PowerShell session that loads your module path. The installer does not create a `Setup-AITeam` command; use the lifecycle CLI or the exported module commands below.
 
 ## Bootstrap a Project
 
 ```powershell
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+pwsh -File .\ai-team.ps1 install "C:\path\to\your-project" -ApproveHooks
 ```
 
 This will:
@@ -36,27 +36,29 @@ This will:
 Use this when the project folder does not exist yet and you want ai-team support in one command:
 
 ```powershell
-New-AITeamProject -ParentPath "C:\path\to\workspace" -ProjectName "my-new-project" -CreateMcpTemplate -Force
+pwsh -File .\ai-team.ps1 new "C:\path\to\workspace\my-new-project" -ApproveHooks
 ```
 
 This command:
 
 - creates the new folder if missing
-- validates non-empty folder safety (requires `-Force` to proceed)
-- runs `Setup-AITeam` against that new folder
+- validates non-empty folder safety
+- initializes Git and installs the verified package
 
 ## Refresh an Existing Project
 
-If the project is already set up, rerun the same command with `-Force` to refresh the bootstrap content after ai-team changes:
+If the project is already set up, preview and then apply a verified stable update:
 
 ```powershell
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+pwsh -File .\ai-team.ps1 preview "C:\path\to\your-project" -Channel Master
+pwsh -File .\ai-team.ps1 update "C:\path\to\your-project" -ApproveHooks
 ```
 
 If you want to keep the project lighter, skip the architecture scaffold:
 
 ```powershell
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
+pwsh -File .\ai-team.ps1 status "C:\path\to\your-project" -Json
+pwsh -File .\ai-team.ps1 doctor "C:\path\to\your-project" -Strict
 ```
 
 ## Verify Codex or Copilot Is Using ai-team
@@ -79,7 +81,7 @@ To inspect the stored project-local context, run:
 
 ## Lifecycle commands and exit codes
 
-The public entry point is `ai-team.ps1` (or the installed `Setup-AITeam` shim):
+The public entry point is `ai-team.ps1`; the installed module exposes the same lifecycle operations as `New-AITeamProject`, `Install-AITeamProject`, `Get-AITeamStatus`, `Update-AITeamProject`, `Get-AITeamPreview`, `Invoke-AITeamDoctor`, and `Update-AITeamModule`.
 
 | Command | Purpose |
 |---|---|
@@ -91,7 +93,7 @@ The public entry point is `ai-team.ps1` (or the installed `Setup-AITeam` shim):
 | `doctor` | Verify manifests, hashes, and runtime wiring |
 | `self-update` | Stage a verified CLI/package update transactionally |
 
-Success returns `0`; fatal or usage/validation errors return `1`; warnings, previews, or available updates return `2`; conflicts, trust, integrity, or policy failures return `3`. There is no separate transactional/recovery exit code. Use `preview` and then `doctor` in offline environments. Protected project files are never replaced by package refresh.
+Success returns `0`; fatal validation, attestation/manifest validation, deployment, or rollback failures return `1`; warnings and previews return `2`; conflicts, unsafe paths, hook-consent, or other policy failures return `3`. There is no separate transactional/recovery exit code. Use `preview` and then `doctor` in offline environments. Protected project files are never replaced by package refresh.
 
 ```text
 show ai-team context

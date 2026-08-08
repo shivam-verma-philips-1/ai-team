@@ -65,8 +65,11 @@ Describe "Execution discipline (v5.2.0)" {
         $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-ledger-test-$(New-Guid)"
         New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
         try {
-            Push-Location $tmpDir
-            $planFile = Join-Path $tmpDir "plan.md"
+            New-Item -ItemType Directory -Path (Join-Path $tmpDir 'docs/plans') -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $tmpDir '.gitignore') -Value 'ai-team/runtime/work/' -Encoding UTF8
+            & git -C $tmpDir init --quiet
+            Push-Location (Join-Path $tmpDir 'docs')
+            $planFile = Join-Path $tmpDir "docs/plans/plan.md"
             Set-Content -LiteralPath $planFile -Value "# Plan`n### Task 1: X`n- [ ] step" -Encoding UTF8
 
             $script = Join-Path $scriptsDir "Initialize-PlanWorkspace.ps1"
@@ -81,6 +84,24 @@ Describe "Execution discipline (v5.2.0)" {
             Pop-Location
             Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
         }
+    }
+
+    It "anchors task briefs to the plan header and global constraints" {
+        $planFile = Join-Path $repoRoot "docs/plans/2026-08-07-ai-team-v5-2-lifecycle.md"
+        $brief = & (Join-Path $scriptsDir "New-TaskBrief.ps1") -PlanFile $planFile -TaskNumber 1 | Select-Object -Last 1
+        $text = Get-Content -LiteralPath $brief -Raw
+        $text | Should -Match '(?m)^# Plan context'
+        $text | Should -Match '(?m)^## Global constraints'
+        $text | Should -Match 'Target version is `5\.2\.0`'
+        $text | Should -Match '(?m)^### Task 1:'
+    }
+
+    It "review-package generator accepts task and requirements context" {
+        $reviewScript = Get-Content -LiteralPath (Join-Path $scriptsDir "New-ReviewPackage.ps1") -Raw
+        $reviewScript | Should -Match '\[int\]\$TaskNumber'
+        $reviewScript | Should -Match '\[string\]\$RequirementsReference'
+        $reviewScript | Should -Match '## Plan excerpt'
+        $reviewScript | Should -Match '## Requirements reference'
     }
 
     It "session-start hook script emits valid JSON when invoked as a child process" {

@@ -8,7 +8,7 @@ Codex automatically picks up engineering work when the project-root `AGENTS.md` 
 
 Use `preview` before changing an existing project. `master` and unsigned or offline-unverified packages are preview-only: install/update require a trusted release manifest and attestation. Offline verification can run `doctor` and manifest checks, but cannot authorize an untrusted package. Deployment preserves project-owned instructions, MCP configuration, context, gate state, architecture, overrides, and runbooks; interrupted transactions recover from their journal. See [the migration guide](docs/MIGRATION_5_2.md), [command reference](docs/COMMANDS_README.md), and [support matrix](docs/RUNTIME_SUPPORT_MATRIX.md).
 Protected project state is never overwritten during refresh.
-Lifecycle commands use deterministic exit codes for success, usage errors, trust failures, and recovery failures; see the command reference.
+Lifecycle commands use deterministic exit codes for success, validation/deployment failures, policy conflicts, and recovery failures; see the command reference.
 
 ---
 
@@ -16,12 +16,14 @@ Lifecycle commands use deterministic exit codes for success, usage errors, trust
 
 ### One Command Setup (PowerShell)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+# First install the protected, attested module from the stable release.
+pwsh -File .\install-ai-team-command.ps1
+
+# Then create a new project (or use `install` for an existing Git project).
+pwsh -File .\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
 ```
 
-This command copies ai-team into the target project, adds an idempotent AI Team block to project-root `AGENTS.md` for automatic Codex activation, creates `.github/copilot-instructions.md`, scaffolds `.github/agents/` and `.github/hooks/`, prepares `ai-team/runtime/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team/bootstrap-next-steps.md` with context-prep chat commands.
-It also writes a project-local context README and manifest under `ai-team/runtime/context/` so the stored context architecture is visible inside the ai-team package.
-By default, the generated project keeps visible ai-team assets inside the `ai-team/` folder, with optional internal scaffold under `ai-team/architecture/`, `ai-team/runbooks/`, and `ai-team/runtime/`.
+The lifecycle installer copies verified ai-team assets into the target project, adds an idempotent AI Team block to project-root `AGENTS.md` for automatic Codex activation, creates the adapter instructions and agent/hook scaffolding, and prepares the project-local runtime context. Existing project-owned state is preserved.
 
 ### Global Command (Run From Any Folder)
 ```powershell
@@ -31,11 +33,9 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
 # reload profile in current shell
 . $PROFILE.CurrentUserAllHosts
 
-# use from anywhere
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
-
-# Optional: skip architecture scaffold
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
+# use the installed module from anywhere
+Import-Module AITeam -RequiredVersion 5.2.0
+New-AITeamProject -Path "C:\path\to\your-project" -ApproveHooks
 ```
 
 Command reference: [docs/COMMANDS_README.md](docs/COMMANDS_README.md)

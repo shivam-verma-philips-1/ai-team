@@ -5,9 +5,9 @@
 Run a read-only preview, then apply a verified update:
 
 ```powershell
-pwsh -File .\ai-team.ps1 preview -TargetProjectPath C:\path\to\project
-pwsh -File .\ai-team.ps1 update -TargetProjectPath C:\path\to\project -Force
-pwsh -File .\ai-team.ps1 doctor -TargetProjectPath C:\path\to\project
+pwsh -File .\ai-team.ps1 preview C:\path\to\project -Channel Master
+pwsh -File .\ai-team.ps1 update C:\path\to\project -ApproveHooks
+pwsh -File .\ai-team.ps1 doctor C:\path\to\project
 ```
 
 The deployment journal and rollback keep an interrupted refresh recoverable. Project-owned `AGENTS.md` content, MCP files, runtime context/work caches, plan-gate state, architecture, overrides, and runbooks are protected. Do not use `Setup-AITeam -Force` as a substitute for trust verification; it is a compatibility shim that invokes the same verified lifecycle.

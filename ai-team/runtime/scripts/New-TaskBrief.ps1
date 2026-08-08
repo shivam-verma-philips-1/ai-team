@@ -34,9 +34,34 @@ for ($i = $startIndex + 1; $i -lt $lines.Count; $i++) {
     }
 }
 
+$globalStart = -1
+for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match '^##\s+Global constraints\s*$') { $globalStart = $i; break }
+}
+if ($globalStart -lt 0) {
+    throw "Plan is missing the required '## Global constraints' section: $PlanFile"
+}
+$globalEnd = $lines.Count - 1
+for ($i = $globalStart + 1; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match '^##\s+' -and $lines[$i] -notmatch '^###') {
+        $globalEnd = $i - 1
+        break
+    }
+}
+$planHeader = $lines[0..($globalStart - 1)] -join "`n"
+$globalConstraints = $lines[$globalStart..$globalEnd] -join "`n"
 $taskText = $lines[$startIndex..$endIndex] -join "`n"
+$briefContent = @(
+    '# Plan context (required for every task)',
+    '',
+    $planHeader,
+    '',
+    $globalConstraints,
+    '',
+    $taskText
+) -join "`n"
 $briefPath = Join-Path $workspace "task-$TaskNumber-brief.md"
-$taskText | Set-Content -LiteralPath $briefPath -Encoding UTF8
+$briefContent | Set-Content -LiteralPath $briefPath -Encoding UTF8
 
 Write-Host "Task brief written: $briefPath"
 Write-Output $briefPath
