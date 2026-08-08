@@ -48,6 +48,7 @@ prompt_sources:
 hooks:
   state_files:
     - ai-team/runtime/plan-gate-state.json
+plan_gate_state_file: ai-team/runtime/plan-gate-state.json
 "@
             $codex = @"
 name: ai-team-codex-adapter
@@ -80,7 +81,7 @@ Project context is stored under ai-team/runtime/context/.
             New-LegacyScaffold -Path $target
             $oldWorkflow = Get-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Raw
             $result = Install-TestPackage -Path $target -ApproveHooks
-            $result.exit_code | Should -Be 0
+            $result.exit_code | Should -Be 0 -Because ($result.errors -join '; ')
             (Get-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Raw) | Should -Match 'version:\s*"5\.2\.0"'
             $result.backup_path | Should -Not -BeNullOrEmpty
             Test-Path -LiteralPath (Join-Path $result.backup_path 'ai-team/WORKFLOW.yaml') | Should -BeTrue
