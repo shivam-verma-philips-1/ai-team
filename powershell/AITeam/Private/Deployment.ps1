@@ -326,8 +326,8 @@ function New-AITeamDeploymentPlan {
     # A workspace without trusted deployment metadata may still contain a
     # pre-v5/legacy scaffold. Treat package-owned paths as migratable so the
     # normal transactional backup/rollback machinery can replace them.
-    $legacyMarkers = @('ai-team/WORKFLOW.yaml','ai-team/WORKFLOW.codex.yaml','ai-team/README.md') |
-        Where-Object { Test-Path -LiteralPath (Resolve-AITeamPackagePath -RootPath $targetRoot -RelativePath $_) -PathType Leaf }
+    $legacyMarkers = @(@('ai-team/WORKFLOW.yaml','ai-team/WORKFLOW.codex.yaml','ai-team/README.md') |
+        Where-Object { Test-Path -LiteralPath (Resolve-AITeamPackagePath -RootPath $targetRoot -RelativePath $_) -PathType Leaf })
     # Require the complete legacy scaffold signature; a lone user-created
     # ai-team directory or workflow file must remain conflict-protected.
     $legacyMigration = (-not $baseline) -and ($legacyMarkers.Count -eq 3) -and
