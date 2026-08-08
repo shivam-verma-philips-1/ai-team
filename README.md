@@ -376,7 +376,7 @@ test ai-team workflow
 
 ```
 ╔═════════════════════════════════════╗
-║   AI TEAM v4.4 — ACTIVE STANDARD   ║
+║   AI TEAM v5.2 — ACTIVE STANDARD   ║
 ╠═════════════════════════════════════╣
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |
@@ -389,7 +389,7 @@ test ai-team workflow
 
 ---
 
-**Version**: 5.0 | **Last Updated**: 2026-08-06 | **Status**: Active Standard
+**Version**: 5.2.0 | **Last Updated**: 2026-08-08 | **Status**: Active Standard
 
 **Get started**: `test ai-team workflow` → expect `[HEALTH: PASS]`
 
