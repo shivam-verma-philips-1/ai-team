@@ -15,7 +15,7 @@ This repository ships one platform-neutral AI Team contract in `ai-team/WORKFLOW
 
 ## Session-Start Bootstrap (v5.2)
 
-`.github/hooks/session-start.json` and `ai-team/runtime/scripts/Invoke-SessionStartHook.ps1` are **best-effort**: the `SessionStart` hook event is unverified across the Codex and VS Code Copilot harnesses as of this version. The guaranteed activation path is the "Session Bootstrap" section in `AGENTS.md` (and `copilot-instructions.md` in scaffolded target projects), which references `ai-team/skills/using-ai-team/SKILL.md` directly. If a harness does dispatch `SessionStart`, the hook is a no-op reinforcement of the same bootstrap; if it doesn't, nothing is lost.
+`.github/hooks/session-start.json` and `ai-team/runtime/scripts/Invoke-SessionStartHook.ps1` are **best-effort**: the `SessionStart` hook event is unverified across the Codex and VS Code Copilot harnesses as of this version. The authoritative activation path is the "Session Bootstrap" section in `AGENTS.md` (and `copilot-instructions.md` in scaffolded target projects), which references `ai-team/skills/using-ai-team/SKILL.md` directly. If a harness does dispatch `SessionStart`, the hook is a no-op reinforcement of the same bootstrap; if it doesn't, nothing is lost.
 
 ## Operating Plan
 

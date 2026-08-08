@@ -104,6 +104,14 @@ Describe "Execution discipline (v5.2.0)" {
         $reviewScript | Should -Match '## Requirements reference'
     }
 
+    It "fails review-package generation when native Git commands fail" {
+        $reviewScript = Join-Path $scriptsDir "New-ReviewPackage.ps1"
+        $planFile = Join-Path $repoRoot "docs/plans/2026-08-07-ai-team-v5-2-lifecycle.md"
+        $output = @(& pwsh -NoProfile -File $reviewScript -PlanFile $planFile -Base 'not-a-real-commit' -Head 'HEAD' -TaskNumber 1 2>&1)
+        $LASTEXITCODE | Should -Not -Be 0
+        ($output -join "`n") | Should -Match 'Git command failed'
+    }
+
     It "session-start hook script emits valid JSON when invoked as a child process" {
         $hookScript = Join-Path $scriptsDir "Invoke-SessionStartHook.ps1"
         $output = "payload" | & pwsh -NoProfile -File $hookScript

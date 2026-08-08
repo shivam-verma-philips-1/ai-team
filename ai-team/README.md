@@ -1,6 +1,6 @@
-# AI Team v5.0 — Hybrid Multi-Agent SDLC System
+# AI Team v5.2 — Hybrid Multi-Agent SDLC System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 5.0
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 5.2.0
 
 ---
 
@@ -8,12 +8,11 @@
 
 ### One Command Setup (PowerShell)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+pwsh -File .\install-ai-team-command.ps1
+pwsh -File .\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
 ```
 
-This command copies ai-team into the target project, adds an idempotent AI Team block to project-root `AGENTS.md` for automatic Codex activation, creates `.github/copilot-instructions.md`, scaffolds `.github/agents/` and `.github/hooks/`, prepares `ai-team/runtime/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team/bootstrap-next-steps.md` with context-prep chat commands.
-It also writes a project-local context README and manifest under `ai-team/runtime/context/` so the stored context architecture is visible inside the ai-team package.
-By default, the generated project keeps visible ai-team assets inside the `ai-team/` folder, with optional internal scaffold under `ai-team/architecture/`, `ai-team/runbooks/`, and `ai-team/runtime/`.
+The lifecycle installer verifies the protected release, installs AI Team into a new or existing Git project, adds the managed `AGENTS.md` activation block, and scaffolds the Codex/Copilot adapters and hooks. Project-owned instructions, MCP settings, context, gate state, architecture, overrides, and runbooks are preserved.
 
 ### Global Command (Run From Any Folder)
 ```powershell
@@ -24,10 +23,10 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
 
 # use from anywhere
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+ai-team new "C:\path\to\your-project" -ApproveHooks
 
 # Optional: skip architecture scaffold
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
+ai-team install "C:\path\to\your-project" -ApproveHooks
 ```
 
 Command reference: [docs/COMMANDS_README.md](docs/COMMANDS_README.md)
@@ -365,7 +364,7 @@ test ai-team workflow
 
 ```
 ╔═════════════════════════════════════╗
-║   AI TEAM v4.4 — ACTIVE STANDARD   ║
+║   AI TEAM v5.2.0 — ACTIVE STANDARD  ║
 ╠═════════════════════════════════════╣
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |

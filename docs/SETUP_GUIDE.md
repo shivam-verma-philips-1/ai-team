@@ -1,6 +1,6 @@
 # AI Team Setup Guide — Existing + New Projects (Shared-Root Model)
 
-**Version**: 4.2  
+**Version**: 5.2.0
 **Last Updated**: 2026-08-02  
 **Target Audience**: Engineering teams, DevOps teams, DevSecOps teams, any framework/language
 
@@ -13,15 +13,16 @@
 From the ai-team repository root, run:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+pwsh -File .\install-ai-team-command.ps1
+pwsh -File .\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
 ```
 
 Optional: install a global command so you can run setup from any folder:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
+pwsh -File .\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+ai-team new "C:\path\to\your-project" -ApproveHooks
 ```
 
 What it does:
@@ -41,7 +42,7 @@ What it does:
 To skip architecture scaffolding:
 
 ```powershell
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
+ai-team install "C:\path\to\your-project" -ApproveHooks
 ```
 
 ### Command Reference
