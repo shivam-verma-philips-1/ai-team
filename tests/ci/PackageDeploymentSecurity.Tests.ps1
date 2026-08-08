@@ -4,6 +4,10 @@ Describe 'AI Team deployment security review regressions' {
         $moduleManifest = Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1'
         Get-Module AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
         Import-Module $moduleManifest -Force
+        Mock -ModuleName AITeam Test-AITeamRecoveryReleaseProof {
+            param($ArtifactPath,$BundlePath,$ManifestPath,$Version,$SourceRef,$ArtifactHash,$BundleHash,$ManifestHash)
+            [PSCustomObject]@{ manifest=(Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json -Depth 64);authorized_paths=@() }
+        }
 
         function New-SecurityTestProject {
             $path = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-security-$(New-Guid)"
@@ -104,6 +108,97 @@ Describe 'AI Team deployment security review regressions' {
             Get-Content $owner -Raw | Should -Be 'project owner'
         }
         finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'rejects a forged current-schema recovery inventory for every protected owner prefix' {
+        $target = New-SecurityTestProject
+        try {
+            (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
+            $protectedPaths = @(
+                'ai-team/architecture/owner.txt'
+                'ai-team/runbooks/owner.md'
+                'ai-team/runtime/context/project/meta.yaml'
+                'ai-team/runtime/work/plan/ledger.json'
+                'ai-team/runtime/overrides/owner.md'
+                'ai-team/runtime/policies/owner.md'
+                'ai-team/runtime/templates/owner.md'
+                '.github/hooks/owner.json'
+                'powershell/AITeam/owner.ps1'
+            )
+            $before = @{}
+            foreach ($relative in $protectedPaths) {
+                $path = Join-Path $target $relative
+                New-Item -ItemType Directory -Path (Split-Path -Parent $path) -Force | Out-Null
+                [IO.File]::WriteAllText($path, "owner:$relative", [Text.UTF8Encoding]::new($false))
+                $before[$relative] = [Convert]::ToBase64String([IO.File]::ReadAllBytes($path))
+            }
+
+            $global:AITeamSecurityPath = $target
+            $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
+            $transactionId = 'b' * 32
+            $authorizationPath = Join-Path $paths.metadata_root "transaction-$transactionId.authorization.json"
+            $authorizationEntries = @($protectedPaths | ForEach-Object {
+                $path = Join-Path $target $_
+                [ordered]@{ relative_path=$_; existed=$false; prior_hash=$null; intended_hash=(Get-FileHash $path -Algorithm SHA256).Hash }
+            })
+            $journalEntries = for ($index = 0; $index -lt $authorizationEntries.Count; $index++) {
+                $entry = $authorizationEntries[$index]
+                [ordered]@{ relative_path=$entry.relative_path; existed=$false; prior_hash=$null; intended_hash=$entry.intended_hash; backup_hash=$null; state='applied'; operation_index=$index }
+            }
+            $global:AITeamSecurityPaths = $paths
+            $global:AITeamSecurityAuthorizationPath = $authorizationPath
+            $global:AITeamSecurityProofPaths = InModuleScope AITeam { Get-AITeamTransactionProofPaths -Paths $global:AITeamSecurityPaths -TransactionId ('b' * 32) }
+            $global:AITeamSecurityProofBytes = [IO.File]::ReadAllBytes((Join-Path $repoRoot 'ai-team/package-manifest.json'))
+            InModuleScope AITeam {
+                Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.artifact_path -Bytes $global:AITeamSecurityProofBytes
+                Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.bundle_path -Bytes $global:AITeamSecurityProofBytes
+                Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.manifest_path -Bytes $global:AITeamSecurityProofBytes
+            }
+            $global:AITeamSecurityAuthorization = [ordered]@{
+                schema_version=3; transaction_id=$transactionId; target_path=$target
+                release_version='5.2.0';source_ref='refs/tags/v5.2.0'
+                artifact_path=$global:AITeamSecurityProofPaths.artifact_path;bundle_path=$global:AITeamSecurityProofPaths.bundle_path;manifest_path=$global:AITeamSecurityProofPaths.manifest_path
+                artifact_hash=(Get-FileHash $global:AITeamSecurityProofPaths.artifact_path -Algorithm SHA256).Hash
+                bundle_hash=(Get-FileHash $global:AITeamSecurityProofPaths.bundle_path -Algorithm SHA256).Hash
+                manifest_hash=(Get-FileHash $global:AITeamSecurityProofPaths.manifest_path -Algorithm SHA256).Hash
+                authorized_paths=@($protectedPaths)
+                authorized_paths_hash=''
+                entries=$authorizationEntries
+            }
+            # The hash above needs the completed object, so calculate it independently from the same forged inventory.
+            $global:AITeamSecurityAuthorization.authorized_paths_hash = InModuleScope AITeam { Get-AITeamAuthorizedPathsHash -Paths $global:AITeamSecurityAuthorization.authorized_paths }
+            $global:AITeamSecurityJournal = [ordered]@{
+                schema_version=4; transaction_id=$transactionId; target_path=$target; state='applying'
+                backup_path=(Join-Path $paths.backup_root $transactionId)
+                release_version='5.2.0';source_ref='refs/tags/v5.2.0'
+                artifact_hash=$global:AITeamSecurityAuthorization.artifact_hash;bundle_hash=$global:AITeamSecurityAuthorization.bundle_hash;manifest_hash=$global:AITeamSecurityAuthorization.manifest_hash
+                authorized_paths_hash=$global:AITeamSecurityAuthorization.authorized_paths_hash
+                entries=@($journalEntries)
+            }
+            InModuleScope AITeam {
+                Write-AITeamAtomicJson -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityAuthorizationPath -Value $global:AITeamSecurityAuthorization
+                $lock = [ordered]@{
+                    schema_version=3; process_id=2147483647; started_at_utc='2000-01-01T00:00:00Z'
+                    transaction_id=$global:AITeamSecurityAuthorization.transaction_id
+                    authorization_path=$global:AITeamSecurityAuthorizationPath
+                    authorization_hash=(Get-AITeamRawHash $global:AITeamSecurityAuthorizationPath)
+                    simulated_crash=$true
+                }
+                Write-AITeamAtomicJson -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityPaths.lock_path -Value $lock
+                Write-AITeamAtomicJson -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityPaths.journal_path -Value $global:AITeamSecurityJournal
+            }
+
+            $result = Invoke-TrustedTestInstall -Path $target -ApproveHooks
+            $result.exit_code | Should -Be 3
+            $result.errors -join ' ' | Should -Match 'recovery|inventory|proof|protected|unauthorized'
+            foreach ($relative in $protectedPaths) {
+                [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $target $relative))) | Should -Be $before[$relative]
+            }
+        }
+        finally {
+            Remove-Variable AITeamSecurityPaths,AITeamSecurityAuthorizationPath,AITeamSecurityProofPaths,AITeamSecurityProofBytes,AITeamSecurityAuthorization,AITeamSecurityJournal -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue
+        }
     }
 
     It 'builds the fixed first-install rollback allowlist without a prior baseline' {

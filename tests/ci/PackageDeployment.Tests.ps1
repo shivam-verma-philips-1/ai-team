@@ -4,6 +4,10 @@ Describe 'AI Team transactional package deployment' {
         $moduleManifest = Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1'
         Get-Module -Name AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
         Import-Module -Name $moduleManifest -Force
+        Mock -ModuleName AITeam Test-AITeamRecoveryReleaseProof {
+            param($ArtifactPath,$BundlePath,$ManifestPath,$Version,$SourceRef,$ArtifactHash,$BundleHash,$ManifestHash)
+            [PSCustomObject]@{ manifest=(Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json -Depth 64);authorized_paths=@() }
+        }
 
         function New-TestGitProject {
             $path = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-deploy-$(New-Guid)"

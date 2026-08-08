@@ -303,7 +303,8 @@ function Test-AITeamReleaseAttestation {
     )
 
     $command = New-AITeamAttestationVerificationCommand -ArtifactPath $ArtifactPath -ReleaseTag $ReleaseTag -BundlePath $BundlePath
-    $output = & $command.FilePath @($command.ArgumentList) 2>&1
+    $arguments = @($command.ArgumentList)
+    $output = & $command.FilePath @arguments 2>&1
     $exitCode = $LASTEXITCODE
     return [PSCustomObject]@{ verified = ($exitCode -eq 0); exit_code = if ($exitCode -eq 0) { 0 } else { 1 }; command = $command; output = @($output) }
 }
@@ -409,6 +410,72 @@ function Get-AITeamCurrentUserModuleRoot {
     return Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)) 'PowerShell/Modules'
 }
 
+function Test-AITeamModulePathProtection {
+    param([Parameter(Mandatory)][string]$Path,[Parameter(Mandatory)][bool]$Container)
+    try {
+        if (-not (Test-Path -LiteralPath $Path -PathType $(if($Container){'Container'}else{'Leaf'}))) { return $false }
+        $item = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or @($item.LinkType) -contains 'HardLink') { return $false }
+        if ([OperatingSystem]::IsWindows()) {
+            $acl = Get-Acl -LiteralPath $Path -ErrorAction Stop
+            $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+            if (-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $currentSid) { return $false }
+            foreach ($rule in @($acl.Access | Where-Object AccessControlType -EQ Allow)) {
+                $sid = $rule.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value
+                if ($sid -ne $currentSid) { return $false }
+            }
+            return $true
+        }
+        $forbidden = [IO.UnixFileMode]::GroupRead -bor [IO.UnixFileMode]::GroupWrite -bor [IO.UnixFileMode]::GroupExecute -bor [IO.UnixFileMode]::OtherRead -bor [IO.UnixFileMode]::OtherWrite -bor [IO.UnixFileMode]::OtherExecute
+        return ([IO.File]::GetUnixFileMode($Path) -band $forbidden) -eq 0
+    }
+    catch { return $false }
+}
+
+function Test-AITeamModuleProvenance {
+    param(
+        [Parameter(Mandatory)][string]$Destination,
+        [Parameter(Mandatory)][string]$Version,
+        [Parameter(Mandatory)][object]$TrustedPackageManifest,
+        [Parameter(Mandatory)][string]$SourceRef
+    )
+    try {
+        if (-not (Test-AITeamModulePathProtection -Path $Destination -Container $true)) { return $false }
+        $recordPath = Join-Path $Destination '.ai-team-provenance.json'
+        if (-not (Test-AITeamModulePathProtection -Path $recordPath -Container $false)) { return $false }
+        $record = Get-Content -LiteralPath $recordPath -Raw -ErrorAction Stop | ConvertFrom-Json -Depth 32 -ErrorAction Stop
+        if ($record.schema_version -ne 1 -or $record.version -ne $Version -or $record.source_ref -ne $SourceRef -or $SourceRef -ne "refs/tags/v$Version") { return $false }
+        $expected = @($TrustedPackageManifest.hashes.files.PSObject.Properties | Where-Object Name -Like 'powershell/AITeam/*')
+        $recordFiles = @($record.files.PSObject.Properties)
+        if ($expected.Count -eq 0 -or $recordFiles.Count -ne $expected.Count) { return $false }
+        $expectedNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($property in $expected) {
+            $relative = $property.Name.Substring('powershell/AITeam/'.Length)
+            [void]$expectedNames.Add($relative)
+            $recordProperty = $record.files.PSObject.Properties[$relative]
+            $path = Resolve-AITeamPackagePath -RootPath $Destination -RelativePath $relative
+            if ($null -eq $recordProperty -or [string]$recordProperty.Value -ne [string]$property.Value -or -not (Test-AITeamModulePathProtection -Path $path -Container $false) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne [string]$property.Value) { return $false }
+        }
+        $pending = [Collections.Generic.Stack[string]]::new(); $pending.Push([IO.Path]::GetFullPath($Destination))
+        while ($pending.Count -gt 0) {
+            $directory = $pending.Pop()
+            foreach ($item in @(Get-ChildItem -LiteralPath $directory -Force -ErrorAction Stop)) {
+                if ($item.PSIsContainer) {
+                    if (-not (Test-AITeamModulePathProtection -Path $item.FullName -Container $true)) { return $false }
+                    $pending.Push($item.FullName)
+                }
+                else {
+                    if (-not (Test-AITeamModulePathProtection -Path $item.FullName -Container $false)) { return $false }
+                    $relative = [IO.Path]::GetRelativePath($Destination,$item.FullName).Replace('\','/')
+                    if ($relative -ne '.ai-team-provenance.json' -and -not $expectedNames.Contains($relative)) { return $false }
+                }
+            }
+        }
+        return $true
+    }
+    catch { return $false }
+}
+
 function Write-AITeamModuleProvenance {
     param(
         [Parameter(Mandatory)][string]$Destination,
@@ -459,6 +526,7 @@ function Write-AITeamModuleProvenance {
         }
         [IO.File]::SetUnixFileMode($Destination,[IO.UnixFileMode]'UserRead, UserWrite, UserExecute')
     }
+    if (-not (Test-AITeamModuleProvenance -Destination $Destination -Version $Version -TrustedPackageManifest $TrustedPackageManifest -SourceRef $SourceRef)) { throw 'Installed module provenance or protection verification failed.' }
     return $recordPath
 }
 
@@ -660,7 +728,7 @@ function Install-AITeamProject {
     }
     try {
         $verified = Resolve-AITeamVerifiedReleasePackage -Version $Version
-        $plan = New-AITeamDeploymentPlan -Path $Path -PackageRoot $verified.package_root -ApproveHooks:$ApproveHooks
+        $plan = New-AITeamDeploymentPlan -Path $Path -PackageRoot $verified.package_root -ApproveHooks:$ApproveHooks -ReleaseProof $verified
         $deployment = Invoke-AITeamDeploymentPlan -Plan $plan -ApproveHooks:$ApproveHooks
         return New-AITeamLifecycleResult -Operation 'install' -Properties @{ path = [System.IO.Path]::GetFullPath($Path); installed_version = $deployment.version; changed_files = @($deployment.changed_files); backup_path = $deployment.backup_path }
     }
@@ -785,7 +853,7 @@ function Update-AITeamProject {
     try {
         $installed = (Get-AITeamStatus -Path $Path).installed_version
         $verified = Resolve-AITeamVerifiedReleasePackage -Version $Version -InstalledVersion $installed
-        $plan = New-AITeamDeploymentPlan -Path $Path -PackageRoot $verified.package_root -ApproveHooks:$ApproveHooks
+        $plan = New-AITeamDeploymentPlan -Path $Path -PackageRoot $verified.package_root -ApproveHooks:$ApproveHooks -ReleaseProof $verified
         if (@($plan.conflicts).Count -gt 0) { throw "CONFLICT: $($plan.conflicts -join '; ')" }
         if ($WhatIf) {
             $preview = New-AITeamLifecycleResult -Operation 'update' -ExitCode 2 -Warnings @('Verified stable update preview; no files were changed.') -Properties @{ path = [System.IO.Path]::GetFullPath($Path); version = $verified.version; preview = $true; applied = $false; source_channel = 'stable'; changed_files = @($plan.changed_files); conflicts = @() }
@@ -828,6 +896,8 @@ function Update-AITeamModule {
     $tools = Test-AITeamRemoteToolFloor
     if (-not $tools.healthy) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 1 -Errors @($tools.errors) }
     $normalizedVersion = if ($Version) { $Version.TrimStart('v') } else { $null }
+    $stagingDestination = $null
+    $destination = $null
     try {
         $release = Resolve-AITeamStableRelease -Version $normalizedVersion
         if ($normalizedVersion -and $release.version -ne $normalizedVersion) { throw 'Resolved release version does not match the requested exact version.' }
@@ -835,7 +905,7 @@ function Update-AITeamModule {
         $normalizedVersion = $release.version
         $attestation = Test-AITeamReleaseAttestation -ArtifactPath $release.artifact_path -ReleaseTag $release.version -BundlePath $release.bundle_path
         if (-not $attestation.verified -or -not $attestation.command -or $attestation.command.SourceRef -ne "refs/tags/v$normalizedVersion") { throw 'Stable release attestation verification failed or returned a mismatched source ref.' }
-        $packageRoot = $release.package_root
+        $packageRoot = if (@($release.PSObject.Properties.Name) -contains 'package_root') { $release.package_root } else { $null }
         if (-not $packageRoot) {
             $packageRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-module-stage-$([Guid]::NewGuid())"
             Expand-Archive -LiteralPath $release.artifact_path -DestinationPath $packageRoot -Force
@@ -864,17 +934,24 @@ function Update-AITeamModule {
         if (-not (Test-AITeamSafeDestinationAncestors -Path $stagingDestination)) { return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Errors @('The module staging ancestor is unsafe before copying files.') }
         Copy-Item -LiteralPath $sourceModule -Destination $stagingDestination -Recurse -ErrorAction Stop
         if (-not (Test-AITeamModuleStagingIntegrity -TrustedPackageManifest $validation.manifest -StagingModulePath $stagingDestination)) { throw 'Staged module integrity verification failed.' }
+        [void](Write-AITeamModuleProvenance -Destination $stagingDestination -Version $normalizedVersion -TrustedPackageManifest $validation.manifest -SourceRef $attestation.command.SourceRef)
+        if (-not (Test-AITeamModuleProvenance -Destination $stagingDestination -Version $normalizedVersion -TrustedPackageManifest $validation.manifest -SourceRef $attestation.command.SourceRef)) { throw 'Staged module provenance verification failed.' }
         if ((-not (Test-AITeamSafeDestinationAncestors -Path $stagingDestination)) -or (-not (Test-AITeamSafeDestinationAncestors -Path $destination)) -or (-not (Test-AITeamAtomicModuleMovePaths -StagingPath $stagingDestination -DestinationPath $destination))) { throw 'Module staging or destination changed before atomic move.' }
         if (Test-Path -LiteralPath $destination) {
             $cleanupWarning = if (Remove-AITeamModuleStagingSafely -StagingPath $stagingDestination -DestinationPath $destination) { @() } else { @('The validated module staging directory could not be removed safely.') }
             return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 3 -Warnings $cleanupWarning -Errors @('The destination appeared before the atomic module move; the staged module was not installed.')
         }
         Move-Item -LiteralPath $stagingDestination -Destination $destination -ErrorAction Stop
-        $provenancePath = Write-AITeamModuleProvenance -Destination $destination -Version $normalizedVersion -TrustedPackageManifest $validation.manifest -SourceRef $attestation.command.SourceRef
+        $stagingDestination = $null
+        $provenancePath = Join-Path $destination '.ai-team-provenance.json'
         return New-AITeamLifecycleResult -Operation 'self-update' -Properties @{ version = $normalizedVersion; destination = $destination; provenance_path = $provenancePath; applied = $true }
     }
     catch {
-        return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 1 -Errors @($_.Exception.Message)
+        $warnings = @()
+        if ($stagingDestination -and $destination -and (Test-Path -LiteralPath $stagingDestination) -and -not (Remove-AITeamModuleStagingSafely -StagingPath $stagingDestination -DestinationPath $destination)) {
+            $warnings += 'The validated module staging directory could not be removed safely.'
+        }
+        return New-AITeamLifecycleResult -Operation 'self-update' -Success $false -Healthy $false -ExitCode 1 -Warnings $warnings -Errors @($_.Exception.Message)
     }
 }
 

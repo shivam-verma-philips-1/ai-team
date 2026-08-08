@@ -5,6 +5,96 @@ Describe 'One-release compatibility shims' {
         $installScript = Join-Path $repoRoot 'install-ai-team-command.ps1'
         Get-Module AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
         Import-Module (Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1') -Force
+
+        function New-ShimReleaseFixture {
+            param([Parameter(Mandatory)][string]$Version)
+            $root = Join-Path ([IO.Path]::GetTempPath()) "ai-team-shim-release-$(New-Guid)"
+            $package = Join-Path $root 'package'
+            New-Item -ItemType Directory -Path $package -Force | Out-Null
+            foreach ($relative in @(Get-AITeamManagedFileInventory -PackageRoot $repoRoot -IncludeSeedAssets)) {
+                $source = Join-Path $repoRoot $relative
+                $target = Join-Path $package $relative
+                New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+                Copy-Item -LiteralPath $source -Destination $target
+            }
+            $moduleScript = Join-Path $package 'powershell/AITeam/AITeam.psm1'
+            $moduleText = Get-Content -LiteralPath $moduleScript -Raw
+            $moduleText = $moduleText -replace '\$script:PackageVersion = ''5\.2\.0''', "`$script:PackageVersion = '$Version'"
+            $moduleText = "if (`$env:AITeamShimEventLog) { Add-Content -LiteralPath `$env:AITeamShimEventLog -Value 'module-import' }`n$moduleText"
+            [IO.File]::WriteAllText($moduleScript, $moduleText, [Text.UTF8Encoding]::new($false))
+            $moduleManifest = Join-Path $package 'powershell/AITeam/AITeam.psd1'
+            $manifestText = (Get-Content -LiteralPath $moduleManifest -Raw) -replace "ModuleVersion\s*=\s*'5\.2\.0'", "ModuleVersion     = '$Version'"
+            [IO.File]::WriteAllText($moduleManifest, $manifestText, [Text.UTF8Encoding]::new($false))
+            New-Item -ItemType Directory -Path (Join-Path $package 'ai-team') -Force | Out-Null
+            $manifest = New-AITeamPackageManifest -PackageRoot $package -PackageVersion $Version
+            [IO.File]::WriteAllText((Join-Path $package 'ai-team/package-manifest.json'), ($manifest | ConvertTo-Json -Depth 64), [Text.UTF8Encoding]::new($false))
+            $archive = Join-Path $root "ai-team-$Version.zip"
+            Compress-Archive -Path @((Get-ChildItem -LiteralPath $package -Force).FullName) -DestinationPath $archive -CompressionLevel Fastest
+            $bundle = Join-Path $root "ai-team-$Version.intoto.jsonl"
+            Set-Content -LiteralPath $bundle -Value '{"verified":"test-boundary"}' -NoNewline
+            return [PSCustomObject]@{ root=$root; archive=$archive; bundle=$bundle }
+        }
+
+        function New-FakeGhScript {
+            param([Parameter(Mandatory)][string]$Root)
+            $path = Join-Path $Root 'fake-gh.ps1'
+            @'
+$arguments = @($args)
+if ($env:AITeamShimEventLog) { Add-Content -LiteralPath $env:AITeamShimEventLog -Value ("gh " + ($arguments -join ' ')) }
+if ($arguments[0] -eq '--version') { 'gh version 2.96.0'; exit 0 }
+if ($arguments[0] -eq 'release' -and $arguments[1] -eq 'view') {
+    [pscustomobject]@{ tagName="v$env:AITeamShimReleaseVersion"; isDraft=$false; isPrerelease=$false } | ConvertTo-Json -Compress
+    exit 0
+}
+if ($arguments[0] -eq 'release' -and $arguments[1] -eq 'download') {
+    $directory = $arguments[[Array]::IndexOf($arguments, '--dir') + 1]
+    Copy-Item -LiteralPath $env:AITeamShimArtifact -Destination (Join-Path $directory "ai-team-$env:AITeamShimReleaseVersion.zip")
+    Copy-Item -LiteralPath $env:AITeamShimBundle -Destination (Join-Path $directory "ai-team-$env:AITeamShimReleaseVersion.intoto.jsonl")
+    exit 0
+}
+if ($arguments[0] -eq 'attestation' -and $arguments[1] -eq 'verify') {
+    $expected = @(
+        @('--repo','shivam-verma-philips-1/ai-team'),
+        @('--signer-workflow','shivam-verma-philips-1/ai-team/.github/workflows/ai-team-release.yml'),
+        @('--source-ref',"refs/tags/v$env:AITeamShimReleaseVersion")
+    )
+    foreach ($pair in $expected) {
+        $index = [Array]::IndexOf($arguments, $pair[0])
+        if ($index -lt 0 -or $arguments[$index + 1] -ne $pair[1]) { exit 9 }
+    }
+    if ([Array]::IndexOf($arguments, '--bundle') -lt 0) { exit 9 }
+    'verified'
+    exit 0
+}
+exit 8
+'@ | Set-Content -LiteralPath $path -Encoding utf8
+            return $path
+        }
+
+        function Invoke-ShimInstallerProcess {
+            param([Parameter(Mandatory)][string]$ModulePath,[Parameter(Mandatory)][object]$Fixture,[Parameter(Mandatory)][string]$Version,[switch]$WhatIf)
+            $eventLog = Join-Path $Fixture.root 'events.log'
+            $fakeGh = New-FakeGhScript -Root $Fixture.root
+            $oldModulePath = $env:PSModulePath
+            try {
+                $env:PSModulePath = $ModulePath
+                $env:AITeamShimArtifact = $Fixture.archive
+                $env:AITeamShimBundle = $Fixture.bundle
+                $env:AITeamShimReleaseVersion = $Version
+                $env:AITeamShimEventLog = $eventLog
+                $escapedGh = $fakeGh.Replace("'", "''")
+                $escapedInstaller = $installScript.Replace("'", "''")
+                $whatIfArgument = if ($WhatIf) { ' -WhatIf' } else { '' }
+                $command = "function global:gh { & '$escapedGh' @args }; & '$escapedInstaller' -Version '$Version'$whatIfArgument; exit `$LASTEXITCODE"
+                $output = @(& pwsh -NoLogo -NoProfile -Command $command 2>&1)
+                $exitCode = $LASTEXITCODE
+                return [PSCustomObject]@{ exit_code=$exitCode; output=$output; events=if(Test-Path $eventLog){@(Get-Content $eventLog)}else{@()} }
+            }
+            finally {
+                $env:PSModulePath = $oldModulePath
+                Remove-Item Env:AITeamShimArtifact,Env:AITeamShimBundle,Env:AITeamShimReleaseVersion,Env:AITeamShimEventLog -ErrorAction SilentlyContinue
+            }
+        }
     }
 
     It 'parses both compatibility scripts cleanly' {
@@ -100,6 +190,73 @@ Export-ModuleMember -Function Install-AITeamProject,Update-AITeamModule
             $env:PSModulePath = $oldModulePath
             Remove-Variable AITeamSetupProvenanceDestination,AITeamSetupProvenanceManifest -Scope Global -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath $caseRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'fresh-bootstraps only after exact release attestation verification' {
+        $fixture = New-ShimReleaseFixture -Version '5.2.0'
+        $emptyModulePath = Join-Path $fixture.root 'empty-modules'
+        New-Item -ItemType Directory -Path $emptyModulePath | Out-Null
+        try {
+            $process = Invoke-ShimInstallerProcess -ModulePath $emptyModulePath -Fixture $fixture -Version '5.2.0' -WhatIf
+            $process.exit_code | Should -Be 2 -Because (($process.output -join "`n") + "`nEVENTS:`n" + ($process.events -join "`n"))
+            $result = ($process.output -join "`n") | ConvertFrom-Json
+            $result.operation | Should -Be 'self-update'
+            $attestationIndex = [Array]::FindIndex([string[]]$process.events, [Predicate[string]]{ param($line) $line -match '^gh attestation verify ' })
+            $importIndex = [Array]::IndexOf([string[]]$process.events, 'module-import')
+            $attestationIndex | Should -BeGreaterOrEqual 0
+            $importIndex | Should -BeGreaterThan $attestationIndex
+        }
+        finally { Remove-Item -LiteralPath $fixture.root -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
+    It 'uses an existing provenanced module to preview a newer exact update' {
+        $fixture = New-ShimReleaseFixture -Version '5.2.1'
+        $moduleRoot = Join-Path $fixture.root 'modules'
+        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        try {
+            New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot 'powershell/AITeam') -Destination $destination -Recurse
+            $global:AITeamSetupProvenanceDestination = $destination
+            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            InModuleScope AITeam {
+                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '5.2.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v5.2.0'
+            }
+
+            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '5.2.1' -WhatIf
+            $process.exit_code | Should -Be 2 -Because (($process.output -join "`n") + "`nEVENTS:`n" + ($process.events -join "`n"))
+            $result = ($process.output -join "`n") | ConvertFrom-Json
+            $result.version | Should -Be '5.2.1'
+            @($process.events | Where-Object { $_ -match '^gh attestation verify ' }).Count | Should -Be 1
+        }
+        finally {
+            Remove-Variable AITeamSetupProvenanceDestination,AITeamSetupProvenanceManifest -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $fixture.root -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'treats an existing provenanced requested version as a remote-free no-op' {
+        $fixture = New-ShimReleaseFixture -Version '5.2.0'
+        $moduleRoot = Join-Path $fixture.root 'modules'
+        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        try {
+            New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot 'powershell/AITeam') -Destination $destination -Recurse
+            $global:AITeamSetupProvenanceDestination = $destination
+            $global:AITeamSetupProvenanceManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            InModuleScope AITeam {
+                Write-AITeamModuleProvenance -Destination $global:AITeamSetupProvenanceDestination -Version '5.2.0' -TrustedPackageManifest $global:AITeamSetupProvenanceManifest -SourceRef 'refs/tags/v5.2.0'
+            }
+
+            $process = Invoke-ShimInstallerProcess -ModulePath $moduleRoot -Fixture $fixture -Version '5.2.0'
+            $process.exit_code | Should -Be 0
+            $result = ($process.output -join "`n") | ConvertFrom-Json
+            $result.applied | Should -BeFalse
+            @($process.events | Where-Object { $_ -match '^gh ' }).Count | Should -Be 0
+        }
+        finally {
+            Remove-Variable AITeamSetupProvenanceDestination,AITeamSetupProvenanceManifest -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $fixture.root -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
 }

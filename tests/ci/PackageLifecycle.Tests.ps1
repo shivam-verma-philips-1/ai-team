@@ -222,6 +222,43 @@ Describe "AI Team lifecycle module and CLI" {
         }
     }
 
+    It "leaves no destination after staged provenance protection fails and permits retry" {
+        $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-provenance-failure-$(New-Guid)"
+        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        try {
+            $global:AITeamLifecycleModuleRoot = $moduleRoot
+            $global:AITeamLifecyclePackageRoot = $repoRoot
+            $global:AITeamLifecycleProvenanceFailOnce = $true
+            $global:AITeamLifecycleOriginalProvenance = InModuleScope AITeam { (Get-Command Write-AITeamModuleProvenance).ScriptBlock }
+            Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version='5.2.0'; package_root=$global:AITeamLifecyclePackageRoot; artifact_path='C:\safe\ai-team-5.2.0.zip'; bundle_path='C:\safe\ai-team-5.2.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v5.2.0' } } }
+            Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
+            Mock -ModuleName AITeam Write-AITeamModuleProvenance {
+                param($Destination,$Version,$TrustedPackageManifest,$SourceRef)
+                if ($global:AITeamLifecycleProvenanceFailOnce) {
+                    $global:AITeamLifecycleProvenanceFailOnce = $false
+                    throw 'injected provenance ACL failure'
+                }
+                & $global:AITeamLifecycleOriginalProvenance -Destination $Destination -Version $Version -TrustedPackageManifest $TrustedPackageManifest -SourceRef $SourceRef
+            }
+
+            $failed = Update-AITeamModule -Version '5.2.0'
+            $failed.success | Should -BeFalse
+            $failed.errors -join ' ' | Should -Match 'injected provenance ACL failure'
+            Test-Path -LiteralPath $destination | Should -BeFalse
+            @(Get-ChildItem -LiteralPath (Split-Path -Parent $destination) -Directory -Force -ErrorAction SilentlyContinue | Where-Object Name -Like '*.staging').Count | Should -Be 0
+
+            $retried = Update-AITeamModule -Version '5.2.0'
+            $retried.exit_code | Should -Be 0 -Because ($retried.errors -join '; ')
+            Test-Path -LiteralPath (Join-Path $destination '.ai-team-provenance.json') | Should -BeTrue
+        }
+        finally {
+            Remove-Variable AITeamLifecycleModuleRoot,AITeamLifecyclePackageRoot,AITeamLifecycleProvenanceFailOnce,AITeamLifecycleOriginalProvenance -Scope Global -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $moduleRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     It "returns a conflict without mutating a version destination created immediately before the module move" {
         $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-module-race-$(New-Guid)"
         $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
