@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-08-08T18:04:42.7156172Z",
+  "generated_at_utc": "2026-08-08T18:20:09.2090672Z",
   "suites": [
     {
       "suite": "hallucination-cost",
@@ -2822,85 +2822,85 @@
           "id": "SKILL-verification-before-completion-RESOLVES",
           "description": "WORKFLOW.yaml reference to verification-before-completion resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\verification-before-completion\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\verification-before-completion\\SKILL.md"
         },
         {
           "id": "SKILL-requesting-code-review-RESOLVES",
           "description": "WORKFLOW.yaml reference to requesting-code-review resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\requesting-code-review\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\requesting-code-review\\SKILL.md"
         },
         {
           "id": "SKILL-receiving-code-review-RESOLVES",
           "description": "WORKFLOW.yaml reference to receiving-code-review resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\receiving-code-review\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\receiving-code-review\\SKILL.md"
         },
         {
           "id": "SKILL-writing-plans-RESOLVES",
           "description": "WORKFLOW.yaml reference to writing-plans resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\writing-plans\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\writing-plans\\SKILL.md"
         },
         {
           "id": "SKILL-subagent-driven-development-RESOLVES",
           "description": "WORKFLOW.yaml reference to subagent-driven-development resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\subagent-driven-development\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\subagent-driven-development\\SKILL.md"
         },
         {
           "id": "SKILL-dispatching-parallel-agents-RESOLVES",
           "description": "WORKFLOW.yaml reference to dispatching-parallel-agents resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
         },
         {
           "id": "SKILL-using-git-worktrees-RESOLVES",
           "description": "WORKFLOW.yaml reference to using-git-worktrees resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\using-git-worktrees\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\using-git-worktrees\\SKILL.md"
         },
         {
           "id": "SKILL-finishing-a-development-branch-RESOLVES",
           "description": "WORKFLOW.yaml reference to finishing-a-development-branch resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
         },
         {
           "id": "SKILL-writing-skills-RESOLVES",
           "description": "WORKFLOW.yaml reference to writing-skills resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\writing-skills\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\writing-skills\\SKILL.md"
         },
         {
           "id": "SKILL-using-ai-team-RESOLVES",
           "description": "WORKFLOW.yaml reference to using-ai-team resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\using-ai-team\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\using-ai-team\\SKILL.md"
         },
         {
           "id": "SKILL-test-driven-development-RESOLVES",
           "description": "WORKFLOW.yaml reference to test-driven-development resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\test-driven-development\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\test-driven-development\\SKILL.md"
         },
         {
           "id": "SKILL-systematic-debugging-RESOLVES",
           "description": "WORKFLOW.yaml reference to systematic-debugging resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\systematic-debugging\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\systematic-debugging\\SKILL.md"
         },
         {
           "id": "SKILL-brainstorming-RESOLVES",
           "description": "WORKFLOW.yaml reference to brainstorming resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\brainstorming\\SKILL.md"
+          "evidence": ".\\.ai-team\\skills\\brainstorming\\SKILL.md"
         },
         {
           "id": "SKILL-brainstorming-COPILOT-MIRROR",
           "description": "brainstorming is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\brainstorming\\SKILL.md"
+          "evidence": ".\\.github\\skills\\brainstorming\\SKILL.md"
         },
         {
           "id": "SKILL-brainstorming-COPILOT-MIRROR-SYNCED",
@@ -2912,7 +2912,7 @@
           "id": "SKILL-dispatching-parallel-agents-COPILOT-MIRROR",
           "description": "dispatching-parallel-agents is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\dispatching-parallel-agents\\SKILL.md"
+          "evidence": ".\\.github\\skills\\dispatching-parallel-agents\\SKILL.md"
         },
         {
           "id": "SKILL-dispatching-parallel-agents-COPILOT-MIRROR-SYNCED",
@@ -2924,7 +2924,7 @@
           "id": "SKILL-finishing-a-development-branch-COPILOT-MIRROR",
           "description": "finishing-a-development-branch is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\finishing-a-development-branch\\SKILL.md"
+          "evidence": ".\\.github\\skills\\finishing-a-development-branch\\SKILL.md"
         },
         {
           "id": "SKILL-finishing-a-development-branch-COPILOT-MIRROR-SYNCED",
@@ -2936,7 +2936,7 @@
           "id": "SKILL-receiving-code-review-COPILOT-MIRROR",
           "description": "receiving-code-review is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\receiving-code-review\\SKILL.md"
+          "evidence": ".\\.github\\skills\\receiving-code-review\\SKILL.md"
         },
         {
           "id": "SKILL-receiving-code-review-COPILOT-MIRROR-SYNCED",
@@ -2948,7 +2948,7 @@
           "id": "SKILL-requesting-code-review-COPILOT-MIRROR",
           "description": "requesting-code-review is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\requesting-code-review\\SKILL.md"
+          "evidence": ".\\.github\\skills\\requesting-code-review\\SKILL.md"
         },
         {
           "id": "SKILL-requesting-code-review-COPILOT-MIRROR-SYNCED",
@@ -2960,7 +2960,7 @@
           "id": "SKILL-subagent-driven-development-COPILOT-MIRROR",
           "description": "subagent-driven-development is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\subagent-driven-development\\SKILL.md"
+          "evidence": ".\\.github\\skills\\subagent-driven-development\\SKILL.md"
         },
         {
           "id": "SKILL-subagent-driven-development-COPILOT-MIRROR-SYNCED",
@@ -2972,7 +2972,7 @@
           "id": "SKILL-systematic-debugging-COPILOT-MIRROR",
           "description": "systematic-debugging is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\systematic-debugging\\SKILL.md"
+          "evidence": ".\\.github\\skills\\systematic-debugging\\SKILL.md"
         },
         {
           "id": "SKILL-systematic-debugging-COPILOT-MIRROR-SYNCED",
@@ -2984,7 +2984,7 @@
           "id": "SKILL-test-driven-development-COPILOT-MIRROR",
           "description": "test-driven-development is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\test-driven-development\\SKILL.md"
+          "evidence": ".\\.github\\skills\\test-driven-development\\SKILL.md"
         },
         {
           "id": "SKILL-test-driven-development-COPILOT-MIRROR-SYNCED",
@@ -2996,7 +2996,7 @@
           "id": "SKILL-using-ai-team-COPILOT-MIRROR",
           "description": "using-ai-team is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\using-ai-team\\SKILL.md"
+          "evidence": ".\\.github\\skills\\using-ai-team\\SKILL.md"
         },
         {
           "id": "SKILL-using-ai-team-COPILOT-MIRROR-SYNCED",
@@ -3008,7 +3008,7 @@
           "id": "SKILL-using-git-worktrees-COPILOT-MIRROR",
           "description": "using-git-worktrees is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\using-git-worktrees\\SKILL.md"
+          "evidence": ".\\.github\\skills\\using-git-worktrees\\SKILL.md"
         },
         {
           "id": "SKILL-using-git-worktrees-COPILOT-MIRROR-SYNCED",
@@ -3020,7 +3020,7 @@
           "id": "SKILL-verification-before-completion-COPILOT-MIRROR",
           "description": "verification-before-completion is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\verification-before-completion\\SKILL.md"
+          "evidence": ".\\.github\\skills\\verification-before-completion\\SKILL.md"
         },
         {
           "id": "SKILL-verification-before-completion-COPILOT-MIRROR-SYNCED",
@@ -3032,7 +3032,7 @@
           "id": "SKILL-writing-plans-COPILOT-MIRROR",
           "description": "writing-plans is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\writing-plans\\SKILL.md"
+          "evidence": ".\\.github\\skills\\writing-plans\\SKILL.md"
         },
         {
           "id": "SKILL-writing-plans-COPILOT-MIRROR-SYNCED",
@@ -3044,7 +3044,7 @@
           "id": "SKILL-writing-skills-COPILOT-MIRROR",
           "description": "writing-skills is mirrored to .github/skills/ for VS Code Copilot native discovery",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\writing-skills\\SKILL.md"
+          "evidence": ".\\.github\\skills\\writing-skills\\SKILL.md"
         },
         {
           "id": "SKILL-writing-skills-COPILOT-MIRROR-SYNCED",

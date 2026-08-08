@@ -7,11 +7,18 @@ param(
 $ErrorActionPreference = "Continue"
 
 $modulePath = Join-Path $RepoRoot ".ai-team/powershell/AITeam/AITeam.psd1"
+$canonicalHashAvailable = $false
 if (-not (Test-Path -LiteralPath $modulePath)) {
     Write-Host "[DOCTOR: package-module = WARN] $modulePath"
 }
 else {
-    Import-Module -Name $modulePath -Force -ErrorAction SilentlyContinue
+    try {
+        Import-Module -Name $modulePath -Force -ErrorAction Stop
+        $canonicalHashAvailable = $true
+    }
+    catch {
+        Write-Host "[DOCTOR: package-module = WARN] $modulePath"
+    }
 }
 
 function Write-DoctorCheck {
@@ -27,8 +34,7 @@ Write-DoctorCheck -Name "harness-manifest" -Ok $manifestOk -Detail $manifestPath
 if ($manifestOk) {
     try {
         $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -Depth 10
-        $hashCommand = Get-Command -Name Get-AITeamCanonicalHash -ErrorAction SilentlyContinue
-        if (-not $hashCommand) {
+        if (-not $canonicalHashAvailable) {
             Write-DoctorCheck -Name "harness-manifest-drift" -Ok $false -Detail "canonical hash unavailable; drift verification skipped"
         }
         else {
