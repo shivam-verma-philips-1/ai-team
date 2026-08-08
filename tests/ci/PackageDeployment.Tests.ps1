@@ -160,6 +160,7 @@ Describe 'AI Team transactional package deployment' {
     }
 
     It 'rejects junction traversal and hard-linked managed destinations before writing' {
+        if (-not $IsWindows) { Set-ItResult -Skipped -Because 'Junction and managed-destination hard-link validation is Windows-specific'; return }
         $target = New-TestGitProject
         $external = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-external-$(New-Guid)"
         New-Item -ItemType Directory -Path $external -Force | Out-Null

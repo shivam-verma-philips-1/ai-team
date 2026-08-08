@@ -493,6 +493,7 @@ Describe 'AI Team deployment security review regressions' {
     }
 
     It 'never cleans through a metadata-root junction when lock acquisition fails' {
+        if (-not $IsWindows) { Set-ItResult -Skipped -Because 'Metadata-root junction cleanup validation is Windows-specific'; return }
         $target = New-SecurityTestProject
         $external = Join-Path ([IO.Path]::GetTempPath()) "ai-team-cleanup-external-$(New-Guid)"
         New-Item -ItemType Directory -Path $external | Out-Null

@@ -119,6 +119,7 @@ Describe "AI Team package trust foundation" {
     }
 
     It "rejects paths escaping the package root and reparse-point traversal" {
+        if (-not $IsWindows) { Set-ItResult -Skipped -Because 'Junction/reparse-point traversal validation is Windows-specific'; return }
         { Import-Module -Name $moduleManifest -Force -ErrorAction Stop } | Should -Not -Throw
         $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-safe-path-$(New-Guid)"
         New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
