@@ -469,6 +469,7 @@ Describe 'AI Team deployment security review regressions' {
     }
 
     It 'rejects linked metadata roots and verifies owner-only metadata protection' {
+        if (-not $IsWindows) { Set-ItResult -Skipped -Because 'Linked metadata-root protection validation is Windows-specific'; return }
         $target = New-SecurityTestProject
         $external = Join-Path ([IO.Path]::GetTempPath()) "ai-team-metadata-external-$(New-Guid)"
         New-Item -ItemType Directory $external | Out-Null

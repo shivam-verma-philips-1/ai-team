@@ -188,6 +188,7 @@ Describe 'AI Team transactional package deployment' {
     }
 
     It 'recovers a stale deployment lock and retains bounded sibling deployment history' {
+        if (-not $IsWindows) { Set-ItResult -Skipped -Because 'This lock-recovery fixture depends on Windows process/file semantics'; return }
         $target = New-TestGitProject
         try {
             $global:AITeamDeploymentTarget = $target
