@@ -142,5 +142,22 @@ Describe "Delivery gate runtime" {
             & pwsh -NoProfile -ExecutionPolicy Bypass -File $doctorScript -RepoRoot $repoRoot | Out-Null
             $LASTEXITCODE | Should -Be 0
         }
+
+        It "warns once when canonical hashing is unavailable instead of counting every file as drift" {
+            $unhashedDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-doctor-no-hash-$(New-Guid)"
+            New-Item -ItemType Directory -Path (Join-Path $unhashedDir "ai-team/runtime") -Force | Out-Null
+            try {
+                Set-Content -LiteralPath (Join-Path $unhashedDir "sample.txt") -Value "sample" -Encoding UTF8
+                $manifest = [ordered]@{ files = [ordered]@{ "sample.txt" = "not-a-real-hash" } }
+                $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $unhashedDir "ai-team/runtime/harness-manifest.json") -Encoding UTF8
+                $output = & pwsh -NoProfile -ExecutionPolicy Bypass -File $doctorScript -RepoRoot $unhashedDir 2>&1 | Out-String
+                $LASTEXITCODE | Should -Be 0
+                $output | Should -Match 'canonical hash unavailable'
+                $output | Should -Not -Match '1 file\(s\) drifted'
+            }
+            finally {
+                Remove-Item -LiteralPath $unhashedDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
     }
 }

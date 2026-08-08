@@ -1,6 +1,6 @@
-# AI Team v5.0 — Hybrid Multi-Agent SDLC System
+# AI Team v5.2 — Hybrid Multi-Agent SDLC System
 
-**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 5.0
+**Status**: ✅ Active Standard | **Framework Support**: 95% | **Version**: 5.2.0
 
 ---
 
@@ -8,12 +8,11 @@
 
 ### One Command Setup (PowerShell)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+pwsh -File .\install-ai-team-command.ps1
+pwsh -File .\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
 ```
 
-This command copies ai-team into the target project, creates `.github/copilot-instructions.md`, scaffolds `.github/agents/` and `.github/hooks/`, prepares `ai-team/runtime/context/`, optionally writes `.vscode/mcp.json`, and generates `ai-team/bootstrap-next-steps.md` with context-prep chat commands.
-It also writes a project-local context README and manifest under `ai-team/runtime/context/` so the stored context architecture is visible inside the ai-team package.
-By default, the generated project keeps visible ai-team assets inside the `ai-team/` folder, with optional internal scaffold under `ai-team/architecture/`, `ai-team/runbooks/`, and `ai-team/runtime/`.
+The lifecycle installer verifies the protected release, installs AI Team into a new or existing Git project, adds the managed `AGENTS.md` activation block, and scaffolds the Codex/Copilot adapters and hooks. Project-owned instructions, MCP settings, context, gate state, architecture, overrides, and runbooks are preserved.
 
 ### Global Command (Run From Any Folder)
 ```powershell
@@ -24,17 +23,17 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
 
 # use from anywhere
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+ai-team new "C:\path\to\your-project" -ApproveHooks
 
 # Optional: skip architecture scaffold
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
+ai-team install "C:\path\to\your-project" -ApproveHooks
 ```
 
 Command reference: [docs/COMMANDS_README.md](docs/COMMANDS_README.md)
 
 ### Test It Now
 ```bash
-# In VS Code Copilot chat:
+# In Codex or VS Code Copilot chat:
 test ai-team workflow
 
 # Expected output:
@@ -135,11 +134,12 @@ Advisor pool: `security-advisor` (mandatory gate), `architect-advisor`, `princip
 
 ## Runtime Support
 
-The hybrid runtime has one canonical contract, but the execution surface matters:
+The hybrid runtime has one canonical contract with thin client adapters:
 
-- **VS Code Copilot Chat**: Full support. Uses `.github/agents/`, `.github/hooks/`, and the hook-backed PLAN GATE state file.
+- **Codex**: Full project-local support. A generated `AGENTS.md` automatically routes engineering prompts through `ai-team/WORKFLOW.codex.yaml`, Codex subagents, and the canonical PLAN GATE.
+- **VS Code Copilot Chat**: Full support. `ai-team/WORKFLOW.github-copilot.yaml` binds the canonical workflow to `.github/agents/`, `.github/hooks/`, and the hook-backed PLAN GATE state file.
 - **GitHub CLI (`gh`)**: Companion support. Use it for branch, PR, review, and CI operations around the same workflow.
-- **GitHub Copilot on github.com**: Fallback support. Use `ai-team/WORKFLOW.github-copilot.yaml` and the prompt pack as a manual orchestration contract because custom agents and hooks are not executed there.
+- **GitHub Copilot on github.com**: Fallback support. Use the Copilot adapter, canonical workflow, and prompt pack as a manual orchestration contract because custom agents and hooks are not executed there.
 
 See [docs/RUNTIME_SUPPORT_MATRIX.md](docs/RUNTIME_SUPPORT_MATRIX.md) for the operating plan by client.
 
@@ -167,6 +167,15 @@ Current Must-have integrations:
 - systematic-debugging (4-phase root-cause process — [obra/superpowers](https://github.com/obra/superpowers))
 - llm-council (5-advisor multi-perspective analysis — [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council) / [agent-council](https://mcpmarket.com/tools/skills/agent-council))
 - playwright (browser automation & E2E testing — [lackeyjb/playwright-skill](https://github.com/lackeyjb/playwright-skill))
+- verification-before-completion (evidence-before-claims gate — [obra/superpowers](https://github.com/obra/superpowers))
+- requesting-code-review / receiving-code-review (severity-taxonomy review loop — [obra/superpowers](https://github.com/obra/superpowers))
+- writing-plans (Global Constraints, per-task Interfaces, no-placeholder plans — [obra/superpowers](https://github.com/obra/superpowers))
+- subagent-driven-development (progress ledger + capped 5-round fix loop — [obra/superpowers](https://github.com/obra/superpowers))
+- dispatching-parallel-agents (independent-domain fan-out — [obra/superpowers](https://github.com/obra/superpowers))
+- using-git-worktrees / finishing-a-development-branch (branch lifecycle — [obra/superpowers](https://github.com/obra/superpowers))
+- writing-skills / using-ai-team (skill-TDD authoring + session bootstrap — [obra/superpowers](https://github.com/obra/superpowers))
+
+All `obra/superpowers`-derived skills live in discoverable `ai-team/skills/<name>/SKILL.md` files (see the `skill_library` map in `ai-team/WORKFLOW.yaml`); role prompts reference them rather than embedding their process.
 
 These are integrated as role-level behavior and workflow routing hints. PLAN GATE and flow ordering are unchanged.
 In GitHub Copilot, trigger feature-dev by starting the prompt with `feature-dev:` or by asking ai-team to run the feature-dev planning cycle for a new feature before implementation.
@@ -187,7 +196,7 @@ See [docs/ANTHROPIC_SKILLS_ADOPTION_MATRIX.md](docs/ANTHROPIC_SKILLS_ADOPTION_MA
 **Story**: AC Validation → Analyze → Decompose → Plan → ⏸ PLAN GATE → Implement  
 **Task**: Scope Clarity → Analyze → Plan → ⏸ PLAN GATE → Implement  
 **Refactoring**: Scope Guardrails → Analyze → Refactor Plan → ⏸ REFACTORING PLAN GATE → Implement  
-**Hotfix/Emergency**: Critical Intake → Quick/Full Analysis → Hotfix Plan → ⏸ HOTFIX PLAN GATE (or expedited path) → Implement  
+**Hotfix/Emergency**: Critical Intake → Quick/Full Analysis → Hotfix Plan → ⏸ HOTFIX PLAN GATE → Implement
 
 ### The PLAN GATE
 
@@ -240,7 +249,9 @@ ai-team/
 ├── SENIOR_UI_UX_ENGINEER.prompt.md  (UX coherence)
 ├── PERFORMANCE_ENGINEER.prompt.md    (Performance analysis)
 ├── INFRASTRUCTURE_ENGINEER.prompt.md (Infrastructure analysis)
-├── WORKFLOW.github-copilot.yaml     (Orchestration DAG)
+├── WORKFLOW.yaml                    (Canonical orchestration DAG)
+├── WORKFLOW.codex.yaml              (Thin Codex adapter)
+├── WORKFLOW.github-copilot.yaml     (Thin Copilot adapter)
 │
 ├── docs/                            ← Documentation subfolder
 │   ├── SETUP_GUIDE.md               (Onboarding guide)
@@ -284,11 +295,11 @@ Works **with or without** GitHub/Sonarqube MCP:
 
 ### For Existing Projects in a Multi-Repo Folder
 1. Read [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) and choose the existing-project adoption track
-2. Run `test ai-team workflow` in Copilot chat
+2. Run `test ai-team workflow` in Codex or Copilot chat
 3. Run one real task to initialize context and cross-project dependency artifacts
 
 ### For a New Project (Any Framework)
-1. Copy `ai-team/` folder (10 agent prompts + workflow; docs/ is reference)
+1. Copy `ai-team/` folder (10 role prompts + canonical workflow and adapters; docs/ is reference)
 2. Follow Quick Start above (5 minutes)
 3. See [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for customization
 
@@ -302,7 +313,7 @@ Works **with or without** GitHub/Sonarqube MCP:
 ## 🔍 Verify It Works
 
 ```bash
-# In VS Code Copilot chat:
+# In Codex or VS Code Copilot chat:
 test ai-team workflow
 
 # Expected output:
@@ -353,7 +364,7 @@ test ai-team workflow
 
 ```
 ╔═════════════════════════════════════╗
-║   AI TEAM v4.4 — ACTIVE STANDARD   ║
+║   AI TEAM v5.2.0 — ACTIVE STANDARD  ║
 ╠═════════════════════════════════════╣
 ║ Quality:        All tests PASS ✅   ║
 ║ Portability:    95% framework-agnostic ✅ |

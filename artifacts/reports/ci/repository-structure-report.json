@@ -1,7 +1,7 @@
 {
   "suite": "repository-structure",
-  "total": 66,
-  "passed": 66,
+  "total": 81,
+  "passed": 81,
   "failed": 0,
   "coverage_percent": 100.0,
   "threshold_percent": 95,
@@ -12,6 +12,24 @@
       "description": "Required root file exists: README.md",
       "passed": true,
       "evidence": "README.md"
+    },
+    {
+      "id": "RSF-AGENTS.md",
+      "description": "Required root file exists: AGENTS.md",
+      "passed": true,
+      "evidence": "AGENTS.md"
+    },
+    {
+      "id": "RSPKG-ai-team/WORKFLOW.yaml",
+      "description": "Required package file exists: ai-team/WORKFLOW.yaml",
+      "passed": true,
+      "evidence": "ai-team/WORKFLOW.yaml"
+    },
+    {
+      "id": "RSPKG-ai-team/WORKFLOW.codex.yaml",
+      "description": "Required package file exists: ai-team/WORKFLOW.codex.yaml",
+      "passed": true,
+      "evidence": "ai-team/WORKFLOW.codex.yaml"
     },
     {
       "id": "RSPKG-ai-team/WORKFLOW.github-copilot.yaml",
@@ -140,6 +158,12 @@
       "evidence": "tests/fixtures/transcripts"
     },
     {
+      "id": "RSD-ai-team/skills",
+      "description": "Required directory exists: ai-team/skills",
+      "passed": true,
+      "evidence": "ai-team/skills"
+    },
+    {
       "id": "RSW-.github/workflows/ai-team-ci-verification.yml",
       "description": "Required workflow exists: .github/workflows/ai-team-ci-verification.yml",
       "passed": true,
@@ -192,6 +216,12 @@
       "description": "Required CI script exists: scripts/ci/Assert-ScenarioMatrix.ps1",
       "passed": true,
       "evidence": "scripts/ci/Assert-ScenarioMatrix.ps1"
+    },
+    {
+      "id": "RSC-scripts/ci/Assert-SkillLibrary.ps1",
+      "description": "Required CI script exists: scripts/ci/Assert-SkillLibrary.ps1",
+      "passed": true,
+      "evidence": "scripts/ci/Assert-SkillLibrary.ps1"
     },
     {
       "id": "RSC-scripts/ci/Assert-RepositoryStructure.ps1",
@@ -326,6 +356,42 @@
       "evidence": "ai-team/runtime/scripts/Search-SessionMemory.ps1"
     },
     {
+      "id": "RSH-ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Write-ProgressLedger.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/New-TaskBrief.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/New-TaskBrief.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/New-TaskBrief.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/New-ReviewPackage.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/New-ReviewPackage.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/New-ReviewPackage.ps1"
+    },
+    {
+      "id": "RSH-ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+      "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+      "passed": true,
+      "evidence": "ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
+    },
+    {
+      "id": "RSH-.github/hooks/session-start.json",
+      "description": "Required hybrid runtime file exists: .github/hooks/session-start.json",
+      "passed": true,
+      "evidence": ".github/hooks/session-start.json"
+    },
+    {
       "id": "RSH-tests/fixtures/transcripts/hybrid-parallel.md",
       "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/hybrid-parallel.md",
       "passed": true,
@@ -396,6 +462,30 @@
       "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/bug-investigation-depth.md",
       "passed": true,
       "evidence": "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/verification-gate.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/verification-gate.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/verification-gate.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/fix-loop-escalation.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/fix-loop-escalation.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/fix-loop-escalation.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/ledger-recovery.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/ledger-recovery.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/ledger-recovery.md"
+    },
+    {
+      "id": "RSH-tests/fixtures/transcripts/scenarios/artifact-handoff.md",
+      "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/artifact-handoff.md",
+      "passed": true,
+      "evidence": "tests/fixtures/transcripts/scenarios/artifact-handoff.md"
     },
     {
       "id": "RSP-001",

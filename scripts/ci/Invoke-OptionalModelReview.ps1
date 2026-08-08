@@ -41,7 +41,7 @@ if ($provider -eq "none") {
     exit 0
 }
 
-$workflow = Get-TrimmedFile -Path (Join-Path $RepoRoot "ai-team/WORKFLOW.github-copilot.yaml")
+$workflow = Get-TrimmedFile -Path (Join-Path $RepoRoot "ai-team/WORKFLOW.yaml")
 $techLead = Get-TrimmedFile -Path (Join-Path $RepoRoot "ai-team/TECH_LEAD.prompt.md")
 $security = Get-TrimmedFile -Path (Join-Path $RepoRoot "ai-team/SECURITY_ENGINEER.prompt.md")
 $readme = Get-TrimmedFile -Path (Join-Path $RepoRoot "README.md")
@@ -70,7 +70,7 @@ Review for:
 5) CI enforcement quality
 
 Files:
-=== WORKFLOW.github-copilot.yaml ===
+=== WORKFLOW.yaml ===
 $workflow
 
 === TECH_LEAD.prompt.md ===

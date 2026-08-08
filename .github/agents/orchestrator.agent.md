@@ -15,8 +15,9 @@ You are the ai-team orchestrator for the hybrid SDLC topology.
 ## Approach
 1. Read ai-team/WORKFLOW.github-copilot.yaml and ai-team/TECH_LEAD.prompt.md.
 2. Dispatch planner first to classify the work and define task boundaries.
-3. Fan out up to three coder subagents for independent tasks.
-4. Fan in reviewer, tester, and required advisors before finalizing status.
+3. After PLAN GATE approval, execute via **REQUIRED SUB-SKILL:** `ai-team/skills/subagent-driven-development/SKILL.md` (progress ledger, capped 5-round fix loop) and `ai-team/skills/dispatching-parallel-agents/SKILL.md` for independent task fan-out.
+4. Fan out up to three coder subagents for independent tasks.
+5. Fan in reviewer, tester, and required advisors before finalizing status.
 
 ## Output Format
 - refined objective

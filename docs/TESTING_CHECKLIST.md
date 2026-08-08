@@ -43,7 +43,9 @@ workspace-root/
     SENIOR_UI_UX_ENGINEER.prompt.md     ← MUST exist
     PERFORMANCE_ENGINEER.prompt.md      ← MUST exist
     INFRASTRUCTURE_ENGINEER.prompt.md   ← MUST exist
-    WORKFLOW.github-copilot.yaml        ← MUST exist
+    WORKFLOW.yaml                       ← MUST exist; canonical contract
+    WORKFLOW.codex.yaml                 ← MUST exist; thin Codex adapter
+    WORKFLOW.github-copilot.yaml        ← MUST exist; thin Copilot adapter
   ai-team/runtime/context/                    ← CREATE if missing
   ai-team/runtime/context/README.md          ← SHOULD exist after bootstrap
   ai-team/runtime/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
@@ -534,7 +536,7 @@ Expected:      [HEALTH: PASS]
 **Checklist**:
 - [ ] Read `PORTABILITY_ANALYSIS.md` — verify it matches your workspace setup
 - [ ] Read `.github/copilot-instructions.md` — verify it describes your project accurately
-- [ ] Check WORKFLOW.github-copilot.yaml for workspace-specific references
+- [ ] Check canonical WORKFLOW.yaml for workspace-specific references
   - [ ] Self-test scenario mentions a project name (should be generic or your project name)
   - [ ] No hardcoded project slugs in core logic
 - [ ] Verify `ai-team/runtime/context/{project}/` folder naming matches your projects
@@ -695,7 +697,7 @@ Expected:      refactoring_synthesis includes:
 ```
 
 **Verify**:
-- [ ] WORKFLOW.github-copilot.yaml contains refactoring_flow
+- [ ] WORKFLOW.yaml contains refactoring_flow
 - [ ] refactoring_flow has unique steps: refactoring_intake, refactoring_scope_check
 - [ ] Flow prevents new features via scope_check
 - [ ] Refactoring verification validates: tests pass (100%), coverage maintained, perf neutral

@@ -1,0 +1,53 @@
+name: ai-team-codex-adapter
+platform: codex
+version: "5.2.0"
+
+description: >
+  Thin Codex adapter for the platform-neutral AI Team workflow. Shared flows,
+  routing, prompts, gates, and verification rules are defined only in
+  ai-team/WORKFLOW.yaml.
+
+canonical_workflow: ai-team/WORKFLOW.yaml
+
+activation:
+  project_instructions: AGENTS.md
+  authoritative_activation_path: AGENTS.md
+  enabled_when: ai-team/WORKFLOW.codex.yaml exists in the active project
+  engineering_requests_are_routed_automatically: true
+  non_engineering_requests_use_normal_chat: true
+  engineering_request_types: [bug, story, task, feature, refactoring, hotfix, architecture, code_review, testing, security, performance, infrastructure, ui_ux]
+  load_order:
+    - ai-team/WORKFLOW.yaml
+    - platform_adapter
+    - relevant_prompt_sources_from_canonical_workflow
+    - ai-team/runtime/context/
+
+execution:
+  runtime: codex_subagents
+  orchestration_pattern: four_phase_backbone_with_advisor_pool
+  delegation_source: applicable_AGENTS_md_instructions
+  smallest_sufficient_roster: true
+  wait_for_all_dispatched_subagents: true
+  fan_in_owner: primary_codex_agent
+  independent_analysis_prefers_parallel_subagents: true
+  capacity_aware_batching: true
+  max_concurrent_subagents: runtime_available_capacity
+  overflow_strategy: sequential_batches_with_fan_in
+  write_heavy_tasks_require_explicit_ownership: true
+
+governance:
+  instruction_gate: AGENTS.md
+  optional_hook_file: .codex/hooks.json
+  session_hook_reliability: best_effort
+  hook_trust_required_when_present: true
+  plan_gate_state_file: ai-team/runtime/plan-gate-state.json
+  delivery_gate_state_file: ai-team/runtime/delivery-gate-state.json
+  explicit_user_approval_required: true
+  approval_phrase: approve
+  security_sign_off_required: true
+  no_workspace_mutation_before_approval: true
+
+completion:
+  reviewer_phase_required: true
+  tester_phase_required: true
+  verification_evidence_required: true

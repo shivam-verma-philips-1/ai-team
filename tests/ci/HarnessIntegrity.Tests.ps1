@@ -43,7 +43,9 @@ Describe "Harness integrity runtime" {
             $runtimeDir = Join-Path $tmpDir "ai-team" "runtime"
             New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
             New-Item -ItemType Directory -Path (Join-Path $runtimeDir "scripts") -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $tmpDir "powershell") -Force | Out-Null
             Copy-Item -LiteralPath $updateScript -Destination (Join-Path $runtimeDir "scripts" "Update-HarnessManifest.ps1")
+            Copy-Item -LiteralPath (Join-Path $repoRoot "powershell" "AITeam") -Destination (Join-Path $tmpDir "powershell" "AITeam") -Recurse
 
             $trackedFile = Join-Path $tmpDir "fake.txt"
             Set-Content -LiteralPath $trackedFile -Value "original content" -Encoding UTF8 -NoNewline
@@ -89,6 +91,8 @@ Describe "Harness integrity runtime" {
             $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-harness-policy-$(New-Guid)"
             $runtimeDir = Join-Path $tmpDir "ai-team" "runtime"
             New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $tmpDir "powershell") -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot "powershell" "AITeam") -Destination (Join-Path $tmpDir "powershell" "AITeam") -Recurse
 
             $manifest = [PSCustomObject]@{ algorithm = "SHA256"; files = [PSCustomObject]@{} }
             $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $runtimeDir "harness-manifest.json") -Encoding UTF8

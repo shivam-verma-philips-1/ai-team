@@ -11,15 +11,18 @@ pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
 ```
 
-After that, `Setup-AITeam` is available in any PowerShell session that loads your profile.
+After that, the verified `AITeam` module is available in any PowerShell session that loads your module path. The installer does not create a `Setup-AITeam` command; use the lifecycle CLI or the exported module commands below.
 
 ## Bootstrap a Project
 
 ```powershell
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+pwsh -File .\ai-team.ps1 install "C:\path\to\your-project" -ApproveHooks
 ```
 
 This will:
+
+- install the canonical `ai-team/WORKFLOW.yaml` and thin Codex/Copilot adapters
+- create or refresh the setup-managed AI Team block in project-root `AGENTS.md` without replacing user-authored instructions
 
 - copy the ai-team package into the target project
 - create or update `.github/copilot-instructions.md`
@@ -33,32 +36,34 @@ This will:
 Use this when the project folder does not exist yet and you want ai-team support in one command:
 
 ```powershell
-New-AITeamProject -ParentPath "C:\path\to\workspace" -ProjectName "my-new-project" -CreateMcpTemplate -Force
+pwsh -File .\ai-team.ps1 new "C:\path\to\workspace\my-new-project" -ApproveHooks
 ```
 
 This command:
 
 - creates the new folder if missing
-- validates non-empty folder safety (requires `-Force` to proceed)
-- runs `Setup-AITeam` against that new folder
+- validates non-empty folder safety
+- initializes Git and installs the verified package
 
 ## Refresh an Existing Project
 
-If the project is already set up, rerun the same command with `-Force` to refresh the bootstrap content after ai-team changes:
+If the project is already set up, preview and then apply a verified stable update:
 
 ```powershell
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+pwsh -File .\ai-team.ps1 preview "C:\path\to\your-project" -Channel Master
+pwsh -File .\ai-team.ps1 update "C:\path\to\your-project" -ApproveHooks
 ```
 
-If you want to keep the project lighter, skip the architecture scaffold:
+Inspect the installed project without changing it:
 
 ```powershell
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
+pwsh -File .\ai-team.ps1 status "C:\path\to\your-project" -Json
+pwsh -File .\ai-team.ps1 doctor "C:\path\to\your-project" -Strict
 ```
 
-## Verify Copilot Is Using ai-team
+## Verify Codex or Copilot Is Using ai-team
 
-In VS Code Copilot chat, run:
+In Codex or VS Code Copilot chat, run:
 
 ```text
 test ai-team workflow
@@ -73,6 +78,22 @@ Expected indicators:
 - `Overall Health: PASS`
 
 To inspect the stored project-local context, run:
+
+## Lifecycle commands and exit codes
+
+The public entry point is `ai-team.ps1`; the installed module exposes the same lifecycle operations as `New-AITeamProject`, `Install-AITeamProject`, `Get-AITeamStatus`, `Update-AITeamProject`, `Get-AITeamPreview`, `Invoke-AITeamDoctor`, and `Update-AITeamModule`.
+
+| Command | Purpose |
+|---|---|
+| `new` | Create and bootstrap a project directory |
+| `install` | Install a verified package into an existing project |
+| `status` | Report installed version and manifest drift |
+| `update` | Preview/apply a verified stable update |
+| `preview` | Read-only plan for install/update, including `master` |
+| `doctor` | Verify manifests, hashes, and runtime wiring |
+| `self-update` | Stage a verified CLI/package update transactionally |
+
+Success returns `0`; fatal validation, attestation/manifest validation, deployment, or rollback failures return `1`; warnings and previews return `2`; conflicts, unsafe paths, hook-consent, or other policy failures return `3`. There is no separate transactional/recovery exit code. Use `preview` and then `doctor` in offline environments. Protected project files are never replaced by package refresh.
 
 ```text
 show ai-team context
@@ -161,7 +182,7 @@ This layout keeps generated context inside the project folder and makes refresh 
 
 ## GitHub Online Copilot Agent Compatibility
 
-`ai-team` fully supports GitHub Copilot in VS Code through `.github/copilot-instructions.md` and workspace-local files.
+`ai-team` fully supports Codex through project-root `AGENTS.md` and `ai-team/WORKFLOW.codex.yaml`, and GitHub Copilot in VS Code through `.github/copilot-instructions.md` and `ai-team/WORKFLOW.github-copilot.yaml`. Both adapters load the same `ai-team/WORKFLOW.yaml` contract.
 
 For GitHub's online Copilot coding agent (cloud/PR agent):
 
@@ -172,4 +193,4 @@ Recommendation:
 
 - Keep ai-team orchestration files committed in the target repository.
 - Use CI checks and repository-level instructions for cloud agent workflows.
-- Treat `test ai-team workflow` and other chat triggers as VS Code-first validation paths.
+- Treat `test ai-team workflow` as a Codex or VS Code validation path.

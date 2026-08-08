@@ -57,7 +57,9 @@ $required = @(
     @{ file = "task.md"; flow = "task" },
     @{ file = "refactoring.md"; flow = "refactoring" },
     @{ file = "hotfix.md"; flow = "hotfix" },
-    @{ file = "hybrid-parallel.md"; flow = "hybrid-parallel" }
+    @{ file = "hybrid-parallel.md"; flow = "hybrid-parallel" },
+    @{ file = "platform-codex.md"; flow = "platform-codex" },
+    @{ file = "platform-copilot.md"; flow = "platform-copilot" }
 )
 
 $results = @()
@@ -70,6 +72,16 @@ foreach ($item in $required) {
 
     $results += New-Check -Id "$($item.flow)-000" -Description "Fixture exists for $($item.flow)" -Passed $true -Evidence $item.file
     $results += Invoke-TranscriptChecks -Path $p -FlowName $item.flow
+}
+
+$codexPlatformPath = Join-Path $fixturesFull "platform-codex.md"
+$copilotPlatformPath = Join-Path $fixturesFull "platform-copilot.md"
+if ((Test-Path -LiteralPath $codexPlatformPath) -and (Test-Path -LiteralPath $copilotPlatformPath)) {
+    $codexText = Get-Content -LiteralPath $codexPlatformPath -Raw
+    $copilotText = Get-Content -LiteralPath $copilotPlatformPath -Raw
+    $codexShared = $codexText.Substring($codexText.IndexOf("Work classification:"))
+    $copilotShared = $copilotText.Substring($copilotText.IndexOf("Work classification:"))
+    $results += New-Check -Id "platform-equivalence-001" -Description "Codex and Copilot produce the same canonical classification, roster, gate, and outcome" -Passed ($codexShared -ceq $copilotShared) -Evidence "Compared transcript content after platform adapter headers"
 }
 
 $passed = ($results | Where-Object { $_.passed }).Count

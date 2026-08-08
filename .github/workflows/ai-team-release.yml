@@ -1,0 +1,142 @@
+name: Release AI Team package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Pester
+        shell: pwsh
+        run: Install-Module Pester -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Run contract and policy verification
+        shell: pwsh
+        run: ./scripts/ci/Invoke-CiVerification.ps1 -RepoRoot .
+
+      - name: Run full Pester verification
+        shell: pwsh
+        run: |
+          $config = New-PesterConfiguration
+          $config.Run.Path = 'tests/ci'
+          $config.Output.Verbosity = 'Detailed'
+          $config.Run.PassThru = $true
+          $config.CodeCoverage.Enabled = $true
+          $config.CodeCoverage.Path = @('scripts/ci/*.ps1')
+          $result = Invoke-Pester -Configuration $config
+          if ($result.FailedCount -gt 0) { throw "Pester tests failed: $($result.FailedCount)" }
+          if ($result.NotRunCount -gt 0) { throw "Pester tests were not run: $($result.NotRunCount)" }
+          $coverage = [double]$result.CodeCoverage.CoveragePercent
+          if ($coverage -lt 60) { throw "Executable coverage below threshold: $coverage% < 60%" }
+
+  release:
+    needs: verify
+    if: needs.verify.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      RELEASE_REF_NAME: ${{ github.ref_name }}
+      RELEASE_REF_TYPE: ${{ github.ref_type }}
+      RELEASE_REF: ${{ github.ref }}
+      RELEASE_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build stable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:RELEASE_REF_NAME
+          if ($env:RELEASE_REF_TYPE -ne 'tag' -or $env:RELEASE_REF -cne "refs/tags/$tag") { throw 'Stable releases must run from an exact tag ref.' }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "Stable releases require a vMAJOR.MINOR.PATCH tag; received $tag" }
+          Import-Module "$PWD/powershell/AITeam/AITeam.psd1" -Force
+          $version = $tag.TrimStart('v')
+          $module = Test-ModuleManifest "$PWD/powershell/AITeam/AITeam.psd1"
+          if ($module.Version.ToString() -ne $version) { throw 'Module version does not match the release tag.' }
+          $manifest = New-AITeamPackageManifest -PackageRoot $PWD -PackageVersion $version
+          if ($manifest.package_version -ne $version) { throw 'Package version does not match the release tag.' }
+
+          $dist = Join-Path $PWD 'dist'
+          $staging = Join-Path $dist 'ai-team'
+          New-Item -ItemType Directory -Path $staging -Force | Out-Null
+          foreach ($relativePath in (Get-AITeamManagedFileInventory -PackageRoot $PWD -IncludeSeedAssets)) {
+            $source = Resolve-AITeamPackagePath -RootPath $PWD -RelativePath $relativePath
+            $destination = Join-Path $staging $relativePath
+            New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+            Copy-Item -LiteralPath $source -Destination $destination
+          }
+          $manifestPath = Join-Path $staging 'ai-team/package-manifest.json'
+          New-Item -ItemType Directory -Path (Split-Path -Parent $manifestPath) -Force | Out-Null
+          $manifest | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $manifestPath -Encoding utf8 -NoNewline
+
+          $zipPath = Join-Path $dist "ai-team-$version.zip"
+          if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+          $stream = [System.IO.File]::Open($zipPath, [System.IO.FileMode]::CreateNew)
+          try {
+            $archive = [System.IO.Compression.ZipArchive]::new($stream, [System.IO.Compression.ZipArchiveMode]::Create, $false)
+            try {
+              foreach ($file in (Get-ChildItem -LiteralPath $staging -File -Recurse | Sort-Object FullName)) {
+                $entryName = [System.IO.Path]::GetRelativePath($staging, $file.FullName).Replace('\', '/')
+                $entry = $archive.CreateEntry($entryName, [System.IO.Compression.CompressionLevel]::Optimal)
+                $entry.LastWriteTime = [DateTimeOffset]::new(1980, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
+                $entryStream = $entry.Open()
+                try { [System.IO.File]::OpenRead($file.FullName).CopyTo($entryStream) } finally { $entryStream.Dispose() }
+              }
+            }
+            finally { $archive.Dispose() }
+          }
+          finally { $stream.Dispose() }
+          Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $dist "ai-team-$version.manifest.json")
+
+      - name: Attest release archive
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/ai-team-*.zip
+
+      - name: Create offline attestation bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:RELEASE_REF_NAME.TrimStart('v')
+          $dist = Join-Path $PWD 'dist'
+          $artifact = Join-Path $dist "ai-team-$version.zip"
+          $digest = (Get-FileHash -LiteralPath $artifact -Algorithm SHA256).Hash.ToLowerInvariant()
+          Push-Location $dist
+          try {
+            gh attestation download "ai-team-$version.zip" --repo $env:RELEASE_REPOSITORY
+            $bundles = @("sha256:$digest.jsonl", "sha256-$digest.jsonl") | ForEach-Object { Join-Path $dist $_ } | Where-Object { Test-Path -LiteralPath $_ }
+            if (@($bundles).Count -ne 1) { throw 'Expected exactly one digest-named attestation bundle.' }
+            Move-Item -LiteralPath $bundles[0] -Destination (Join-Path $dist "ai-team-$version.intoto.jsonl") -Force
+          }
+          finally { Pop-Location }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-team-release
+          path: dist/
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release create $env:RELEASE_REF_NAME dist/ai-team-*.zip dist/ai-team-*.manifest.json dist/ai-team-*.intoto.jsonl --title "AI Team $env:RELEASE_REF_NAME" --generate-notes

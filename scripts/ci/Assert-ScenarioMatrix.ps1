@@ -50,7 +50,11 @@ $dimensionScenarios = @(
     "coordination-fanout.md",
     "parallel-ownership.md",
     "verification-evidence.md",
-    "bug-investigation-depth.md"
+    "bug-investigation-depth.md",
+    "verification-gate.md",
+    "fix-loop-escalation.md",
+    "ledger-recovery.md",
+    "artifact-handoff.md"
 )
 
 $results = @()
@@ -112,6 +116,30 @@ foreach ($file in $dimensionScenarios) {
             $hypOk = $hypMatch.Success -and [int]$hypMatch.Groups[1].Value -ge 3
             $results += New-Check -Id "$name-HYPOTHESES" -Description "$name considers 3+ hypotheses before root cause" -Passed $hypOk -Evidence "Expected 'Hypotheses considered: N' with N>=3"
             $results += New-Check -Id "$name-ROOTCAUSE" -Description "$name states a confirmed root cause" -Passed ([regex]::IsMatch($text, 'Root cause:\s*\S+')) -Evidence "Expected 'Root cause: ...'"
+        }
+        "verification-gate" {
+            $results += New-Check -Id "$name-COMMAND" -Description "$name identifies a verification command before claiming" -Passed ([regex]::IsMatch($text, 'Verification command:\s*`[^`]+`')) -Evidence "Expected 'Verification command: \`...\`'"
+            $results += New-Check -Id "$name-EXITCODE" -Description "$name cites a fresh exit code" -Passed ([regex]::IsMatch($text, 'Exit code:\s*\d+')) -Evidence "Expected 'Exit code: N'"
+            $results += New-Check -Id "$name-CLAIM-ORDER" -Description "$name states the claim after evidence, not before" -Passed ([regex]::IsMatch($text, '(?s)Exit code:.*### Step 5: CLAIM')) -Evidence "Expected CLAIM step after Exit code evidence"
+        }
+        "fix-loop-escalation" {
+            $roundMatches = [regex]::Matches($text, 'Fix round (\d)/5')
+            $roundsOk = $roundMatches.Count -ge 2 -and ($roundMatches | ForEach-Object { [int]$_.Groups[1].Value } | Measure-Object -Maximum).Maximum -le 5
+            $results += New-Check -Id "$name-ROUNDS" -Description "$name stays within the 5-round fix-loop cap" -Passed $roundsOk -Evidence "Found $($roundMatches.Count) fix-round line(s)"
+            $escalationOk = [regex]::IsMatch($text, 'model tier:\s*escalated') -and [regex]::IsMatch($text, 'fresh implementer')
+            $results += New-Check -Id "$name-ESCALATION" -Description "$name escalates to a fresh implementer on a higher model tier" -Passed $escalationOk -Evidence "Expected 'model tier: escalated...' and 'fresh implementer'"
+        }
+        "ledger-recovery" {
+            $identityOk = [regex]::IsMatch($text, '(?m)^Ledger first line:\s*#\s*ledger\s*—\s*plan:')
+            $results += New-Check -Id "$name-IDENTITY" -Description "$name ledger declares a plan-identity first line" -Passed $identityOk -Evidence "Expected 'Ledger first line: # ledger — plan: ...'"
+            $noRedispatchOk = [regex]::IsMatch($text, 'not re-dispatched')
+            $results += New-Check -Id "$name-NOREDISPATCH" -Description "$name does not re-dispatch tasks marked complete" -Passed $noRedispatchOk -Evidence "Expected 'not re-dispatched'"
+        }
+        "artifact-handoff" {
+            $filesOk = [regex]::IsMatch($text, 'Task brief path:\s*\S+') -and [regex]::IsMatch($text, 'Implementer report path:\s*\S+') -and [regex]::IsMatch($text, 'Review package path:\s*\S+')
+            $results += New-Check -Id "$name-FILES" -Description "$name hands off task brief, report, and review package as file paths" -Passed $filesOk -Evidence "Expected brief/report/review package path lines"
+            $noHistoryOk = [regex]::IsMatch($text, 'No session history pasted')
+            $results += New-Check -Id "$name-NOHISTORY" -Description "$name confirms no session history was pasted into the dispatch" -Passed $noHistoryOk -Evidence "Expected 'No session history pasted'"
         }
     }
 }

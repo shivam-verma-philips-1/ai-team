@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-08-06T15:28:10.3081427Z",
+  "generated_at_utc": "2026-08-07T12:17:04.8978764Z",
   "suites": [
     {
       "suite": "hallucination-cost",
@@ -14,7 +14,7 @@
           "id": "HC001",
           "description": "Workflow includes confidence score and loop controls",
           "passed": true,
-          "evidence": "WORKFLOW.github-copilot.yaml"
+          "evidence": "WORKFLOW.yaml"
         },
         {
           "id": "HC002",
@@ -50,8 +50,8 @@
     },
     {
       "suite": "harness-integrity",
-      "total": 21,
-      "passed": 21,
+      "total": 43,
+      "passed": 43,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -70,22 +70,40 @@
           "evidence": "algorithm=SHA256"
         },
         {
+          "id": "HI-DRIFT-AGENTS.md",
+          "description": "No drift detected: AGENTS.md",
+          "passed": true,
+          "evidence": "expected=686CAACDBA0450298712A77BBF0B7897A7B1E97472910AAB4AE4981BBC303337 actual=686CAACDBA0450298712A77BBF0B7897A7B1E97472910AAB4AE4981BBC303337"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/WORKFLOW.yaml",
+          "description": "No drift detected: ai-team/WORKFLOW.yaml",
+          "passed": true,
+          "evidence": "expected=67B8035DE86EE78EC9A13CED3292D04FE97D822A83A24B30DD095FC028A27B3B actual=67B8035DE86EE78EC9A13CED3292D04FE97D822A83A24B30DD095FC028A27B3B"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/WORKFLOW.codex.yaml",
+          "description": "No drift detected: ai-team/WORKFLOW.codex.yaml",
+          "passed": true,
+          "evidence": "expected=EAB988174E18406641893730E3656D7E697C59F2B7B40A33FD0E4C6901C536E7 actual=EAB988174E18406641893730E3656D7E697C59F2B7B40A33FD0E4C6901C536E7"
+        },
+        {
           "id": "HI-DRIFT-ai-team/WORKFLOW.github-copilot.yaml",
           "description": "No drift detected: ai-team/WORKFLOW.github-copilot.yaml",
           "passed": true,
-          "evidence": "expected=D8B806BF40933E71E7EEBBB3C80C4669EEDF62CE126DED3C23DED8A57B98BB44 actual=D8B806BF40933E71E7EEBBB3C80C4669EEDF62CE126DED3C23DED8A57B98BB44"
+          "evidence": "expected=70F798B4206B687B9BA8886CC0A19CF680A08B9B38BBA4DD1C67D9D9ADD2E142 actual=70F798B4206B687B9BA8886CC0A19CF680A08B9B38BBA4DD1C67D9D9ADD2E142"
         },
         {
           "id": "HI-DRIFT-ai-team/TECH_LEAD.prompt.md",
           "description": "No drift detected: ai-team/TECH_LEAD.prompt.md",
           "passed": true,
-          "evidence": "expected=E5A4AB0CB815D305AFE3580A4D7E47A214632AD2D15AAA1018F34184C6613225 actual=E5A4AB0CB815D305AFE3580A4D7E47A214632AD2D15AAA1018F34184C6613225"
+          "evidence": "expected=5E1EBECDB5C9D7C39C4B003AFEB6740916B527B2B77DF7A6E6C98437DB1C58EC actual=5E1EBECDB5C9D7C39C4B003AFEB6740916B527B2B77DF7A6E6C98437DB1C58EC"
         },
         {
           "id": "HI-DRIFT-ai-team/REPO_ANALYST.prompt.md",
           "description": "No drift detected: ai-team/REPO_ANALYST.prompt.md",
           "passed": true,
-          "evidence": "expected=80EC0072C772E3822778C7F7F27495087B14564945DF6E70645673FFF7BEA694 actual=80EC0072C772E3822778C7F7F27495087B14564945DF6E70645673FFF7BEA694"
+          "evidence": "expected=49BE8ABF9AB79FFA78E7CFACD3D913F90919F3A8AF7DE47D522A122425C88E1D actual=49BE8ABF9AB79FFA78E7CFACD3D913F90919F3A8AF7DE47D522A122425C88E1D"
         },
         {
           "id": "HI-DRIFT-ai-team/SECURITY_ENGINEER.prompt.md",
@@ -97,25 +115,25 @@
           "id": "HI-DRIFT-ai-team/SENIOR_ARCHITECT.prompt.md",
           "description": "No drift detected: ai-team/SENIOR_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "expected=1AEAC052F94C14A342A9A61246EB6C63D3277A18F8C82B8A55C63FBDFA0D9F4C actual=1AEAC052F94C14A342A9A61246EB6C63D3277A18F8C82B8A55C63FBDFA0D9F4C"
+          "evidence": "expected=B7270B956AFC7F2DFC7DE8911ACA55CDB62B6C4F46F2A91AEBD927F3121BCC99 actual=B7270B956AFC7F2DFC7DE8911ACA55CDB62B6C4F46F2A91AEBD927F3121BCC99"
         },
         {
           "id": "HI-DRIFT-ai-team/PRINCIPAL_ENGINEER.prompt.md",
           "description": "No drift detected: ai-team/PRINCIPAL_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "expected=F596598216D2DD36014F5D75069609F712C88E13608C6CAAB5B616A7509326AD actual=F596598216D2DD36014F5D75069609F712C88E13608C6CAAB5B616A7509326AD"
+          "evidence": "expected=0FC4BA5E4D33F63DF869A9D38B3EB5436F36FB73CD1DB3EE61051599EA82D8A3 actual=0FC4BA5E4D33F63DF869A9D38B3EB5436F36FB73CD1DB3EE61051599EA82D8A3"
         },
         {
           "id": "HI-DRIFT-ai-team/SENIOR_QA_ARCHITECT.prompt.md",
           "description": "No drift detected: ai-team/SENIOR_QA_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "expected=5DAFC3F5D336418DE847A95E81957E8E0434BC15A67E121D119455C94888D014 actual=5DAFC3F5D336418DE847A95E81957E8E0434BC15A67E121D119455C94888D014"
+          "evidence": "expected=6726DAEBBAB64048596FC14F8EA3511A4CFB0F4B3C95BA6615D549FF2850E8E0 actual=6726DAEBBAB64048596FC14F8EA3511A4CFB0F4B3C95BA6615D549FF2850E8E0"
         },
         {
           "id": "HI-DRIFT-ai-team/SENIOR_DEV.prompt.md",
           "description": "No drift detected: ai-team/SENIOR_DEV.prompt.md",
           "passed": true,
-          "evidence": "expected=3439ED3CBE7849D85BAA3D042968CF77B501D3A94AA377D4B30C32C79F87A6ED actual=3439ED3CBE7849D85BAA3D042968CF77B501D3A94AA377D4B30C32C79F87A6ED"
+          "evidence": "expected=6D7DE94A833C934E3E2E0E192333C4B13CF46536BC0E3988D2C2B5E9100C9F6B actual=6D7DE94A833C934E3E2E0E192333C4B13CF46536BC0E3988D2C2B5E9100C9F6B"
         },
         {
           "id": "HI-DRIFT-ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
@@ -148,6 +166,12 @@
           "evidence": "expected=FDCB19C1CDA688239089D9296A0CB8226A78C028DD61F95FD642A27EEFBD63E4 actual=FDCB19C1CDA688239089D9296A0CB8226A78C028DD61F95FD642A27EEFBD63E4"
         },
         {
+          "id": "HI-DRIFT-.github/hooks/session-start.json",
+          "description": "No drift detected: .github/hooks/session-start.json",
+          "passed": true,
+          "evidence": "expected=9D32DDA2428B95C6FE33F878C3337E66A4E6EC3878EAC8B86324E83EC1E9A2F3 actual=9D32DDA2428B95C6FE33F878C3337E66A4E6EC3878EAC8B86324E83EC1E9A2F3"
+        },
+        {
           "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
           "description": "No drift detected: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
           "passed": true,
@@ -158,6 +182,114 @@
           "description": "No drift detected: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
           "passed": true,
           "evidence": "expected=FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB actual=FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+          "description": "No drift detected: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+          "passed": true,
+          "evidence": "expected=5C095DC654D4C87C6C4EA116A101558D0BCC9F9494616F0886BD926BF3E39808 actual=5C095DC654D4C87C6C4EA116A101558D0BCC9F9494616F0886BD926BF3E39808"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+          "description": "No drift detected: ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+          "passed": true,
+          "evidence": "expected=1023BD566875CD06479B3C3922F77024D2176DF7B2A439CC06EAC6091D7C5DD9 actual=1023BD566875CD06479B3C3922F77024D2176DF7B2A439CC06EAC6091D7C5DD9"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+          "description": "No drift detected: ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+          "passed": true,
+          "evidence": "expected=3D75C74B971715A240C83D5AA379BC5132E38139ECCC6C2AED68C465EE9FFB1F actual=3D75C74B971715A240C83D5AA379BC5132E38139ECCC6C2AED68C465EE9FFB1F"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/runtime/scripts/New-TaskBrief.ps1",
+          "description": "No drift detected: ai-team/runtime/scripts/New-TaskBrief.ps1",
+          "passed": true,
+          "evidence": "expected=DD59F56C32CD4D83AB981A50CAC08857EFB8AE223A0120223A563C93CBEBD57C actual=DD59F56C32CD4D83AB981A50CAC08857EFB8AE223A0120223A563C93CBEBD57C"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/runtime/scripts/New-ReviewPackage.ps1",
+          "description": "No drift detected: ai-team/runtime/scripts/New-ReviewPackage.ps1",
+          "passed": true,
+          "evidence": "expected=49C12FDE45DD7BE6EB7674D09580269E68D1F016DB2234B2D6FEA6CF2F16F5F7 actual=49C12FDE45DD7BE6EB7674D09580269E68D1F016DB2234B2D6FEA6CF2F16F5F7"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/verification-before-completion/SKILL.md",
+          "description": "No drift detected: ai-team/skills/verification-before-completion/SKILL.md",
+          "passed": true,
+          "evidence": "expected=AA1E4EF479E09F1887F63BDCA489DCAD7AA8DDB3F1184F4E3BD297B8956CDD6B actual=AA1E4EF479E09F1887F63BDCA489DCAD7AA8DDB3F1184F4E3BD297B8956CDD6B"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/test-driven-development/SKILL.md",
+          "description": "No drift detected: ai-team/skills/test-driven-development/SKILL.md",
+          "passed": true,
+          "evidence": "expected=5EA8AF2C4CCFB3D4AC599275BD522F86448BCF91A2FA7844CA18CFB15237840F actual=5EA8AF2C4CCFB3D4AC599275BD522F86448BCF91A2FA7844CA18CFB15237840F"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/systematic-debugging/SKILL.md",
+          "description": "No drift detected: ai-team/skills/systematic-debugging/SKILL.md",
+          "passed": true,
+          "evidence": "expected=9EF5A084C5F7E637C4C60ACF67D22106B287DC7CB56CDFAAF1E34EFC71946106 actual=9EF5A084C5F7E637C4C60ACF67D22106B287DC7CB56CDFAAF1E34EFC71946106"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/brainstorming/SKILL.md",
+          "description": "No drift detected: ai-team/skills/brainstorming/SKILL.md",
+          "passed": true,
+          "evidence": "expected=FDD13399C2264720A7AEB1A2455D5A5E92B798E3E71444FCF1FD81350A00BB7A actual=FDD13399C2264720A7AEB1A2455D5A5E92B798E3E71444FCF1FD81350A00BB7A"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/requesting-code-review/SKILL.md",
+          "description": "No drift detected: ai-team/skills/requesting-code-review/SKILL.md",
+          "passed": true,
+          "evidence": "expected=128667A2B286E93F4B3C64691C55F7A744117163E654FBEC30DEC0B09013B68A actual=128667A2B286E93F4B3C64691C55F7A744117163E654FBEC30DEC0B09013B68A"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/receiving-code-review/SKILL.md",
+          "description": "No drift detected: ai-team/skills/receiving-code-review/SKILL.md",
+          "passed": true,
+          "evidence": "expected=B7B57430987502F0897D7E581B23D6389372E2A1DD9D70EBC18143341B3307A6 actual=B7B57430987502F0897D7E581B23D6389372E2A1DD9D70EBC18143341B3307A6"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/writing-plans/SKILL.md",
+          "description": "No drift detected: ai-team/skills/writing-plans/SKILL.md",
+          "passed": true,
+          "evidence": "expected=F9E6498B7F3431A208FF7DBE5AEE7FA3BDF3335E79AED3CB4EFFCF0B4E706B0D actual=F9E6498B7F3431A208FF7DBE5AEE7FA3BDF3335E79AED3CB4EFFCF0B4E706B0D"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/subagent-driven-development/SKILL.md",
+          "description": "No drift detected: ai-team/skills/subagent-driven-development/SKILL.md",
+          "passed": true,
+          "evidence": "expected=6D465DCC8538D2EC692B3381EF73369D77CF82BF9BF09FE0C708B49F5BE4C6BA actual=6D465DCC8538D2EC692B3381EF73369D77CF82BF9BF09FE0C708B49F5BE4C6BA"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/dispatching-parallel-agents/SKILL.md",
+          "description": "No drift detected: ai-team/skills/dispatching-parallel-agents/SKILL.md",
+          "passed": true,
+          "evidence": "expected=F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA actual=F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/using-git-worktrees/SKILL.md",
+          "description": "No drift detected: ai-team/skills/using-git-worktrees/SKILL.md",
+          "passed": true,
+          "evidence": "expected=E2CAA1EB391FC3B59CB9C14D133C3165110D30E786AC628CC60B3DA7DFF10A79 actual=E2CAA1EB391FC3B59CB9C14D133C3165110D30E786AC628CC60B3DA7DFF10A79"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/finishing-a-development-branch/SKILL.md",
+          "description": "No drift detected: ai-team/skills/finishing-a-development-branch/SKILL.md",
+          "passed": true,
+          "evidence": "expected=CE887F3CBE008F41C3BFDFBC3AC4498526089BD914C9B44EAA5FFA240CFAC41E actual=CE887F3CBE008F41C3BFDFBC3AC4498526089BD914C9B44EAA5FFA240CFAC41E"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/writing-skills/SKILL.md",
+          "description": "No drift detected: ai-team/skills/writing-skills/SKILL.md",
+          "passed": true,
+          "evidence": "expected=D5E0142A613B5E4A226DCF341049601F899349ED2EA81C1743A31073C29F3B38 actual=D5E0142A613B5E4A226DCF341049601F899349ED2EA81C1743A31073C29F3B38"
+        },
+        {
+          "id": "HI-DRIFT-ai-team/skills/using-ai-team/SKILL.md",
+          "description": "No drift detected: ai-team/skills/using-ai-team/SKILL.md",
+          "passed": true,
+          "evidence": "expected=68A6720B3F07C13E7A4162422E3BE26E614EB10763E1348B888FE7B6C35CE402 actual=68A6720B3F07C13E7A4162422E3BE26E614EB10763E1348B888FE7B6C35CE402"
         },
         {
           "id": "HI003",
@@ -187,8 +319,8 @@
     },
     {
       "suite": "mocked-transcripts",
-      "total": 32,
-      "passed": 32,
+      "total": 43,
+      "passed": 43,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -385,6 +517,72 @@
           "description": "hybrid-parallel transcript shows hook-backed plan gate runtime",
           "passed": true,
           "evidence": "Expected hook-backed plan gate markers"
+        },
+        {
+          "id": "platform-codex-000",
+          "description": "Fixture exists for platform-codex",
+          "passed": true,
+          "evidence": "platform-codex.md"
+        },
+        {
+          "id": "platform-codex-001",
+          "description": "platform-codex transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "platform-codex-002",
+          "description": "platform-codex transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "platform-codex-003",
+          "description": "platform-codex transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "platform-codex-004",
+          "description": "platform-codex transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "platform-copilot-000",
+          "description": "Fixture exists for platform-copilot",
+          "passed": true,
+          "evidence": "platform-copilot.md"
+        },
+        {
+          "id": "platform-copilot-001",
+          "description": "platform-copilot transcript has active agent headers",
+          "passed": true,
+          "evidence": "Expected participation headers"
+        },
+        {
+          "id": "platform-copilot-002",
+          "description": "platform-copilot transcript has PLAN GATE",
+          "passed": true,
+          "evidence": "Expected plan gate"
+        },
+        {
+          "id": "platform-copilot-003",
+          "description": "platform-copilot transcript has security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "platform-copilot-004",
+          "description": "platform-copilot transcript halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "platform-equivalence-001",
+          "description": "Codex and Copilot produce the same canonical classification, roster, gate, and outcome",
+          "passed": true,
+          "evidence": "Compared transcript content after platform adapter headers"
         }
       ]
     },
@@ -419,7 +617,7 @@
           "id": "PS004",
           "description": "Workflow requires security_sign_off in deliverables",
           "passed": true,
-          "evidence": "WORKFLOW.github-copilot.yaml"
+          "evidence": "WORKFLOW.yaml"
         },
         {
           "id": "PS005",
@@ -437,7 +635,7 @@
           "id": "PS007",
           "description": "Hotfix expedited path still includes security",
           "passed": true,
-          "evidence": "WORKFLOW.github-copilot.yaml"
+          "evidence": "WORKFLOW.yaml"
         },
         {
           "id": "PS008",
@@ -449,8 +647,8 @@
     },
     {
       "suite": "repository-structure",
-      "total": 66,
-      "passed": 66,
+      "total": 81,
+      "passed": 81,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 95,
@@ -461,6 +659,24 @@
           "description": "Required root file exists: README.md",
           "passed": true,
           "evidence": "README.md"
+        },
+        {
+          "id": "RSF-AGENTS.md",
+          "description": "Required root file exists: AGENTS.md",
+          "passed": true,
+          "evidence": "AGENTS.md"
+        },
+        {
+          "id": "RSPKG-ai-team/WORKFLOW.yaml",
+          "description": "Required package file exists: ai-team/WORKFLOW.yaml",
+          "passed": true,
+          "evidence": "ai-team/WORKFLOW.yaml"
+        },
+        {
+          "id": "RSPKG-ai-team/WORKFLOW.codex.yaml",
+          "description": "Required package file exists: ai-team/WORKFLOW.codex.yaml",
+          "passed": true,
+          "evidence": "ai-team/WORKFLOW.codex.yaml"
         },
         {
           "id": "RSPKG-ai-team/WORKFLOW.github-copilot.yaml",
@@ -589,6 +805,12 @@
           "evidence": "tests/fixtures/transcripts"
         },
         {
+          "id": "RSD-ai-team/skills",
+          "description": "Required directory exists: ai-team/skills",
+          "passed": true,
+          "evidence": "ai-team/skills"
+        },
+        {
           "id": "RSW-.github/workflows/ai-team-ci-verification.yml",
           "description": "Required workflow exists: .github/workflows/ai-team-ci-verification.yml",
           "passed": true,
@@ -641,6 +863,12 @@
           "description": "Required CI script exists: scripts/ci/Assert-ScenarioMatrix.ps1",
           "passed": true,
           "evidence": "scripts/ci/Assert-ScenarioMatrix.ps1"
+        },
+        {
+          "id": "RSC-scripts/ci/Assert-SkillLibrary.ps1",
+          "description": "Required CI script exists: scripts/ci/Assert-SkillLibrary.ps1",
+          "passed": true,
+          "evidence": "scripts/ci/Assert-SkillLibrary.ps1"
         },
         {
           "id": "RSC-scripts/ci/Assert-RepositoryStructure.ps1",
@@ -775,6 +1003,42 @@
           "evidence": "ai-team/runtime/scripts/Search-SessionMemory.ps1"
         },
         {
+          "id": "RSH-ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Write-ProgressLedger.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/New-TaskBrief.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/New-TaskBrief.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/New-TaskBrief.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/New-ReviewPackage.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/New-ReviewPackage.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/New-ReviewPackage.ps1"
+        },
+        {
+          "id": "RSH-ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+          "passed": true,
+          "evidence": "ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
+        },
+        {
+          "id": "RSH-.github/hooks/session-start.json",
+          "description": "Required hybrid runtime file exists: .github/hooks/session-start.json",
+          "passed": true,
+          "evidence": ".github/hooks/session-start.json"
+        },
+        {
           "id": "RSH-tests/fixtures/transcripts/hybrid-parallel.md",
           "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/hybrid-parallel.md",
           "passed": true,
@@ -847,6 +1111,30 @@
           "evidence": "tests/fixtures/transcripts/scenarios/bug-investigation-depth.md"
         },
         {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/verification-gate.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/verification-gate.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/verification-gate.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/fix-loop-escalation.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/fix-loop-escalation.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/fix-loop-escalation.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/ledger-recovery.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/ledger-recovery.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/ledger-recovery.md"
+        },
+        {
+          "id": "RSH-tests/fixtures/transcripts/scenarios/artifact-handoff.md",
+          "description": "Required hybrid runtime file exists: tests/fixtures/transcripts/scenarios/artifact-handoff.md",
+          "passed": true,
+          "evidence": "tests/fixtures/transcripts/scenarios/artifact-handoff.md"
+        },
+        {
           "id": "RSP-001",
           "description": "Workflow references all 10 source prompt paths",
           "passed": true,
@@ -856,8 +1144,8 @@
     },
     {
       "suite": "scenario-matrix",
-      "total": 103,
-      "passed": 103,
+      "total": 144,
+      "passed": 144,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -1480,13 +1768,1050 @@
           "description": "bug-investigation-depth states a confirmed root cause",
           "passed": true,
           "evidence": "Expected 'Root cause: ...'"
+        },
+        {
+          "id": "verification-gate-000",
+          "description": "Dimension scenario fixture exists: verification-gate.md",
+          "passed": true,
+          "evidence": "verification-gate.md"
+        },
+        {
+          "id": "verification-gate-PROJECTMODE",
+          "description": "verification-gate declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "verification-gate-STACK",
+          "description": "verification-gate declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "verification-gate-DISPATCH",
+          "description": "verification-gate declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "verification-gate-ROSTER",
+          "description": "verification-gate declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "verification-gate-PLANGATE",
+          "description": "verification-gate contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "verification-gate-NOCODE",
+          "description": "verification-gate halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "verification-gate-SECURITY",
+          "description": "verification-gate declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "verification-gate-COMMAND",
+          "description": "verification-gate identifies a verification command before claiming",
+          "passed": true,
+          "evidence": "Expected 'Verification command: \\...\\'"
+        },
+        {
+          "id": "verification-gate-EXITCODE",
+          "description": "verification-gate cites a fresh exit code",
+          "passed": true,
+          "evidence": "Expected 'Exit code: N'"
+        },
+        {
+          "id": "verification-gate-CLAIM-ORDER",
+          "description": "verification-gate states the claim after evidence, not before",
+          "passed": true,
+          "evidence": "Expected CLAIM step after Exit code evidence"
+        },
+        {
+          "id": "fix-loop-escalation-000",
+          "description": "Dimension scenario fixture exists: fix-loop-escalation.md",
+          "passed": true,
+          "evidence": "fix-loop-escalation.md"
+        },
+        {
+          "id": "fix-loop-escalation-PROJECTMODE",
+          "description": "fix-loop-escalation declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "fix-loop-escalation-STACK",
+          "description": "fix-loop-escalation declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "fix-loop-escalation-DISPATCH",
+          "description": "fix-loop-escalation declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "fix-loop-escalation-ROSTER",
+          "description": "fix-loop-escalation declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "fix-loop-escalation-PLANGATE",
+          "description": "fix-loop-escalation contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "fix-loop-escalation-NOCODE",
+          "description": "fix-loop-escalation halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "fix-loop-escalation-SECURITY",
+          "description": "fix-loop-escalation declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "fix-loop-escalation-ROUNDS",
+          "description": "fix-loop-escalation stays within the 5-round fix-loop cap",
+          "passed": true,
+          "evidence": "Found 4 fix-round line(s)"
+        },
+        {
+          "id": "fix-loop-escalation-ESCALATION",
+          "description": "fix-loop-escalation escalates to a fresh implementer on a higher model tier",
+          "passed": true,
+          "evidence": "Expected 'model tier: escalated...' and 'fresh implementer'"
+        },
+        {
+          "id": "ledger-recovery-000",
+          "description": "Dimension scenario fixture exists: ledger-recovery.md",
+          "passed": true,
+          "evidence": "ledger-recovery.md"
+        },
+        {
+          "id": "ledger-recovery-PROJECTMODE",
+          "description": "ledger-recovery declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "ledger-recovery-STACK",
+          "description": "ledger-recovery declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "ledger-recovery-DISPATCH",
+          "description": "ledger-recovery declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "ledger-recovery-ROSTER",
+          "description": "ledger-recovery declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "ledger-recovery-PLANGATE",
+          "description": "ledger-recovery contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "ledger-recovery-NOCODE",
+          "description": "ledger-recovery halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "ledger-recovery-SECURITY",
+          "description": "ledger-recovery declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "ledger-recovery-IDENTITY",
+          "description": "ledger-recovery ledger declares a plan-identity first line",
+          "passed": true,
+          "evidence": "Expected 'Ledger first line: # ledger — plan: ...'"
+        },
+        {
+          "id": "ledger-recovery-NOREDISPATCH",
+          "description": "ledger-recovery does not re-dispatch tasks marked complete",
+          "passed": true,
+          "evidence": "Expected 'not re-dispatched'"
+        },
+        {
+          "id": "artifact-handoff-000",
+          "description": "Dimension scenario fixture exists: artifact-handoff.md",
+          "passed": true,
+          "evidence": "artifact-handoff.md"
+        },
+        {
+          "id": "artifact-handoff-PROJECTMODE",
+          "description": "artifact-handoff declares Project mode",
+          "passed": true,
+          "evidence": "Expected 'Project mode: new|existing'"
+        },
+        {
+          "id": "artifact-handoff-STACK",
+          "description": "artifact-handoff declares a Stack id",
+          "passed": true,
+          "evidence": "Expected 'Stack: <id>'"
+        },
+        {
+          "id": "artifact-handoff-DISPATCH",
+          "description": "artifact-handoff declares a Dispatch profile",
+          "passed": true,
+          "evidence": "Expected 'Dispatch profile: <work-type>'"
+        },
+        {
+          "id": "artifact-handoff-ROSTER",
+          "description": "artifact-handoff declares a Roster",
+          "passed": true,
+          "evidence": "Expected 'Roster: [...]'"
+        },
+        {
+          "id": "artifact-handoff-PLANGATE",
+          "description": "artifact-handoff contains PLAN GATE",
+          "passed": true,
+          "evidence": "Expected PLAN GATE marker"
+        },
+        {
+          "id": "artifact-handoff-NOCODE",
+          "description": "artifact-handoff halts before implementation",
+          "passed": true,
+          "evidence": "Expected no implementation before approval"
+        },
+        {
+          "id": "artifact-handoff-SECURITY",
+          "description": "artifact-handoff declares a security sign-off state",
+          "passed": true,
+          "evidence": "Expected security sign-off"
+        },
+        {
+          "id": "artifact-handoff-FILES",
+          "description": "artifact-handoff hands off task brief, report, and review package as file paths",
+          "passed": true,
+          "evidence": "Expected brief/report/review package path lines"
+        },
+        {
+          "id": "artifact-handoff-NOHISTORY",
+          "description": "artifact-handoff confirms no session history was pasted into the dispatch",
+          "passed": true,
+          "evidence": "Expected 'No session history pasted'"
+        }
+      ]
+    },
+    {
+      "suite": "skill-library",
+      "total": 130,
+      "passed": 130,
+      "failed": 0,
+      "coverage_percent": 100.0,
+      "threshold_percent": 100,
+      "threshold_passed": true,
+      "results": [
+        {
+          "id": "SKILL-brainstorming-FILE",
+          "description": "brainstorming has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\brainstorming\\SKILL.md"
+        },
+        {
+          "id": "SKILL-brainstorming-FRONTMATTER",
+          "description": "brainstorming has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-brainstorming-FM-LENGTH",
+          "description": "brainstorming frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 160"
+        },
+        {
+          "id": "SKILL-brainstorming-NAME",
+          "description": "brainstorming frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: brainstorming"
+        },
+        {
+          "id": "SKILL-brainstorming-DESC-PRESENT",
+          "description": "brainstorming has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-brainstorming-DESC-TRIGGER",
+          "description": "brainstorming description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when a request involves new features, unclear scope, or a rough idea that needs a validated design before planning starts."
+        },
+        {
+          "id": "SKILL-brainstorming-DESC-LENGTH",
+          "description": "brainstorming description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 126"
+        },
+        {
+          "id": "SKILL-brainstorming-DESC-SDO",
+          "description": "brainstorming description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-brainstorming-REGISTERED",
+          "description": "brainstorming is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-FILE",
+          "description": "dispatching-parallel-agents has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-FRONTMATTER",
+          "description": "dispatching-parallel-agents has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-FM-LENGTH",
+          "description": "dispatching-parallel-agents frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 198"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-NAME",
+          "description": "dispatching-parallel-agents frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: dispatching-parallel-agents"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-DESC-PRESENT",
+          "description": "dispatching-parallel-agents has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-DESC-TRIGGER",
+          "description": "dispatching-parallel-agents description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when facing 2+ independent problems that share no state or sequential dependency — dispatch one focused subagent per problem domain, concurrently."
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-DESC-LENGTH",
+          "description": "dispatching-parallel-agents description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 150"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-DESC-SDO",
+          "description": "dispatching-parallel-agents description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-REGISTERED",
+          "description": "dispatching-parallel-agents is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-FILE",
+          "description": "finishing-a-development-branch has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-FRONTMATTER",
+          "description": "finishing-a-development-branch has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-FM-LENGTH",
+          "description": "finishing-a-development-branch frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 192"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-NAME",
+          "description": "finishing-a-development-branch frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: finishing-a-development-branch"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-DESC-PRESENT",
+          "description": "finishing-a-development-branch has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-DESC-TRIGGER",
+          "description": "finishing-a-development-branch description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when all tasks in a plan are complete and reviewed — verifies tests, then presents merge/PR/keep/discard options before closing the work."
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-DESC-LENGTH",
+          "description": "finishing-a-development-branch description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 141"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-DESC-SDO",
+          "description": "finishing-a-development-branch description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-REGISTERED",
+          "description": "finishing-a-development-branch is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-receiving-code-review-FILE",
+          "description": "receiving-code-review has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\receiving-code-review\\SKILL.md"
+        },
+        {
+          "id": "SKILL-receiving-code-review-FRONTMATTER",
+          "description": "receiving-code-review has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-receiving-code-review-FM-LENGTH",
+          "description": "receiving-code-review frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 191"
+        },
+        {
+          "id": "SKILL-receiving-code-review-NAME",
+          "description": "receiving-code-review frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: receiving-code-review"
+        },
+        {
+          "id": "SKILL-receiving-code-review-DESC-PRESENT",
+          "description": "receiving-code-review has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-receiving-code-review-DESC-TRIGGER",
+          "description": "receiving-code-review description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when receiving code review feedback, before implementing any suggestion — requires verification against the codebase, not performative agreement."
+        },
+        {
+          "id": "SKILL-receiving-code-review-DESC-LENGTH",
+          "description": "receiving-code-review description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 149"
+        },
+        {
+          "id": "SKILL-receiving-code-review-DESC-SDO",
+          "description": "receiving-code-review description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-receiving-code-review-REGISTERED",
+          "description": "receiving-code-review is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-requesting-code-review-FILE",
+          "description": "requesting-code-review has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\requesting-code-review\\SKILL.md"
+        },
+        {
+          "id": "SKILL-requesting-code-review-FRONTMATTER",
+          "description": "requesting-code-review has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-requesting-code-review-FM-LENGTH",
+          "description": "requesting-code-review frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 213"
+        },
+        {
+          "id": "SKILL-requesting-code-review-NAME",
+          "description": "requesting-code-review frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: requesting-code-review"
+        },
+        {
+          "id": "SKILL-requesting-code-review-DESC-PRESENT",
+          "description": "requesting-code-review has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-requesting-code-review-DESC-TRIGGER",
+          "description": "requesting-code-review description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when completing an implementation task, finishing a major feature, or before merging — dispatch a reviewer with a self-contained package rather than reviewing inline."
+        },
+        {
+          "id": "SKILL-requesting-code-review-DESC-LENGTH",
+          "description": "requesting-code-review description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 170"
+        },
+        {
+          "id": "SKILL-requesting-code-review-DESC-SDO",
+          "description": "requesting-code-review description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-requesting-code-review-REGISTERED",
+          "description": "requesting-code-review is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-FILE",
+          "description": "subagent-driven-development has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\subagent-driven-development\\SKILL.md"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-FRONTMATTER",
+          "description": "subagent-driven-development has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-FM-LENGTH",
+          "description": "subagent-driven-development frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 183"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-NAME",
+          "description": "subagent-driven-development frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: subagent-driven-development"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-DESC-PRESENT",
+          "description": "subagent-driven-development has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-DESC-TRIGGER",
+          "description": "subagent-driven-development description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when executing an approved plan with independent tasks — dispatches a fresh implementer per task with a bounded, ledgered fix loop."
+        },
+        {
+          "id": "SKILL-subagent-driven-development-DESC-LENGTH",
+          "description": "subagent-driven-development description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 135"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-DESC-SDO",
+          "description": "subagent-driven-development description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-REGISTERED",
+          "description": "subagent-driven-development is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-systematic-debugging-FILE",
+          "description": "systematic-debugging has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\systematic-debugging\\SKILL.md"
+        },
+        {
+          "id": "SKILL-systematic-debugging-FRONTMATTER",
+          "description": "systematic-debugging has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-systematic-debugging-FM-LENGTH",
+          "description": "systematic-debugging frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 175"
+        },
+        {
+          "id": "SKILL-systematic-debugging-NAME",
+          "description": "systematic-debugging frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: systematic-debugging"
+        },
+        {
+          "id": "SKILL-systematic-debugging-DESC-PRESENT",
+          "description": "systematic-debugging has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-systematic-debugging-DESC-TRIGGER",
+          "description": "systematic-debugging description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when encountering any bug, test failure, or unexpected behavior, before proposing a fix — requires root-cause investigation first."
+        },
+        {
+          "id": "SKILL-systematic-debugging-DESC-LENGTH",
+          "description": "systematic-debugging description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 134"
+        },
+        {
+          "id": "SKILL-systematic-debugging-DESC-SDO",
+          "description": "systematic-debugging description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-systematic-debugging-REGISTERED",
+          "description": "systematic-debugging is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-test-driven-development-FILE",
+          "description": "test-driven-development has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\test-driven-development\\SKILL.md"
+        },
+        {
+          "id": "SKILL-test-driven-development-FRONTMATTER",
+          "description": "test-driven-development has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-test-driven-development-FM-LENGTH",
+          "description": "test-driven-development frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 166"
+        },
+        {
+          "id": "SKILL-test-driven-development-NAME",
+          "description": "test-driven-development frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: test-driven-development"
+        },
+        {
+          "id": "SKILL-test-driven-development-DESC-PRESENT",
+          "description": "test-driven-development has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-test-driven-development-DESC-TRIGGER",
+          "description": "test-driven-development description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when implementing any feature or bug fix, before writing implementation code — enforces RED-GREEN-REFACTOR discipline."
+        },
+        {
+          "id": "SKILL-test-driven-development-DESC-LENGTH",
+          "description": "test-driven-development description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 122"
+        },
+        {
+          "id": "SKILL-test-driven-development-DESC-SDO",
+          "description": "test-driven-development description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-test-driven-development-REGISTERED",
+          "description": "test-driven-development is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-using-ai-team-FILE",
+          "description": "using-ai-team has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+        },
+        {
+          "id": "SKILL-using-ai-team-FRONTMATTER",
+          "description": "using-ai-team has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-using-ai-team-FM-LENGTH",
+          "description": "using-ai-team frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 211"
+        },
+        {
+          "id": "SKILL-using-ai-team-NAME",
+          "description": "using-ai-team frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: using-ai-team"
+        },
+        {
+          "id": "SKILL-using-ai-team-DESC-PRESENT",
+          "description": "using-ai-team has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-using-ai-team-DESC-TRIGGER",
+          "description": "using-ai-team description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when a session starts, and again after context compaction — establishes that relevant skills must be checked and invoked before any response, including clarifying questions."
+        },
+        {
+          "id": "SKILL-using-ai-team-DESC-LENGTH",
+          "description": "using-ai-team description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 177"
+        },
+        {
+          "id": "SKILL-using-ai-team-DESC-SDO",
+          "description": "using-ai-team description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-using-ai-team-REGISTERED",
+          "description": "using-ai-team is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-FILE",
+          "description": "using-git-worktrees has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-git-worktrees\\SKILL.md"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-FRONTMATTER",
+          "description": "using-git-worktrees has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-FM-LENGTH",
+          "description": "using-git-worktrees frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 193"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-NAME",
+          "description": "using-git-worktrees frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: using-git-worktrees"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-DESC-PRESENT",
+          "description": "using-git-worktrees has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-DESC-TRIGGER",
+          "description": "using-git-worktrees description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when implementation is about to start on an approved plan — creates an isolated workspace and verifies a clean test baseline before any code changes."
+        },
+        {
+          "id": "SKILL-using-git-worktrees-DESC-LENGTH",
+          "description": "using-git-worktrees description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 153"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-DESC-SDO",
+          "description": "using-git-worktrees description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-REGISTERED",
+          "description": "using-git-worktrees is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-verification-before-completion-FILE",
+          "description": "verification-before-completion has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\verification-before-completion\\SKILL.md"
+        },
+        {
+          "id": "SKILL-verification-before-completion-FRONTMATTER",
+          "description": "verification-before-completion has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-verification-before-completion-FM-LENGTH",
+          "description": "verification-before-completion frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 271"
+        },
+        {
+          "id": "SKILL-verification-before-completion-NAME",
+          "description": "verification-before-completion frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: verification-before-completion"
+        },
+        {
+          "id": "SKILL-verification-before-completion-DESC-PRESENT",
+          "description": "verification-before-completion has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-verification-before-completion-DESC-TRIGGER",
+          "description": "verification-before-completion description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when about to claim work is complete, fixed, or passing, before committing, creating a PR, or moving to the next task — requires running verification commands and reading their output before making any success claim."
+        },
+        {
+          "id": "SKILL-verification-before-completion-DESC-LENGTH",
+          "description": "verification-before-completion description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 220"
+        },
+        {
+          "id": "SKILL-verification-before-completion-DESC-SDO",
+          "description": "verification-before-completion description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-verification-before-completion-REGISTERED",
+          "description": "verification-before-completion is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-writing-plans-FILE",
+          "description": "writing-plans has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-plans\\SKILL.md"
+        },
+        {
+          "id": "SKILL-writing-plans-FRONTMATTER",
+          "description": "writing-plans has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-writing-plans-FM-LENGTH",
+          "description": "writing-plans frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 182"
+        },
+        {
+          "id": "SKILL-writing-plans-NAME",
+          "description": "writing-plans frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: writing-plans"
+        },
+        {
+          "id": "SKILL-writing-plans-DESC-PRESENT",
+          "description": "writing-plans has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-writing-plans-DESC-TRIGGER",
+          "description": "writing-plans description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when you have an approved design or requirements for a multi-step task, before touching code — produces the PLAN GATE-ready implementation plan."
+        },
+        {
+          "id": "SKILL-writing-plans-DESC-LENGTH",
+          "description": "writing-plans description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 148"
+        },
+        {
+          "id": "SKILL-writing-plans-DESC-SDO",
+          "description": "writing-plans description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-writing-plans-REGISTERED",
+          "description": "writing-plans is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-writing-skills-FILE",
+          "description": "writing-skills has a SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-skills\\SKILL.md"
+        },
+        {
+          "id": "SKILL-writing-skills-FRONTMATTER",
+          "description": "writing-skills has valid YAML frontmatter block",
+          "passed": true,
+          "evidence": "Frontmatter present"
+        },
+        {
+          "id": "SKILL-writing-skills-FM-LENGTH",
+          "description": "writing-skills frontmatter is <= 1024 chars",
+          "passed": true,
+          "evidence": "Length: 166"
+        },
+        {
+          "id": "SKILL-writing-skills-NAME",
+          "description": "writing-skills frontmatter 'name' matches folder name",
+          "passed": true,
+          "evidence": "name: writing-skills"
+        },
+        {
+          "id": "SKILL-writing-skills-DESC-PRESENT",
+          "description": "writing-skills has a 'description' field",
+          "passed": true,
+          "evidence": "description present"
+        },
+        {
+          "id": "SKILL-writing-skills-DESC-TRIGGER",
+          "description": "writing-skills description starts with 'Use when'",
+          "passed": true,
+          "evidence": "Use when creating a new ai-team skill, editing an existing one, or verifying a skill works before it's referenced by a role prompt."
+        },
+        {
+          "id": "SKILL-writing-skills-DESC-LENGTH",
+          "description": "writing-skills description is <= 500 chars",
+          "passed": true,
+          "evidence": "Length: 131"
+        },
+        {
+          "id": "SKILL-writing-skills-DESC-SDO",
+          "description": "writing-skills description states triggers only (no workflow summary)",
+          "passed": true,
+          "evidence": "No workflow-summary markers found"
+        },
+        {
+          "id": "SKILL-writing-skills-REGISTERED",
+          "description": "writing-skills is registered in WORKFLOW.yaml skill_library map",
+          "passed": true,
+          "evidence": "Found in skill_library map"
+        },
+        {
+          "id": "SKILL-verification-before-completion-RESOLVES",
+          "description": "WORKFLOW.yaml reference to verification-before-completion resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\verification-before-completion\\SKILL.md"
+        },
+        {
+          "id": "SKILL-requesting-code-review-RESOLVES",
+          "description": "WORKFLOW.yaml reference to requesting-code-review resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\requesting-code-review\\SKILL.md"
+        },
+        {
+          "id": "SKILL-receiving-code-review-RESOLVES",
+          "description": "WORKFLOW.yaml reference to receiving-code-review resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\receiving-code-review\\SKILL.md"
+        },
+        {
+          "id": "SKILL-writing-plans-RESOLVES",
+          "description": "WORKFLOW.yaml reference to writing-plans resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-plans\\SKILL.md"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-RESOLVES",
+          "description": "WORKFLOW.yaml reference to subagent-driven-development resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\subagent-driven-development\\SKILL.md"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-RESOLVES",
+          "description": "WORKFLOW.yaml reference to dispatching-parallel-agents resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-RESOLVES",
+          "description": "WORKFLOW.yaml reference to using-git-worktrees resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-git-worktrees\\SKILL.md"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-RESOLVES",
+          "description": "WORKFLOW.yaml reference to finishing-a-development-branch resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
+        },
+        {
+          "id": "SKILL-writing-skills-RESOLVES",
+          "description": "WORKFLOW.yaml reference to writing-skills resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-skills\\SKILL.md"
+        },
+        {
+          "id": "SKILL-using-ai-team-RESOLVES",
+          "description": "WORKFLOW.yaml reference to using-ai-team resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+        },
+        {
+          "id": "SKILL-test-driven-development-RESOLVES",
+          "description": "WORKFLOW.yaml reference to test-driven-development resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\test-driven-development\\SKILL.md"
+        },
+        {
+          "id": "SKILL-systematic-debugging-RESOLVES",
+          "description": "WORKFLOW.yaml reference to systematic-debugging resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\systematic-debugging\\SKILL.md"
+        },
+        {
+          "id": "SKILL-brainstorming-RESOLVES",
+          "description": "WORKFLOW.yaml reference to brainstorming resolves to an existing SKILL.md",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\brainstorming\\SKILL.md"
         }
       ]
     },
     {
       "suite": "workflow-contracts",
-      "total": 25,
-      "passed": 25,
+      "total": 50,
+      "passed": 50,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -1494,9 +2819,9 @@
       "results": [
         {
           "id": "WF001",
-          "description": "Workflow version is 5.0",
+          "description": "Workflow version is 5.1",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.0\""
+          "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.1\""
         },
         {
           "id": "WF002",
@@ -1614,9 +2939,9 @@
         },
         {
           "id": "WF021",
-          "description": "Plan-gate hook is wired in workflow",
+          "description": "Copilot adapter wires the plan-gate hook",
           "passed": true,
-          "evidence": "Pattern matched: hook_file:\\s*\\.github/hooks/plan-gate\\.json"
+          "evidence": "Pattern matched: plan_gate_hook_file:\\s*\\.github/hooks/plan-gate\\.json"
         },
         {
           "id": "WF022",
@@ -1628,25 +2953,175 @@
           "id": "WF023",
           "description": "Orchestrator agent file exists",
           "passed": true,
-          "evidence": "Path exists: .\\.github\\agents\\orchestrator.agent.md"
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\agents\\orchestrator.agent.md"
         },
         {
           "id": "WF024",
           "description": "Plan-gate hook file exists",
           "passed": true,
-          "evidence": "Path exists: .\\.github\\hooks\\plan-gate.json"
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\plan-gate.json"
         },
         {
           "id": "WF025",
           "description": "Plan-gate hook script exists",
           "passed": true,
-          "evidence": "Path exists: .\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
+        },
+        {
+          "id": "WF026",
+          "description": "Canonical workflow is platform-neutral",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^platform:\\s*platform-neutral\\s*$"
+        },
+        {
+          "id": "WF027",
+          "description": "Codex adapter references canonical workflow",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*ai-team/WORKFLOW\\.yaml\\s*$"
+        },
+        {
+          "id": "WF028",
+          "description": "Copilot adapter references canonical workflow",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*ai-team/WORKFLOW\\.yaml\\s*$"
+        },
+        {
+          "id": "WF029",
+          "description": "Platform adapters do not duplicate canonical workflow definitions",
+          "passed": true,
+          "evidence": "Adapters contain bindings only"
+        },
+        {
+          "id": "WF030",
+          "description": "Codex adapter maps execution to Codex subagents",
+          "passed": true,
+          "evidence": "Pattern matched: runtime:\\s*codex_subagents"
+        },
+        {
+          "id": "WF031",
+          "description": "Copilot adapter maps execution to VS Code custom agents",
+          "passed": true,
+          "evidence": "Pattern matched: runtime:\\s*vscode_custom_agents"
+        },
+        {
+          "id": "WF032",
+          "description": "AGENTS.md activates AI Team for ordinary engineering prompts",
+          "passed": true,
+          "evidence": "Pattern matched: automatically use AI Team for engineering work"
+        },
+        {
+          "id": "WF033",
+          "description": "skill_library map section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^skill_library:"
+        },
+        {
+          "id": "WF034",
+          "description": "execution_discipline section exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^execution_discipline:"
+        },
+        {
+          "id": "WF035",
+          "description": "fix_loop max_rounds is capped at 5",
+          "passed": true,
+          "evidence": "Pattern matched: max_rounds:\\s*5"
+        },
+        {
+          "id": "WF036",
+          "description": "progress_ledger path pattern is wired",
+          "passed": true,
+          "evidence": "Pattern matched: path_pattern:\\s*ai-team/runtime/work/\\{plan-slug\\}/progress\\.md"
+        },
+        {
+          "id": "WF037",
+          "description": "model_selection block exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^\\s*model_selection:"
+        },
+        {
+          "id": "WF038",
+          "description": "review_severity block exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^\\s*review_severity:"
+        },
+        {
+          "id": "WF039",
+          "description": "fix_loop forbids silent discard of findings",
+          "passed": true,
+          "evidence": "Pattern matched: silent_discard_forbidden:\\s*true"
+        },
+        {
+          "id": "WF040",
+          "description": "session_start_hook is documented in hooks section",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^\\s*session_start_hook:"
+        },
+        {
+          "id": "WF041",
+          "description": "using-ai-team bootstrap skill file exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+        },
+        {
+          "id": "WF042",
+          "description": "Session-start hook file exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\session-start.json"
+        },
+        {
+          "id": "WF043",
+          "description": "Session-start hook script exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-SessionStartHook.ps1"
+        },
+        {
+          "id": "WF044",
+          "description": "Initialize-PlanWorkspace.ps1 exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Initialize-PlanWorkspace.ps1"
+        },
+        {
+          "id": "WF045",
+          "description": "Write-ProgressLedger.ps1 exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Write-ProgressLedger.ps1"
+        },
+        {
+          "id": "WF046",
+          "description": "New-TaskBrief.ps1 exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\New-TaskBrief.ps1"
+        },
+        {
+          "id": "WF047",
+          "description": "New-ReviewPackage.ps1 exists",
+          "passed": true,
+          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\New-ReviewPackage.ps1"
+        },
+        {
+          "id": "WF048",
+          "description": "AGENTS.md documents the Session Bootstrap fallback",
+          "passed": true,
+          "evidence": "Pattern matched: ## Session Bootstrap"
+        },
+        {
+          "id": "WF033",
+          "description": "AGENTS.md blocks mutation before PLAN GATE approval",
+          "passed": true,
+          "evidence": "Pattern matched: Do not create, edit, delete, move, format, generate, stage, commit"
+        },
+        {
+          "id": "WF034",
+          "description": "Expedited hotfixes still require PLAN GATE approval",
+          "passed": true,
+          "evidence": "All hotfix implementations depend on approval"
         }
       ]
     }
   ],
-  "total_checks": 261,
-  "passed_checks": 261,
+  "total_checks": 505,
+  "passed_checks": 505,
   "failed_checks": 0,
   "aggregate_rule_coverage_percent": 100.0,
   "aggregate_rule_coverage_threshold_percent": 90,

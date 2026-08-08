@@ -12,6 +12,7 @@ Describe "CI verification harness" {
             "Assert-HallucinationAndCost.ps1",
             "Assert-HarnessIntegrity.ps1",
             "Assert-ScenarioMatrix.ps1",
+            "Assert-SkillLibrary.ps1",
             "Assert-RepositoryStructure.ps1",
             "Merge-CiReports.ps1",
             "Invoke-CiVerification.ps1",
@@ -34,7 +35,12 @@ Describe "CI verification harness" {
             "Update-HarnessManifest.ps1",
             "Invoke-HarnessDoctor.ps1",
             "Write-SessionMemory.ps1",
-            "Search-SessionMemory.ps1"
+            "Search-SessionMemory.ps1",
+            "Initialize-PlanWorkspace.ps1",
+            "Write-ProgressLedger.ps1",
+            "New-TaskBrief.ps1",
+            "New-ReviewPackage.ps1",
+            "Invoke-SessionStartHook.ps1"
         )
 
         foreach ($file in $required) {

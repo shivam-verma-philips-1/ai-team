@@ -1,6 +1,6 @@
 # AI Team Setup Guide — Existing + New Projects (Shared-Root Model)
 
-**Version**: 4.2  
+**Version**: 5.2.0
 **Last Updated**: 2026-08-02  
 **Target Audience**: Engineering teams, DevOps teams, DevSecOps teams, any framework/language
 
@@ -13,20 +13,22 @@
 From the ai-team repository root, run:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\setup-ai-team.ps1 -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+pwsh -File .\install-ai-team-command.ps1
+pwsh -File .\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
 ```
 
 Optional: install a global command so you can run setup from any folder:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
+pwsh -File .\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force
+ai-team new "C:\path\to\your-project" -ApproveHooks
 ```
 
 What it does:
 
 - Copies ai-team files into `your-project/ai-team`
+- Creates or updates only the setup-managed block in project-root `AGENTS.md` so Codex automatically activates AI Team for engineering prompts
 - Creates/updates `.github/copilot-instructions.md`
 - Creates `ai-team/runtime/context/` and `.vscode/` when an MCP template is requested
 - Writes a project-local `ai-team/runtime/context/README.md` and `ai-team/runtime/context/ai-team-context-manifest.md`
@@ -40,7 +42,7 @@ What it does:
 To skip architecture scaffolding:
 
 ```powershell
-Setup-AITeam -TargetProjectPath "C:\path\to\your-project" -CreateMcpTemplate -Force -SkipArchitectureScaffold
+ai-team install "C:\path\to\your-project" -ApproveHooks
 ```
 
 ### Command Reference
@@ -57,6 +59,9 @@ cp -r source-workspace/ai-team your-project/ai-team
 cp source-workspace/.github/copilot-instructions.md your-project/.github/copilot-instructions.md
 # EDIT the Workspace section and General Coding Standards
 
+# Also merge the AI Team managed block from source-workspace/AGENTS.md
+# into your-project/AGENTS.md for Codex automatic activation.
+
 # 3. Create context folder
 mkdir -p your-project/ai-team/runtime/context
 
@@ -64,7 +69,7 @@ mkdir -p your-project/ai-team/runtime/context
 # Open .vscode/mcp.json and add your GitHub + Sonarqube connection
 
 # 5. Test
-# In Copilot chat, type: test ai-team workflow
+# In Codex or Copilot chat, type: test ai-team workflow
 # Expected: [HEALTH: PASS]
 
 # 6. Initialize context
@@ -114,6 +119,7 @@ cp -r path/to/source-workspace/ai-team your-project/ai-team
 **Folder structure**:
 ```
 your-project/
+  AGENTS.md                              ← Codex automatic activation
   ai-team/
     TECH_LEAD.prompt.md
     REPO_ANALYST.prompt.md
@@ -123,13 +129,21 @@ your-project/
     SENIOR_QA_ARCHITECT.prompt.md
     SENIOR_DEV.prompt.md
     SENIOR_UI_UX_ENGINEER.prompt.md
+    WORKFLOW.yaml
+    WORKFLOW.codex.yaml
     WORKFLOW.github-copilot.yaml
     PORTABILITY_ANALYSIS.md            ← reference only
     TESTING_CHECKLIST.md               ← reference only
     SETUP_GUIDE.md                     ← this file
 ```
 
-### Step 2 — Create .github/copilot-instructions.md
+### Step 2 — Configure Codex and Copilot Instructions
+
+The setup command adds an AI Team managed block to `AGENTS.md`. Codex discovers this project instruction file automatically and routes ordinary engineering prompts through `WORKFLOW.codex.yaml` and the canonical `WORKFLOW.yaml`. Existing instructions outside the managed markers are preserved.
+
+When installing manually, merge the block delimited by `BEGIN AI-TEAM MANAGED BLOCK` and `END AI-TEAM MANAGED BLOCK` from this repository's `AGENTS.md` into the target project's root `AGENTS.md`.
+
+For GitHub Copilot, create `.github/copilot-instructions.md` as follows.
 
 This file auto-activates the ai-team for every Copilot prompt in your workspace.
 
@@ -346,6 +360,7 @@ Once verified, share these files with your team:
 
 **Essential**:
 - `ai-team/` folder (all prompt files)
+- `AGENTS.md` (Codex activation; existing non-managed instructions preserved)
 - `.github/copilot-instructions.md` (customized for your project)
 
 **Optional (reference only)**:
@@ -356,13 +371,13 @@ Once verified, share these files with your team:
 **How to share**:
 ```bash
 # Push to your repo
-git add ai-team/ .github/copilot-instructions.md
+git add AGENTS.md ai-team/ .github/copilot-instructions.md
 git commit -m "Add ai-team multi-agent workflow"
 git push origin main
 
 # Team pulls and runs self-test
 git pull origin main
-# In Copilot: test ai-team workflow
+# In Codex or Copilot: test ai-team workflow
 ```
 
 ---
@@ -570,10 +585,11 @@ After setup, verify all components are working:
 
 ```
 [ ] 1. Folder structure created
-    ai-team/ + .github/copilot-instructions.md + ai-team/runtime/context/
+    AGENTS.md + ai-team/ + .github/copilot-instructions.md + ai-team/runtime/context/
 
-[ ] 2. .github/copilot-instructions.md customized
-    Workspace section describes your project
+[ ] 2. Client instructions configured
+    AGENTS.md contains exactly one AI Team managed block
+    .github/copilot-instructions.md Workspace section describes your project
 
 [ ] 3. MCP configured
     .vscode/mcp.json has GitHub MCP; optionally SonarQube MCP

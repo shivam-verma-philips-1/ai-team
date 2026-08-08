@@ -1,0 +1,20 @@
+{
+  "_comment": "Best-effort SessionStart hook. The SessionStart hook event is unverified across custom-agent and Codex harnesses as of v5.2.0 — the authoritative automatic pickup path is AGENTS.md (see ai-team/skills/using-ai-team/SKILL.md). This file is a no-op if the harness does not dispatch a SessionStart event.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "windows": {
+          "command": "pwsh -ExecutionPolicy Bypass -File ./ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
+        },
+        "linux": {
+          "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
+        },
+        "osx": {
+          "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
+        },
+        "timeout": 10
+      }
+    ]
+  }
+}

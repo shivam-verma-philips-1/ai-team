@@ -10,6 +10,17 @@ Describe "Hybrid runtime scaffolding" {
         $advisorAgents = @("security-advisor", "architect-advisor", "principal-advisor",
                            "performance-advisor", "infrastructure-advisor", "uiux-advisor")
         $allAgents     = $coreAgents + $advisorAgents
+
+        Get-Module AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
+        Import-Module (Join-Path $repoRoot "powershell" "AITeam" "AITeam.psd1") -Force
+        function Install-HybridTestPackage {
+            param([Parameter(Mandatory)][string]$Path)
+            $global:AITeamHybridTarget = $Path
+            $global:AITeamHybridPackage = $repoRoot
+            InModuleScope AITeam {
+                Invoke-AITeamTrustedTestInstall -Path $global:AITeamHybridTarget -PackageRoot $global:AITeamHybridPackage -ApproveHooks
+            }
+        }
     }
 
     Context "Agent files exist" {
@@ -187,45 +198,49 @@ Describe "Hybrid runtime scaffolding" {
         }
     }
 
-    Context "Setup script deploys hybrid runtime" {
-        It "setup-ai-team.ps1 scaffolds .github/agents and .github/hooks into target project" {
+    Context "Trusted package deploys hybrid runtime" {
+        It "scaffolds .github/agents and .github/hooks into target project" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "agents") | Should -BeTrue -Because "agents dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks")  | Should -BeTrue -Because "hooks dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "AGENTS.md") | Should -BeTrue -Because "Codex project instructions must be deployed"
+                foreach ($workflowName in @("WORKFLOW.yaml", "WORKFLOW.codex.yaml", "WORKFLOW.github-copilot.yaml")) {
+                    Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" $workflowName) | Should -BeTrue -Because "$workflowName must be deployed"
+                }
             }
             finally {
                 Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
             }
         }
 
-        It "setup-ai-team.ps1 keeps the minimal install visually focused on ai-team" {
+        It "keeps the minimal install visually focused on ai-team" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-minimal-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 Test-Path -LiteralPath (Join-Path $tmpTarget "artifacts") | Should -BeFalse -Because "minimal installs should not create root artifacts/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "scripts") | Should -BeFalse -Because "minimal installs should not create root scripts/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team") | Should -BeFalse -Because "minimal installs should not create root .ai-team/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team-bootstrap-next-steps.md") | Should -BeFalse -Because "bootstrap guidance should live inside ai-team/"
-                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "bootstrap-next-steps.md") | Should -BeTrue -Because "bootstrap guidance should live inside ai-team/"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "harness-manifest.json") | Should -BeTrue -Because "verified runtime assets should live inside ai-team/"
             }
             finally {
                 Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
             }
         }
 
-        It "setup-ai-team.ps1 deploys orchestrator and backbone agents into .github/agents/" {
+        It "deploys orchestrator and backbone agents into .github/agents/" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 foreach ($agent in @("orchestrator", "planner", "coder", "reviewer", "tester")) {
                     $agentPath = Join-Path $tmpTarget ".github" "agents" "$agent.agent.md"
                     Test-Path -LiteralPath $agentPath | Should -BeTrue -Because "$agent.agent.md must be deployed"
@@ -236,13 +251,60 @@ Describe "Hybrid runtime scaffolding" {
             }
         }
 
-        It "setup-ai-team.ps1 deploys plan-gate hook into .github/hooks/" {
+        It "deploys plan-gate hook into .github/hooks/" {
             $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-hooks-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
             try {
-                $setupScript = Join-Path $repoRoot "setup-ai-team.ps1"
-                & $setupScript -TargetProjectPath $tmpTarget -SkipArchitectureScaffold -Force
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks" "plan-gate.json") | Should -BeTrue -Because "plan-gate.json must be deployed"
+            }
+            finally {
+                Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "preserves existing user-authored AGENTS.md instructions" {
+            $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-preserve-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
+            try {
+                $agentsPath = Join-Path $tmpTarget "AGENTS.md"
+                Set-Content -LiteralPath $agentsPath -Value "# User instructions`nKeep this custom rule." -Encoding UTF8
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
+                $agents = Get-Content -LiteralPath $agentsPath -Raw
+                $agents | Should -Match "Keep this custom rule\."
+                $agents | Should -Match "BEGIN AI-TEAM MANAGED BLOCK"
+                $agents | Should -Match "automatically use AI Team for engineering work"
+            }
+            finally {
+                Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "idempotently replaces an older managed AGENTS.md block" {
+            $tmpTarget = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-setup-agents-refresh-test-$(New-Guid)"
+            New-Item -ItemType Directory -Path $tmpTarget | Out-Null
+            & git -C $tmpTarget init --quiet
+            try {
+                $agentsPath = Join-Path $tmpTarget "AGENTS.md"
+                $oldBlock = @"
+# User instructions
+Keep this custom rule.
+
+<!-- BEGIN AI-TEAM MANAGED BLOCK -->
+STALE AI TEAM INSTRUCTIONS
+<!-- END AI-TEAM MANAGED BLOCK -->
+"@
+                Set-Content -LiteralPath $agentsPath -Value $oldBlock -Encoding UTF8
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
+                (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
+                $agents = Get-Content -LiteralPath $agentsPath -Raw
+                ([regex]::Matches($agents, '<!-- BEGIN AI-TEAM MANAGED BLOCK -->')).Count | Should -Be 1
+                ([regex]::Matches($agents, '<!-- END AI-TEAM MANAGED BLOCK -->')).Count | Should -Be 1
+                $agents | Should -Not -Match "STALE AI TEAM INSTRUCTIONS"
+                $agents | Should -Match "Keep this custom rule\."
+                $agents | Should -Match "WORKFLOW\.codex\.yaml"
             }
             finally {
                 Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
@@ -252,7 +314,9 @@ Describe "Hybrid runtime scaffolding" {
 
     Context "Workflow hybrid topology" {
         BeforeAll {
-            $wf = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.github-copilot.yaml") -Raw
+            $wf = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.yaml") -Raw
+            $codexAdapter = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.codex.yaml") -Raw
+            $copilotAdapter = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.github-copilot.yaml") -Raw
         }
 
         It "workflow declares hybrid_topology with 4-phase backbone" {
@@ -260,13 +324,33 @@ Describe "Hybrid runtime scaffolding" {
             $wf | Should -Match "backbone:\s*\[planner,\s*coder,\s*reviewer,\s*tester\]"
         }
 
-        It "workflow declares execution_model with vscode_custom_agents runtime" {
-            $wf | Should -Match "runtime:\s*vscode_custom_agents"
+        It "canonical workflow leaves runtime binding to adapters" {
+            $wf | Should -Match "runtime:\s*adapter_defined"
         }
 
-        It "workflow wires plan-gate hook and state file" {
-            $wf | Should -Match "hook_file:\s*\.github/hooks/plan-gate\.json"
+        It "Copilot adapter wires plan-gate hook while canonical workflow owns state" {
+            $copilotAdapter | Should -Match "plan_gate_hook_file:\s*\.github/hooks/plan-gate\.json"
             $wf | Should -Match "plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json"
+        }
+
+        It "both thin adapters reference the canonical workflow" {
+            $codexAdapter | Should -Match "(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$"
+            $copilotAdapter | Should -Match "(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$"
+        }
+
+        It "platform adapters do not duplicate canonical flow or prompt definitions" {
+            foreach ($adapter in @($codexAdapter, $copilotAdapter)) {
+                $adapter | Should -Not -Match "(?m)^(bug_flow|story_flow|task_flow|refactoring_flow|hotfix_flow|prompt_sources|graph_spec|workflow_self_test):"
+            }
+        }
+
+        It "Codex and Copilot adapters bind the same orchestration contract to native runtimes" {
+            $codexAdapter | Should -Match "runtime:\s*codex_subagents"
+            $copilotAdapter | Should -Match "runtime:\s*vscode_custom_agents"
+            $codexAdapter | Should -Match "explicit_user_approval_required:\s*true"
+            $copilotAdapter | Should -Match "explicit_user_approval_required:\s*true"
+            $codexAdapter | Should -Match "security_sign_off_required:\s*true"
+            $copilotAdapter | Should -Match "security_sign_off_required:\s*true"
         }
 
         It "workflow still retains all 5 work-type flows from master" {
@@ -283,6 +367,13 @@ Describe "Hybrid runtime scaffolding" {
 
         It "workflow preserves security_sign_off requirement" {
             $wf | Should -Match "security_sign_off"
+        }
+
+        It "expedited hotfix analysis still stops at the hotfix approval gate" {
+            $wf | Should -Match 'condition:\s*"user_choice == EXPEDITED OR user_choice == FULL_PLAN_GATE"'
+            $wf | Should -Match 'depends_on:\s*\[hotfix_approval_gate\]'
+            $wf | Should -Match 'condition:\s*"user_approval_received == true"'
+            $wf | Should -Not -Match 'Skip full plan, deploy now'
         }
 
         It "workflow declares dispatch profiles for work types" {
@@ -310,6 +401,68 @@ Describe "Hybrid runtime scaffolding" {
         It "all 10 source prompt paths are still referenced in prompt_sources" {
             $matches = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*ai-team\/[^\s]+\.prompt\.md\s*$')
             $matches.Count | Should -Be 10 -Because "all 10 role prompts must remain referenced"
+        }
+
+        It "normalizes the canonical workflow and active adapters to 5.2.0" {
+            $wf | Should -Match '(?m)^version:\s*"5\.2\.0"\s*$'
+            $codexAdapter | Should -Match '(?m)^version:\s*"5\.2\.0"\s*$'
+            $copilotAdapter | Should -Match '(?m)^version:\s*"5\.2\.0"\s*$'
+        }
+
+        It "uses AGENTS.md as Codex's authoritative automatic pickup path" {
+            $agents = Get-Content -LiteralPath (Join-Path $repoRoot "AGENTS.md") -Raw
+            $agents | Should -Match 'authoritative automatic pickup path'
+            $codexAdapter | Should -Match 'project_instructions:\s*AGENTS\.md'
+            $codexAdapter | Should -Match 'authoritative_activation_path:\s*AGENTS\.md'
+        }
+
+        It "labels session hooks as best-effort rather than an activation guarantee" {
+            $sessionHook = Get-Content -LiteralPath (Join-Path $repoRoot ".github" "hooks" "session-start.json") -Raw
+            $wf | Should -Match '(?m)^\s*reliability:\s*best_effort\s*$'
+            $sessionHook | Should -Match 'Best-effort SessionStart hook'
+            $sessionHook | Should -Match 'authoritative automatic pickup path is AGENTS\.md'
+        }
+
+        It "keeps role prompts platform-neutral" {
+            $promptPaths = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*(ai-team\/[^\s]+\.prompt\.md)\s*$') |
+                ForEach-Object { Join-Path $repoRoot $_.Groups[1].Value }
+            foreach ($promptPath in $promptPaths) {
+                $prompt = Get-Content -LiteralPath $promptPath -Raw
+                $prompt | Should -Not -Match 'GitHub Copilot (multi-agent engineering team|workflows)' -Because "role prompt identity must not bind to a client platform"
+            }
+        }
+
+        It "batches the smallest sufficient roster by available runtime capacity" {
+            $wf | Should -Match '(?m)^\s*capacity_aware_subagent_dispatch:\s*$'
+            $wf | Should -Match 'roster_selection:\s*smallest_sufficient'
+            $wf | Should -Match 'max_concurrent_subagents:\s*runtime_available_capacity'
+            $wf | Should -Match 'overflow_strategy:\s*sequential_batches_with_fan_in'
+            $wf | Should -Match 'mandatory_roles:\s*\[security_engineer\]'
+            $wf | Should -Not -Match 'always_required:\s*\[senior_architect, principal_engineer, senior_qa_architect, senior_dev, security_engineer\]'
+        }
+
+        It "permits only exact ignored non-linked runtime caches before PLAN GATE approval" {
+            $agents = Get-Content -LiteralPath (Join-Path $repoRoot "AGENTS.md") -Raw
+            $gitignore = Get-Content -LiteralPath (Join-Path $repoRoot ".gitignore") -Raw
+            $agents | Should -Match 'only exact ignored, non-linked runtime cache paths'
+            $agents | Should -Match 'ai-team/runtime/context/'
+            $agents | Should -Match 'ai-team/runtime/work/'
+            $wf | Should -Match '(?m)^\s*pre_plan_cache_exception:\s*$'
+            $wf | Should -Match 'allowed_paths:\s*\[ai-team/runtime/context/, ai-team/runtime/work/\]'
+            $wf | Should -Match 'product_or_project_source_mutations_forbidden:\s*true'
+            $gitignore | Should -Match '(?m)^ai-team/runtime/context/\s*$'
+            $gitignore | Should -Match '(?m)^ai-team/runtime/work/\s*$'
+        }
+
+        It "defines a bounded read-only Codex runtime smoke with security and fan-in" {
+            $wf | Should -Match 'trigger_phrase:\s*"test ai-team codex runtime"'
+            $wf | Should -Match '(?m)^codex_runtime_smoke_test:'
+            $wf | Should -Match 'minimum_read_only_subagents:\s*2'
+            $wf | Should -Match 'security_engineer_required:\s*true'
+            $wf | Should -Match 'no_workspace_writes:\s*true'
+            $wf | Should -Match 'wait_for_all_dispatched_subagents:\s*true'
+            $wf | Should -Match 'fan_in_owner:\s*primary_codex_agent'
+            $wf | Should -Match 'overall_health:\s*"PASS \| PARTIAL \| FAIL"'
         }
     }
 }
