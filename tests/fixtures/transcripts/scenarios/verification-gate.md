@@ -6,7 +6,7 @@ Dispatch profile: task
 
 Roster: [senior_qa_architect, tech_lead]
 
-## Verification Gate (ai-team/skills/verification-before-completion/SKILL.md)
+## Verification Gate (.ai-team/skills/verification-before-completion/SKILL.md)
 
 ### Step 1: IDENTIFY
 Claim to verify: "Unit tests pass after the fix."

@@ -13,31 +13,31 @@
 From the ai-team repository root, run:
 
 ```powershell
-pwsh -File .\install-ai-team-command.ps1
-pwsh -File .\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
+pwsh -File .\.ai-team\install-ai-team-command.ps1
+pwsh -File .\.ai-team\ai-team.ps1 new "C:\path\to\your-project" -ApproveHooks
 ```
 
 Optional: install a global command so you can run setup from any folder:
 
 ```powershell
-pwsh -File .\install-ai-team-command.ps1
+pwsh -File .\.ai-team\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
 ai-team new "C:\path\to\your-project" -ApproveHooks
 ```
 
 What it does:
 
-- Copies ai-team files into `your-project/ai-team`
+- Copies ai-team files into `your-project/.ai-team`
 - Creates or updates only the setup-managed block in project-root `AGENTS.md` so Codex automatically activates AI Team for engineering prompts
 - Creates/updates `.github/copilot-instructions.md`
-- Creates `ai-team/runtime/context/` and `.vscode/` when an MCP template is requested
-- Writes a project-local `ai-team/runtime/context/README.md` and `ai-team/runtime/context/ai-team-context-manifest.md`
+- Creates `.ai-team/runtime/context/` and `.vscode/` when an MCP template is requested
+- Writes a project-local `.ai-team/runtime/context/README.md` and `.ai-team/runtime/context/ai-team-context-manifest.md`
 - Optionally writes `.vscode/mcp.json` template
-- Creates `ai-team/bootstrap-next-steps.md` with context initialization commands
+- Creates `.ai-team/bootstrap-next-steps.md` with context initialization commands
 - Scaffolds scalable workspace architecture folders by default:
-  - `ai-team/architecture/adr`
-  - `ai-team/runbooks`
-  - `ai-team/runtime/policies`, `ai-team/runtime/overrides`, `ai-team/runtime/templates`
+  - `.ai-team/architecture/adr`
+  - `.ai-team/runbooks`
+  - `.ai-team/runtime/policies`, `.ai-team/runtime/overrides`, `.ai-team/runtime/templates`
 
 To skip architecture scaffolding:
 
@@ -53,7 +53,7 @@ If you just want to get started:
 
 ```bash
 # 1. Copy ai-team folder to your workspace
-cp -r source-workspace/ai-team your-project/ai-team
+cp -r source-workspace/.ai-team your-project/.ai-team
 
 # 2. Copy .github/copilot-instructions.md (customize it)
 cp source-workspace/.github/copilot-instructions.md your-project/.github/copilot-instructions.md
@@ -63,7 +63,7 @@ cp source-workspace/.github/copilot-instructions.md your-project/.github/copilot
 # into your-project/AGENTS.md for Codex automatic activation.
 
 # 3. Create context folder
-mkdir -p your-project/ai-team/runtime/context
+mkdir -p your-project/.ai-team/runtime/context
 
 # 4. Configure MCP in VS Code
 # Open .vscode/mcp.json and add your GitHub + Sonarqube connection
@@ -83,15 +83,15 @@ Done! ai-team is now active.
 
 ## Recommended Deployment Model (Multi-Repo Folders)
 
-Use one shared `ai-team/` package at the workspace root when multiple repositories are interconnected.
+Use one shared `.ai-team/` package at the workspace root when multiple repositories are interconnected.
 
 - Keep orchestration files centralized in one place.
-- Keep per-project context in `ai-team/runtime/context/{project}/`.
+- Keep per-project context in `.ai-team/runtime/context/{project}/`.
 - Use `base/cross-project-dependencies.md` to manage sequencing between repos.
 
 ### Track A — Existing Project Adoption
 
-1. Keep the shared root `ai-team/` package in the workspace root.
+1. Keep the shared root `.ai-team/` package in the workspace root.
 2. Run `test ai-team workflow`.
 3. Run one real task/bug/story to initialize context artifacts.
 4. Verify cross-project dependency artifacts are created for multi-project workspaces.
@@ -99,7 +99,7 @@ Use one shared `ai-team/` package at the workspace root when multiple repositori
 
 ### Track B — New Project Bootstrap
 
-1. Copy the shared `ai-team/` package to the new workspace root.
+1. Copy the shared `.ai-team/` package to the new workspace root.
 2. Create and customize `.github/copilot-instructions.md`.
 3. Configure MCP servers (`github`, optional `sonarqube`, optional `azure-devops`).
 4. Run self-test and then first real request to generate context.
@@ -110,17 +110,17 @@ Use one shared `ai-team/` package at the workspace root when multiple repositori
 
 ### Step 1 — Copy the AI Team Folder
 
-The `ai-team/` folder is self-contained and has no dependencies on any specific workspace.
+The `.ai-team/` folder is self-contained and has no dependencies on any specific workspace.
 
 ```bash
-cp -r path/to/source-workspace/ai-team your-project/ai-team
+cp -r path/to/source-workspace/.ai-team your-project/.ai-team
 ```
 
 **Folder structure**:
 ```
 your-project/
   AGENTS.md                              ← Codex automatic activation
-  ai-team/
+  .ai-team/
     TECH_LEAD.prompt.md
     REPO_ANALYST.prompt.md
     SECURITY_ENGINEER.prompt.md
@@ -189,17 +189,17 @@ Replace "General Coding Standards" (lines 85–88) with your team's standards:
   - For SaaS: OWASP Top 10, input validation
 ```
 
-### Step 3 — Create ai-team/runtime/context Folder
+### Step 3 — Create .ai-team/runtime/context Folder
 
 The ai-team stores project context here. Create the folder:
 
 ```bash
-mkdir -p your-project/ai-team/runtime/context
+mkdir -p your-project/.ai-team/runtime/context
 ```
 
 **Note**: On first task/bug/story in your project, TECH_LEAD will auto-create per-project sub-folders:
 ```
-ai-team/runtime/context/
+.ai-team/runtime/context/
   your-project-name-1/
     meta.yaml
     base/
@@ -212,7 +212,7 @@ ai-team/runtime/context/
     [same structure]
 ```
 
-The bootstrap now also leaves a durable project-local context README and manifest in `ai-team/runtime/context/` so operators can inspect the context architecture before the first workflow run.
+The bootstrap now also leaves a durable project-local context README and manifest in `.ai-team/runtime/context/` so operators can inspect the context architecture before the first workflow run.
 
 ### Step 4 — Configure MCP (GitHub + Sonarqube)
 
@@ -280,9 +280,9 @@ The ai-team includes project-specific examples in some docs. These are **not use
 
 ```bash
 # These are safe to delete:
-rm ai-team/PORTABILITY_ANALYSIS.md
-rm ai-team/TESTING_CHECKLIST.md
-rm ai-team/SETUP_GUIDE.md
+rm .ai-team/PORTABILITY_ANALYSIS.md
+rm .ai-team/TESTING_CHECKLIST.md
+rm .ai-team/SETUP_GUIDE.md
 
 # Or keep them for reference:
 # (no harm; they're documentation only)
@@ -328,20 +328,20 @@ Expected:      [CONTEXT: initializing for N projects]
 
 **What happens**:
 1. REPO_ANALYST scans your project(s) and gathers git history + PR guardrails
-2. All 5 agents analyze and write context files to `ai-team/runtime/context/{project}/`
+2. All 5 agents analyze and write context files to `.ai-team/runtime/context/{project}/`
 3. TECH_LEAD produces a PLAN GATE for your task
 4. On subsequent tasks, context loads from cache (much faster)
 
 **After initialization**:
 ```bash
-ls ai-team/runtime/context/
+ls .ai-team/runtime/context/
 # Output:
 #   your-project-slug-1/
 #   your-project-slug-2/
 ```
 
 ```bash
-ls ai-team/runtime/context/your-project-slug-1/
+ls .ai-team/runtime/context/your-project-slug-1/
 # Output:
 #   meta.yaml
 #   base/
@@ -359,7 +359,7 @@ ls ai-team/runtime/context/your-project-slug-1/
 Once verified, share these files with your team:
 
 **Essential**:
-- `ai-team/` folder (all prompt files)
+- `.ai-team/` folder (all prompt files)
 - `AGENTS.md` (Codex activation; existing non-managed instructions preserved)
 - `.github/copilot-instructions.md` (customized for your project)
 
@@ -371,7 +371,7 @@ Once verified, share these files with your team:
 **How to share**:
 ```bash
 # Push to your repo
-git add AGENTS.md ai-team/ .github/copilot-instructions.md
+git add AGENTS.md .ai-team/ .github/copilot-instructions.md
 git commit -m "Add ai-team multi-agent workflow"
 git push origin main
 
@@ -460,7 +460,7 @@ Language stack: C#, .NET 7, xUnit, Azure SDK, Azure DevOps.
 - PR history → C# guardrails
 
 **⚠️ Note**: REPO_ANALYST currently doesn't auto-discover `.sln` or `.csproj`. Workaround:
-- Manually create `ai-team/runtime/context/{project-name}/` folder
+- Manually create `.ai-team/runtime/context/{project-name}/` folder
 - REPO_ANALYST will then populate the base files
 - Agents extend from there
 
@@ -495,7 +495,7 @@ Edit SENIOR_QA_ARCHITECT prompt's context extension section (if you extend it):
 - For Go: testing + testify
 ```
 
-**How to extend**: Edit `ai-team/SENIOR_QA_ARCHITECT.prompt.md` line 21 to add your frameworks.
+**How to extend**: Edit `.ai-team/SENIOR_QA_ARCHITECT.prompt.md` line 21 to add your frameworks.
 
 ### Add Architecture Guidelines
 
@@ -539,7 +539,7 @@ git log --oneline | head -5
 - Restart VS Code
 - Install "GitHub Copilot" extension (if missing)
 
-### Context files not created in ai-team/runtime/context/
+### Context files not created in .ai-team/runtime/context/
 
 **Cause**: Repo Analyst failed to discover projects
 
@@ -585,7 +585,7 @@ After setup, verify all components are working:
 
 ```
 [ ] 1. Folder structure created
-    AGENTS.md + ai-team/ + .github/copilot-instructions.md + ai-team/runtime/context/
+    AGENTS.md + .ai-team/ + .github/copilot-instructions.md + .ai-team/runtime/context/
 
 [ ] 2. Client instructions configured
     AGENTS.md contains exactly one AI Team managed block
@@ -601,7 +601,7 @@ After setup, verify all components are working:
     Describe any task; [CONTEXT: initializing] message appears
 
 [ ] 6. Context files created
-    ai-team/runtime/context/{project-name}/ has 8 files
+    .ai-team/runtime/context/{project-name}/ has 8 files
 
 [ ] 7. Parallel agents all active
     Parallel Agent Audit Table has 5 rows, all ✅
@@ -619,7 +619,7 @@ After setup, verify all components are working:
 
 ## Next Steps
 
-1. **Document your guardrails** — Review `ai-team/runtime/context/{project}/base/pr-guardrails.md` to understand your team's conventions
+1. **Document your guardrails** — Review `.ai-team/runtime/context/{project}/base/pr-guardrails.md` to understand your team's conventions
 2. **Customize security rules** — Edit SECURITY_ENGINEER context to add domain-specific risks (HIPAA, PCI-DSS, etc.)
 3. **Train your team** — Share this SETUP_GUIDE with team members
 4. **Run real tasks** — Use ai-team for bugs, features, and stories in your project
@@ -632,10 +632,10 @@ After setup, verify all components are working:
 **For issues**:
 - See `TESTING_CHECKLIST.md` — verify setup steps
 - See `PORTABILITY_ANALYSIS.md` — check framework/language support
-- Check `ai-team/TECH_LEAD.prompt.md` — understand workflow logic
+- Check `.ai-team/TECH_LEAD.prompt.md` — understand workflow logic
 
 **For improvements**:
-- Customize agent prompts (all in `ai-team/*.prompt.md`)
+- Customize agent prompts (all in `.ai-team/*.prompt.md`)
 - Add language/framework discovery patterns (REPO_ANALYST.prompt.md line 47–49)
 - Extend context files per role (e.g., SENIOR_ARCHITECT.prompt.md context extension section)
 

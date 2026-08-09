@@ -32,7 +32,7 @@ Expected:      Copilot lists configured servers (github, sonarqube, azure-devops
 workspace-root/
   .github/
     copilot-instructions.md            ← MUST exist
-  ai-team/
+  .ai-team/
     TECH_LEAD.prompt.md                 ← MUST exist
     REPO_ANALYST.prompt.md              ← MUST exist
     SECURITY_ENGINEER.prompt.md         ← MUST exist
@@ -46,17 +46,17 @@ workspace-root/
     WORKFLOW.yaml                       ← MUST exist; canonical contract
     WORKFLOW.codex.yaml                 ← MUST exist; thin Codex adapter
     WORKFLOW.github-copilot.yaml        ← MUST exist; thin Copilot adapter
-  ai-team/runtime/context/                    ← CREATE if missing
-  ai-team/runtime/context/README.md          ← SHOULD exist after bootstrap
-  ai-team/runtime/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
+  .ai-team/runtime/context/                    ← CREATE if missing
+  .ai-team/runtime/context/README.md          ← SHOULD exist after bootstrap
+  .ai-team/runtime/context/ai-team-context-manifest.md ← SHOULD exist after bootstrap
 ```
 
 **Verify**:
-- [ ] All 10 agent prompt files exist in `ai-team/`
+- [ ] All 10 agent prompt files exist in `.ai-team/`
 - [ ] `.github/copilot-instructions.md` exists
-- [ ] `ai-team/runtime/context/` folder exists (create if missing)
-- [ ] `ai-team/runtime/context/README.md` exists after bootstrap
-- [ ] `ai-team/runtime/context/ai-team-context-manifest.md` exists after bootstrap
+- [ ] `.ai-team/runtime/context/` folder exists (create if missing)
+- [ ] `.ai-team/runtime/context/README.md` exists after bootstrap
+- [ ] `.ai-team/runtime/context/ai-team-context-manifest.md` exists after bootstrap
 
 ---
 
@@ -110,7 +110,7 @@ pwsh -ExecutionPolicy Bypass -Command "Invoke-Pester -Path .\tests\ci -Output De
 **Duration**: 10 minutes
 **Goal**: Confirm the harness coordinates correctly on both onboarding paths, since these are the two entry conditions every real request falls into.
 
-### Track A — New Project (no prior `ai-team/runtime/context/{project}/meta.yaml`)
+### Track A — New Project (no prior `.ai-team/runtime/context/{project}/meta.yaml`)
 
 **Action**: Point ai-team at a workspace with no existing context, then describe any task.
 
@@ -132,7 +132,7 @@ pwsh -ExecutionPolicy Bypass -Command "Invoke-Pester -Path .\tests\ci -Output De
 
 **Expected**:
 ```
-[CONTEXT: loaded from ai-team/runtime/context/{project}/ | last-updated: {date} | branch: {branch}]
+[CONTEXT: loaded from .ai-team/runtime/context/{project}/ | last-updated: {date} | branch: {branch}]
 ```
 
 **Verify**:
@@ -175,7 +175,7 @@ User prompt:   test ai-team workflow
 - [ ] Repo Analyst announces context gathering
 - [ ] Project count is > 0
 - [ ] MCP summary is emitted
-- [ ] Context files are written under `ai-team/runtime/context/{project}/`
+- [ ] Context files are written under `.ai-team/runtime/context/{project}/`
 
 ---
 
@@ -325,7 +325,7 @@ Example:
 ### Context Initialization Verification
 
 **Verify**:
-- [ ] `ai-team/runtime/context/` folder is populated with sub-directories (one per project)
+- [ ] `.ai-team/runtime/context/` folder is populated with sub-directories (one per project)
 - [ ] Each project sub-directory contains:
   - [ ] `meta.yaml` (project name, creation date, branch, MCP status)
   - [ ] `base/repo-structure.md` (module list, build toolchain)
@@ -369,7 +369,7 @@ User prompt:   [Describe a different task or bug in the same workspace]
 ### Verify Context Load
 
 **Verify**:
-- [ ] TECH_LEAD announces `[CONTEXT: loaded from ai-team/runtime/context/{project}/ | last-updated: {date}]`
+- [ ] TECH_LEAD announces `[CONTEXT: loaded from .ai-team/runtime/context/{project}/ | last-updated: {date}]`
 - [ ] No "initializing..." announcement
 - [ ] REPO_ANALYST is NOT dispatched again
 - [ ] Response time is faster than Phase 2
@@ -539,7 +539,7 @@ Expected:      [HEALTH: PASS]
 - [ ] Check canonical WORKFLOW.yaml for workspace-specific references
   - [ ] Self-test scenario mentions a project name (should be generic or your project name)
   - [ ] No hardcoded project slugs in core logic
-- [ ] Verify `ai-team/runtime/context/{project}/` folder naming matches your projects
+- [ ] Verify `.ai-team/runtime/context/{project}/` folder naming matches your projects
 - [ ] Verify no `.git` folder is referenced in prompts (it's dynamically determined)
 
 ---
@@ -568,7 +568,7 @@ Expected:      PERFORMANCE_ENGINEER is NOT auto-activated (no performance keywor
 ```
 
 **Verify**:
-- [ ] Performance_ENGINEER.prompt.md exists in ai-team/
+- [ ] Performance_ENGINEER.prompt.md exists in .ai-team/
 - [ ] Agent auto-activates for "optimize", "performance", "slow" keywords
 - [ ] Agent outputs: complexity analysis, bottleneck assessment, optimization recommendations
 - [ ] Agent can sign-off: ✅ CLEAR | ⚠️ REVIEW REQUIRED | 🚫 BLOCKED (perf regression)
@@ -652,7 +652,7 @@ Expected:      INFRASTRUCTURE_ENGINEER analyzes:
 ```
 
 **Verify**:
-- [ ] INFRASTRUCTURE_ENGINEER.prompt.md exists in ai-team/
+- [ ] INFRASTRUCTURE_ENGINEER.prompt.md exists in .ai-team/
 - [ ] Agent auto-activates when IaC files (Terraform, Kubernetes, Docker, Ansible) detected
 - [ ] Agent outputs: scalability assessment, HA/DR analysis, cost implications, risk assessment
 - [ ] Agent identifies single points of failure (SPOF)
@@ -850,18 +850,18 @@ Expected:      Quick analysis detects new code (scope expansion)
 
 ### 20a — Harness Integrity (drift detection)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Update-HarnessManifest.ps1 -RepoRoot .
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Update-HarnessManifest.ps1 -RepoRoot .
 pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Assert-HarnessIntegrity.ps1 -RepoRoot .
 ```
 **Verify**:
 - [ ] Manifest regenerates with a SHA256 hash per tracked contract file
 - [ ] Assert-HarnessIntegrity passes with 0 drifted files
-- [ ] `ai-team/runtime/mcp-policy.json` has `default_action: deny` and every server has an explicit `allow`/`deny`
+- [ ] `.ai-team/runtime/mcp-policy.json` has `default_action: deny` and every server has an explicit `allow`/`deny`
 - [ ] **Negative test**: hand-edit one tracked prompt file without regenerating the manifest, re-run the assert, and confirm it fails on that file's `HI-DRIFT-*` check; then revert or regenerate
 
 ### 20b — Delivery Gate (confidence + evidence threshold)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Set-DeliveryGateState.ps1 -VerificationStatus verified -ConfidenceScore 0.80
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Set-DeliveryGateState.ps1 -VerificationStatus verified -ConfidenceScore 0.80
 ```
 **Verify**:
 - [ ] A simulated `git push` while confidence is below 0.95 returns `ask` (see `Invoke-DeliveryGateHook.ps1`)
@@ -871,8 +871,8 @@ pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Set-DeliveryGateSta
 
 ### 20c — Session Memory (write, redact, search)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Write-SessionMemory.ps1 -SessionId <id> -Project <slug> -WorkType task -Outcome completed -KeyFindings @("finding text")
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Search-SessionMemory.ps1 -Query "<keyword>"
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Write-SessionMemory.ps1 -SessionId <id> -Project <slug> -WorkType task -Outcome completed -KeyFindings @("finding text")
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Search-SessionMemory.ps1 -Query "<keyword>"
 ```
 **Verify**:
 - [ ] `artifacts/memory/sessions/{id}/summary.md` is written with `namespace` and `owner` fields
@@ -881,7 +881,7 @@ pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Search-SessionMemor
 
 ### 20d — Doctor (never blocks)
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\ai-team\runtime\scripts\Invoke-HarnessDoctor.ps1 -RepoRoot .
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\runtime\scripts\Invoke-HarnessDoctor.ps1 -RepoRoot .
 ```
 **Verify**:
 - [ ] Exit code is always 0, even when run against an empty/incomplete repo root
@@ -979,9 +979,9 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\ci\Assert-ScenarioMatrix.ps1 -RepoR
 - **Check**: Is Copilot responding?
 - **Action**: Restart VS Code; check MCP connectivity with `show ai-team context`
 
-### Context files not created in ai-team/runtime/context/
+### Context files not created in .ai-team/runtime/context/
 - **Check**: Does `artifacts/` folder exist?
-- **Action**: Create it manually: `mkdir -p ai-team/runtime/context/`
+- **Action**: Create it manually: `mkdir -p .ai-team/runtime/context/`
 
 ### Agent missing in Parallel Agent Audit Table
 - **Check**: Did the agent emit a participation header?
@@ -1003,7 +1003,7 @@ If all phases pass with ✅ PASS:
 
 1. **Document domain-specific guardrails** — run REPO_ANALYST once and review `base/pr-guardrails.md` to understand your project's conventions
 2. **Customize security rules** — edit SECURITY_ENGINEER context to include domain-specific risks (e.g., HIPAA for medical, PCI-DSS for fintech)
-3. **Deploy to team** — share `.github/copilot-instructions.md` and `ai-team/` folder with your team
+3. **Deploy to team** — share `.github/copilot-instructions.md` and `.ai-team/` folder with your team
 4. **Train team** — show TESTING_CHECKLIST and PORTABILITY_ANALYSIS to team members
 
 ---

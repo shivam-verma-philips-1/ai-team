@@ -1,8 +1,8 @@
 Describe "AI Team package trust foundation" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $moduleManifest = Join-Path $repoRoot "powershell" "AITeam" "AITeam.psd1"
-        $packageManifest = Join-Path $repoRoot "ai-team" "package-manifest.json"
+        $moduleManifest = Join-Path $repoRoot ".ai-team" "powershell" "AITeam" "AITeam.psd1"
+        $packageManifest = Join-Path $repoRoot ".ai-team" "package-manifest.json"
         $releaseWorkflow = Join-Path $repoRoot ".github" "workflows" "ai-team-release.yml"
     }
 
@@ -11,36 +11,34 @@ Describe "AI Team package trust foundation" {
         Test-Path -LiteralPath $packageManifest | Should -BeTrue
 
         $module = Test-ModuleManifest -Path $moduleManifest
-        $module.Version | Should -Be ([version]"5.2.0")
+        $module.Version | Should -Be ([version]"6.0.0")
 
         $manifest = Get-Content -LiteralPath $packageManifest -Raw | ConvertFrom-Json -Depth 16
-        $manifest.package_version | Should -Be "5.2.0"
+        $manifest.package_version | Should -Be "6.0.0"
         $manifest.source.repository | Should -Be "shivam-verma-philips-1/ai-team"
         $manifest.source.signer_workflow | Should -Be "shivam-verma-philips-1/ai-team/.github/workflows/ai-team-release.yml"
         $manifest.minimum_tools.powershell | Should -Be "7.4.0"
         $manifest.minimum_tools.git | Should -Be "2.40.0"
         $manifest.minimum_tools.gh | Should -Be "2.96.0"
         @($manifest.managed_files).Count | Should -BeGreaterThan 0
-        @($manifest.managed_files) | Should -Contain "ai-team.ps1"
-        @($manifest.managed_files) | Should -Contain "setup-ai-team.ps1"
-        @($manifest.managed_files) | Should -Contain "install-ai-team-command.ps1"
+        @($manifest.managed_files) | Should -Contain ".ai-team/**"
         @($manifest.mutable_paths).Count | Should -BeGreaterThan 0
         @($manifest.protected_paths).Count | Should -BeGreaterThan 0
         @($manifest.managed_text_blocks).Count | Should -BeGreaterThan 0
         $agentsBlock = @($manifest.managed_text_blocks | Where-Object path -eq 'AGENTS.md')[0]
         $copilotBlock = @($manifest.managed_text_blocks | Where-Object path -eq '.github/copilot-instructions.md')[0]
         $agentsBlock.source_path | Should -Be 'AGENTS.md'
-        $copilotBlock.source_path | Should -Be 'ai-team/templates/copilot-instructions.md'
+        $copilotBlock.source_path | Should -Be '.ai-team/templates/copilot-instructions.md'
         $copilotBlock.source_path | Should -Not -Be $agentsBlock.source_path
         @($manifest.hooks).Count | Should -BeGreaterThan 0
         $manifest.hashes.algorithm | Should -Be "SHA256"
         @($manifest.hashes.files.PSObject.Properties).Count | Should -BeGreaterThan 0
-        $manifest.hashes.files.PSObject.Properties.Name | Should -Contain "ai-team/runtime/plan-gate-state.json"
-        $manifest.hashes.files.PSObject.Properties.Name | Should -Contain "ai-team/runtime/delivery-gate-state.json"
-        @($manifest.protected_paths) | Should -Contain "ai-team/runtime/plan-gate-state.json"
-        @($manifest.protected_paths) | Should -Contain "ai-team/runtime/delivery-gate-state.json"
-        @($manifest.seed_assets.path) | Should -Contain "ai-team/runtime/plan-gate-state.json"
-        @($manifest.seed_assets.path) | Should -Contain "ai-team/runtime/delivery-gate-state.json"
+        $manifest.hashes.files.PSObject.Properties.Name | Should -Contain ".ai-team/runtime/plan-gate-state.json"
+        $manifest.hashes.files.PSObject.Properties.Name | Should -Contain ".ai-team/runtime/delivery-gate-state.json"
+        @($manifest.protected_paths) | Should -Contain ".ai-team/runtime/plan-gate-state.json"
+        @($manifest.protected_paths) | Should -Contain ".ai-team/runtime/delivery-gate-state.json"
+        @($manifest.seed_assets.path) | Should -Contain ".ai-team/runtime/plan-gate-state.json"
+        @($manifest.seed_assets.path) | Should -Contain ".ai-team/runtime/delivery-gate-state.json"
         @($manifest.seed_assets.copy_if_absent) | Should -Not -Contain $false
     }
 
@@ -179,10 +177,10 @@ Describe "AI Team package trust foundation" {
         $managed = Get-AITeamManagedFileInventory -PackageRoot $repoRoot
         $withSeeds = Get-AITeamManagedFileInventory -PackageRoot $repoRoot -IncludeSeedAssets
 
-        $managed | Should -Not -Contain "ai-team/runtime/plan-gate-state.json"
-        $managed | Should -Not -Contain "ai-team/runtime/delivery-gate-state.json"
-        $withSeeds | Should -Contain "ai-team/runtime/plan-gate-state.json"
-        $withSeeds | Should -Contain "ai-team/runtime/delivery-gate-state.json"
+        $managed | Should -Not -Contain ".ai-team/runtime/plan-gate-state.json"
+        $managed | Should -Not -Contain ".ai-team/runtime/delivery-gate-state.json"
+        $withSeeds | Should -Contain ".ai-team/runtime/plan-gate-state.json"
+        $withSeeds | Should -Contain ".ai-team/runtime/delivery-gate-state.json"
     }
 
     It "constructs a release-tag-bound GitHub attestation verification command" {

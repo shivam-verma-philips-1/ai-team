@@ -12,7 +12,7 @@ Dispatch profile: task
 Roster: [planner, coder, coder, reviewer, tester, security-advisor]
 
 Execution model: four_phase_backbone_with_advisor_pool
-PLAN GATE state file: ai-team/runtime/plan-gate-state.json
+PLAN GATE state file: .ai-team/runtime/plan-gate-state.json
 PLAN GATE hook file: .github/hooks/plan-gate.json
 
 Security sign-off: ✅ CLEAR

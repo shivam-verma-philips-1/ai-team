@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "package_version": "6.0.0",
+  "source": {
+    "repository": "shivam-verma-philips-1/ai-team",
+    "signer_workflow": "shivam-verma-philips-1/ai-team/.github/workflows/ai-team-release.yml",
+    "stable_tag_prefix": "v"
+  },
+  "minimum_tools": {
+    "powershell": "7.4.0",
+    "git": "2.40.0",
+    "gh": "2.96.0"
+  },
+  "managed_files": [
+    "AGENTS.md",
+    ".ai-team/**",
+    ".github/agents/**",
+    ".github/hooks/**",
+    ".github/skills/**"
+  ],
+  "mutable_paths": [
+    ".ai-team/runtime/context/**",
+    ".ai-team/runtime/work/**",
+    ".ai-team/runtime/deployments/**"
+  ],
+  "protected_paths": [
+    ".ai-team/runtime/plan-gate-state.json",
+    ".ai-team/runtime/delivery-gate-state.json",
+    ".ai-team/architecture/**",
+    ".ai-team/runbooks/**",
+    ".ai-team/runtime/overrides/**",
+    ".ai-team/runtime/policies/**",
+    ".ai-team/runtime/templates/**",
+    ".vscode/mcp.json"
+  ],
+  "managed_text_blocks": [
+    {
+      "path": "AGENTS.md",
+      "begin_marker": "<!-- BEGIN AI-TEAM MANAGED BLOCK -->",
+      "end_marker": "<!-- END AI-TEAM MANAGED BLOCK -->",
+      "source_path": "AGENTS.md"
+    },
+    {
+      "path": ".github/copilot-instructions.md",
+      "begin_marker": "<!-- BEGIN AI-TEAM MANAGED BLOCK -->",
+      "end_marker": "<!-- END AI-TEAM MANAGED BLOCK -->",
+      "source_path": ".ai-team/templates/copilot-instructions.md"
+    },
+    {
+      "path": ".gitignore",
+      "begin_marker": "# BEGIN AI-TEAM MANAGED BLOCK",
+      "end_marker": "# END AI-TEAM MANAGED BLOCK",
+      "source_path": null
+    }
+  ],
+  "hooks": [
+    ".github/hooks/plan-gate.json",
+    ".github/hooks/delivery-gate.json",
+    ".github/hooks/session-start.json"
+  ],
+  "seed_assets": [
+    {
+      "path": ".ai-team/runtime/plan-gate-state.json",
+      "copy_if_absent": true
+    },
+    {
+      "path": ".ai-team/runtime/delivery-gate-state.json",
+      "copy_if_absent": true
+    }
+  ],
+  "hashes": {
+    "algorithm": "SHA256",
+    "files": {
+      ".ai-team/ai-team.ps1": "36644657246C32882EE7F0926F61A5CA480C70661FEE269E42F8CAE5B4DAE8E5",
+      ".ai-team/INFRASTRUCTURE_ENGINEER.prompt.md": "21A7090028360859004096F92E43ED1208E600CBA0C9F844CEBE3EB67B14A6C1",
+      ".ai-team/install-ai-team-command.ps1": "8C3DD5F8D46250B46C01CDFC44F7ED2F0FE61FB2C352D6B1E483A61E85E4BCFC",
+      ".ai-team/PERFORMANCE_ENGINEER.prompt.md": "FF388C4C8F57AE0C56A7D24B3C4594BC803BF5E6ED791BA1857C1828ED2118A6",
+      ".ai-team/powershell/AITeam/AITeam.psd1": "8151FB45CA5CE013E74F198F27244BEAD482711EF6E26817074D36BE4201DC83",
+      ".ai-team/powershell/AITeam/AITeam.psm1": "DD90B0AFBD72C5F474C1E89C8A2AAC7EDBDD5A2ED45A50014099D84347E40973",
+      ".ai-team/powershell/AITeam/Private/Deployment.ps1": "76FCF49EAB3E30FD78EDE8623C5703A332FC08B09A3DEE25894AE2588B36D8EC",
+      ".ai-team/PRINCIPAL_ENGINEER.prompt.md": "0D2C40B011C8A5F49ED03A06FFDF9F56F7D4EA630ABF8C48D9C5B591D1461A9D",
+      ".ai-team/README.md": "563B619E27F9FB353C3206078E052EE4A1681C107500D74C0C40ED0B779A6E36",
+      ".ai-team/REPO_ANALYST.prompt.md": "7472FED40F47DCD352653B3719A4CFE9E7D177AC24F6BAE8D67A357F70422046",
+      ".ai-team/runtime/delivery-gate-state.json": "F01328110E478CF20D6EF312BD8D0067215DB7DD675AEB7675EA7CB1676D58D0",
+      ".ai-team/runtime/harness-manifest.json": "18BCE7551BDB53D676A032C5F864AD402561E65A0E52961720CA81BAD17B5D53",
+      ".ai-team/runtime/mcp-policy.json": "358ADE30F31A32BE68A927E725A2F25B4072CCFEC875F20C7C826E607C1C05CB",
+      ".ai-team/runtime/plan-gate-state.json": "7AF324F75B845D0D7833598CCA51BB8686D61B06842501160B69115E769C9782",
+      ".ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1": "423141B08DE08153D174D7512CDC239F3893F1E813885878E9716D451D41AAEE",
+      ".ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1": "9968A9A8193D4954FD97D1FC937CADBAC2B3817BEC527381190F5223AFC893F4",
+      ".ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1": "9BAB047DA9542E6A88FA240528CE336F49BE8455680BF31F9DAEDD65DCB94566",
+      ".ai-team/runtime/scripts/Invoke-PlanGateHook.ps1": "3A287908D4ED4072B22F1EAB0C88CD32FDCA1DBEBB9138B7B479229DF742A4FE",
+      ".ai-team/runtime/scripts/Invoke-SessionStartHook.ps1": "D0F6F16A70F7D0EEBA0F0DE3699E28E08891B8E8D4F173592D32D938E6C7C285",
+      ".ai-team/runtime/scripts/New-ReviewPackage.ps1": "1297BEF8F76310C26ED92572BC712C98C4AD696EC463CADD922C80270366C79E",
+      ".ai-team/runtime/scripts/New-TaskBrief.ps1": "A7F666863E50D2F23DEB7909A8C717CAB3E8B4EA6DBE7BB88A8EED7E9EF2E098",
+      ".ai-team/runtime/scripts/Search-SessionMemory.ps1": "EAE246AF56190DBF7E91E27F49EC6834C1EFE5F900193D46369A57256BDE4D65",
+      ".ai-team/runtime/scripts/Set-DeliveryGateState.ps1": "5E0FA857613FB505A6033296D78B84F5DD86AF99F1193F36E51731AEFBF1A2D2",
+      ".ai-team/runtime/scripts/Set-PlanGateState.ps1": "03C6635B2F33A014A7ACB31975F3F4384CF33679549177F6D9F8D85A1D237176",
+      ".ai-team/runtime/scripts/Update-HarnessManifest.ps1": "B456702C3A3F5F527FC68AD3D8A9B1D01D85144EA69F58C3F9BE30433266A3B6",
+      ".ai-team/runtime/scripts/Write-ProgressLedger.ps1": "15AED4138955E940864C48C37F890F18304212D915854CCDA71731B4CDA203EE",
+      ".ai-team/runtime/scripts/Write-SessionMemory.ps1": "8E1E8FFE9AA3E6EAE4D0A0D6771285CDC4262BE3935F3399841C3226EFA79CFE",
+      ".ai-team/SECURITY_ENGINEER.prompt.md": "1D955DBEF3E6D6C796BC8B797372988BAA249E8A4F4F8FB34AF7956142710DBC",
+      ".ai-team/SENIOR_ARCHITECT.prompt.md": "DAB90AD9DB8D2CC71905C05DB851A5A31401F8C0B4F9FFB7407C94198028B4F0",
+      ".ai-team/SENIOR_DEV.prompt.md": "6580BA44646C0DA31C448F2BC66B447FCA8DB277C6701E42890D7D6E74C04050",
+      ".ai-team/SENIOR_QA_ARCHITECT.prompt.md": "8079650F3DE55C9DA63E870C5D5EBC10C587BA506C29207DC8EC0F52093E06CA",
+      ".ai-team/SENIOR_UI_UX_ENGINEER.prompt.md": "A111046888BD572D245B45808755FF5660C2DFABF41BCF357FE03A711190324D",
+      ".ai-team/setup-ai-team.ps1": "CCDA4785046E211FC66523A18082738B4361D888A7602DEE8C5B7AD7E2141657",
+      ".ai-team/skills/brainstorming/SKILL.md": "FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1",
+      ".ai-team/skills/dispatching-parallel-agents/SKILL.md": "F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA",
+      ".ai-team/skills/finishing-a-development-branch/SKILL.md": "0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7",
+      ".ai-team/skills/receiving-code-review/SKILL.md": "E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93",
+      ".ai-team/skills/requesting-code-review/SKILL.md": "16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756",
+      ".ai-team/skills/subagent-driven-development/SKILL.md": "04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8",
+      ".ai-team/skills/systematic-debugging/SKILL.md": "64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A",
+      ".ai-team/skills/test-driven-development/SKILL.md": "3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8",
+      ".ai-team/skills/using-ai-team/SKILL.md": "2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29",
+      ".ai-team/skills/using-git-worktrees/SKILL.md": "2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF",
+      ".ai-team/skills/verification-before-completion/SKILL.md": "607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7",
+      ".ai-team/skills/writing-plans/SKILL.md": "57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515",
+      ".ai-team/skills/writing-skills/SKILL.md": "8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515",
+      ".ai-team/TECH_LEAD.prompt.md": "41742D8614EF9A2FF7592DB13A34088B4BB99EB9F4AD59674BC1E6B71EEC58CD",
+      ".ai-team/templates/copilot-instructions.md": "C73C5C33B65BD6EB7435D6181AD281F3780107B3B4577C9B0E0E36F182207FEB",
+      ".ai-team/WORKFLOW.codex.yaml": "ECE8F531C44244521A8B8B18C48998115A7E847CABCFECBA001DEED284EB0260",
+      ".ai-team/WORKFLOW.github-copilot.yaml": "0EE77F3805C552F25BD2A66E4819E0457FBF83A8AB251ADB165CDF8ED59F722D",
+      ".ai-team/WORKFLOW.yaml": "3F5FEEA4894226D66CDF8320E03B317A855DCD5AD0F8F9DACEDB189B22225839",
+      ".github/agents/architect-advisor.agent.md": "E1DC6F4DB38E66EF18BEE684E2F639E961C3AB41DAE4AB3FFE39B80C035E188B",
+      ".github/agents/coder.agent.md": "E4A21950A7353B4BFEF1C265E30DB6E6A711FC0840AC5CC83D8A0BD53F669E4E",
+      ".github/agents/infrastructure-advisor.agent.md": "CCC0805D7FA353B548B6535F00B7E26FBDEC0EDCEB2BDC9EA5DF3F9B9F749D7D",
+      ".github/agents/orchestrator.agent.md": "5C115D66C3D0FC9B7BAA6391CE49FB94F7CE6F5D25AD783F813AA71E5374BA6C",
+      ".github/agents/performance-advisor.agent.md": "7B530AF5803EF74E43A6AF714F81F3C681D99D8F6EC075B3FBE2ECB2B7438090",
+      ".github/agents/planner.agent.md": "3DD0099014711BB555E513DDE3DAD39534548B872DE2A7E86B30247E756EC38E",
+      ".github/agents/principal-advisor.agent.md": "AA359ED79D5353E4141B4A745C388AC6E89E8F7BAABF31A7C1C1E8774A186B22",
+      ".github/agents/reviewer.agent.md": "81B338C75F6AE610B58C555B5A949FD5DB23E6D8138DBC687F426A11F63B2C25",
+      ".github/agents/security-advisor.agent.md": "EF561556DBF72F2D6DD4B4C033F04DFBDB8F271CF66BBEE31989A58B3A282EA1",
+      ".github/agents/tester.agent.md": "8423926B89F6050B282384B610E94E56B98D714398ED13FBDF537CE560B193A9",
+      ".github/agents/uiux-advisor.agent.md": "59C918EA9551A701A317797F573781FCB040D3D7AF7C676CD66324EFCEF42AF8",
+      ".github/hooks/delivery-gate.json": "985481923FFE3B2FA2CEE9514316606D867CA95BB6FAB3634797FD7A6E7A33BD",
+      ".github/hooks/plan-gate.json": "9DCEE080C7928A31178EC94E562A463231B7EFEFE5DB2830EAA8291B1C080E5A",
+      ".github/hooks/session-start.json": "F5CB7603ED1F541E2908730DA4EB37AB4EB729FD31BC7552673E5A30015915B5",
+      ".github/skills/brainstorming/SKILL.md": "FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1",
+      ".github/skills/dispatching-parallel-agents/SKILL.md": "F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA",
+      ".github/skills/finishing-a-development-branch/SKILL.md": "0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7",
+      ".github/skills/receiving-code-review/SKILL.md": "E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93",
+      ".github/skills/requesting-code-review/SKILL.md": "16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756",
+      ".github/skills/subagent-driven-development/SKILL.md": "04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8",
+      ".github/skills/systematic-debugging/SKILL.md": "64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A",
+      ".github/skills/test-driven-development/SKILL.md": "3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8",
+      ".github/skills/using-ai-team/SKILL.md": "2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29",
+      ".github/skills/using-git-worktrees/SKILL.md": "2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF",
+      ".github/skills/verification-before-completion/SKILL.md": "607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7",
+      ".github/skills/writing-plans/SKILL.md": "57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515",
+      ".github/skills/writing-skills/SKILL.md": "8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515",
+      "AGENTS.md": "83AC36B04802A4A85A1209EEEA21F70AE804F8FF9ACE69FF19B36B31D5AA7A26"
+    }
+  }
+}

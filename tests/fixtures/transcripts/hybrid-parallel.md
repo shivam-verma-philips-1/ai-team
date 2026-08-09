@@ -6,7 +6,7 @@
 [AGENT: security-advisor | step: task_parallel_analysis | status: active]
 
 Execution model: four_phase_backbone_with_advisor_pool
-PLAN GATE state file: ai-team/runtime/plan-gate-state.json
+PLAN GATE state file: .ai-team/runtime/plan-gate-state.json
 PLAN GATE hook file: .github/hooks/plan-gate.json
 Parallel coders requested: 2
 

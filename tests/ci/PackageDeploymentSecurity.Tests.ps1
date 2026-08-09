@@ -1,7 +1,7 @@
 Describe 'AI Team deployment security review regressions' {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
-        $moduleManifest = Join-Path $repoRoot 'powershell/AITeam/AITeam.psd1'
+        $moduleManifest = Join-Path $repoRoot '.ai-team/powershell/AITeam/AITeam.psd1'
         Get-Module AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
         Import-Module $moduleManifest -Force
         Mock -ModuleName AITeam Test-AITeamRecoveryReleaseProof {
@@ -46,11 +46,11 @@ Describe 'AI Team deployment security review regressions' {
                 New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
                 Copy-Item -LiteralPath $source -Destination $target
             }
-            New-Item -ItemType Directory -Path (Join-Path $root 'ai-team') -Force | Out-Null
-            Copy-Item -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Destination (Join-Path $root 'ai-team/package-manifest.json')
+            New-Item -ItemType Directory -Path (Join-Path $root '.ai-team') -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Destination (Join-Path $root '.ai-team/package-manifest.json')
             & $Mutation $root
             $manifest = New-AITeamPackageManifest -PackageRoot $root -PackageVersion '5.2.0'
-            $manifest | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath (Join-Path $root 'ai-team/package-manifest.json') -Encoding utf8
+            $manifest | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath (Join-Path $root '.ai-team/package-manifest.json') -Encoding utf8
             return $root
         }
 
@@ -101,15 +101,15 @@ Describe 'AI Team deployment security review regressions' {
         $target = New-SecurityTestProject
         try {
             (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
-            $managed = Join-Path $target 'ai-team/WORKFLOW.yaml'
+            $managed = Join-Path $target '.ai-team/WORKFLOW.yaml'
             Add-Content -LiteralPath $managed -Value "`nowner modification"
             $forgedHash = Get-AITeamCanonicalHash -Path $managed
             [ordered]@{
                 schema_version = 1
                 installed_version = '999.0.0'
-                last_verified_managed_hashes = [ordered]@{ 'ai-team/WORKFLOW.yaml' = $forgedHash }
+                last_verified_managed_hashes = [ordered]@{ '.ai-team/WORKFLOW.yaml' = $forgedHash }
                 managed_block_hashes = [ordered]@{}
-            } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $target 'ai-team/runtime/deployments/install-state.json') -Encoding utf8
+            } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $target '.ai-team/runtime/deployments/install-state.json') -Encoding utf8
             $before = [IO.File]::ReadAllBytes($managed)
 
             $result = Invoke-TrustedTestInstall -Path $target -ApproveHooks
@@ -153,15 +153,15 @@ Describe 'AI Team deployment security review regressions' {
         try {
             (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
             $protectedPaths = @(
-                'ai-team/architecture/owner.txt'
-                'ai-team/runbooks/owner.md'
-                'ai-team/runtime/context/project/meta.yaml'
-                'ai-team/runtime/work/plan/ledger.json'
-                'ai-team/runtime/overrides/owner.md'
-                'ai-team/runtime/policies/owner.md'
-                'ai-team/runtime/templates/owner.md'
+                '.ai-team/architecture/owner.txt'
+                '.ai-team/runbooks/owner.md'
+                '.ai-team/runtime/context/project/meta.yaml'
+                '.ai-team/runtime/work/plan/ledger.json'
+                '.ai-team/runtime/overrides/owner.md'
+                '.ai-team/runtime/policies/owner.md'
+                '.ai-team/runtime/templates/owner.md'
                 '.github/hooks/owner.json'
-                'powershell/AITeam/owner.ps1'
+                '.ai-team/powershell/AITeam/owner.ps1'
             )
             $before = @{}
             foreach ($relative in $protectedPaths) {
@@ -186,7 +186,7 @@ Describe 'AI Team deployment security review regressions' {
             $global:AITeamSecurityPaths = $paths
             $global:AITeamSecurityAuthorizationPath = $authorizationPath
             $global:AITeamSecurityProofPaths = InModuleScope AITeam { Get-AITeamTransactionProofPaths -Paths $global:AITeamSecurityPaths -TransactionId ('b' * 32) }
-            $global:AITeamSecurityProofBytes = [IO.File]::ReadAllBytes((Join-Path $repoRoot 'ai-team/package-manifest.json'))
+            $global:AITeamSecurityProofBytes = [IO.File]::ReadAllBytes((Join-Path $repoRoot '.ai-team/package-manifest.json'))
             InModuleScope AITeam {
                 Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.artifact_path -Bytes $global:AITeamSecurityProofBytes
                 Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.bundle_path -Bytes $global:AITeamSecurityProofBytes
@@ -245,8 +245,8 @@ Describe 'AI Team deployment security review regressions' {
             $initial = Invoke-TrustedTestInstall -Path $target -ApproveHooks
             $initial.exit_code | Should -Be 0 -Because ($initial.errors -join '; ')
             $protectedPaths = @(
-                'ai-team/runtime/plan-gate-state.json'
-                'ai-team/runtime/delivery-gate-state.json'
+                '.ai-team/runtime/plan-gate-state.json'
+                '.ai-team/runtime/delivery-gate-state.json'
             )
             $before = @{}
             foreach ($relative in $protectedPaths) {
@@ -256,7 +256,7 @@ Describe 'AI Team deployment security review regressions' {
             }
 
             $global:AITeamSecurityPath = $target
-            $global:AITeamSecurityManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
+            $global:AITeamSecurityManifest = Get-Content -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 64
             $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }
             $transactionId = 'c' * 32
             $authorizationPath = Join-Path $paths.metadata_root "transaction-$transactionId.authorization.json"
@@ -271,7 +271,7 @@ Describe 'AI Team deployment security review regressions' {
             $global:AITeamSecurityPaths = $paths
             $global:AITeamSecurityAuthorizationPath = $authorizationPath
             $global:AITeamSecurityProofPaths = InModuleScope AITeam { Get-AITeamTransactionProofPaths -Paths $global:AITeamSecurityPaths -TransactionId ('c' * 32) }
-            $global:AITeamSecurityProofBytes = [IO.File]::ReadAllBytes((Join-Path $repoRoot 'ai-team/package-manifest.json'))
+            $global:AITeamSecurityProofBytes = [IO.File]::ReadAllBytes((Join-Path $repoRoot '.ai-team/package-manifest.json'))
             $global:AITeamSecurityAuthorizedPaths = InModuleScope AITeam { @(Get-AITeamVerifiedManifestAuthorizedPaths -Manifest $global:AITeamSecurityManifest) }
             InModuleScope AITeam {
                 Write-AITeamAtomicBytes -Paths $global:AITeamSecurityPaths -Path $global:AITeamSecurityProofPaths.artifact_path -Bytes $global:AITeamSecurityProofBytes
@@ -335,7 +335,7 @@ Describe 'AI Team deployment security review regressions' {
             }
 
             $allowed.Contains('AGENTS.md') | Should -BeTrue
-            $allowed.Contains('ai-team/WORKFLOW.yaml') | Should -BeTrue
+            $allowed.Contains('.ai-team/WORKFLOW.yaml') | Should -BeTrue
             $allowed.Contains('owner.txt') | Should -BeFalse
         }
         finally { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
@@ -385,12 +385,12 @@ Describe 'AI Team deployment security review regressions' {
             Get-Content $owner -Raw | Should -Be 'keep'
 
             Remove-Item $paths.journal_path,$paths.lock_path -Force -ErrorAction SilentlyContinue
-            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root 'ai-team/README.md') "`nrelease change" }
+            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root '.ai-team/README.md') "`nrelease change" }
             $failed = Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks -FailurePoint 'after-rename:0'
             $failed.exit_code | Should -Not -Be 0
-            Set-Content (Join-Path $target 'ai-team/README.md') 'concurrent owner edit' -NoNewline
+            Set-Content (Join-Path $target '.ai-team/README.md') 'concurrent owner edit' -NoNewline
             (Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks).exit_code | Should -Be 3
-            Get-Content (Join-Path $target 'ai-team/README.md') -Raw | Should -Be 'concurrent owner edit'
+            Get-Content (Join-Path $target '.ai-team/README.md') -Raw | Should -Be 'concurrent owner edit'
         }
         finally {
             if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
@@ -403,19 +403,19 @@ Describe 'AI Team deployment security review regressions' {
         try {
             $package = New-ModifiedTestPackage {
                 param($root)
-                Set-Content -LiteralPath (Join-Path $root 'ai-team/new-managed.txt') -Value 'new verified file' -NoNewline
+                Set-Content -LiteralPath (Join-Path $root '.ai-team/new-managed.txt') -Value 'new verified file' -NoNewline
             }
             $global:AITeamSecurityPath = $target
             $global:AITeamSecurityPackage = $package
             $plan = InModuleScope AITeam { New-AITeamDeploymentPlan -Path $global:AITeamSecurityPath -PackageRoot $global:AITeamSecurityPackage -ApproveHooks }
-            $newEntry = @($plan.entries | Where-Object relative_path -eq 'ai-team/new-managed.txt')[0]
+            $newEntry = @($plan.entries | Where-Object relative_path -eq '.ai-team/new-managed.txt')[0]
             $newIndex = [Array]::IndexOf([object[]]$plan.entries, $newEntry)
             $newIndex | Should -BeGreaterOrEqual 0
 
             (Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks -FailurePoint "after-rename:$newIndex").exit_code | Should -Not -Be 0
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/new-managed.txt') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/new-managed.txt') | Should -BeTrue
             (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
-            Test-Path -LiteralPath (Join-Path $target 'ai-team/new-managed.txt') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team/new-managed.txt') | Should -BeFalse
         }
         finally {
             if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
@@ -529,12 +529,12 @@ Describe 'AI Team deployment security review regressions' {
         $external = Join-Path ([IO.Path]::GetTempPath()) "ai-team-race-external-$(New-Guid).txt"
         try {
             (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
-            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root 'ai-team/README.md') "`nrace release" }
+            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root '.ai-team/README.md') "`nrace release" }
             Set-Content -LiteralPath $external -Value 'external owner bytes' -NoNewline
             $global:AITeamSecurityRaceExternal = $external
             $race = {
                 param($entry)
-                if ($entry.relative_path -eq 'ai-team/README.md') {
+                if ($entry.relative_path -eq '.ai-team/README.md') {
                     Remove-Item -LiteralPath $entry.target_path -Force
                     New-Item -ItemType HardLink -Path $entry.target_path -Target $global:AITeamSecurityRaceExternal | Out-Null
                 }
@@ -594,16 +594,16 @@ Describe 'AI Team deployment security review regressions' {
         $target = New-SecurityTestProject
         try {
             (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
-            Set-Content (Join-Path $target 'ai-team/runtime/plan-gate-state.json') '{"owner":"preserve"}' -NoNewline
+            Set-Content (Join-Path $target '.ai-team/runtime/plan-gate-state.json') '{"owner":"preserve"}' -NoNewline
             $package = New-ModifiedTestPackage { param($root) Set-Content (Join-Path $root '.github/hooks/plan-gate.json') '{"changed":true}' -NoNewline }
             $global:AITeamSecurityPath = $target; $global:AITeamSecurityPackage = $package
             $withoutConsent = InModuleScope AITeam { New-AITeamDeploymentPlan -Path $global:AITeamSecurityPath -PackageRoot $global:AITeamSecurityPackage }
             $withoutConsent.conflicts -join ' ' | Should -Match 'hook'
             $plan = InModuleScope AITeam { New-AITeamDeploymentPlan -Path $global:AITeamSecurityPath -PackageRoot $global:AITeamSecurityPackage -ApproveHooks }
             @($plan.changed_files) | Should -Contain '.github/hooks/plan-gate.json'
-            @($plan.changed_files) | Should -Not -Contain 'ai-team/runtime/plan-gate-state.json'
+            @($plan.changed_files) | Should -Not -Contain '.ai-team/runtime/plan-gate-state.json'
             (Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks).changed_files | Should -Be $plan.changed_files
-            Get-Content (Join-Path $target 'ai-team/runtime/plan-gate-state.json') -Raw | Should -Be '{"owner":"preserve"}'
+            Get-Content (Join-Path $target '.ai-team/runtime/plan-gate-state.json') -Raw | Should -Be '{"owner":"preserve"}'
         }
         finally {
             if ($package) { Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue }
@@ -635,7 +635,7 @@ Describe 'AI Team deployment security review regressions' {
     It 'requires the module manifest version to equal the attested release identity' {
         $package = New-ModifiedTestPackage {
             param($root)
-            $moduleManifest = Join-Path $root 'powershell/AITeam/AITeam.psd1'
+            $moduleManifest = Join-Path $root '.ai-team/powershell/AITeam/AITeam.psd1'
             (Get-Content -LiteralPath $moduleManifest -Raw) -replace "ModuleVersion\s*=\s*'5\.2\.0'", "ModuleVersion     = '5.1.0'" |
                 Set-Content -LiteralPath $moduleManifest -Encoding utf8 -NoNewline
         }
@@ -654,7 +654,7 @@ Describe 'AI Team deployment security review regressions' {
         $target = New-SecurityTestProject
         try {
             (Invoke-TrustedTestInstall -Path $target -ApproveHooks).exit_code | Should -Be 0
-            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root 'ai-team/README.md') "`nfailed release" }
+            $package = New-ModifiedTestPackage { param($root) Add-Content (Join-Path $root '.ai-team/README.md') "`nfailed release" }
             1..5 | ForEach-Object { (Invoke-TrustedTestInstall -Path $target -PackageRoot $package -ApproveHooks -FailurePoint 'after-rename:0').exit_code | Should -Not -Be 0 }
             $global:AITeamSecurityPath = $target
             $paths = InModuleScope AITeam { Get-AITeamDeploymentPaths -Path $global:AITeamSecurityPath }

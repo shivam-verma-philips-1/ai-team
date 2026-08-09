@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$modulePath = Join-Path $RepoRoot "powershell/AITeam/AITeam.psd1"
+$modulePath = Join-Path $RepoRoot ".ai-team/powershell/AITeam/AITeam.psd1"
 if (-not (Test-Path -LiteralPath $modulePath)) {
     throw "AI Team package module missing: $modulePath"
 }
@@ -19,9 +19,9 @@ function New-Check {
 
 $results = @()
 
-$manifestPath = Join-Path $RepoRoot "ai-team/runtime/harness-manifest.json"
+$manifestPath = Join-Path $RepoRoot ".ai-team/runtime/harness-manifest.json"
 $manifestExists = Test-Path -LiteralPath $manifestPath
-$results += New-Check -Id "HI001" -Description "Harness manifest exists" -Passed $manifestExists -Evidence "ai-team/runtime/harness-manifest.json"
+$results += New-Check -Id "HI001" -Description "Harness manifest exists" -Passed $manifestExists -Evidence ".ai-team/runtime/harness-manifest.json"
 
 if ($manifestExists) {
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -Depth 10
@@ -44,9 +44,9 @@ else {
     $results += New-Check -Id "HI002" -Description "Harness manifest declares SHA256 algorithm" -Passed $false -Evidence "Manifest missing"
 }
 
-$policyPath = Join-Path $RepoRoot "ai-team/runtime/mcp-policy.json"
+$policyPath = Join-Path $RepoRoot ".ai-team/runtime/mcp-policy.json"
 $policyExists = Test-Path -LiteralPath $policyPath
-$results += New-Check -Id "HI003" -Description "MCP policy file exists" -Passed $policyExists -Evidence "ai-team/runtime/mcp-policy.json"
+$results += New-Check -Id "HI003" -Description "MCP policy file exists" -Passed $policyExists -Evidence ".ai-team/runtime/mcp-policy.json"
 
 if ($policyExists) {
     $policy = Get-Content -LiteralPath $policyPath -Raw | ConvertFrom-Json -Depth 10
@@ -64,8 +64,8 @@ else {
     $results += New-Check -Id "HI005" -Description "Every declared MCP server has an explicit allow/deny action" -Passed $false -Evidence "Policy missing"
 }
 
-$updateScriptPath = Join-Path $RepoRoot "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
-$results += New-Check -Id "HI006" -Description "Update-HarnessManifest.ps1 exists" -Passed (Test-Path -LiteralPath $updateScriptPath) -Evidence "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+$updateScriptPath = Join-Path $RepoRoot ".ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+$results += New-Check -Id "HI006" -Description "Update-HarnessManifest.ps1 exists" -Passed (Test-Path -LiteralPath $updateScriptPath) -Evidence ".ai-team/runtime/scripts/Update-HarnessManifest.ps1"
 
 $passed = ($results | Where-Object { $_.passed }).Count
 $total = $results.Count

@@ -3,8 +3,8 @@ Describe "Hybrid runtime scaffolding" {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
         $agentsDir = Join-Path $repoRoot ".github" "agents"
         $hooksDir  = Join-Path $repoRoot ".github" "hooks"
-        $aiTeamDir = Join-Path $repoRoot "ai-team" "runtime"
-        $automDir  = Join-Path $repoRoot "ai-team" "runtime" "scripts"
+        $aiTeamDir = Join-Path $repoRoot ".ai-team" "runtime"
+        $automDir  = Join-Path $repoRoot ".ai-team" "runtime" "scripts"
 
         $coreAgents    = @("orchestrator", "planner", "coder", "reviewer", "tester")
         $advisorAgents = @("security-advisor", "architect-advisor", "principal-advisor",
@@ -12,7 +12,7 @@ Describe "Hybrid runtime scaffolding" {
         $allAgents     = $coreAgents + $advisorAgents
 
         Get-Module AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
-        Import-Module (Join-Path $repoRoot "powershell" "AITeam" "AITeam.psd1") -Force
+        Import-Module (Join-Path $repoRoot ".ai-team" "powershell" "AITeam" "AITeam.psd1") -Force
         function Install-HybridTestPackage {
             param([Parameter(Mandatory)][string]$Path)
             $global:AITeamHybridTarget = $Path
@@ -130,7 +130,7 @@ Describe "Hybrid runtime scaffolding" {
             $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 10
             $entry = $json.hooks.PreToolUse[0]
             $entry.type | Should -Be "command"
-            [string]::IsNullOrWhiteSpace($entry.windows.command) | Should -BeFalse -Because "windows command must be set"
+            [string]::IsNullOrWhiteSpace($entry.windows) | Should -BeFalse -Because "windows command must be set (per https://code.visualstudio.com/docs/copilot/customization/hooks, windows/linux/osx are plain command strings, not nested objects)"
         }
     }
 
@@ -177,7 +177,7 @@ Describe "Hybrid runtime scaffolding" {
             $path = Join-Path $automDir "Set-PlanGateState.ps1"
             $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-test-$(New-Guid)"
             New-Item -ItemType Directory -Path $tmpDir | Out-Null
-            $innerDir = Join-Path $tmpDir "ai-team" "runtime"
+            $innerDir = Join-Path $tmpDir ".ai-team" "runtime"
             New-Item -ItemType Directory -Path $innerDir | Out-Null
             try {
                 Push-Location $tmpDir
@@ -207,10 +207,10 @@ Describe "Hybrid runtime scaffolding" {
                 (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "agents") | Should -BeTrue -Because "agents dir must be created"
                 Test-Path -LiteralPath (Join-Path $tmpTarget ".github" "hooks")  | Should -BeTrue -Because "hooks dir must be created"
-                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
+                Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team" "runtime" "plan-gate-state.json") | Should -BeTrue -Because "plan-gate state must be deployed"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "AGENTS.md") | Should -BeTrue -Because "Codex project instructions must be deployed"
                 foreach ($workflowName in @("WORKFLOW.yaml", "WORKFLOW.codex.yaml", "WORKFLOW.github-copilot.yaml")) {
-                    Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" $workflowName) | Should -BeTrue -Because "$workflowName must be deployed"
+                    Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team" $workflowName) | Should -BeTrue -Because "$workflowName must be deployed"
                 }
             }
             finally {
@@ -226,9 +226,8 @@ Describe "Hybrid runtime scaffolding" {
                 (Install-HybridTestPackage -Path $tmpTarget).exit_code | Should -Be 0
                 Test-Path -LiteralPath (Join-Path $tmpTarget "artifacts") | Should -BeFalse -Because "minimal installs should not create root artifacts/"
                 Test-Path -LiteralPath (Join-Path $tmpTarget "scripts") | Should -BeFalse -Because "minimal installs should not create root scripts/"
-                Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team") | Should -BeFalse -Because "minimal installs should not create root .ai-team/"
-                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team-bootstrap-next-steps.md") | Should -BeFalse -Because "bootstrap guidance should live inside ai-team/"
-                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team" "runtime" "harness-manifest.json") | Should -BeTrue -Because "verified runtime assets should live inside ai-team/"
+                Test-Path -LiteralPath (Join-Path $tmpTarget "ai-team-bootstrap-next-steps.md") | Should -BeFalse -Because "bootstrap guidance should live inside .ai-team/"
+                Test-Path -LiteralPath (Join-Path $tmpTarget ".ai-team" "runtime" "harness-manifest.json") | Should -BeTrue -Because "verified runtime assets should live inside .ai-team/"
             }
             finally {
                 Remove-Item -LiteralPath $tmpTarget -Recurse -Force -ErrorAction SilentlyContinue
@@ -314,9 +313,9 @@ STALE AI TEAM INSTRUCTIONS
 
     Context "Workflow hybrid topology" {
         BeforeAll {
-            $wf = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.yaml") -Raw
-            $codexAdapter = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.codex.yaml") -Raw
-            $copilotAdapter = Get-Content -LiteralPath (Join-Path $repoRoot "ai-team" "WORKFLOW.github-copilot.yaml") -Raw
+            $wf = Get-Content -LiteralPath (Join-Path $repoRoot ".ai-team" "WORKFLOW.yaml") -Raw
+            $codexAdapter = Get-Content -LiteralPath (Join-Path $repoRoot ".ai-team" "WORKFLOW.codex.yaml") -Raw
+            $copilotAdapter = Get-Content -LiteralPath (Join-Path $repoRoot ".ai-team" "WORKFLOW.github-copilot.yaml") -Raw
         }
 
         It "workflow declares hybrid_topology with 4-phase backbone" {
@@ -330,12 +329,12 @@ STALE AI TEAM INSTRUCTIONS
 
         It "Copilot adapter wires plan-gate hook while canonical workflow owns state" {
             $copilotAdapter | Should -Match "plan_gate_hook_file:\s*\.github/hooks/plan-gate\.json"
-            $wf | Should -Match "plan_gate_state_file:\s*ai-team/runtime/plan-gate-state\.json"
+            $wf | Should -Match "plan_gate_state_file:\s*.ai-team/runtime/plan-gate-state\.json"
         }
 
         It "both thin adapters reference the canonical workflow" {
-            $codexAdapter | Should -Match "(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$"
-            $copilotAdapter | Should -Match "(?m)^canonical_workflow:\s*ai-team/WORKFLOW\.yaml\s*$"
+            $codexAdapter | Should -Match "(?m)^canonical_workflow:\s*.ai-team/WORKFLOW\.yaml\s*$"
+            $copilotAdapter | Should -Match "(?m)^canonical_workflow:\s*.ai-team/WORKFLOW\.yaml\s*$"
         }
 
         It "platform adapters do not duplicate canonical flow or prompt definitions" {
@@ -399,7 +398,7 @@ STALE AI TEAM INSTRUCTIONS
         }
 
         It "all 10 source prompt paths are still referenced in prompt_sources" {
-            $matches = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*ai-team\/[^\s]+\.prompt\.md\s*$')
+            $matches = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*\.ai-team\/[^\s]+\.prompt\.md\s*$')
             $matches.Count | Should -Be 10 -Because "all 10 role prompts must remain referenced"
         }
 
@@ -424,7 +423,7 @@ STALE AI TEAM INSTRUCTIONS
         }
 
         It "keeps role prompts platform-neutral" {
-            $promptPaths = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*(ai-team\/[^\s]+\.prompt\.md)\s*$') |
+            $promptPaths = [regex]::Matches($wf, '(?m)^\s*[a-z_]+:\s*(\.ai-team\/[^\s]+\.prompt\.md)\s*$') |
                 ForEach-Object { Join-Path $repoRoot $_.Groups[1].Value }
             foreach ($promptPath in $promptPaths) {
                 $prompt = Get-Content -LiteralPath $promptPath -Raw
@@ -445,13 +444,13 @@ STALE AI TEAM INSTRUCTIONS
             $agents = Get-Content -LiteralPath (Join-Path $repoRoot "AGENTS.md") -Raw
             $gitignore = Get-Content -LiteralPath (Join-Path $repoRoot ".gitignore") -Raw
             $agents | Should -Match 'only exact ignored, non-linked runtime cache paths'
-            $agents | Should -Match 'ai-team/runtime/context/'
-            $agents | Should -Match 'ai-team/runtime/work/'
+            $agents | Should -Match '.ai-team/runtime/context/'
+            $agents | Should -Match '.ai-team/runtime/work/'
             $wf | Should -Match '(?m)^\s*pre_plan_cache_exception:\s*$'
-            $wf | Should -Match 'allowed_paths:\s*\[ai-team/runtime/context/, ai-team/runtime/work/\]'
+            $wf | Should -Match 'allowed_paths:\s*\[.ai-team/runtime/context/, .ai-team/runtime/work/\]'
             $wf | Should -Match 'product_or_project_source_mutations_forbidden:\s*true'
-            $gitignore | Should -Match '(?m)^ai-team/runtime/context/\s*$'
-            $gitignore | Should -Match '(?m)^ai-team/runtime/work/\s*$'
+            $gitignore | Should -Match '(?m)^.ai-team/runtime/context/\s*$'
+            $gitignore | Should -Match '(?m)^.ai-team/runtime/work/\s*$'
         }
 
         It "defines a bounded read-only Codex runtime smoke with security and fan-in" {

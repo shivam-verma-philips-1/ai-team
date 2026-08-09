@@ -12,7 +12,7 @@ Security sign-off: ✅ CLEAR
 
 Approval received: approve (implementation and bounded fix loop may begin)
 
-## Fix Loop (ai-team/skills/subagent-driven-development/SKILL.md)
+## Fix Loop (.ai-team/skills/subagent-driven-development/SKILL.md)
 
 Task 7: Recovery modes — review found 1 Important finding (missing progress reporting).
 

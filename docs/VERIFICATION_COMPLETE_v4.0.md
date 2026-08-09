@@ -42,7 +42,7 @@ The ai-team framework has been successfully enhanced from v3.0 to v4.0 with 7 ma
 
 **Files**:
 ```
-ai-team/
+.ai-team/
   TECH_LEAD.prompt.md
   SENIOR_ARCHITECT.prompt.md
   PRINCIPAL_ENGINEER.prompt.md

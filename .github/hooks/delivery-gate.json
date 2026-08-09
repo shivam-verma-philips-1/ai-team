@@ -3,15 +3,10 @@
     "PreToolUse": [
       {
         "type": "command",
-        "windows": {
-          "command": "pwsh -ExecutionPolicy Bypass -File ./ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
-        },
-        "linux": {
-          "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
-        },
-        "osx": {
-          "command": "pwsh -File ./ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
-        },
+        "command": "pwsh -File ./.ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+        "windows": "pwsh -ExecutionPolicy Bypass -File ./.ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+        "linux": "pwsh -File ./.ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+        "osx": "pwsh -File ./.ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
         "timeout": 10
       }
     ]

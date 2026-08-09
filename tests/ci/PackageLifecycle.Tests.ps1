@@ -1,8 +1,8 @@
 Describe "AI Team lifecycle module and CLI" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $moduleManifest = Join-Path $repoRoot "powershell" "AITeam" "AITeam.psd1"
-        $launcher = Join-Path $repoRoot "ai-team.ps1"
+        $moduleManifest = Join-Path $repoRoot ".ai-team" "powershell" "AITeam" "AITeam.psd1"
+        $launcher = Join-Path $repoRoot ".ai-team" "ai-team.ps1"
         Get-Module -Name AITeam | Remove-Module -Force -ErrorAction SilentlyContinue
         Import-Module -Name $moduleManifest -Force
     }
@@ -60,11 +60,11 @@ Describe "AI Team lifecycle module and CLI" {
         & git -C $target init --quiet
         try {
             $global:AITeamLifecycleTestPackageRoot = $repoRoot
-            Mock -ModuleName AITeam Resolve-AITeamVerifiedReleasePackage { [PSCustomObject]@{ version='5.2.0'; package_root=$global:AITeamLifecycleTestPackageRoot } }
+            Mock -ModuleName AITeam Resolve-AITeamVerifiedReleasePackage { [PSCustomObject]@{ version='6.0.0'; package_root=$global:AITeamLifecycleTestPackageRoot } }
             $result = Install-AITeamProject -Path $target
             $result.success | Should -BeFalse
             $result.exit_code | Should -Be 3
-            Test-Path -LiteralPath (Join-Path $target 'ai-team') | Should -BeFalse
+            Test-Path -LiteralPath (Join-Path $target '.ai-team') | Should -BeFalse
             Test-Path -LiteralPath (Join-Path $target 'AGENTS.md') | Should -BeFalse
         }
         finally {
@@ -126,8 +126,8 @@ Describe "AI Team lifecycle module and CLI" {
         $target = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-conflict-$(New-Guid)"
         New-Item -ItemType Directory -Path $target -Force | Out-Null
         try {
-            New-Item -ItemType Directory -Path (Join-Path $target 'ai-team') -Force | Out-Null
-            Copy-Item -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Destination (Join-Path $target 'ai-team/package-manifest.json')
+            New-Item -ItemType Directory -Path (Join-Path $target '.ai-team') -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Destination (Join-Path $target '.ai-team/package-manifest.json')
             Set-Content -LiteralPath (Join-Path $target 'AGENTS.md') -Value '<!-- BEGIN AI-TEAM MANAGED BLOCK -->' -NoNewline
             $status = Get-AITeamStatus -Path $target
 
@@ -153,10 +153,10 @@ Describe "AI Team lifecycle module and CLI" {
             $global:AITeamLifecycleTestTarget = $target
             $global:AITeamLifecycleTestPackageRoot = $repoRoot
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
-            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamLifecycleTestPackageRoot; artifact_path = 'C:\safe\ai-team-5.2.0.zip'; bundle_path = 'C:\safe\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v5.2.0'} } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '6.0.0'; package_root = $global:AITeamLifecycleTestPackageRoot; artifact_path = 'C:\safe\ai-team-6.0.0.zip'; bundle_path = 'C:\safe\ai-team-6.0.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v6.0.0'} } }
 
-            $result = Update-AITeamProject -Path $global:AITeamLifecycleTestTarget -Version '5.2.0' -WhatIf -ApproveHooks
+            $result = Update-AITeamProject -Path $global:AITeamLifecycleTestTarget -Version '6.0.0' -WhatIf -ApproveHooks
 
             $result.success | Should -BeTrue
             $result.preview | Should -BeTrue
@@ -179,7 +179,7 @@ Describe "AI Team lifecycle module and CLI" {
             (Update-AITeamProject -Path $target -Version '5.3.0-rc.1').exit_code | Should -Be 1
             $global:AITeamLifecycleTestTarget = $target
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
-            Mock -ModuleName AITeam Resolve-AITeamMasterPreview { [PSCustomObject]@{ version = 'master'; changed_files = @('ai-team/WORKFLOW.yaml'); errors = @() } }
+            Mock -ModuleName AITeam Resolve-AITeamMasterPreview { [PSCustomObject]@{ version = 'master'; changed_files = @('.ai-team/WORKFLOW.yaml'); errors = @() } }
             $result = Get-AITeamPreview -Path $global:AITeamLifecycleTestTarget -Channel Master
             $result.success | Should -BeTrue
             $result.preview | Should -BeTrue
@@ -202,18 +202,18 @@ Describe "AI Team lifecycle module and CLI" {
             $global:AITeamLifecycleModuleRoot = $moduleRoot
             $global:AITeamLifecyclePackageRoot = $repoRoot
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
-            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version='5.2.0'; package_root=$global:AITeamLifecyclePackageRoot; artifact_path='C:\safe\ai-team-5.2.0.zip'; bundle_path='C:\safe\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v5.2.0' } } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version='6.0.0'; package_root=$global:AITeamLifecyclePackageRoot; artifact_path='C:\safe\ai-team-6.0.0.zip'; bundle_path='C:\safe\ai-team-6.0.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v6.0.0' } } }
             Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
 
-            $result = Update-AITeamModule -Version '5.2.0'
-            $provenancePath = Join-Path $moduleRoot 'AITeam/5.2.0/.ai-team-provenance.json'
+            $result = Update-AITeamModule -Version '6.0.0'
+            $provenancePath = Join-Path $moduleRoot 'AITeam/6.0.0/.ai-team-provenance.json'
 
             $result.exit_code | Should -Be 0
             Test-Path -LiteralPath $provenancePath -PathType Leaf | Should -BeTrue
             $provenance = Get-Content -LiteralPath $provenancePath -Raw | ConvertFrom-Json -Depth 32
-            $provenance.version | Should -Be '5.2.0'
-            $provenance.source_ref | Should -Be 'refs/tags/v5.2.0'
+            $provenance.version | Should -Be '6.0.0'
+            $provenance.source_ref | Should -Be 'refs/tags/v6.0.0'
             @($provenance.files.PSObject.Properties).Count | Should -BeGreaterThan 0
         }
         finally {
@@ -224,15 +224,15 @@ Describe "AI Team lifecycle module and CLI" {
 
     It "leaves no destination after staged provenance protection fails and permits retry" {
         $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-provenance-failure-$(New-Guid)"
-        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        $destination = Join-Path $moduleRoot 'AITeam/6.0.0'
         try {
             $global:AITeamLifecycleModuleRoot = $moduleRoot
             $global:AITeamLifecyclePackageRoot = $repoRoot
             $global:AITeamLifecycleProvenanceFailOnce = $true
             $global:AITeamLifecycleOriginalProvenance = InModuleScope AITeam { (Get-Command Write-AITeamModuleProvenance).ScriptBlock }
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
-            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version='5.2.0'; package_root=$global:AITeamLifecyclePackageRoot; artifact_path='C:\safe\ai-team-5.2.0.zip'; bundle_path='C:\safe\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v5.2.0' } } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version='6.0.0'; package_root=$global:AITeamLifecyclePackageRoot; artifact_path='C:\safe\ai-team-6.0.0.zip'; bundle_path='C:\safe\ai-team-6.0.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified=$true; command=[PSCustomObject]@{ SourceRef='refs/tags/v6.0.0' } } }
             Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
             Mock -ModuleName AITeam Write-AITeamModuleProvenance {
                 param($Destination,$Version,$TrustedPackageManifest,$SourceRef)
@@ -243,13 +243,13 @@ Describe "AI Team lifecycle module and CLI" {
                 & $global:AITeamLifecycleOriginalProvenance -Destination $Destination -Version $Version -TrustedPackageManifest $TrustedPackageManifest -SourceRef $SourceRef
             }
 
-            $failed = Update-AITeamModule -Version '5.2.0'
+            $failed = Update-AITeamModule -Version '6.0.0'
             $failed.success | Should -BeFalse
             $failed.errors -join ' ' | Should -Match 'injected provenance ACL failure'
             Test-Path -LiteralPath $destination | Should -BeFalse
             @(Get-ChildItem -LiteralPath (Split-Path -Parent $destination) -Directory -Force -ErrorAction SilentlyContinue | Where-Object Name -Like '*.staging').Count | Should -Be 0
 
-            $retried = Update-AITeamModule -Version '5.2.0'
+            $retried = Update-AITeamModule -Version '6.0.0'
             $retried.exit_code | Should -Be 0 -Because ($retried.errors -join '; ')
             Test-Path -LiteralPath (Join-Path $destination '.ai-team-provenance.json') | Should -BeTrue
         }
@@ -261,16 +261,16 @@ Describe "AI Team lifecycle module and CLI" {
 
     It "returns a conflict without mutating a version destination created immediately before the module move" {
         $moduleRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-module-race-$(New-Guid)"
-        $destination = Join-Path $moduleRoot 'AITeam/5.2.0'
+        $destination = Join-Path $moduleRoot 'AITeam/6.0.0'
         try {
             $global:AITeamLifecycleModuleRoot = $moduleRoot
             $global:AITeamLifecyclePackageRoot = $repoRoot
-            $global:AITeamLifecycleManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 32
+            $global:AITeamLifecycleManifest = Get-Content -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 32
             $global:AITeamLifecycleConcurrentDestination = $destination
             $global:AITeamLifecycleStagingDestination = $null
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
-            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamLifecyclePackageRoot; artifact_path = 'C:\safe\ai-team-5.2.0.zip'; bundle_path = 'C:\safe\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v5.2.0'} } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '6.0.0'; package_root = $global:AITeamLifecyclePackageRoot; artifact_path = 'C:\safe\ai-team-6.0.0.zip'; bundle_path = 'C:\safe\ai-team-6.0.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v6.0.0'} } }
             Mock -ModuleName AITeam Test-AITeamPackageManifest { [PSCustomObject]@{ healthy = $true; errors = @(); manifest = $global:AITeamLifecycleManifest } }
             Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
             Mock -ModuleName AITeam Test-AITeamModuleStagingIntegrity {
@@ -281,7 +281,7 @@ Describe "AI Team lifecycle module and CLI" {
                 return $true
             }
 
-            $result = Update-AITeamModule -Version '5.2.0'
+            $result = Update-AITeamModule -Version '6.0.0'
 
             $result.success | Should -BeFalse
             $result.exit_code | Should -Be 3
@@ -301,10 +301,10 @@ Describe "AI Team lifecycle module and CLI" {
         try {
             $global:AITeamLifecycleModuleRoot = $moduleRoot
             $global:AITeamLifecyclePackageRoot = $repoRoot
-            $global:AITeamLifecycleManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 32
+            $global:AITeamLifecycleManifest = Get-Content -LiteralPath (Join-Path $repoRoot '.ai-team/package-manifest.json') -Raw | ConvertFrom-Json -Depth 32
             Mock -ModuleName AITeam Test-AITeamRemoteToolFloor { [PSCustomObject]@{ healthy = $true; errors = @() } }
-            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '5.2.0'; package_root = $global:AITeamLifecyclePackageRoot; artifact_path = 'C:\safe\ai-team-5.2.0.zip'; bundle_path = 'C:\safe\ai-team-5.2.0.intoto.jsonl' } }
-            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v5.2.0'} } }
+            Mock -ModuleName AITeam Resolve-AITeamStableRelease { [PSCustomObject]@{ version = '6.0.0'; package_root = $global:AITeamLifecyclePackageRoot; artifact_path = 'C:\safe\ai-team-6.0.0.zip'; bundle_path = 'C:\safe\ai-team-6.0.0.intoto.jsonl' } }
+            Mock -ModuleName AITeam Test-AITeamReleaseAttestation { [PSCustomObject]@{ verified = $true; exit_code = 0; output = @(); command=[PSCustomObject]@{SourceRef='refs/tags/v6.0.0'} } }
             Mock -ModuleName AITeam Test-AITeamPackageManifest { [PSCustomObject]@{ healthy = $true; errors = @(); manifest = $global:AITeamLifecycleManifest } }
             Mock -ModuleName AITeam Get-AITeamCurrentUserModuleRoot { $global:AITeamLifecycleModuleRoot }
             Mock -ModuleName AITeam Test-AITeamSafeDestinationAncestors {
@@ -313,7 +313,7 @@ Describe "AI Team lifecycle module and CLI" {
             }
             Mock -ModuleName AITeam Copy-Item {}
 
-            $result = Update-AITeamModule -Version '5.2.0'
+            $result = Update-AITeamModule -Version '6.0.0'
 
             $result.success | Should -BeFalse
             $result.errors -join ' ' | Should -Match 'staging ancestor'
@@ -356,7 +356,7 @@ Describe "AI Team lifecycle module and CLI" {
             Set-Content -LiteralPath $stagedFile -Value 'tampered-like-source' -NoNewline
             $global:AITeamLifecycleTrustedManifest = [PSCustomObject]@{
                 hashes = [PSCustomObject]@{
-                    files = [PSCustomObject]@{ 'powershell/AITeam/AITeam.psm1' = $expectedHash }
+                    files = [PSCustomObject]@{ '.ai-team/powershell/AITeam/AITeam.psm1' = $expectedHash }
                 }
             }
             $global:AITeamLifecycleStaging = $staging
@@ -377,7 +377,7 @@ Describe "AI Team lifecycle module and CLI" {
             Set-Content -LiteralPath $stagedFile -Value 'verified' -NoNewline
             $global:AITeamLifecycleTrustedManifest = [PSCustomObject]@{
                 hashes = [PSCustomObject]@{
-                    files = [PSCustomObject]@{ 'powershell/AITeam/AITeam.psm1' = (Get-FileHash -LiteralPath $stagedFile -Algorithm SHA256).Hash }
+                    files = [PSCustomObject]@{ '.ai-team/powershell/AITeam/AITeam.psm1' = (Get-FileHash -LiteralPath $stagedFile -Algorithm SHA256).Hash }
                 }
             }
             $global:AITeamLifecycleStaging = $staging
@@ -401,7 +401,7 @@ Describe "AI Team lifecycle module and CLI" {
             catch { Set-ItResult -Skipped -Because "Directory reparse points are unavailable: $($_.Exception.Message)"; return }
             $global:AITeamLifecycleTrustedManifest = [PSCustomObject]@{
                 hashes = [PSCustomObject]@{
-                    files = [PSCustomObject]@{ 'powershell/AITeam/lib/AITeam.psm1' = (Get-FileHash -LiteralPath (Join-Path $target 'AITeam.psm1') -Algorithm SHA256).Hash }
+                    files = [PSCustomObject]@{ '.ai-team/powershell/AITeam/lib/AITeam.psm1' = (Get-FileHash -LiteralPath (Join-Path $target 'AITeam.psm1') -Algorithm SHA256).Hash }
                 }
             }
             $global:AITeamLifecycleStaging = $staging

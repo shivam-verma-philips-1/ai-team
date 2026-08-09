@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-08-07T12:17:04.8978764Z",
+  "generated_at_utc": "2026-08-09T05:10:41.2047447Z",
   "suites": [
     {
       "suite": "hallucination-cost",
@@ -50,8 +50,8 @@
     },
     {
       "suite": "harness-integrity",
-      "total": 43,
-      "passed": 43,
+      "total": 58,
+      "passed": 58,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -61,7 +61,7 @@
           "id": "HI001",
           "description": "Harness manifest exists",
           "passed": true,
-          "evidence": "ai-team/runtime/harness-manifest.json"
+          "evidence": ".ai-team/runtime/harness-manifest.json"
         },
         {
           "id": "HI002",
@@ -73,229 +73,319 @@
           "id": "HI-DRIFT-AGENTS.md",
           "description": "No drift detected: AGENTS.md",
           "passed": true,
-          "evidence": "expected=686CAACDBA0450298712A77BBF0B7897A7B1E97472910AAB4AE4981BBC303337 actual=686CAACDBA0450298712A77BBF0B7897A7B1E97472910AAB4AE4981BBC303337"
+          "evidence": "expected=83AC36B04802A4A85A1209EEEA21F70AE804F8FF9ACE69FF19B36B31D5AA7A26 actual=83AC36B04802A4A85A1209EEEA21F70AE804F8FF9ACE69FF19B36B31D5AA7A26"
         },
         {
-          "id": "HI-DRIFT-ai-team/WORKFLOW.yaml",
-          "description": "No drift detected: ai-team/WORKFLOW.yaml",
+          "id": "HI-DRIFT-.ai-team/powershell/AITeam/AITeam.psd1",
+          "description": "No drift detected: .ai-team/powershell/AITeam/AITeam.psd1",
           "passed": true,
-          "evidence": "expected=67B8035DE86EE78EC9A13CED3292D04FE97D822A83A24B30DD095FC028A27B3B actual=67B8035DE86EE78EC9A13CED3292D04FE97D822A83A24B30DD095FC028A27B3B"
+          "evidence": "expected=8151FB45CA5CE013E74F198F27244BEAD482711EF6E26817074D36BE4201DC83 actual=8151FB45CA5CE013E74F198F27244BEAD482711EF6E26817074D36BE4201DC83"
         },
         {
-          "id": "HI-DRIFT-ai-team/WORKFLOW.codex.yaml",
-          "description": "No drift detected: ai-team/WORKFLOW.codex.yaml",
+          "id": "HI-DRIFT-.ai-team/powershell/AITeam/AITeam.psm1",
+          "description": "No drift detected: .ai-team/powershell/AITeam/AITeam.psm1",
           "passed": true,
-          "evidence": "expected=EAB988174E18406641893730E3656D7E697C59F2B7B40A33FD0E4C6901C536E7 actual=EAB988174E18406641893730E3656D7E697C59F2B7B40A33FD0E4C6901C536E7"
+          "evidence": "expected=DD90B0AFBD72C5F474C1E89C8A2AAC7EDBDD5A2ED45A50014099D84347E40973 actual=DD90B0AFBD72C5F474C1E89C8A2AAC7EDBDD5A2ED45A50014099D84347E40973"
         },
         {
-          "id": "HI-DRIFT-ai-team/WORKFLOW.github-copilot.yaml",
-          "description": "No drift detected: ai-team/WORKFLOW.github-copilot.yaml",
+          "id": "HI-DRIFT-.ai-team/WORKFLOW.yaml",
+          "description": "No drift detected: .ai-team/WORKFLOW.yaml",
           "passed": true,
-          "evidence": "expected=70F798B4206B687B9BA8886CC0A19CF680A08B9B38BBA4DD1C67D9D9ADD2E142 actual=70F798B4206B687B9BA8886CC0A19CF680A08B9B38BBA4DD1C67D9D9ADD2E142"
+          "evidence": "expected=3F5FEEA4894226D66CDF8320E03B317A855DCD5AD0F8F9DACEDB189B22225839 actual=3F5FEEA4894226D66CDF8320E03B317A855DCD5AD0F8F9DACEDB189B22225839"
         },
         {
-          "id": "HI-DRIFT-ai-team/TECH_LEAD.prompt.md",
-          "description": "No drift detected: ai-team/TECH_LEAD.prompt.md",
+          "id": "HI-DRIFT-.ai-team/WORKFLOW.codex.yaml",
+          "description": "No drift detected: .ai-team/WORKFLOW.codex.yaml",
           "passed": true,
-          "evidence": "expected=5E1EBECDB5C9D7C39C4B003AFEB6740916B527B2B77DF7A6E6C98437DB1C58EC actual=5E1EBECDB5C9D7C39C4B003AFEB6740916B527B2B77DF7A6E6C98437DB1C58EC"
+          "evidence": "expected=ECE8F531C44244521A8B8B18C48998115A7E847CABCFECBA001DEED284EB0260 actual=ECE8F531C44244521A8B8B18C48998115A7E847CABCFECBA001DEED284EB0260"
         },
         {
-          "id": "HI-DRIFT-ai-team/REPO_ANALYST.prompt.md",
-          "description": "No drift detected: ai-team/REPO_ANALYST.prompt.md",
+          "id": "HI-DRIFT-.ai-team/WORKFLOW.github-copilot.yaml",
+          "description": "No drift detected: .ai-team/WORKFLOW.github-copilot.yaml",
           "passed": true,
-          "evidence": "expected=49BE8ABF9AB79FFA78E7CFACD3D913F90919F3A8AF7DE47D522A122425C88E1D actual=49BE8ABF9AB79FFA78E7CFACD3D913F90919F3A8AF7DE47D522A122425C88E1D"
+          "evidence": "expected=0EE77F3805C552F25BD2A66E4819E0457FBF83A8AB251ADB165CDF8ED59F722D actual=0EE77F3805C552F25BD2A66E4819E0457FBF83A8AB251ADB165CDF8ED59F722D"
         },
         {
-          "id": "HI-DRIFT-ai-team/SECURITY_ENGINEER.prompt.md",
-          "description": "No drift detected: ai-team/SECURITY_ENGINEER.prompt.md",
+          "id": "HI-DRIFT-.ai-team/TECH_LEAD.prompt.md",
+          "description": "No drift detected: .ai-team/TECH_LEAD.prompt.md",
           "passed": true,
-          "evidence": "expected=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5 actual=94F3A8802A8E399FB1AE41353ADF648F70EE7AEBA3472CEBBA3E0E3C2D1A00B5"
+          "evidence": "expected=41742D8614EF9A2FF7592DB13A34088B4BB99EB9F4AD59674BC1E6B71EEC58CD actual=41742D8614EF9A2FF7592DB13A34088B4BB99EB9F4AD59674BC1E6B71EEC58CD"
         },
         {
-          "id": "HI-DRIFT-ai-team/SENIOR_ARCHITECT.prompt.md",
-          "description": "No drift detected: ai-team/SENIOR_ARCHITECT.prompt.md",
+          "id": "HI-DRIFT-.ai-team/REPO_ANALYST.prompt.md",
+          "description": "No drift detected: .ai-team/REPO_ANALYST.prompt.md",
           "passed": true,
-          "evidence": "expected=B7270B956AFC7F2DFC7DE8911ACA55CDB62B6C4F46F2A91AEBD927F3121BCC99 actual=B7270B956AFC7F2DFC7DE8911ACA55CDB62B6C4F46F2A91AEBD927F3121BCC99"
+          "evidence": "expected=7472FED40F47DCD352653B3719A4CFE9E7D177AC24F6BAE8D67A357F70422046 actual=7472FED40F47DCD352653B3719A4CFE9E7D177AC24F6BAE8D67A357F70422046"
         },
         {
-          "id": "HI-DRIFT-ai-team/PRINCIPAL_ENGINEER.prompt.md",
-          "description": "No drift detected: ai-team/PRINCIPAL_ENGINEER.prompt.md",
+          "id": "HI-DRIFT-.ai-team/SECURITY_ENGINEER.prompt.md",
+          "description": "No drift detected: .ai-team/SECURITY_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "expected=0FC4BA5E4D33F63DF869A9D38B3EB5436F36FB73CD1DB3EE61051599EA82D8A3 actual=0FC4BA5E4D33F63DF869A9D38B3EB5436F36FB73CD1DB3EE61051599EA82D8A3"
+          "evidence": "expected=1D955DBEF3E6D6C796BC8B797372988BAA249E8A4F4F8FB34AF7956142710DBC actual=1D955DBEF3E6D6C796BC8B797372988BAA249E8A4F4F8FB34AF7956142710DBC"
         },
         {
-          "id": "HI-DRIFT-ai-team/SENIOR_QA_ARCHITECT.prompt.md",
-          "description": "No drift detected: ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+          "id": "HI-DRIFT-.ai-team/SENIOR_ARCHITECT.prompt.md",
+          "description": "No drift detected: .ai-team/SENIOR_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "expected=6726DAEBBAB64048596FC14F8EA3511A4CFB0F4B3C95BA6615D549FF2850E8E0 actual=6726DAEBBAB64048596FC14F8EA3511A4CFB0F4B3C95BA6615D549FF2850E8E0"
+          "evidence": "expected=DAB90AD9DB8D2CC71905C05DB851A5A31401F8C0B4F9FFB7407C94198028B4F0 actual=DAB90AD9DB8D2CC71905C05DB851A5A31401F8C0B4F9FFB7407C94198028B4F0"
         },
         {
-          "id": "HI-DRIFT-ai-team/SENIOR_DEV.prompt.md",
-          "description": "No drift detected: ai-team/SENIOR_DEV.prompt.md",
+          "id": "HI-DRIFT-.ai-team/PRINCIPAL_ENGINEER.prompt.md",
+          "description": "No drift detected: .ai-team/PRINCIPAL_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "expected=6D7DE94A833C934E3E2E0E192333C4B13CF46536BC0E3988D2C2B5E9100C9F6B actual=6D7DE94A833C934E3E2E0E192333C4B13CF46536BC0E3988D2C2B5E9100C9F6B"
+          "evidence": "expected=0D2C40B011C8A5F49ED03A06FFDF9F56F7D4EA630ABF8C48D9C5B591D1461A9D actual=0D2C40B011C8A5F49ED03A06FFDF9F56F7D4EA630ABF8C48D9C5B591D1461A9D"
         },
         {
-          "id": "HI-DRIFT-ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
-          "description": "No drift detected: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+          "id": "HI-DRIFT-.ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+          "description": "No drift detected: .ai-team/SENIOR_QA_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "expected=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA actual=5BBA139F3D71D0813F751C5F7F219B6E890583D0EC7BBE945280BA91ECED8ADA"
+          "evidence": "expected=8079650F3DE55C9DA63E870C5D5EBC10C587BA506C29207DC8EC0F52093E06CA actual=8079650F3DE55C9DA63E870C5D5EBC10C587BA506C29207DC8EC0F52093E06CA"
         },
         {
-          "id": "HI-DRIFT-ai-team/PERFORMANCE_ENGINEER.prompt.md",
-          "description": "No drift detected: ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "id": "HI-DRIFT-.ai-team/SENIOR_DEV.prompt.md",
+          "description": "No drift detected: .ai-team/SENIOR_DEV.prompt.md",
           "passed": true,
-          "evidence": "expected=99C67C4FCD5FAA0E7AEF5187638EEA506B6435B9EACF211CE1A46FAD1E43AE40 actual=99C67C4FCD5FAA0E7AEF5187638EEA506B6435B9EACF211CE1A46FAD1E43AE40"
+          "evidence": "expected=6580BA44646C0DA31C448F2BC66B447FCA8DB277C6701E42890D7D6E74C04050 actual=6580BA44646C0DA31C448F2BC66B447FCA8DB277C6701E42890D7D6E74C04050"
         },
         {
-          "id": "HI-DRIFT-ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
-          "description": "No drift detected: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "id": "HI-DRIFT-.ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+          "description": "No drift detected: .ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "expected=12BEB5230437CAC39E6375D43850B47B813BE9F8AD15496B1AF509F9361AC932 actual=12BEB5230437CAC39E6375D43850B47B813BE9F8AD15496B1AF509F9361AC932"
+          "evidence": "expected=A111046888BD572D245B45808755FF5660C2DFABF41BCF357FE03A711190324D actual=A111046888BD572D245B45808755FF5660C2DFABF41BCF357FE03A711190324D"
+        },
+        {
+          "id": "HI-DRIFT-.ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "description": "No drift detected: .ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "expected=FF388C4C8F57AE0C56A7D24B3C4594BC803BF5E6ED791BA1857C1828ED2118A6 actual=FF388C4C8F57AE0C56A7D24B3C4594BC803BF5E6ED791BA1857C1828ED2118A6"
+        },
+        {
+          "id": "HI-DRIFT-.ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "description": "No drift detected: .ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "passed": true,
+          "evidence": "expected=21A7090028360859004096F92E43ED1208E600CBA0C9F844CEBE3EB67B14A6C1 actual=21A7090028360859004096F92E43ED1208E600CBA0C9F844CEBE3EB67B14A6C1"
         },
         {
           "id": "HI-DRIFT-.github/hooks/plan-gate.json",
           "description": "No drift detected: .github/hooks/plan-gate.json",
           "passed": true,
-          "evidence": "expected=FAAE27910793BC06AC1E7A36906E221CAF49E087168B35785D20A4FA938F1694 actual=FAAE27910793BC06AC1E7A36906E221CAF49E087168B35785D20A4FA938F1694"
+          "evidence": "expected=9DCEE080C7928A31178EC94E562A463231B7EFEFE5DB2830EAA8291B1C080E5A actual=9DCEE080C7928A31178EC94E562A463231B7EFEFE5DB2830EAA8291B1C080E5A"
         },
         {
           "id": "HI-DRIFT-.github/hooks/delivery-gate.json",
           "description": "No drift detected: .github/hooks/delivery-gate.json",
           "passed": true,
-          "evidence": "expected=FDCB19C1CDA688239089D9296A0CB8226A78C028DD61F95FD642A27EEFBD63E4 actual=FDCB19C1CDA688239089D9296A0CB8226A78C028DD61F95FD642A27EEFBD63E4"
+          "evidence": "expected=985481923FFE3B2FA2CEE9514316606D867CA95BB6FAB3634797FD7A6E7A33BD actual=985481923FFE3B2FA2CEE9514316606D867CA95BB6FAB3634797FD7A6E7A33BD"
         },
         {
           "id": "HI-DRIFT-.github/hooks/session-start.json",
           "description": "No drift detected: .github/hooks/session-start.json",
           "passed": true,
-          "evidence": "expected=9D32DDA2428B95C6FE33F878C3337E66A4E6EC3878EAC8B86324E83EC1E9A2F3 actual=9D32DDA2428B95C6FE33F878C3337E66A4E6EC3878EAC8B86324E83EC1E9A2F3"
+          "evidence": "expected=F5CB7603ED1F541E2908730DA4EB37AB4EB729FD31BC7552673E5A30015915B5 actual=F5CB7603ED1F541E2908730DA4EB37AB4EB729FD31BC7552673E5A30015915B5"
         },
         {
-          "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
-          "description": "No drift detected: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "id": "HI-DRIFT-.ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "description": "No drift detected: .ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
           "passed": true,
-          "evidence": "expected=1185868C4A4E82FDFBDAF96B563099D13D4328FC90DF8367D999547F579F714F actual=1185868C4A4E82FDFBDAF96B563099D13D4328FC90DF8367D999547F579F714F"
+          "evidence": "expected=3A287908D4ED4072B22F1EAB0C88CD32FDCA1DBEBB9138B7B479229DF742A4FE actual=3A287908D4ED4072B22F1EAB0C88CD32FDCA1DBEBB9138B7B479229DF742A4FE"
         },
         {
-          "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
-          "description": "No drift detected: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+          "id": "HI-DRIFT-.ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+          "description": "No drift detected: .ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
           "passed": true,
-          "evidence": "expected=FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB actual=FEF9A7875FFCE8C841868CC5ADE21BD03CDA580738B97DD8576B9D254AEC2CCB"
+          "evidence": "expected=9968A9A8193D4954FD97D1FC937CADBAC2B3817BEC527381190F5223AFC893F4 actual=9968A9A8193D4954FD97D1FC937CADBAC2B3817BEC527381190F5223AFC893F4"
         },
         {
-          "id": "HI-DRIFT-ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
-          "description": "No drift detected: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+          "id": "HI-DRIFT-.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+          "description": "No drift detected: .ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
           "passed": true,
-          "evidence": "expected=5C095DC654D4C87C6C4EA116A101558D0BCC9F9494616F0886BD926BF3E39808 actual=5C095DC654D4C87C6C4EA116A101558D0BCC9F9494616F0886BD926BF3E39808"
+          "evidence": "expected=D0F6F16A70F7D0EEBA0F0DE3699E28E08891B8E8D4F173592D32D938E6C7C285 actual=D0F6F16A70F7D0EEBA0F0DE3699E28E08891B8E8D4F173592D32D938E6C7C285"
         },
         {
-          "id": "HI-DRIFT-ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
-          "description": "No drift detected: ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+          "id": "HI-DRIFT-.ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+          "description": "No drift detected: .ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
           "passed": true,
-          "evidence": "expected=1023BD566875CD06479B3C3922F77024D2176DF7B2A439CC06EAC6091D7C5DD9 actual=1023BD566875CD06479B3C3922F77024D2176DF7B2A439CC06EAC6091D7C5DD9"
+          "evidence": "expected=423141B08DE08153D174D7512CDC239F3893F1E813885878E9716D451D41AAEE actual=423141B08DE08153D174D7512CDC239F3893F1E813885878E9716D451D41AAEE"
         },
         {
-          "id": "HI-DRIFT-ai-team/runtime/scripts/Write-ProgressLedger.ps1",
-          "description": "No drift detected: ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+          "id": "HI-DRIFT-.ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+          "description": "No drift detected: .ai-team/runtime/scripts/Write-ProgressLedger.ps1",
           "passed": true,
-          "evidence": "expected=3D75C74B971715A240C83D5AA379BC5132E38139ECCC6C2AED68C465EE9FFB1F actual=3D75C74B971715A240C83D5AA379BC5132E38139ECCC6C2AED68C465EE9FFB1F"
+          "evidence": "expected=15AED4138955E940864C48C37F890F18304212D915854CCDA71731B4CDA203EE actual=15AED4138955E940864C48C37F890F18304212D915854CCDA71731B4CDA203EE"
         },
         {
-          "id": "HI-DRIFT-ai-team/runtime/scripts/New-TaskBrief.ps1",
-          "description": "No drift detected: ai-team/runtime/scripts/New-TaskBrief.ps1",
+          "id": "HI-DRIFT-.ai-team/runtime/scripts/New-TaskBrief.ps1",
+          "description": "No drift detected: .ai-team/runtime/scripts/New-TaskBrief.ps1",
           "passed": true,
-          "evidence": "expected=DD59F56C32CD4D83AB981A50CAC08857EFB8AE223A0120223A563C93CBEBD57C actual=DD59F56C32CD4D83AB981A50CAC08857EFB8AE223A0120223A563C93CBEBD57C"
+          "evidence": "expected=A7F666863E50D2F23DEB7909A8C717CAB3E8B4EA6DBE7BB88A8EED7E9EF2E098 actual=A7F666863E50D2F23DEB7909A8C717CAB3E8B4EA6DBE7BB88A8EED7E9EF2E098"
         },
         {
-          "id": "HI-DRIFT-ai-team/runtime/scripts/New-ReviewPackage.ps1",
-          "description": "No drift detected: ai-team/runtime/scripts/New-ReviewPackage.ps1",
+          "id": "HI-DRIFT-.ai-team/runtime/scripts/New-ReviewPackage.ps1",
+          "description": "No drift detected: .ai-team/runtime/scripts/New-ReviewPackage.ps1",
           "passed": true,
-          "evidence": "expected=49C12FDE45DD7BE6EB7674D09580269E68D1F016DB2234B2D6FEA6CF2F16F5F7 actual=49C12FDE45DD7BE6EB7674D09580269E68D1F016DB2234B2D6FEA6CF2F16F5F7"
+          "evidence": "expected=1297BEF8F76310C26ED92572BC712C98C4AD696EC463CADD922C80270366C79E actual=1297BEF8F76310C26ED92572BC712C98C4AD696EC463CADD922C80270366C79E"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/verification-before-completion/SKILL.md",
-          "description": "No drift detected: ai-team/skills/verification-before-completion/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/verification-before-completion/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/verification-before-completion/SKILL.md",
           "passed": true,
-          "evidence": "expected=AA1E4EF479E09F1887F63BDCA489DCAD7AA8DDB3F1184F4E3BD297B8956CDD6B actual=AA1E4EF479E09F1887F63BDCA489DCAD7AA8DDB3F1184F4E3BD297B8956CDD6B"
+          "evidence": "expected=607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7 actual=607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/test-driven-development/SKILL.md",
-          "description": "No drift detected: ai-team/skills/test-driven-development/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/test-driven-development/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/test-driven-development/SKILL.md",
           "passed": true,
-          "evidence": "expected=5EA8AF2C4CCFB3D4AC599275BD522F86448BCF91A2FA7844CA18CFB15237840F actual=5EA8AF2C4CCFB3D4AC599275BD522F86448BCF91A2FA7844CA18CFB15237840F"
+          "evidence": "expected=3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8 actual=3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/systematic-debugging/SKILL.md",
-          "description": "No drift detected: ai-team/skills/systematic-debugging/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/systematic-debugging/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/systematic-debugging/SKILL.md",
           "passed": true,
-          "evidence": "expected=9EF5A084C5F7E637C4C60ACF67D22106B287DC7CB56CDFAAF1E34EFC71946106 actual=9EF5A084C5F7E637C4C60ACF67D22106B287DC7CB56CDFAAF1E34EFC71946106"
+          "evidence": "expected=64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A actual=64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/brainstorming/SKILL.md",
-          "description": "No drift detected: ai-team/skills/brainstorming/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/brainstorming/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/brainstorming/SKILL.md",
           "passed": true,
-          "evidence": "expected=FDD13399C2264720A7AEB1A2455D5A5E92B798E3E71444FCF1FD81350A00BB7A actual=FDD13399C2264720A7AEB1A2455D5A5E92B798E3E71444FCF1FD81350A00BB7A"
+          "evidence": "expected=FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1 actual=FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/requesting-code-review/SKILL.md",
-          "description": "No drift detected: ai-team/skills/requesting-code-review/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/requesting-code-review/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/requesting-code-review/SKILL.md",
           "passed": true,
-          "evidence": "expected=128667A2B286E93F4B3C64691C55F7A744117163E654FBEC30DEC0B09013B68A actual=128667A2B286E93F4B3C64691C55F7A744117163E654FBEC30DEC0B09013B68A"
+          "evidence": "expected=16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756 actual=16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/receiving-code-review/SKILL.md",
-          "description": "No drift detected: ai-team/skills/receiving-code-review/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/receiving-code-review/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/receiving-code-review/SKILL.md",
           "passed": true,
-          "evidence": "expected=B7B57430987502F0897D7E581B23D6389372E2A1DD9D70EBC18143341B3307A6 actual=B7B57430987502F0897D7E581B23D6389372E2A1DD9D70EBC18143341B3307A6"
+          "evidence": "expected=E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93 actual=E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/writing-plans/SKILL.md",
-          "description": "No drift detected: ai-team/skills/writing-plans/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/writing-plans/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/writing-plans/SKILL.md",
           "passed": true,
-          "evidence": "expected=F9E6498B7F3431A208FF7DBE5AEE7FA3BDF3335E79AED3CB4EFFCF0B4E706B0D actual=F9E6498B7F3431A208FF7DBE5AEE7FA3BDF3335E79AED3CB4EFFCF0B4E706B0D"
+          "evidence": "expected=57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515 actual=57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/subagent-driven-development/SKILL.md",
-          "description": "No drift detected: ai-team/skills/subagent-driven-development/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/subagent-driven-development/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/subagent-driven-development/SKILL.md",
           "passed": true,
-          "evidence": "expected=6D465DCC8538D2EC692B3381EF73369D77CF82BF9BF09FE0C708B49F5BE4C6BA actual=6D465DCC8538D2EC692B3381EF73369D77CF82BF9BF09FE0C708B49F5BE4C6BA"
+          "evidence": "expected=04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8 actual=04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/dispatching-parallel-agents/SKILL.md",
-          "description": "No drift detected: ai-team/skills/dispatching-parallel-agents/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/dispatching-parallel-agents/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/dispatching-parallel-agents/SKILL.md",
           "passed": true,
           "evidence": "expected=F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA actual=F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/using-git-worktrees/SKILL.md",
-          "description": "No drift detected: ai-team/skills/using-git-worktrees/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/using-git-worktrees/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/using-git-worktrees/SKILL.md",
           "passed": true,
-          "evidence": "expected=E2CAA1EB391FC3B59CB9C14D133C3165110D30E786AC628CC60B3DA7DFF10A79 actual=E2CAA1EB391FC3B59CB9C14D133C3165110D30E786AC628CC60B3DA7DFF10A79"
+          "evidence": "expected=2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF actual=2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/finishing-a-development-branch/SKILL.md",
-          "description": "No drift detected: ai-team/skills/finishing-a-development-branch/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/finishing-a-development-branch/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/finishing-a-development-branch/SKILL.md",
           "passed": true,
-          "evidence": "expected=CE887F3CBE008F41C3BFDFBC3AC4498526089BD914C9B44EAA5FFA240CFAC41E actual=CE887F3CBE008F41C3BFDFBC3AC4498526089BD914C9B44EAA5FFA240CFAC41E"
+          "evidence": "expected=0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7 actual=0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/writing-skills/SKILL.md",
-          "description": "No drift detected: ai-team/skills/writing-skills/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/writing-skills/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/writing-skills/SKILL.md",
           "passed": true,
-          "evidence": "expected=D5E0142A613B5E4A226DCF341049601F899349ED2EA81C1743A31073C29F3B38 actual=D5E0142A613B5E4A226DCF341049601F899349ED2EA81C1743A31073C29F3B38"
+          "evidence": "expected=8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515 actual=8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515"
         },
         {
-          "id": "HI-DRIFT-ai-team/skills/using-ai-team/SKILL.md",
-          "description": "No drift detected: ai-team/skills/using-ai-team/SKILL.md",
+          "id": "HI-DRIFT-.ai-team/skills/using-ai-team/SKILL.md",
+          "description": "No drift detected: .ai-team/skills/using-ai-team/SKILL.md",
           "passed": true,
-          "evidence": "expected=68A6720B3F07C13E7A4162422E3BE26E614EB10763E1348B888FE7B6C35CE402 actual=68A6720B3F07C13E7A4162422E3BE26E614EB10763E1348B888FE7B6C35CE402"
+          "evidence": "expected=2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29 actual=2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/verification-before-completion/SKILL.md",
+          "description": "No drift detected: .github/skills/verification-before-completion/SKILL.md",
+          "passed": true,
+          "evidence": "expected=607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7 actual=607B7CA8AA79620EFE4A004807C8FEDB27D6B16AA6E659A804870EA24206A5D7"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/test-driven-development/SKILL.md",
+          "description": "No drift detected: .github/skills/test-driven-development/SKILL.md",
+          "passed": true,
+          "evidence": "expected=3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8 actual=3EF8B29E8510B3F61DE45669DEFB03BE608BA2E3F101C235B9A4F62B50525EC8"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/systematic-debugging/SKILL.md",
+          "description": "No drift detected: .github/skills/systematic-debugging/SKILL.md",
+          "passed": true,
+          "evidence": "expected=64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A actual=64A6B756129A8A28CBF27743BADEA144F3A517645570D235602416C05BC47D0A"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/brainstorming/SKILL.md",
+          "description": "No drift detected: .github/skills/brainstorming/SKILL.md",
+          "passed": true,
+          "evidence": "expected=FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1 actual=FACD769EAB47F5B14BA2C4F2CE509B537C88BBD6BE7B66F1AEA70A30C66DF3F1"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/requesting-code-review/SKILL.md",
+          "description": "No drift detected: .github/skills/requesting-code-review/SKILL.md",
+          "passed": true,
+          "evidence": "expected=16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756 actual=16CBD629E1BA116209D00FABF62ECC81A94D4DD7CD152AFE18E398B5B7A14756"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/receiving-code-review/SKILL.md",
+          "description": "No drift detected: .github/skills/receiving-code-review/SKILL.md",
+          "passed": true,
+          "evidence": "expected=E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93 actual=E9667B3F1A628DAA339083A9F70540BADFA780CE77B71FE3B751F0C118F83D93"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/writing-plans/SKILL.md",
+          "description": "No drift detected: .github/skills/writing-plans/SKILL.md",
+          "passed": true,
+          "evidence": "expected=57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515 actual=57578987EB9C0572B9C15DFCF6019334E2DCFBC181D003CFF8B74DF7146E5515"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/subagent-driven-development/SKILL.md",
+          "description": "No drift detected: .github/skills/subagent-driven-development/SKILL.md",
+          "passed": true,
+          "evidence": "expected=04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8 actual=04D552851997A4F5641FE020C41CFC0209DD4F752005D25C35EC3387C443A6B8"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/dispatching-parallel-agents/SKILL.md",
+          "description": "No drift detected: .github/skills/dispatching-parallel-agents/SKILL.md",
+          "passed": true,
+          "evidence": "expected=F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA actual=F1C7939F508D6AC5570ADB0637E2C0CDC00122EC5EC70E26BAAA94D091A765BA"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/using-git-worktrees/SKILL.md",
+          "description": "No drift detected: .github/skills/using-git-worktrees/SKILL.md",
+          "passed": true,
+          "evidence": "expected=2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF actual=2AE9703C84249FE07BF3DEE3A4F3ED68EE5645463E83BC2E37EEEA7AACDC86FF"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/finishing-a-development-branch/SKILL.md",
+          "description": "No drift detected: .github/skills/finishing-a-development-branch/SKILL.md",
+          "passed": true,
+          "evidence": "expected=0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7 actual=0905BFB33E6928D0D0F70E0B5FA26562082D11E2989275F83108376B4B04D8B7"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/writing-skills/SKILL.md",
+          "description": "No drift detected: .github/skills/writing-skills/SKILL.md",
+          "passed": true,
+          "evidence": "expected=8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515 actual=8CCF6C35086A5A58F563BA5F3E70FD95EF83D6559A626F379B10AD45A5666515"
+        },
+        {
+          "id": "HI-DRIFT-.github/skills/using-ai-team/SKILL.md",
+          "description": "No drift detected: .github/skills/using-ai-team/SKILL.md",
+          "passed": true,
+          "evidence": "expected=2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29 actual=2373D34B5120DC7DA75E33F6200F4D4106C59AB7C7E2A12E1B82464C36B8EA29"
         },
         {
           "id": "HI003",
           "description": "MCP policy file exists",
           "passed": true,
-          "evidence": "ai-team/runtime/mcp-policy.json"
+          "evidence": ".ai-team/runtime/mcp-policy.json"
         },
         {
           "id": "HI004",
@@ -313,7 +403,7 @@
           "id": "HI006",
           "description": "Update-HarnessManifest.ps1 exists",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+          "evidence": ".ai-team/runtime/scripts/Update-HarnessManifest.ps1"
         }
       ]
     },
@@ -667,88 +757,88 @@
           "evidence": "AGENTS.md"
         },
         {
-          "id": "RSPKG-ai-team/WORKFLOW.yaml",
-          "description": "Required package file exists: ai-team/WORKFLOW.yaml",
+          "id": "RSPKG-.ai-team/WORKFLOW.yaml",
+          "description": "Required package file exists: .ai-team/WORKFLOW.yaml",
           "passed": true,
-          "evidence": "ai-team/WORKFLOW.yaml"
+          "evidence": ".ai-team/WORKFLOW.yaml"
         },
         {
-          "id": "RSPKG-ai-team/WORKFLOW.codex.yaml",
-          "description": "Required package file exists: ai-team/WORKFLOW.codex.yaml",
+          "id": "RSPKG-.ai-team/WORKFLOW.codex.yaml",
+          "description": "Required package file exists: .ai-team/WORKFLOW.codex.yaml",
           "passed": true,
-          "evidence": "ai-team/WORKFLOW.codex.yaml"
+          "evidence": ".ai-team/WORKFLOW.codex.yaml"
         },
         {
-          "id": "RSPKG-ai-team/WORKFLOW.github-copilot.yaml",
-          "description": "Required package file exists: ai-team/WORKFLOW.github-copilot.yaml",
+          "id": "RSPKG-.ai-team/WORKFLOW.github-copilot.yaml",
+          "description": "Required package file exists: .ai-team/WORKFLOW.github-copilot.yaml",
           "passed": true,
-          "evidence": "ai-team/WORKFLOW.github-copilot.yaml"
+          "evidence": ".ai-team/WORKFLOW.github-copilot.yaml"
         },
         {
-          "id": "RSPKG-ai-team/README.md",
-          "description": "Required package file exists: ai-team/README.md",
+          "id": "RSPKG-.ai-team/README.md",
+          "description": "Required package file exists: .ai-team/README.md",
           "passed": true,
-          "evidence": "ai-team/README.md"
+          "evidence": ".ai-team/README.md"
         },
         {
-          "id": "RSPKG-ai-team/TECH_LEAD.prompt.md",
-          "description": "Required package file exists: ai-team/TECH_LEAD.prompt.md",
+          "id": "RSPKG-.ai-team/TECH_LEAD.prompt.md",
+          "description": "Required package file exists: .ai-team/TECH_LEAD.prompt.md",
           "passed": true,
-          "evidence": "ai-team/TECH_LEAD.prompt.md"
+          "evidence": ".ai-team/TECH_LEAD.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/REPO_ANALYST.prompt.md",
-          "description": "Required package file exists: ai-team/REPO_ANALYST.prompt.md",
+          "id": "RSPKG-.ai-team/REPO_ANALYST.prompt.md",
+          "description": "Required package file exists: .ai-team/REPO_ANALYST.prompt.md",
           "passed": true,
-          "evidence": "ai-team/REPO_ANALYST.prompt.md"
+          "evidence": ".ai-team/REPO_ANALYST.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/SECURITY_ENGINEER.prompt.md",
-          "description": "Required package file exists: ai-team/SECURITY_ENGINEER.prompt.md",
+          "id": "RSPKG-.ai-team/SECURITY_ENGINEER.prompt.md",
+          "description": "Required package file exists: .ai-team/SECURITY_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "ai-team/SECURITY_ENGINEER.prompt.md"
+          "evidence": ".ai-team/SECURITY_ENGINEER.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/SENIOR_ARCHITECT.prompt.md",
-          "description": "Required package file exists: ai-team/SENIOR_ARCHITECT.prompt.md",
+          "id": "RSPKG-.ai-team/SENIOR_ARCHITECT.prompt.md",
+          "description": "Required package file exists: .ai-team/SENIOR_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "ai-team/SENIOR_ARCHITECT.prompt.md"
+          "evidence": ".ai-team/SENIOR_ARCHITECT.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/PRINCIPAL_ENGINEER.prompt.md",
-          "description": "Required package file exists: ai-team/PRINCIPAL_ENGINEER.prompt.md",
+          "id": "RSPKG-.ai-team/PRINCIPAL_ENGINEER.prompt.md",
+          "description": "Required package file exists: .ai-team/PRINCIPAL_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "ai-team/PRINCIPAL_ENGINEER.prompt.md"
+          "evidence": ".ai-team/PRINCIPAL_ENGINEER.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/SENIOR_QA_ARCHITECT.prompt.md",
-          "description": "Required package file exists: ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+          "id": "RSPKG-.ai-team/SENIOR_QA_ARCHITECT.prompt.md",
+          "description": "Required package file exists: .ai-team/SENIOR_QA_ARCHITECT.prompt.md",
           "passed": true,
-          "evidence": "ai-team/SENIOR_QA_ARCHITECT.prompt.md"
+          "evidence": ".ai-team/SENIOR_QA_ARCHITECT.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/SENIOR_DEV.prompt.md",
-          "description": "Required package file exists: ai-team/SENIOR_DEV.prompt.md",
+          "id": "RSPKG-.ai-team/SENIOR_DEV.prompt.md",
+          "description": "Required package file exists: .ai-team/SENIOR_DEV.prompt.md",
           "passed": true,
-          "evidence": "ai-team/SENIOR_DEV.prompt.md"
+          "evidence": ".ai-team/SENIOR_DEV.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
-          "description": "Required package file exists: ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+          "id": "RSPKG-.ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
+          "description": "Required package file exists: .ai-team/SENIOR_UI_UX_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "ai-team/SENIOR_UI_UX_ENGINEER.prompt.md"
+          "evidence": ".ai-team/SENIOR_UI_UX_ENGINEER.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/PERFORMANCE_ENGINEER.prompt.md",
-          "description": "Required package file exists: ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "id": "RSPKG-.ai-team/PERFORMANCE_ENGINEER.prompt.md",
+          "description": "Required package file exists: .ai-team/PERFORMANCE_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "ai-team/PERFORMANCE_ENGINEER.prompt.md"
+          "evidence": ".ai-team/PERFORMANCE_ENGINEER.prompt.md"
         },
         {
-          "id": "RSPKG-ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
-          "description": "Required package file exists: ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "id": "RSPKG-.ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
+          "description": "Required package file exists: .ai-team/INFRASTRUCTURE_ENGINEER.prompt.md",
           "passed": true,
-          "evidence": "ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
+          "evidence": ".ai-team/INFRASTRUCTURE_ENGINEER.prompt.md"
         },
         {
           "id": "RSD-.github/workflows",
@@ -805,10 +895,10 @@
           "evidence": "tests/fixtures/transcripts"
         },
         {
-          "id": "RSD-ai-team/skills",
-          "description": "Required directory exists: ai-team/skills",
+          "id": "RSD-.ai-team/skills",
+          "description": "Required directory exists: .ai-team/skills",
           "passed": true,
-          "evidence": "ai-team/skills"
+          "evidence": ".ai-team/skills"
         },
         {
           "id": "RSW-.github/workflows/ai-team-ci-verification.yml",
@@ -931,106 +1021,106 @@
           "evidence": ".github/hooks/delivery-gate.json"
         },
         {
-          "id": "RSH-ai-team/runtime/plan-gate-state.json",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/plan-gate-state.json",
+          "id": "RSH-.ai-team/runtime/plan-gate-state.json",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/plan-gate-state.json",
           "passed": true,
-          "evidence": "ai-team/runtime/plan-gate-state.json"
+          "evidence": ".ai-team/runtime/plan-gate-state.json"
         },
         {
-          "id": "RSH-ai-team/runtime/delivery-gate-state.json",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/delivery-gate-state.json",
+          "id": "RSH-.ai-team/runtime/delivery-gate-state.json",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/delivery-gate-state.json",
           "passed": true,
-          "evidence": "ai-team/runtime/delivery-gate-state.json"
+          "evidence": ".ai-team/runtime/delivery-gate-state.json"
         },
         {
-          "id": "RSH-ai-team/runtime/harness-manifest.json",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/harness-manifest.json",
+          "id": "RSH-.ai-team/runtime/harness-manifest.json",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/harness-manifest.json",
           "passed": true,
-          "evidence": "ai-team/runtime/harness-manifest.json"
+          "evidence": ".ai-team/runtime/harness-manifest.json"
         },
         {
-          "id": "RSH-ai-team/runtime/mcp-policy.json",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/mcp-policy.json",
+          "id": "RSH-.ai-team/runtime/mcp-policy.json",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/mcp-policy.json",
           "passed": true,
-          "evidence": "ai-team/runtime/mcp-policy.json"
+          "evidence": ".ai-team/runtime/mcp-policy.json"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Invoke-PlanGateHook.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
+          "evidence": ".ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Set-PlanGateState.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-PlanGateState.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Set-PlanGateState.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Set-PlanGateState.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Set-PlanGateState.ps1"
+          "evidence": ".ai-team/runtime/scripts/Set-PlanGateState.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
+          "evidence": ".ai-team/runtime/scripts/Invoke-DeliveryGateHook.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Set-DeliveryGateState.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Set-DeliveryGateState.ps1"
+          "evidence": ".ai-team/runtime/scripts/Set-DeliveryGateState.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Update-HarnessManifest.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Update-HarnessManifest.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Update-HarnessManifest.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Update-HarnessManifest.ps1"
+          "evidence": ".ai-team/runtime/scripts/Update-HarnessManifest.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1"
+          "evidence": ".ai-team/runtime/scripts/Invoke-HarnessDoctor.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Write-SessionMemory.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-SessionMemory.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Write-SessionMemory.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Write-SessionMemory.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Write-SessionMemory.ps1"
+          "evidence": ".ai-team/runtime/scripts/Write-SessionMemory.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Search-SessionMemory.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Search-SessionMemory.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Search-SessionMemory.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Search-SessionMemory.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Search-SessionMemory.ps1"
+          "evidence": ".ai-team/runtime/scripts/Search-SessionMemory.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1"
+          "evidence": ".ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Write-ProgressLedger.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Write-ProgressLedger.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Write-ProgressLedger.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Write-ProgressLedger.ps1"
+          "evidence": ".ai-team/runtime/scripts/Write-ProgressLedger.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/New-TaskBrief.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/New-TaskBrief.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/New-TaskBrief.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/New-TaskBrief.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/New-TaskBrief.ps1"
+          "evidence": ".ai-team/runtime/scripts/New-TaskBrief.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/New-ReviewPackage.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/New-ReviewPackage.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/New-ReviewPackage.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/New-ReviewPackage.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/New-ReviewPackage.ps1"
+          "evidence": ".ai-team/runtime/scripts/New-ReviewPackage.ps1"
         },
         {
-          "id": "RSH-ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
-          "description": "Required hybrid runtime file exists: ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+          "id": "RSH-.ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
+          "description": "Required hybrid runtime file exists: .ai-team/runtime/scripts/Invoke-SessionStartHook.ps1",
           "passed": true,
-          "evidence": "ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
+          "evidence": ".ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
         },
         {
           "id": "RSH-.github/hooks/session-start.json",
@@ -2019,8 +2109,8 @@
     },
     {
       "suite": "skill-library",
-      "total": 130,
-      "passed": 130,
+      "total": 156,
+      "passed": 156,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 100,
@@ -2030,7 +2120,7 @@
           "id": "SKILL-brainstorming-FILE",
           "description": "brainstorming has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\brainstorming\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\brainstorming\\SKILL.md"
         },
         {
           "id": "SKILL-brainstorming-FRONTMATTER",
@@ -2084,7 +2174,7 @@
           "id": "SKILL-dispatching-parallel-agents-FILE",
           "description": "dispatching-parallel-agents has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
         },
         {
           "id": "SKILL-dispatching-parallel-agents-FRONTMATTER",
@@ -2138,7 +2228,7 @@
           "id": "SKILL-finishing-a-development-branch-FILE",
           "description": "finishing-a-development-branch has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
         },
         {
           "id": "SKILL-finishing-a-development-branch-FRONTMATTER",
@@ -2192,7 +2282,7 @@
           "id": "SKILL-receiving-code-review-FILE",
           "description": "receiving-code-review has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\receiving-code-review\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\receiving-code-review\\SKILL.md"
         },
         {
           "id": "SKILL-receiving-code-review-FRONTMATTER",
@@ -2246,7 +2336,7 @@
           "id": "SKILL-requesting-code-review-FILE",
           "description": "requesting-code-review has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\requesting-code-review\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\requesting-code-review\\SKILL.md"
         },
         {
           "id": "SKILL-requesting-code-review-FRONTMATTER",
@@ -2300,7 +2390,7 @@
           "id": "SKILL-subagent-driven-development-FILE",
           "description": "subagent-driven-development has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\subagent-driven-development\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\subagent-driven-development\\SKILL.md"
         },
         {
           "id": "SKILL-subagent-driven-development-FRONTMATTER",
@@ -2354,7 +2444,7 @@
           "id": "SKILL-systematic-debugging-FILE",
           "description": "systematic-debugging has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\systematic-debugging\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\systematic-debugging\\SKILL.md"
         },
         {
           "id": "SKILL-systematic-debugging-FRONTMATTER",
@@ -2408,7 +2498,7 @@
           "id": "SKILL-test-driven-development-FILE",
           "description": "test-driven-development has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\test-driven-development\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\test-driven-development\\SKILL.md"
         },
         {
           "id": "SKILL-test-driven-development-FRONTMATTER",
@@ -2462,7 +2552,7 @@
           "id": "SKILL-using-ai-team-FILE",
           "description": "using-ai-team has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\using-ai-team\\SKILL.md"
         },
         {
           "id": "SKILL-using-ai-team-FRONTMATTER",
@@ -2516,7 +2606,7 @@
           "id": "SKILL-using-git-worktrees-FILE",
           "description": "using-git-worktrees has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-git-worktrees\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\using-git-worktrees\\SKILL.md"
         },
         {
           "id": "SKILL-using-git-worktrees-FRONTMATTER",
@@ -2570,7 +2660,7 @@
           "id": "SKILL-verification-before-completion-FILE",
           "description": "verification-before-completion has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\verification-before-completion\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\verification-before-completion\\SKILL.md"
         },
         {
           "id": "SKILL-verification-before-completion-FRONTMATTER",
@@ -2624,7 +2714,7 @@
           "id": "SKILL-writing-plans-FILE",
           "description": "writing-plans has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-plans\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\writing-plans\\SKILL.md"
         },
         {
           "id": "SKILL-writing-plans-FRONTMATTER",
@@ -2678,7 +2768,7 @@
           "id": "SKILL-writing-skills-FILE",
           "description": "writing-skills has a SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-skills\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\writing-skills\\SKILL.md"
         },
         {
           "id": "SKILL-writing-skills-FRONTMATTER",
@@ -2732,86 +2822,242 @@
           "id": "SKILL-verification-before-completion-RESOLVES",
           "description": "WORKFLOW.yaml reference to verification-before-completion resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\verification-before-completion\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\verification-before-completion\\SKILL.md"
         },
         {
           "id": "SKILL-requesting-code-review-RESOLVES",
           "description": "WORKFLOW.yaml reference to requesting-code-review resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\requesting-code-review\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\requesting-code-review\\SKILL.md"
         },
         {
           "id": "SKILL-receiving-code-review-RESOLVES",
           "description": "WORKFLOW.yaml reference to receiving-code-review resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\receiving-code-review\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\receiving-code-review\\SKILL.md"
         },
         {
           "id": "SKILL-writing-plans-RESOLVES",
           "description": "WORKFLOW.yaml reference to writing-plans resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-plans\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\writing-plans\\SKILL.md"
         },
         {
           "id": "SKILL-subagent-driven-development-RESOLVES",
           "description": "WORKFLOW.yaml reference to subagent-driven-development resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\subagent-driven-development\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\subagent-driven-development\\SKILL.md"
         },
         {
           "id": "SKILL-dispatching-parallel-agents-RESOLVES",
           "description": "WORKFLOW.yaml reference to dispatching-parallel-agents resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\dispatching-parallel-agents\\SKILL.md"
         },
         {
           "id": "SKILL-using-git-worktrees-RESOLVES",
           "description": "WORKFLOW.yaml reference to using-git-worktrees resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-git-worktrees\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\using-git-worktrees\\SKILL.md"
         },
         {
           "id": "SKILL-finishing-a-development-branch-RESOLVES",
           "description": "WORKFLOW.yaml reference to finishing-a-development-branch resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\finishing-a-development-branch\\SKILL.md"
         },
         {
           "id": "SKILL-writing-skills-RESOLVES",
           "description": "WORKFLOW.yaml reference to writing-skills resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\writing-skills\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\writing-skills\\SKILL.md"
         },
         {
           "id": "SKILL-using-ai-team-RESOLVES",
           "description": "WORKFLOW.yaml reference to using-ai-team resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\using-ai-team\\SKILL.md"
         },
         {
           "id": "SKILL-test-driven-development-RESOLVES",
           "description": "WORKFLOW.yaml reference to test-driven-development resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\test-driven-development\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\test-driven-development\\SKILL.md"
         },
         {
           "id": "SKILL-systematic-debugging-RESOLVES",
           "description": "WORKFLOW.yaml reference to systematic-debugging resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\systematic-debugging\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\systematic-debugging\\SKILL.md"
         },
         {
           "id": "SKILL-brainstorming-RESOLVES",
           "description": "WORKFLOW.yaml reference to brainstorming resolves to an existing SKILL.md",
           "passed": true,
-          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\brainstorming\\SKILL.md"
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.ai-team\\skills\\brainstorming\\SKILL.md"
+        },
+        {
+          "id": "SKILL-brainstorming-COPILOT-MIRROR",
+          "description": "brainstorming is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\brainstorming\\SKILL.md"
+        },
+        {
+          "id": "SKILL-brainstorming-COPILOT-MIRROR-SYNCED",
+          "description": "brainstorming .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-COPILOT-MIRROR",
+          "description": "dispatching-parallel-agents is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\dispatching-parallel-agents\\SKILL.md"
+        },
+        {
+          "id": "SKILL-dispatching-parallel-agents-COPILOT-MIRROR-SYNCED",
+          "description": "dispatching-parallel-agents .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-COPILOT-MIRROR",
+          "description": "finishing-a-development-branch is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\finishing-a-development-branch\\SKILL.md"
+        },
+        {
+          "id": "SKILL-finishing-a-development-branch-COPILOT-MIRROR-SYNCED",
+          "description": "finishing-a-development-branch .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-receiving-code-review-COPILOT-MIRROR",
+          "description": "receiving-code-review is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\receiving-code-review\\SKILL.md"
+        },
+        {
+          "id": "SKILL-receiving-code-review-COPILOT-MIRROR-SYNCED",
+          "description": "receiving-code-review .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-requesting-code-review-COPILOT-MIRROR",
+          "description": "requesting-code-review is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\requesting-code-review\\SKILL.md"
+        },
+        {
+          "id": "SKILL-requesting-code-review-COPILOT-MIRROR-SYNCED",
+          "description": "requesting-code-review .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-COPILOT-MIRROR",
+          "description": "subagent-driven-development is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\subagent-driven-development\\SKILL.md"
+        },
+        {
+          "id": "SKILL-subagent-driven-development-COPILOT-MIRROR-SYNCED",
+          "description": "subagent-driven-development .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-systematic-debugging-COPILOT-MIRROR",
+          "description": "systematic-debugging is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\systematic-debugging\\SKILL.md"
+        },
+        {
+          "id": "SKILL-systematic-debugging-COPILOT-MIRROR-SYNCED",
+          "description": "systematic-debugging .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-test-driven-development-COPILOT-MIRROR",
+          "description": "test-driven-development is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\test-driven-development\\SKILL.md"
+        },
+        {
+          "id": "SKILL-test-driven-development-COPILOT-MIRROR-SYNCED",
+          "description": "test-driven-development .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-using-ai-team-COPILOT-MIRROR",
+          "description": "using-ai-team is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\using-ai-team\\SKILL.md"
+        },
+        {
+          "id": "SKILL-using-ai-team-COPILOT-MIRROR-SYNCED",
+          "description": "using-ai-team .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-COPILOT-MIRROR",
+          "description": "using-git-worktrees is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\using-git-worktrees\\SKILL.md"
+        },
+        {
+          "id": "SKILL-using-git-worktrees-COPILOT-MIRROR-SYNCED",
+          "description": "using-git-worktrees .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-verification-before-completion-COPILOT-MIRROR",
+          "description": "verification-before-completion is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\verification-before-completion\\SKILL.md"
+        },
+        {
+          "id": "SKILL-verification-before-completion-COPILOT-MIRROR-SYNCED",
+          "description": "verification-before-completion .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-writing-plans-COPILOT-MIRROR",
+          "description": "writing-plans is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\writing-plans\\SKILL.md"
+        },
+        {
+          "id": "SKILL-writing-plans-COPILOT-MIRROR-SYNCED",
+          "description": "writing-plans .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
+        },
+        {
+          "id": "SKILL-writing-skills-COPILOT-MIRROR",
+          "description": "writing-skills is mirrored to .github/skills/ for VS Code Copilot native discovery",
+          "passed": true,
+          "evidence": "C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\skills\\writing-skills\\SKILL.md"
+        },
+        {
+          "id": "SKILL-writing-skills-COPILOT-MIRROR-SYNCED",
+          "description": "writing-skills .github/skills/ mirror matches .ai-team/skills/ source",
+          "passed": true,
+          "evidence": "SHA256 match"
         }
       ]
     },
     {
       "suite": "workflow-contracts",
-      "total": 50,
-      "passed": 50,
+      "total": 73,
+      "passed": 73,
       "failed": 0,
       "coverage_percent": 100.0,
       "threshold_percent": 90,
@@ -2819,9 +3065,9 @@
       "results": [
         {
           "id": "WF001",
-          "description": "Workflow version is 5.1",
+          "description": "Workflow version is 5.2.0",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.1\""
+          "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.2\\.0\""
         },
         {
           "id": "WF002",
@@ -2947,25 +3193,25 @@
           "id": "WF022",
           "description": "Plan-gate state file is wired in workflow",
           "passed": true,
-          "evidence": "Pattern matched: plan_gate_state_file:\\s*ai-team/runtime/plan-gate-state\\.json"
+          "evidence": "Pattern matched: plan_gate_state_file:\\s*\\.ai-team/runtime/plan-gate-state\\.json"
         },
         {
           "id": "WF023",
           "description": "Orchestrator agent file exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\agents\\orchestrator.agent.md"
+          "evidence": "Path exists: .github/agents/orchestrator.agent.md"
         },
         {
           "id": "WF024",
           "description": "Plan-gate hook file exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\plan-gate.json"
+          "evidence": "Path exists: .github/hooks/plan-gate.json"
         },
         {
           "id": "WF025",
           "description": "Plan-gate hook script exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-PlanGateHook.ps1"
+          "evidence": "Path exists: .ai-team/runtime/scripts/Invoke-PlanGateHook.ps1"
         },
         {
           "id": "WF026",
@@ -2977,13 +3223,13 @@
           "id": "WF027",
           "description": "Codex adapter references canonical workflow",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*ai-team/WORKFLOW\\.yaml\\s*$"
+          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*\\.ai-team/WORKFLOW\\.yaml\\s*$"
         },
         {
           "id": "WF028",
           "description": "Copilot adapter references canonical workflow",
           "passed": true,
-          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*ai-team/WORKFLOW\\.yaml\\s*$"
+          "evidence": "Pattern matched: (?m)^canonical_workflow:\\s*\\.ai-team/WORKFLOW\\.yaml\\s*$"
         },
         {
           "id": "WF029",
@@ -3031,7 +3277,7 @@
           "id": "WF036",
           "description": "progress_ledger path pattern is wired",
           "passed": true,
-          "evidence": "Pattern matched: path_pattern:\\s*ai-team/runtime/work/\\{plan-slug\\}/progress\\.md"
+          "evidence": "Pattern matched: path_pattern:\\s*\\.ai-team/runtime/work/\\{plan-slug\\}/progress\\.md"
         },
         {
           "id": "WF037",
@@ -3061,43 +3307,43 @@
           "id": "WF041",
           "description": "using-ai-team bootstrap skill file exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\skills\\using-ai-team\\SKILL.md"
+          "evidence": "Path exists: .ai-team/skills/using-ai-team/SKILL.md"
         },
         {
           "id": "WF042",
           "description": "Session-start hook file exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\.github\\hooks\\session-start.json"
+          "evidence": "Path exists: .github/hooks/session-start.json"
         },
         {
           "id": "WF043",
           "description": "Session-start hook script exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Invoke-SessionStartHook.ps1"
+          "evidence": "Path exists: .ai-team/runtime/scripts/Invoke-SessionStartHook.ps1"
         },
         {
           "id": "WF044",
           "description": "Initialize-PlanWorkspace.ps1 exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Initialize-PlanWorkspace.ps1"
+          "evidence": "Path exists: .ai-team/runtime/scripts/Initialize-PlanWorkspace.ps1"
         },
         {
           "id": "WF045",
           "description": "Write-ProgressLedger.ps1 exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\Write-ProgressLedger.ps1"
+          "evidence": "Path exists: .ai-team/runtime/scripts/Write-ProgressLedger.ps1"
         },
         {
           "id": "WF046",
           "description": "New-TaskBrief.ps1 exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\New-TaskBrief.ps1"
+          "evidence": "Path exists: .ai-team/runtime/scripts/New-TaskBrief.ps1"
         },
         {
           "id": "WF047",
           "description": "New-ReviewPackage.ps1 exists",
           "passed": true,
-          "evidence": "Path exists: C:\\Users\\320295676\\Documents\\GitHub\\ai-team\\ai-team\\runtime\\scripts\\New-ReviewPackage.ps1"
+          "evidence": "Path exists: .ai-team/runtime/scripts/New-ReviewPackage.ps1"
         },
         {
           "id": "WF048",
@@ -3106,22 +3352,160 @@
           "evidence": "Pattern matched: ## Session Bootstrap"
         },
         {
-          "id": "WF033",
+          "id": "WF072",
           "description": "AGENTS.md blocks mutation before PLAN GATE approval",
           "passed": true,
           "evidence": "Pattern matched: Do not create, edit, delete, move, format, generate, stage, commit"
         },
         {
-          "id": "WF034",
+          "id": "WF073",
           "description": "Expedited hotfixes still require PLAN GATE approval",
           "passed": true,
           "evidence": "All hotfix implementations depend on approval"
+        },
+        {
+          "id": "WF049",
+          "description": "Codex adapter version is 5.2.0",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.2\\.0\""
+        },
+        {
+          "id": "WF050",
+          "description": "Copilot adapter version is 5.2.0",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^version:\\s*\"5\\.2\\.0\""
+        },
+        {
+          "id": "WF051",
+          "description": "AGENTS.md is the authoritative Codex activation path",
+          "passed": true,
+          "evidence": "Pattern matched: authoritative automatic pickup path"
+        },
+        {
+          "id": "WF052",
+          "description": "Codex adapter binds authoritative activation to AGENTS.md",
+          "passed": true,
+          "evidence": "Pattern matched: authoritative_activation_path:\\s*AGENTS\\.md"
+        },
+        {
+          "id": "WF053",
+          "description": "Session hook reliability is explicitly best-effort",
+          "passed": true,
+          "evidence": "Pattern matched: reliability:\\s*best_effort"
+        },
+        {
+          "id": "WF054",
+          "description": "Session hook defers activation authority to AGENTS.md",
+          "passed": true,
+          "evidence": "Pattern matched: authoritative automatic pickup path is AGENTS\\.md"
+        },
+        {
+          "id": "WF055",
+          "description": "Capacity-aware subagent dispatch contract exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^\\s*capacity_aware_subagent_dispatch:\\s*$"
+        },
+        {
+          "id": "WF056",
+          "description": "Subagent dispatch uses live runtime capacity",
+          "passed": true,
+          "evidence": "Pattern matched: max_concurrent_subagents:\\s*runtime_available_capacity"
+        },
+        {
+          "id": "WF057",
+          "description": "Capacity overflow uses sequential batches with fan-in",
+          "passed": true,
+          "evidence": "Pattern matched: overflow_strategy:\\s*sequential_batches_with_fan_in"
+        },
+        {
+          "id": "WF058",
+          "description": "Security remains mandatory in the smallest roster",
+          "passed": true,
+          "evidence": "Pattern matched: mandatory_roles:\\s*\\[security_engineer\\]"
+        },
+        {
+          "id": "WF059",
+          "description": "Pre-plan cache exception is explicitly bounded",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^pre_plan_cache_exception:"
+        },
+        {
+          "id": "WF060",
+          "description": "Only exact runtime cache paths may be initialized pre-plan",
+          "passed": true,
+          "evidence": "Pattern matched: allowed_paths:\\s*\\[\\.ai-team/runtime/context/, \\.ai-team/runtime/work/\\]"
+        },
+        {
+          "id": "WF061",
+          "description": "Pre-plan product and project source mutations remain forbidden",
+          "passed": true,
+          "evidence": "Pattern matched: product_or_project_source_mutations_forbidden:\\s*true"
+        },
+        {
+          "id": "WF062",
+          "description": "Runtime context cache is ignored",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^\\.ai-team/runtime/context/\\s*$"
+        },
+        {
+          "id": "WF063",
+          "description": "Runtime work cache is ignored",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^\\.ai-team/runtime/work/\\s*$"
+        },
+        {
+          "id": "WF064",
+          "description": "Live Codex runtime smoke test exists",
+          "passed": true,
+          "evidence": "Pattern matched: (?m)^codex_runtime_smoke_test:"
+        },
+        {
+          "id": "WF065",
+          "description": "Live Codex runtime smoke test has an explicit trigger",
+          "passed": true,
+          "evidence": "Pattern matched: trigger_phrase:\\s*\"test ai-team codex runtime\""
+        },
+        {
+          "id": "WF066",
+          "description": "Live Codex smoke dispatches at least two read-only subagents",
+          "passed": true,
+          "evidence": "Pattern matched: minimum_read_only_subagents:\\s*2"
+        },
+        {
+          "id": "WF067",
+          "description": "Live Codex smoke requires security participation",
+          "passed": true,
+          "evidence": "Pattern matched: security_engineer_required:\\s*true"
+        },
+        {
+          "id": "WF068",
+          "description": "Live Codex smoke prohibits workspace writes",
+          "passed": true,
+          "evidence": "Pattern matched: no_workspace_writes:\\s*true"
+        },
+        {
+          "id": "WF069",
+          "description": "Live Codex smoke waits for all dispatched subagents",
+          "passed": true,
+          "evidence": "Pattern matched: wait_for_all_dispatched_subagents:\\s*true"
+        },
+        {
+          "id": "WF070",
+          "description": "Live Codex smoke requires primary-agent fan-in",
+          "passed": true,
+          "evidence": "Pattern matched: fan_in_owner:\\s*primary_codex_agent"
+        },
+        {
+          "id": "WF071",
+          "description": "Role prompt identities are platform-neutral",
+          "passed": true,
+          "evidence": "No role prompt identity names a client platform"
         }
       ]
     }
   ],
-  "total_checks": 505,
-  "passed_checks": 505,
+  "total_checks": 569,
+  "passed_checks": 569,
   "failed_checks": 0,
   "aggregate_rule_coverage_percent": 100.0,
   "aggregate_rule_coverage_threshold_percent": 90,

@@ -66,9 +66,9 @@ jobs:
           $tag = $env:RELEASE_REF_NAME
           if ($env:RELEASE_REF_TYPE -ne 'tag' -or $env:RELEASE_REF -cne "refs/tags/$tag") { throw 'Stable releases must run from an exact tag ref.' }
           if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "Stable releases require a vMAJOR.MINOR.PATCH tag; received $tag" }
-          Import-Module "$PWD/powershell/AITeam/AITeam.psd1" -Force
+          Import-Module "$PWD/.ai-team/powershell/AITeam/AITeam.psd1" -Force
           $version = $tag.TrimStart('v')
-          $module = Test-ModuleManifest "$PWD/powershell/AITeam/AITeam.psd1"
+          $module = Test-ModuleManifest "$PWD/.ai-team/powershell/AITeam/AITeam.psd1"
           if ($module.Version.ToString() -ne $version) { throw 'Module version does not match the release tag.' }
           $manifest = New-AITeamPackageManifest -PackageRoot $PWD -PackageVersion $version
           if ($manifest.package_version -ne $version) { throw 'Package version does not match the release tag.' }
@@ -92,7 +92,7 @@ jobs:
               Copy-Item -LiteralPath $source -Destination $destinationParent -Recurse -Force
             }
           }
-          $manifestPath = Join-Path $staging 'ai-team/package-manifest.json'
+          $manifestPath = Join-Path $staging '.ai-team/package-manifest.json'
           New-Item -ItemType Directory -Path (Split-Path -Parent $manifestPath) -Force | Out-Null
           $manifest | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $manifestPath -Encoding utf8 -NoNewline
 

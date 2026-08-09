@@ -194,7 +194,7 @@ All 8 agent prompt files are present and verified:
 ### Files Ready for Distribution
 
 ```
-ai-team/                             ← Core package
+.ai-team/                             ← Core package
   TECH_LEAD.prompt.md
   REPO_ANALYST.prompt.md
   SECURITY_ENGINEER.prompt.md

@@ -31,10 +31,10 @@ build/
 .temp/
 
 # Context cache (project-specific, not shared)
-ai-team/runtime/context/
+.ai-team/runtime/context/
 
 # Per-plan execution workspace (ledgers, task briefs, review packages)
-ai-team/runtime/work/
+.ai-team/runtime/work/
 
 # Local ai-team sandbox projects
 TrainManager/

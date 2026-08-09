@@ -7,7 +7,7 @@ This document is the operator reference for setting up, refreshing, and verifyin
 Run this once from the ai-team repository root:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File .\install-ai-team-command.ps1
+pwsh -ExecutionPolicy Bypass -File .\.ai-team\install-ai-team-command.ps1
 . $PROFILE.CurrentUserAllHosts
 ```
 
@@ -16,27 +16,27 @@ After that, the verified `AITeam` module is available in any PowerShell session 
 ## Bootstrap a Project
 
 ```powershell
-pwsh -File .\ai-team.ps1 install "C:\path\to\your-project" -ApproveHooks
+pwsh -File .\.ai-team\ai-team.ps1 install "C:\path\to\your-project" -ApproveHooks
 ```
 
 This will:
 
-- install the canonical `ai-team/WORKFLOW.yaml` and thin Codex/Copilot adapters
+- install the canonical `.ai-team/WORKFLOW.yaml` and thin Codex/Copilot adapters
 - create or refresh the setup-managed AI Team block in project-root `AGENTS.md` without replacing user-authored instructions
 
 - copy the ai-team package into the target project
 - create or update `.github/copilot-instructions.md`
-- create `ai-team/runtime/context/README.md`
-- create `ai-team/runtime/context/ai-team-context-manifest.md`
+- create `.ai-team/runtime/context/README.md`
+- create `.ai-team/runtime/context/ai-team-context-manifest.md`
 - create the scalable workspace scaffold by default
-- generate `ai-team/bootstrap-next-steps.md`
+- generate `.ai-team/bootstrap-next-steps.md`
 
 ## Create a New Empty Project Folder + Bootstrap
 
 Use this when the project folder does not exist yet and you want ai-team support in one command:
 
 ```powershell
-pwsh -File .\ai-team.ps1 new "C:\path\to\workspace\my-new-project" -ApproveHooks
+pwsh -File .\.ai-team\ai-team.ps1 new "C:\path\to\workspace\my-new-project" -ApproveHooks
 ```
 
 This command:
@@ -50,15 +50,15 @@ This command:
 If the project is already set up, preview and then apply a verified stable update:
 
 ```powershell
-pwsh -File .\ai-team.ps1 preview "C:\path\to\your-project" -Channel Master
-pwsh -File .\ai-team.ps1 update "C:\path\to\your-project" -ApproveHooks
+pwsh -File .\.ai-team\ai-team.ps1 preview "C:\path\to\your-project" -Channel Master
+pwsh -File .\.ai-team\ai-team.ps1 update "C:\path\to\your-project" -ApproveHooks
 ```
 
 Inspect the installed project without changing it:
 
 ```powershell
-pwsh -File .\ai-team.ps1 status "C:\path\to\your-project" -Json
-pwsh -File .\ai-team.ps1 doctor "C:\path\to\your-project" -Strict
+pwsh -File .\.ai-team\ai-team.ps1 status "C:\path\to\your-project" -Json
+pwsh -File .\.ai-team\ai-team.ps1 doctor "C:\path\to\your-project" -Strict
 ```
 
 ## Verify Codex or Copilot Is Using ai-team
@@ -165,7 +165,7 @@ Expected behavior:
 The project-local context lives under:
 
 ```text
-ai-team/runtime/context/
+.ai-team/runtime/context/
   README.md
   ai-team-context-manifest.md
   {project}/
@@ -182,7 +182,7 @@ This layout keeps generated context inside the project folder and makes refresh 
 
 ## GitHub Online Copilot Agent Compatibility
 
-`ai-team` fully supports Codex through project-root `AGENTS.md` and `ai-team/WORKFLOW.codex.yaml`, and GitHub Copilot in VS Code through `.github/copilot-instructions.md` and `ai-team/WORKFLOW.github-copilot.yaml`. Both adapters load the same `ai-team/WORKFLOW.yaml` contract.
+`ai-team` fully supports Codex through project-root `AGENTS.md` and `.ai-team/WORKFLOW.codex.yaml`, and GitHub Copilot in VS Code through `.github/copilot-instructions.md` and `.ai-team/WORKFLOW.github-copilot.yaml`. Both adapters load the same `.ai-team/WORKFLOW.yaml` contract.
 
 For GitHub's online Copilot coding agent (cloud/PR agent):
 

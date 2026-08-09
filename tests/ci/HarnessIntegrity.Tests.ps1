@@ -1,7 +1,7 @@
 Describe "Harness integrity runtime" {
     BeforeAll {
         $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." "..")).Path
-        $updateScript = Join-Path $repoRoot "ai-team" "runtime" "scripts" "Update-HarnessManifest.ps1"
+        $updateScript = Join-Path $repoRoot ".ai-team" "runtime" "scripts" "Update-HarnessManifest.ps1"
         $assertScript = Join-Path $repoRoot "scripts" "ci" "Assert-HarnessIntegrity.ps1"
     }
 
@@ -18,14 +18,14 @@ Describe "Harness integrity runtime" {
     }
 
     It "shipped harness-manifest.json is valid JSON with a SHA256 file map" {
-        $path = Join-Path $repoRoot "ai-team" "runtime" "harness-manifest.json"
+        $path = Join-Path $repoRoot ".ai-team" "runtime" "harness-manifest.json"
         $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
         $json.algorithm | Should -Be "SHA256"
         @($json.files.PSObject.Properties).Count | Should -BeGreaterThan 0
     }
 
     It "shipped mcp-policy.json defaults to deny with explicit per-server actions" {
-        $path = Join-Path $repoRoot "ai-team" "runtime" "mcp-policy.json"
+        $path = Join-Path $repoRoot ".ai-team" "runtime" "mcp-policy.json"
         $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
         $json.default_action | Should -Be "deny"
         foreach ($server in $json.servers.PSObject.Properties) {
@@ -40,12 +40,12 @@ Describe "Harness integrity runtime" {
     Context "Drift detection (isolated fixture)" {
         BeforeAll {
             $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-harness-drift-$(New-Guid)"
-            $runtimeDir = Join-Path $tmpDir "ai-team" "runtime"
+            $runtimeDir = Join-Path $tmpDir ".ai-team" "runtime"
             New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
             New-Item -ItemType Directory -Path (Join-Path $runtimeDir "scripts") -Force | Out-Null
-            New-Item -ItemType Directory -Path (Join-Path $tmpDir "powershell") -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $tmpDir ".ai-team" "powershell") -Force | Out-Null
             Copy-Item -LiteralPath $updateScript -Destination (Join-Path $runtimeDir "scripts" "Update-HarnessManifest.ps1")
-            Copy-Item -LiteralPath (Join-Path $repoRoot "powershell" "AITeam") -Destination (Join-Path $tmpDir "powershell" "AITeam") -Recurse
+            Copy-Item -LiteralPath (Join-Path $repoRoot ".ai-team" "powershell" "AITeam") -Destination (Join-Path $tmpDir ".ai-team" "powershell" "AITeam") -Recurse
 
             $trackedFile = Join-Path $tmpDir "fake.txt"
             Set-Content -LiteralPath $trackedFile -Value "original content" -Encoding UTF8 -NoNewline
@@ -89,10 +89,10 @@ Describe "Harness integrity runtime" {
     Context "MCP policy default-allow rejection (isolated fixture)" {
         BeforeAll {
             $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "ai-team-harness-policy-$(New-Guid)"
-            $runtimeDir = Join-Path $tmpDir "ai-team" "runtime"
+            $runtimeDir = Join-Path $tmpDir ".ai-team" "runtime"
             New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
-            New-Item -ItemType Directory -Path (Join-Path $tmpDir "powershell") -Force | Out-Null
-            Copy-Item -LiteralPath (Join-Path $repoRoot "powershell" "AITeam") -Destination (Join-Path $tmpDir "powershell" "AITeam") -Recurse
+            New-Item -ItemType Directory -Path (Join-Path $tmpDir ".ai-team" "powershell") -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $repoRoot ".ai-team" "powershell" "AITeam") -Destination (Join-Path $tmpDir ".ai-team" "powershell" "AITeam") -Recurse
 
             $manifest = [PSCustomObject]@{ algorithm = "SHA256"; files = [PSCustomObject]@{} }
             $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $runtimeDir "harness-manifest.json") -Encoding UTF8
