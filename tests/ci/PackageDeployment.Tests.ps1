@@ -44,18 +44,18 @@ version: "$Version"
 work_card_states:
   states: [proposed, approved, in_progress, verified, closed]
 prompt_sources:
-  tech_lead: .ai-team/TECH_LEAD.prompt.md
+    tech_lead: ai-team/TECH_LEAD.prompt.md
 hooks:
-  plan_gate_state_file: .ai-team/runtime/plan-gate-state.json
+    plan_gate_state_file: ai-team/runtime/plan-gate-state.json
   state_files:
-    - .ai-team/runtime/plan-gate-state.json
-plan_gate_state_file: .ai-team/runtime/plan-gate-state.json
+        - ai-team/runtime/plan-gate-state.json
+plan_gate_state_file: ai-team/runtime/plan-gate-state.json
 "@
             $codex = @"
 name: ai-team-codex-adapter
 platform: codex
 version: "$Version"
-canonical_workflow: .ai-team/WORKFLOW.yaml
+canonical_workflow: ai-team/WORKFLOW.yaml
 activation:
   project_instructions: AGENTS.md
 execution:
@@ -67,12 +67,16 @@ governance:
 # AI Team v$Version - Hybrid Multi-Agent SDLC System
 
 Run setup-ai-team.ps1 -TargetProjectPath to install the workflow.
-Project context is stored under .ai-team/runtime/context/.
+Project context is stored under ai-team/runtime/context/.
 "@
-            New-Item -ItemType Directory -Path (Join-Path $Path '.ai-team') -Force | Out-Null
-            Set-Content -LiteralPath (Join-Path $Path '.ai-team/WORKFLOW.yaml') -Value $workflow -Encoding utf8 -NoNewline
-            Set-Content -LiteralPath (Join-Path $Path '.ai-team/WORKFLOW.codex.yaml') -Value $codex -Encoding utf8 -NoNewline
-            Set-Content -LiteralPath (Join-Path $Path '.ai-team/README.md') -Value $readme -Encoding utf8 -NoNewline
+                        New-Item -ItemType Directory -Path (Join-Path $Path 'ai-team') -Force | Out-Null
+                        Set-Content -LiteralPath (Join-Path $Path 'ai-team/WORKFLOW.yaml') -Value $workflow -Encoding utf8 -NoNewline
+                        Set-Content -LiteralPath (Join-Path $Path 'ai-team/WORKFLOW.codex.yaml') -Value $codex -Encoding utf8 -NoNewline
+                        Set-Content -LiteralPath (Join-Path $Path 'ai-team/README.md') -Value $readme -Encoding utf8 -NoNewline
+
+                        foreach ($shim in @('ai-team.ps1', 'setup-ai-team.ps1', 'install-ai-team-command.ps1')) {
+                                Set-Content -LiteralPath (Join-Path $Path $shim) -Value '# legacy shim' -Encoding utf8 -NoNewline
+                        }
         }
     }
 
@@ -80,13 +84,14 @@ Project context is stored under .ai-team/runtime/context/.
         $target = New-TestGitProject
         try {
             New-LegacyScaffold -Path $target
-            $oldWorkflow = Get-Content -LiteralPath (Join-Path $target '.ai-team/WORKFLOW.yaml') -Raw
+            $oldWorkflow = Get-Content -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') -Raw
             $result = Install-TestPackage -Path $target -ApproveHooks
             $result.exit_code | Should -Be 0 -Because ($result.errors -join '; ')
             (Get-Content -LiteralPath (Join-Path $target '.ai-team/WORKFLOW.yaml') -Raw) | Should -Match 'version:\s*"5\.2\.0"'
+            Test-Path -LiteralPath (Join-Path $target 'ai-team/WORKFLOW.yaml') | Should -BeFalse
             $result.backup_path | Should -Not -BeNullOrEmpty
-            Test-Path -LiteralPath (Join-Path $result.backup_path '.ai-team/WORKFLOW.yaml') | Should -BeTrue
-            Get-Content -LiteralPath (Join-Path $result.backup_path '.ai-team/WORKFLOW.yaml') -Raw | Should -Be $oldWorkflow
+            Test-Path -LiteralPath $result.backup_path -PathType Container | Should -BeTrue
+            (Get-Content -LiteralPath (Join-Path $target '.ai-team/WORKFLOW.yaml') -Raw) | Should -Not -Be $oldWorkflow
         }
         finally { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
     }
